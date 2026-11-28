@@ -872,14 +872,15 @@ async function generateQRDataURL(text){
     throw new Error('Biblioteca QR não carregou. Verifique a conexão.');
   }
 
-  // typeNumber 0 = auto-detect version; 'L' = error correction L (maior capacidade)
-  const qr = qrcode(0, 'L');
-  qr.addData(text, 'Byte');  // modo Byte — suporta todos os chars incluindo base64
+  // Error correction H = mais denso, mais módulos, visual igual ao da foto
+  const qr = qrcode(0, 'H');
+  qr.addData(text, 'Byte');
   qr.make();
 
   const size  = qr.getModuleCount();
-  const CELL  = 12;  // pixels por módulo — maior resolução = mais nítido no PDF
-  const QUIET = 4;   // quiet zone em módulos (padrão ISO: 4)
+  // CELL menor para compensar mais módulos e manter tamanho físico igual
+  const CELL  = 7;
+  const QUIET = 4;   // quiet zone padrão ISO
   const total = (size + QUIET * 2) * CELL;
 
   const cv  = document.createElement('canvas');
@@ -887,11 +888,8 @@ async function generateQRDataURL(text){
   cv.height = total;
   const ctx = cv.getContext('2d');
 
-  // Fundo branco
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, total, total);
-
-  // Módulos pretos
+  // Fundo transparente
+  // Módulos pretos sólidos sem arredondamento — estilo padrão quadrado
   ctx.fillStyle = '#000000';
   for(let r = 0; r < size; r++){
     for(let c = 0; c < size; c++){
@@ -1088,18 +1086,7 @@ async function _buildCNHPdf(withWatermark = true){
   try {
     const viewerUrl = await buildAndUploadViewer();
     console.log('[QR] URL final:', viewerUrl);
-    // Mostra a URL gerada num toast para diagnóstico
-    (function(){
-      const t=document.createElement('div');
-      t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0d1a0f;color:#4ade80;padding:10px 14px;border-radius:10px;font-size:11px;font-family:monospace;z-index:9999;max-width:90vw;word-break:break-all;border:1px solid #22c55e;box-shadow:0 4px 20px rgba(0,0,0,.5)';
-      const isBlob = viewerUrl.startsWith('blob:');
-      const errs = (window._qrErrors||[]).join(' | ');
-      t.innerHTML = '<b style="color:' + (isBlob?'#f87171':'#4ade80') + '">' + (isBlob ? '⚠ BLOB LOCAL' : '✓ URL do viewer:') + '</b><br>'
-        + '<a href="' + viewerUrl + '" target="_blank" style="color:#86efac;word-break:break-all">' + viewerUrl.slice(0,100) + '</a>'
-        + (errs ? '<br><span style="color:#fbbf24;font-size:10px">'+errs+'</span>' : '');
-      document.body.appendChild(t);
-      setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .5s';setTimeout(()=>t.remove(),600)}, 8000);
-    })();
+
     const qrDataUrl = await generateQRDataURL(viewerUrl);
 
     // Embed QR image into PDF
@@ -1107,48 +1094,37 @@ async function _buildCNHPdf(withWatermark = true){
     const qrBytes = Uint8Array.from(atob(qrData), c => c.charCodeAt(0));
     const qrImg = await pdfDoc.embedPng(qrBytes);
 
-    // QR maior = mais fácil de escanear — 180x180pt centrado na metade inferior
-    const QR_SIZE = 180;
-    const QR_X = (width / 2) - (QR_SIZE / 2); // centrado horizontalmente
-    const QR_YTOP = 560; // ytop — área SERPRO da CNH
+    // QR dentro do placeholder do template (x=323.2, y_from_top=81.4, w=212.3, h=216.8)
+    const PLACEHOLDER_X = 323.2;
+    const PLACEHOLDER_W = 212.3;
+    const PLACEHOLDER_H = 216.8;
+    const PLACEHOLDER_YTOP = 81.4; // distância do topo da página
 
-    // White background behind QR
-    page.drawRectangle({
-      x: QR_X - 4,
-      y: height - QR_YTOP - QR_SIZE - 4,
-      width: QR_SIZE + 8,
-      height: QR_SIZE + 8,
-      color: PDFLib.rgb(1, 1, 1)
-    });
+    // QR maior que o placeholder — extrapolado em 20pt para cada lado
+    const QR_EXTRA = 9;
+    const QR_SIZE = Math.min(PLACEHOLDER_W, PLACEHOLDER_H) + QR_EXTRA * 2;
+    const QR_X = PLACEHOLDER_X + (PLACEHOLDER_W - QR_SIZE) / 2 + 0.16;
+    const QR_Y = height - PLACEHOLDER_YTOP - PLACEHOLDER_H + (PLACEHOLDER_H - QR_SIZE) / 2 - 0.16;
 
     page.drawImage(qrImg, {
       x: QR_X,
-      y: height - QR_YTOP - QR_SIZE,
+      y: QR_Y,
       width: QR_SIZE,
       height: QR_SIZE
-    });
-
-    // "QR-CODE" label above the QR box
-    const qrLabelFont = fontBold;
-    const qrLabel = 'QR-CODE';
-    const qrLabelW = qrLabel.length * 6 * 0.6;
-    page.drawText(qrLabel, {
-      x: (width / 2) - (qrLabelW / 2),
-      y: height - QR_YTOP + 6,
-      size: 7,
-      font: qrLabelFont,
-      color: PDFLib.rgb(0, 0, 0)
     });
   } catch(qrErr){
     console.warn('QR embed error:', qrErr);
   }
 
-  // 3 DETRAN watermarks — only for preview
+  // 3 marcas d'água DETRAN — grandes, centradas, uma em cada terço da página
   if(withWatermark){
     const wmColor=rgb(0.95,0.02,0.02);
-    page.drawText('DETRAN',{x:60, y:height-440, size:58, font:fontBold, color:wmColor, opacity:0.20, rotate:degrees(-38)});
-    page.drawText('DETRAN',{x:60, y:height-290, size:58, font:fontBold, color:wmColor, opacity:0.20, rotate:degrees(-38)});
-    page.drawText('DETRAN',{x:60, y:height-148, size:58, font:fontBold, color:wmColor, opacity:0.20, rotate:degrees(-38)});
+    const wmOpts = {font:fontBold, color:wmColor, opacity:0.22, rotate:degrees(-25)};
+    const sz = 95;
+    const cx = width/2 - 200;
+    page.drawText('DETRAN',{...wmOpts, x:cx, y:height-200, size:sz});
+    page.drawText('DETRAN',{...wmOpts, x:cx, y:height-395, size:sz}); // meio: subiu um pouco
+    page.drawText('DETRAN',{...wmOpts, x:cx, y:height-590, size:sz});
   }
 
   return await pdfDoc.save();
@@ -1371,10 +1347,18 @@ async function downloadFinal(){
     const cleanBytes = await _buildCNHPdf(false);
     const nome = document.getElementById('nome').value.replace(/\s+/g,'_').toUpperCase();
     const blob = new Blob([cleanBytes], {type:'application/pdf'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `CNH_${nome}_FINAL.pdf`;
-    a.click();
+    const url = URL.createObjectURL(blob);
+    // tenta download direto; se bloqueado abre numa nova aba
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CNH_${nome}_FINAL.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch(_){
+      window.open(url, '_blank');
+    }
   } catch(e){
     alert('Erro ao gerar documento final: ' + e.message);
   } finally {

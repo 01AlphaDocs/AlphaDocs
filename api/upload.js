@@ -1,56 +1,44 @@
-// Vercel serverless function — /api/upload.js
-// Recebe o HTML do viewer via POST, faz upload server-side pro 0x0.st (sem CORS)
-// Retorna JSON: { url: "https://..." } ou { error: "..." }
-
 export default async function handler(req, res) {
-  // CORS — permite qualquer origem (o próprio site Vercel vai chamar)
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
   if (req.method === 'OPTIONS') { res.status(200).end(); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
 
+  const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
+  if (!GITHUB_TOKEN) { res.status(500).json({ error: 'GITHUB_TOKEN não configurado' }); return; }
+
   try {
-    // Lê o body como texto (HTML do viewer)
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const html = Buffer.concat(chunks).toString('utf-8');
+    if (!html || html.length < 100) { res.status(400).json({ error: 'HTML vazio' }); return; }
 
-    if (!html || html.length < 100) {
-      res.status(400).json({ error: 'HTML vazio ou muito curto' }); return;
+    const gistRes = await fetch('https://api.github.com/gists', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'token ' + GITHUB_TOKEN,
+        'Content-Type': 'application/json',
+        'User-Agent': 'AlphaDocs-CNH'
+      },
+      body: JSON.stringify({
+        description: 'CNH Viewer',
+        public: true,
+        files: { 'cnh.html': { content: html } }
+      })
+    });
+
+    if (!gistRes.ok) {
+      const err = await gistRes.text();
+      res.status(502).json({ error: 'GitHub: ' + gistRes.status + ' ' + err.slice(0,100) });
+      return;
     }
 
-    // Tenta 0x0.st
-    try {
-      const { FormData, Blob } = await import('formdata-node');
-      const fd = new FormData();
-      fd.append('file', new Blob([html], { type: 'text/html' }), 'cnh.html');
-
-      const r = await fetch('https://0x0.st', { method: 'POST', body: fd });
-      if (r.ok) {
-        const url = (await r.text()).trim();
-        if (url.startsWith('http')) { res.status(200).json({ url }); return; }
-      }
-    } catch (e) { console.warn('0x0.st falhou:', e.message); }
-
-    // Tenta paste.rs
-    try {
-      const r = await fetch('https://paste.rs/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/html; charset=utf-8' },
-        body: html
-      });
-      if (r.ok) {
-        const url = (await r.text()).trim();
-        if (url.startsWith('http')) { res.status(200).json({ url }); return; }
-      }
-    } catch (e) { console.warn('paste.rs falhou:', e.message); }
-
-    res.status(502).json({ error: 'Todos os serviços de upload falharam' });
+    const gist = await gistRes.json();
+    const url = `https://htmlpreview.github.io/?https://gist.githubusercontent.com/raw/${gist.id}/cnh.html`;
+    res.status(200).json({ url });
 
   } catch (err) {
-    console.error('Handler error:', err);
     res.status(500).json({ error: err.message });
   }
 }

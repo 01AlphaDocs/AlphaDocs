@@ -326,6 +326,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tx)
 
       <!-- USERS VIEW -->
       <div id="view-users" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+          <span class="live-badge"><span class="live-dot"></span>AO VIVO — atualiza a cada 3s</span>
+          <span id="usersLiveCount" style="font-size:12px;color:var(--mt);font-weight:600"></span>
+        </div>
         <div class="filter-bar">
           <div class="search-wrap"><span>🔍</span><input id="searchUsers" type="text" placeholder="Buscar por nome, e-mail, CPF..." oninput="renderUsers()"></div>
           <select class="filter-select" id="filterStatus" onchange="renderUsers()">
@@ -388,8 +392,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tx)
           </select>
         </div>
         <div class="table-wrap">
+          <div id="docsUserRanking" style="display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--bd);font-size:11px"></div>
           <table class="hist-table" style="width:100%" id="allDocsTable">
-            <thead><tr><th>Usuário (conta)</th><th>Nome titular</th><th>CPF titular</th><th>Tipo</th><th>Categoria</th><th>Estado</th><th>Data</th></tr></thead>
+            <thead><tr><th>Usuário (conta)</th><th>Nome titular</th><th>CPF titular</th><th>Tipo</th><th>Categoria</th><th>Estado</th><th>Link de Acesso</th><th>Data</th></tr></thead>
             <tbody id="allDocsTbody"></tbody>
           </table>
         </div>
@@ -533,6 +538,7 @@ function adminLogout() {
 function showApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('adminApp').style.display = 'block';
+  _initSidebar();
   loadAll();
   fetchAdminIP();
   initLiveChannel();
@@ -975,12 +981,32 @@ function loadAll(fromBtn) {
 //  SIDEBAR TOGGLE
 // ════════════════════════════════════════════════════════
 let _sbCollapsed = false;
-function toggleSidebar() {
-  _sbCollapsed = !_sbCollapsed;
+
+function _initSidebar() {
+  // No mobile começa fechado; no desktop começa aberto
+  _sbCollapsed = window.innerWidth <= 900;
   document.getElementById('sidebar').classList.toggle('collapsed', _sbCollapsed);
   document.getElementById('mainArea').classList.toggle('sb-collapsed', _sbCollapsed);
-  document.getElementById('sbOverlay').classList.toggle('active', _sbCollapsed);
+  document.getElementById('sbOverlay').classList.toggle('active', false); // nunca ativo no load
   document.getElementById('sbToggleBtn').classList.toggle('active', _sbCollapsed);
+}
+
+function toggleSidebar() {
+  _sbCollapsed = !_sbCollapsed;
+  const sidebar    = document.getElementById('sidebar');
+  const mainArea   = document.getElementById('mainArea');
+  const sbOverlay  = document.getElementById('sbOverlay');
+  const sbToggleBtn = document.getElementById('sbToggleBtn');
+
+  sidebar.classList.toggle('collapsed', _sbCollapsed);
+  mainArea.classList.toggle('sb-collapsed', _sbCollapsed);
+
+  // Overlay só no mobile e apenas quando sidebar está ABERTA (sobreposta)
+  const isMobile = window.innerWidth <= 900;
+  sbOverlay.classList.toggle('active', isMobile && !_sbCollapsed);
+
+  // Ícone hamburguer animado: ativo quando sidebar está FECHADA (para indicar que pode abrir)
+  sbToggleBtn.classList.toggle('active', _sbCollapsed);
 }
 
 function _updateStorageInfo() {
@@ -1035,6 +1061,44 @@ function renderDashboard() {
     </tbody>
   `;
 
+  // ── Top usuários por total de documentos ──
+  const sortedByDocs = [...ul].filter(u => !u.isOrphan && (u.finals + u.previas) > 0)
+    .sort((a,b) => (b.finals + b.previas) - (a.finals + a.previas)).slice(0, 8);
+  let rankEl = document.getElementById('topDocsRankTable');
+  if (!rankEl) {
+    // Inject the ranking card after the two-col grid in dashboard
+    const grid = document.querySelector('#view-dashboard > div[style*="grid-template-columns"]');
+    if (grid) {
+      const rankCard = document.createElement('div');
+      rankCard.style.cssText = 'margin-top:16px';
+      rankCard.innerHTML = `
+        <div class="table-wrap" style="max-height:300px;overflow:auto">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--bd);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px">
+            🏆 Top usuários por documentos gerados
+          </div>
+          <table class="hist-table" style="width:100%" id="topDocsRankTable">
+            <thead><tr><th>#</th><th>Usuário</th><th>Conta</th><th>Docs finais</th><th>Prévias</th><th>Total</th></tr></thead>
+            <tbody id="topDocsRankBody"></tbody>
+          </table>
+        </div>`;
+      grid.parentNode.insertBefore(rankCard, grid.nextSibling);
+    }
+  }
+  const rankBody = document.getElementById('topDocsRankBody');
+  if (rankBody) {
+    rankBody.innerHTML = sortedByDocs.length
+      ? sortedByDocs.map((u, i) => `
+        <tr onclick="openDetail('${encKey(u)}')" style="cursor:pointer">
+          <td style="font-weight:700;color:var(--mt);width:30px">${i + 1}</td>
+          <td style="font-weight:600">${esc(u.nome)}</td>
+          <td style="font-family:monospace;font-size:10px;color:var(--mt)">${esc(u.isEmail ? u.email : fmtCpf(u.cpfDigits))}</td>
+          <td style="font-weight:700;color:var(--g1)">${u.finals}</td>
+          <td style="font-weight:700;color:#ca8a04">${u.previas}</td>
+          <td style="font-weight:800;color:var(--tx)">${u.finals + u.previas}</td>
+        </tr>`).join('')
+      : `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--mt)">Nenhum documento gerado ainda</td></tr>`;
+  }
+
   const allDocs = [];
   ul.forEach(u => u.hist.forEach(h => allDocs.push({ ...h, _userKey: u.userKey, _userName: u.nome })));
   allDocs.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -1078,7 +1142,10 @@ function renderUsers() {
   if (fOnline === 'online')  list = list.filter(u => u.isOnline);
   if (fOnline === 'offline') list = list.filter(u => !u.isOnline);
 
-  document.getElementById('userCount').textContent = `${list.length} usuário${list.length !== 1 ? 's' : ''} encontrado${list.length !== 1 ? 's' : ''}`;
+  const countTxt = `${list.length} usuário${list.length !== 1 ? 's' : ''} encontrado${list.length !== 1 ? 's' : ''}`;
+  document.getElementById('userCount').textContent = countTxt;
+  const liveCount = document.getElementById('usersLiveCount');
+  if (liveCount) liveCount.textContent = countTxt;
 
   if (!list.length) {
     document.getElementById('usersTable').innerHTML = `<div class="empty"><div class="icon">👤</div><p>Nenhum usuário encontrado</p></div>`;
@@ -1214,13 +1281,37 @@ function renderDocs() {
   if (fOwner === 'registered') list = list.filter(d => !d._isOrphan);
   if (fOwner === 'cnh')        list = list.filter(d => d._isOrphan);
 
+  // ── Ranking de docs por usuário ──
+  const rankingEl = document.getElementById('docsUserRanking');
+  if (rankingEl) {
+    const countMap = {};
+    allDocs.forEach(d => {
+      const k = d._userName || 'Desconhecido';
+      countMap[k] = (countMap[k] || 0) + 1;
+    });
+    const sorted = Object.entries(countMap).sort((a,b) => b[1] - a[1]).slice(0, 8);
+    rankingEl.innerHTML = sorted.map(([nome, cnt]) =>
+      `<span style="display:inline-flex;align-items:center;gap:5px;background:var(--gl);border:1px solid var(--gc);border-radius:999px;padding:4px 11px;color:var(--g1);font-weight:600">
+        <span style="font-size:10px">${esc(nome)}</span>
+        <span style="background:var(--g1);color:#fff;border-radius:999px;padding:1px 7px;font-size:10px">${cnt}</span>
+      </span>`
+    ).join('') || '<span style="color:var(--mt)">Nenhum documento</span>';
+  }
+
   if (!list.length) {
-    document.getElementById('allDocsTbody').innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--mt)">Nenhum documento encontrado</td></tr>`;
+    document.getElementById('allDocsTbody').innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--mt)">Nenhum documento encontrado</td></tr>`;
     return;
   }
 
   _renderedDocsList = list; // store for openDocDetail
-  document.getElementById('allDocsTbody').innerHTML = list.map((d, i) => `
+  document.getElementById('allDocsTbody').innerHTML = list.map((d, i) => {
+    const hasLink = !!(d.linkAcesso);
+    const linkCell = hasLink
+      ? `<a href="${esc(d.linkAcesso)}" target="_blank" onclick="event.stopPropagation()"
+           style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#1d4ed8;text-decoration:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:3px 9px;white-space:nowrap"
+           title="${esc(d.linkAcesso)}">🔗 Abrir</a>`
+      : `<span style="font-size:10px;color:var(--mt)">—</span>`;
+    return `
     <tr class="hist-row-click" onclick="openDocDetail(${i})" title="Clique para ver dados completos">
       <td>
         <span style="font-weight:600">${esc(d._userName)}</span>
@@ -1235,12 +1326,13 @@ function renderDocs() {
       </td>
       <td style="font-weight:600;color:var(--g1)">${esc(d.cat||'—')}</td>
       <td>${esc(d.est||d.loc||'—')}</td>
+      <td>${linkCell}</td>
       <td style="font-size:11px">
         ${fmtDate(d.createdAt)}
         ${d.updatedAt ? `<br><span style="font-size:10px;color:#854d0e;font-weight:600">✏️ ${fmtDate(d.updatedAt)}</span>` : ''}
       </td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }).join('');
 }
 
 // ════════════════════════════════════════════════════════
@@ -1320,6 +1412,11 @@ function openDocDetail(idx) {
       <div style="font-size:${big?'20px':'14px'};font-weight:700;color:var(--tx);word-break:break-all;${mono?'font-family:monospace;letter-spacing:.04em':''}">${val}</div>
     </div>`;
 
+  // Conta que gerou o documento
+  const geradoPor   = d._userName || '—';
+  const geradoConta = d._isEmail ? (d._email || '—') : fmtCpf(d._cpf || '');
+  const linkAcesso  = d.linkAcesso || '';
+
   document.getElementById('docModalBody').innerHTML = `
     <!-- HEADER CARD -->
     <div style="display:flex;align-items:center;gap:14px;padding:16px;background:${isFinal?'var(--gl)':'#f9f9f9'};border:1px solid ${isFinal?'var(--gc)':'var(--bd)'};border-radius:14px;margin-bottom:20px">
@@ -1335,6 +1432,16 @@ function openDocDetail(idx) {
       </div>
     </div>
 
+    <!-- GERADO POR -->
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:13px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:22px">👤</span>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Gerado pela conta</div>
+        <div style="font-size:14px;font-weight:700;color:var(--tx)">${esc(geradoPor)}</div>
+        <div style="font-size:11px;font-family:monospace;color:var(--sf);margin-top:1px">${esc(geradoConta)}</div>
+      </div>
+    </div>
+
     <!-- DADOS PRINCIPAIS -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
       ${field('👤', 'Nome completo', esc(d.nome||'—'), false)}
@@ -1346,22 +1453,39 @@ function openDocDetail(idx) {
       ${field('📅', 'Gerado em', fmtDateFull(d.createdAt), false)}
     </div>
 
-    <!-- ACESSO CNH DO BRASIL -->
+    <!-- LINK DE ACESSO DO DOCUMENTO -->
     <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:16px;margin-bottom:20px">
-      <div style="font-size:11px;font-weight:700;color:#1d4ed8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">🔗 Acesso — CNH Digital (app)</div>
-      <div style="font-size:12px;color:#1e3a8a;margin-bottom:12px;line-height:1.6">
-        O cliente faz login no app <strong>CNH Digital</strong> com o <strong>CPF</strong> e a <strong>senha</strong> acima.
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a href="https://play.google.com/store/apps/details?id=br.gov.senatran.siniav" target="_blank"
-           style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:#1d4ed8;color:#fff;border-radius:999px;text-decoration:none;font-size:12px;font-weight:700;font-family:Inter,sans-serif">
-          ▶ Play Store (Android)
-        </a>
-        <a href="https://apps.apple.com/br/app/cnh-digital/id1486064915" target="_blank"
-           style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:#111;color:#fff;border-radius:999px;text-decoration:none;font-size:12px;font-weight:700;font-family:Inter,sans-serif">
-           App Store (iPhone)
-        </a>
-      </div>
+      <div style="font-size:11px;font-weight:700;color:#1d4ed8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">🔗 Link de Acesso ao Documento</div>
+      ${linkAcesso
+        ? `<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #bfdbfe;border-radius:10px;padding:10px 13px;margin-bottom:12px;overflow:hidden">
+             <span style="font-size:14px">🔗</span>
+             <span style="font-size:12px;font-family:monospace;color:#1d4ed8;word-break:break-all;flex:1">${esc(linkAcesso)}</span>
+           </div>
+           <div style="display:flex;gap:8px;flex-wrap:wrap">
+             <a href="${esc(linkAcesso)}" target="_blank"
+                style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#1d4ed8;color:#fff;border-radius:999px;text-decoration:none;font-size:12px;font-weight:700;font-family:Inter,sans-serif">
+               ↗ Abrir documento
+             </a>
+             <button onclick="navigator.clipboard.writeText('${esc(linkAcesso)}').then(()=>showToast('Link copiado!','success')).catch(()=>{})"
+                style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#e0e7ff;color:#1d4ed8;border:none;border-radius:999px;font-size:12px;font-weight:700;font-family:Inter,sans-serif;cursor:pointer">
+               ⧉ Copiar link
+             </button>
+           </div>`
+        : `<div style="font-size:12px;color:#64748b;padding:8px 0">Link não disponível para este documento (gerado antes do registro de link).</div>
+           <div style="font-size:11px;color:#1e3a8a;margin-top:10px;line-height:1.6">
+             O cliente faz login no app <strong>CNH Digital</strong> com o <strong>CPF</strong> e a <strong>senha</strong> acima.
+           </div>
+           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+             <a href="https://play.google.com/store/apps/details?id=br.gov.senatran.siniav" target="_blank"
+                style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;background:#1d4ed8;color:#fff;border-radius:999px;text-decoration:none;font-size:11px;font-weight:700;font-family:Inter,sans-serif">
+               ▶ Play Store
+             </a>
+             <a href="https://apps.apple.com/br/app/cnh-digital/id1486064915" target="_blank"
+                style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;background:#111;color:#fff;border-radius:999px;text-decoration:none;font-size:11px;font-weight:700;font-family:Inter,sans-serif">
+                App Store
+             </a>
+           </div>`
+      }
     </div>
 
     <!-- PDF -->

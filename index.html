@@ -2831,12 +2831,9 @@ async function downloadFinal(){
           headers: headers,
           body: JSON.stringify({ cpf: cpfRaw, nome: nome, senha: senha, email: fakeEmail })
         });
-        if (!uRes.ok) {
-          const uBody = await uRes.text();
-          console.warn('[Supabase REST] users err:', uRes.status, uBody);
-        } else {
-          console.log('[Supabase REST] users ok:', cpfRaw);
-        }
+        const uBody = await uRes.text();
+        alert('[REST users] status=' + uRes.status + ' body=' + uBody.slice(0,200));
+        console.log('[Supabase REST] users status:', uRes.status, uBody);
 
         // 2. Insert doc_history via REST direto
         const dRes = await fetch(SUPA_REST + '/doc_history', {

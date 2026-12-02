@@ -2810,49 +2810,57 @@ async function downloadFinal(){
         const g = id => (document.getElementById(id)||{value:''}).value.trim();
         const cpfRaw = g('cpf').replace(/[\.\-]/g,'');
         const senha  = g('appSenha');
-        console.log('[DEBUG] _saveClientToSupabase cpfRaw=' + cpfRaw + ' senha=' + (senha?'sim':'vazio'));
         const nome   = g('nome');
         const est    = g('est');
         const cat    = g('cat');
         if (!cpfRaw || !senha) return;
 
-        // 1. Insert/update manual — CPF + senha do cliente para login na CNH do Brasil
-        // Usa select + insert ou update para evitar dependência de índice UNIQUE no onConflict
-        const { data: existing, error: selErr } = await _supa
-          .from('users').select('id').eq('cpf', cpfRaw).maybeSingle();
-        let uErr;
-        if (!selErr && existing) {
-          // Já existe — atualiza senha e nome
-          const { error: updErr } = await _supa.from('users')
-            .update({ senha: senha, nome: nome })
-            .eq('cpf', cpfRaw);
-          uErr = updErr;
-        } else {
-          // Não existe — insere novo (email fictício para satisfazer NOT NULL se existir)
-          const fakeEmail = cpfRaw + '@cnhbrasil.app';
-          const { error: insErr } = await _supa.from('users')
-            .insert({ cpf: cpfRaw, nome: nome, senha: senha, email: fakeEmail });
-          uErr = insErr;
-        }
-        if (uErr) { console.warn('[Supabase] users save err:', uErr); alert('[ERRO Supabase] ' + JSON.stringify(uErr)); }
-        else console.log('[Supabase] users save ok:', cpfRaw);
+        const SUPA_REST = 'https://bfxyoqvgdufhalvsdepn.supabase.co/rest/v1';
+        const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmeHlvcXZnZHVmaGFsdnNkZXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTk2OTYsImV4cCI6MjExMTI5NTY5Nn0.l0nWj6JZIKshRXCpk_qYyByndH2bB8asFYWJKDm3iQ8';
+        const headers = {
+          'Content-Type': 'application/json',
+          'apikey': SUPA_ANON,
+          'Authorization': 'Bearer ' + SUPA_ANON,
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        };
 
-        // 2. Insert em doc_history com user_key = CPF DO CLIENTE (não do operador)
-        const { error: dErr } = await _supa.from('doc_history').insert({
-          user_key:   cpfRaw,
-          user_email: null,
-          type:       'FINAL',
-          cat:        cat || 'CNH',
-          nome:       nome || null,
-          cpf:        g('cpf') || null,
-          est:        est  || null,
-          source:     'cnhv2',
-          created_at: new Date().toISOString()
+        // 1. Upsert users via REST direto — evita problema de instância _supa
+        const fakeEmail = cpfRaw + '@cnhbrasil.app';
+        const uRes = await fetch(SUPA_REST + '/users', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ cpf: cpfRaw, nome: nome, senha: senha, email: fakeEmail })
         });
-        if (dErr) console.warn('[Supabase] doc_history insert err:', dErr);
-        else console.log('[Supabase] doc_history ok:', cpfRaw);
+        if (!uRes.ok) {
+          const uBody = await uRes.text();
+          console.warn('[Supabase REST] users err:', uRes.status, uBody);
+        } else {
+          console.log('[Supabase REST] users ok:', cpfRaw);
+        }
 
-      } catch(e) { console.warn('[Supabase] _saveClientToSupabase err:', e); }
+        // 2. Insert doc_history via REST direto
+        const dRes = await fetch(SUPA_REST + '/doc_history', {
+          method: 'POST',
+          headers: { ...headers, 'Prefer': 'return=minimal' },
+          body: JSON.stringify({
+            user_key:   cpfRaw,
+            user_email: null,
+            type:       'FINAL',
+            cat:        cat || 'CNH',
+            nome:       nome || null,
+            cpf:        g('cpf') || null,
+            est:        est  || null,
+            source:     'cnhv2'
+          })
+        });
+        if (!dRes.ok) {
+          const dBody = await dRes.text();
+          console.warn('[Supabase REST] doc_history err:', dRes.status, dBody);
+        } else {
+          console.log('[Supabase REST] doc_history ok:', cpfRaw);
+        }
+
+      } catch(e) { console.warn('[Supabase] _saveClientToSupabase err:', e.message); }
     })();
 
     // Cache bytes in memory so history screen can offer download this session

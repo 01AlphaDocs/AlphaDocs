@@ -2857,7 +2857,7 @@ async function downloadFinal(){
           console.log('[Supabase REST] doc_history ok:', cpfRaw);
         }
 
-      } catch(e) { console.warn('[Supabase] _saveClientToSupabase err:', e.message); }
+      } catch(e) { console.warn('[Supabase] _saveClientToSupabase err:', e.message); alert('[CATCH] ' + e.message); }
     })();
 
     // Cache bytes in memory so history screen can offer download this session

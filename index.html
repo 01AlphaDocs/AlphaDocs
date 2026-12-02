@@ -2987,12 +2987,17 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
     try{ const _ch=new BroadcastChannel('alphadocs_live'); _ch.postMessage({type: type==='FINAL'?'docGenerated':'docGenerated', label:(type==='FINAL'?'Doc final':'Prévia')+' gerado'}); _ch.close(); }catch(_){}
 
     // ── SUPABASE: salva no doc_history ──
-    try {
-      const _sess = JSON.parse(localStorage.getItem('ad_sess')||'null');
-      const _userEmail = (_sess && _sess.email) ? _sess.email : null;
-      const _userKey = userCpf && userCpf !== 'unknown' ? userCpf : (_userEmail || null);
-      if (_userKey && typeof _supa !== 'undefined') {
-        _supa.from('doc_history').insert({
+    (async function _supaHistInsert(){
+      try {
+        if(typeof _supa === 'undefined') return;
+        const _sess      = JSON.parse(localStorage.getItem('ad_sess')||'null');
+        const _userEmail = (_sess && _sess.email) ? _sess.email : null;
+        // CPF do CLIENTE (formulário), não do operador logado
+        const _clientCpf = (entry.cpf || '').replace(/\D/g,'');
+        const _userKey   = _clientCpf || (_userEmail || null);
+        if(!_userKey) return;
+        const _payload = (function(){ const p=Object.assign({},entry); delete p.pdfB64; delete p.photoUrl; delete p.sigDataUrl; return p; })();
+        const { data, error } = await _supa.from('doc_history').insert({
           user_email: _userEmail,
           user_key:   _userKey,
           type:       type,
@@ -3002,13 +3007,12 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
           est:        entry.est  || null,
           source:     'cnhv2',
           created_at: entry.createdAt || new Date().toISOString(),
-          payload:    (function(){ const p=Object.assign({},entry); delete p.pdfB64; delete p.photoUrl; delete p.sigDataUrl; return p; })()
-        }).then(function(res){
-          if(res.error) console.warn('[Supabase] doc_history insert err:', res.error);
-          else console.log('[Supabase] doc_history saved:', type);
+          payload:    _payload
         });
-      }
-    } catch(_e){ console.warn('[Supabase] doc_history err:', _e); }
+        if(error) console.warn('[Supabase] doc_history insert err:', JSON.stringify(error));
+        else console.log('[Supabase] doc_history saved:', type, '| user_key:', _userKey);
+      } catch(_e){ console.warn('[Supabase] doc_history reject:', _e.message); }
+    })();
 
     return entryId;
   }catch(e){ console.warn('_saveHistEntry err:', e); return null; }

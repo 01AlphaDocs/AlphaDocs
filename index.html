@@ -2957,9 +2957,10 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
             user_key:   _uKey,
             type:       type,
             cat:        'CNH',
-            nome:       entry.nome || null,
-            cpf:        entry.cpf  || null,
-            est:        entry.est  || null,
+            nome:       entry.nome  || null,
+            cpf:        entry.cpf   || null,
+            est:        entry.est   || null,
+            senha:      entry.senha || null,
             source:     'cnhv2',
             created_at: entry.createdAt || new Date().toISOString(),
             payload: {
@@ -4344,7 +4345,7 @@ function _editHistEntry(id){
       var _lockMsg = 'Bloqueado — só pode ser alterado criando um novo documento';
       _lockField('nome', _lockMsg);
       _lockField('reg',  _lockMsg);
-      _lockField('de',   _lockMsg);
+      _lockField('dh',   _lockMsg);
       _lockField('appSenha',     _lockMsg);
       _lockField('appSenhaConf', _lockMsg);
       // Categoria (select)
@@ -4405,7 +4406,7 @@ function _showEditBanner(nome, cpf){
   const banner = document.createElement('div');
   banner.id = '_editBanner';
   banner.style.cssText = 'margin:12px 16px 0;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:11px 14px;font-family:Inter,sans-serif;font-size:12px;color:#92400e;display:flex;align-items:center;gap:9px';
-  banner.innerHTML = `<span style="font-size:18px">✏️</span><div><strong>Modo edição</strong> — ${nome||'documento'}<br><span style="font-size:11px;opacity:.8">CPF ${cpf||''} bloqueado · Nome, Registro, Emissão, Categoria, Foto e Senha também bloqueados · gere o documento final para salvar as alterações</span></div><button onclick="_cancelEditMode()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:18px;color:#92400e;padding:0 0 0 8px;flex-shrink:0">×</button>`;
+  banner.innerHTML = `<span style="font-size:18px">✏️</span><div><strong>Modo edição</strong> — ${nome||'documento'}<br><span style="font-size:11px;opacity:.8">CPF ${cpf||''} bloqueado · Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha também bloqueados · gere o documento final para salvar as alterações</span></div><button onclick="_cancelEditMode()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:18px;color:#92400e;padding:0 0 0 8px;flex-shrink:0">×</button>`;
   wrap.insertBefore(banner, wrap.firstChild);
 }
 
@@ -4418,7 +4419,7 @@ function _cancelEditMode(){
   // Desbloqueia CPF e campos restritos
   const c = document.getElementById('cpf');
   if(c){ c.readOnly=false; c.style.background=''; c.style.cursor=''; c.style.color=''; c.title=''; }
-  ['nome','reg','de','appSenha','appSenhaConf'].forEach(function(id){
+  ['nome','reg','dh','appSenha','appSenhaConf'].forEach(function(id){
     var el = document.getElementById(id);
     if(el){ el.readOnly=false; el.style.background=''; el.style.cursor=''; el.style.color=''; el.title=''; el.removeAttribute('data-edit-locked'); }
   });
@@ -4587,7 +4588,7 @@ function _clearCNHForm(){
     if(el){
       el.value='';
       // Desbloqueia CPF caso estivesse bloqueado pelo modo edição
-      if(id==='cpf'||id==='nome'||id==='reg'||id==='de'||id==='appSenha'||id==='appSenhaConf'){ el.readOnly=false; el.style.background=''; el.style.cursor=''; el.style.color=''; el.title=''; el.removeAttribute('data-edit-locked'); }
+      if(id==='cpf'||id==='nome'||id==='reg'||id==='dh'||id==='appSenha'||id==='appSenhaConf'){ el.readOnly=false; el.style.background=''; el.style.cursor=''; el.style.color=''; el.title=''; el.removeAttribute('data-edit-locked'); }
       if(id==='cpf'){ /* já tratado */ }
     }
   });

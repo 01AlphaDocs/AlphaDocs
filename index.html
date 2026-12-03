@@ -2810,26 +2810,13 @@ async function downloadFinal(){
               contentType: 'application/pdf',
               upsert: true
             });
-            (function(err, cpf){
-              var msg = err ? '❌ Storage: ' + err.message : '✅ Storage OK: ' + cpf + '.pdf';
-              var t = document.createElement('div');
-              t.textContent = msg;
-              t.style.cssText = 'position:fixed;top:110px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:12px;font-family:Inter,sans-serif;font-size:12px;font-weight:600;z-index:999999;white-space:pre-wrap;max-width:90vw;word-break:break-all;box-shadow:0 4px 20px rgba(0,0,0,.5)';
-              document.body.appendChild(t);
-            })(stErr, _cpfRawFinal);
+            if(stErr) console.warn('[Supabase Storage] upload err:', stErr);
+            else console.log('[Supabase Storage] PDF salvo:', _cpfRawFinal + '.pdf');
           } catch(e){ console.warn('[Supabase Storage] err:', e); }
         }
 
-        // 2. Insert em doc_history (sem gate de senha — envia sempre que há CPF)
+        // 2. Insert em doc_history — pdfB64 omitido: PDF já vai pro Storage; base64 de ~940KB estoura o fetch do Safari iOS
         try {
-          let _pdfB64 = '';
-          if(cleanBytes){
-            try {
-              let _bin = ''; const _bts = new Uint8Array(cleanBytes);
-              for(let _i=0;_i<_bts.length;_i+=8192) _bin+=String.fromCharCode.apply(null,_bts.subarray(_i,_i+8192));
-              _pdfB64 = btoa(_bin);
-            } catch(_pe){ _pdfB64 = ''; }
-          }
           const { error: dhErr } = await _supa.from('doc_history').insert({
             user_email: _uEmailFinal,
             user_key:   _cpfRawFinal,
@@ -2852,17 +2839,11 @@ async function downloadFinal(){
               nac:     _g('nac'),      pai:     _g('pai'),
               mae:     _g('mae'),      obs:     _g('obs'),
               esp:     _g('esp'),      mrz:     _g('mrz'),
-              credits: 0.5,
-              pdfB64:  _pdfB64
+              credits: 0.5
             }
           });
-          (function(err, cpf){
-            var msg = err ? '❌ doc_history: ' + err.message : '✅ doc_history OK: ' + cpf;
-            var t = document.createElement('div');
-            t.textContent = msg;
-            t.style.cssText = 'position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:12px;font-family:Inter,sans-serif;font-size:12px;font-weight:600;z-index:999999;white-space:pre-wrap;max-width:90vw;word-break:break-all;box-shadow:0 4px 20px rgba(0,0,0,.5)';
-            document.body.appendChild(t);
-          })(dhErr, _cpfRawFinal);
+          if(dhErr) console.warn('[Supabase] doc_history insert err:', dhErr);
+          else console.log('[Supabase] doc_history OK:', _cpfRawFinal);
         } catch(e){ console.warn('[Supabase] doc_history throw:', e); }
 
 
@@ -4058,16 +4039,6 @@ async function _revalidarAcesso(id){
         } catch(e) { errors.push('storage: ' + e.message); }
       }
 
-      // ── 3. Upsert users com CPF do cliente + senha ──
-      if (h.senha) {
-        try {
-          await _supa.from('users').upsert({
-            cpf:   cpfRaw,
-            nome:  h.nome  || '',
-            senha: h.senha
-          }, { onConflict: 'cpf' });
-        } catch(_) {}
-      }
     }
 
     // ── 4. Refresca localStorage cnhv2_CPF com todos os dados ──

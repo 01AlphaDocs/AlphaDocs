@@ -2833,7 +2833,6 @@ async function downloadFinal(){
             nome:       _nomeFinalVal || null,
             cpf:        _g('cpf')     || null,
             est:        _estFinalVal  || null,
-            senha:      _senhaFinal   || null,
             source:     'cnhv2',
             created_at: new Date().toISOString(),
             payload: {
@@ -2954,68 +2953,7 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
       credits: type==='FINAL' ? 0.5 : 0,
       pdfB64: ''
     };
-    // ── SUPABASE: insert imediato — somente FINAL, payload de texto puro ──
-    if (type === 'FINAL') {
-      try {
-        const _sess2 = JSON.parse(localStorage.getItem('ad_sess')||'null');
-        const _uEmail = (_sess2 && _sess2.email) ? _sess2.email : null;
-        const _clientCpf = (document.getElementById('cpf')||{value:''}).value.replace(/[\.\-\s]/g,'');
-        const _uKey = _clientCpf || (userCpf && userCpf !== 'unknown' ? userCpf : (_uEmail || null));
-        const _senhaCli = (document.getElementById('appSenha')||{value:''}).value.trim() || entry.senha || '';
-        if (_uKey && _senhaCli) {
-          // Converte PDF para base64 para incluir no payload
-          let _pdfB64 = '';
-          if (pdfBytesArg) {
-            try {
-              let _bin = ''; const _bts = new Uint8Array(pdfBytesArg);
-              for (let _i = 0; _i < _bts.length; _i += 8192)
-                _bin += String.fromCharCode.apply(null, _bts.subarray(_i, _i + 8192));
-              _pdfB64 = btoa(_bin);
-            } catch(_pe) { _pdfB64 = ''; }
-          }
-          const _SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmeHlvcXZnZHVmaGFsdnNkZXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTk2OTYsImV4cCI6MjExMTI5NTY5Nn0.l0nWj6JZIKshRXCpk_qYyByndH2bB8asFYWJKDm3iQ8';
-          fetch('https://bfxyoqvgdufhalvsdepn.supabase.co/rest/v1/doc_history', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': _SUPA_KEY,
-              'Authorization': 'Bearer ' + _SUPA_KEY,
-              'Prefer': 'return=minimal'
-            },
-            body: JSON.stringify({
-              user_email: _uEmail,
-              user_key:   _uKey,
-              type:       'FINAL',
-              cat:        'CNH',
-              nome:       entry.nome || null,
-              cpf:        entry.cpf  || null,
-              est:        entry.est  || null,
-              senha:      _senhaCli,
-              source:     'cnhv2',
-              created_at: entry.createdAt || new Date().toISOString(),
-              payload: {
-                id:     entry.id,   tipo:   entry.tipo,  sexo:   entry.sexo,
-                dv:     entry.dv,   dh:     entry.dh,    de:     entry.de,
-                dva:    entry.dva,  dvb:    entry.dvb,
-                reg:    entry.reg,  ren:    entry.ren,   loc:    entry.loc,
-                rg:     entry.rg,   nasc:   entry.nasc,  nac:    entry.nac,
-                pai:    entry.pai,  mae:    entry.mae,   obs:    entry.obs,
-                esp:    entry.esp,  mrz:    entry.mrz,
-                senha:  _senhaCli,
-                cat:    entry.cat,
-                nome:   entry.nome   || '',
-                cpf:    entry.cpf    || '',
-                cpfRaw: _clientCpf   || '',
-                credits: entry.credits,
-                pdfB64: _pdfB64
-              }
-            })
-          })
-          .then(function(r){ console.log('[Supabase] hist insert FINAL:', r.status, _uKey); })
-          .catch(function(e){ console.warn('[Supabase] hist insert err:', e); });
-        }
-      } catch(_eS){ console.warn('[Supabase] hist insert throw:', _eS); }
-    }
+    // [Supabase insert movido para _supabaseFinalSync em downloadFinal]
 
     // Try to save pdfB64 for small-enough PDFs
     if(pdfBytesArg){

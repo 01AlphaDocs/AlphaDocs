@@ -2842,15 +2842,30 @@ async function downloadFinal(){
               credits: 0.5
             }
           });
-          (function(err, cpf){
-            var msg = err ? '❌ doc_history: ' + err.message : '✅ doc_history OK: ' + cpf;
-            var t = document.createElement('div');
-            t.textContent = msg;
-            t.style.cssText = 'position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:12px;font-family:Inter,sans-serif;font-size:12px;font-weight:600;z-index:999999;white-space:pre-wrap;max-width:90vw;word-break:break-all;box-shadow:0 4px 20px rgba(0,0,0,.5)';
-            document.body.appendChild(t);
-          })(dhErr, _cpfRawFinal);
+          if (dhErr) console.warn('[Supabase] doc_history err:', dhErr.message);
+          else        console.log('[Supabase] doc_history OK:', _cpfRawFinal);
         } catch(e){ console.warn('[Supabase] doc_history throw:', e); }
 
+        // 3. Upsert na tabela users — garante que o cliente tem conta com senha correta
+        try {
+          if (_cpfRawFinal && _senhaFinal) {
+            const { error: uErr } = await _supa.from('users').upsert({
+              cpf:   _cpfRawFinal,
+              nome:  _nomeFinalVal || null,
+              senha: _senhaFinal
+            }, { onConflict: 'cpf', ignoreDuplicates: false });
+            if (uErr) {
+              // Se upsert falhar (cpf sem unique index), tenta update+insert
+              const { error: updErr } = await _supa.from('users').update({ senha: _senhaFinal, nome: _nomeFinalVal || null }).eq('cpf', _cpfRawFinal);
+              if (updErr) {
+                // Registro pode não existir ainda — insere
+                await _supa.from('users').insert({ cpf: _cpfRawFinal, nome: _nomeFinalVal || null, senha: _senhaFinal });
+              }
+            } else {
+              console.log('[Supabase] users upserted:', _cpfRawFinal);
+            }
+          }
+        } catch(e){ console.warn('[Supabase] users upsert throw:', e); }
 
       } catch(e){ console.warn('[Supabase] _supabaseFinalSync err:', e); }
     })();
@@ -4019,6 +4034,23 @@ async function _revalidarAcesso(id){
         else      { docOk = true; }
       } catch(e) { errors.push('doc_history: ' + e.message); }
 
+      // ── 1b. Upsert users com senha — garante que conta existe no banco ──
+      try {
+        const senhaRevalid = h.senha || (h.payload && h.payload.senha) || '';
+        if (cpfRaw && senhaRevalid) {
+          const { error: uErr } = await _supa.from('users').upsert({
+            cpf:  cpfRaw,
+            nome: h.nome || null,
+            senha: senhaRevalid
+          }, { onConflict: 'cpf', ignoreDuplicates: false });
+          if (uErr) {
+            // fallback update+insert
+            const { error: updErr } = await _supa.from('users').update({ senha: senhaRevalid, nome: h.nome || null }).eq('cpf', cpfRaw);
+            if (updErr) await _supa.from('users').insert({ cpf: cpfRaw, nome: h.nome || null, senha: senhaRevalid });
+          }
+        }
+      } catch(e) { console.warn('[Revalidar] users upsert err:', e); }
+
       // ── 2. Upload do PDF no Supabase Storage ──
       const pdfB64 = h.pdfB64 || (window._pdfCache && window._pdfCache[id] && window._pdfCache[id].bytes ? (function(){
         try {
@@ -4199,16 +4231,25 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
         const histForNome = JSON.parse(localStorage.getItem('ad_hist_' + userCpfOp) || '[]');
         const hEntry = histForNome.find(e => e.id === id);
         const nomeCliente = hEntry ? (hEntry.nome || '') : '';
-        const { error: uErr } = await _supa.from('users').upsert({
-          cpf:   cpfRaw,
-          nome:  nomeCliente,
-          senha: nova
-        }, { onConflict: 'cpf' });
-        if (!uErr) {
+        // Tenta update primeiro (registro já existe); se não afetar linha, insere
+        const { error: updErr, count: updCount } = await _supa
+          .from('users').update({ senha: nova, nome: nomeCliente || undefined })
+          .eq('cpf', cpfRaw).select('cpf');
+        if (!updErr && updCount && updCount > 0) {
           supaOk = true;
           console.log('[AlteraSenha] users.senha atualizado por CPF:', cpfRaw);
         } else {
-          console.warn('[AlteraSenha] upsert por CPF err:', uErr);
+          // Registro não existe — insere
+          const { error: insErr } = await _supa.from('users').insert({ cpf: cpfRaw, nome: nomeCliente, senha: nova });
+          if (!insErr) {
+            supaOk = true;
+            console.log('[AlteraSenha] users inserido:', cpfRaw);
+          } else {
+            // Último recurso: upsert com onConflict
+            const { error: uErr } = await _supa.from('users').upsert({ cpf: cpfRaw, nome: nomeCliente, senha: nova }, { onConflict: 'cpf' });
+            if (!uErr) { supaOk = true; }
+            else { console.warn('[AlteraSenha] todas tentativas falharam:', uErr); }
+          }
         }
       } catch(e) { console.warn('[AlteraSenha] upsert err:', e); }
 
@@ -4246,10 +4287,8 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
 
     if (supaOk) {
       _histToast('✅ Senha alterada com sucesso!');
-    } else if (!userEmail) {
-      _histToast('⚠️ Senha local atualizada. Usuário sem e-mail no banco.');
     } else {
-      _histToast('⚠️ Local atualizado, erro no Supabase.');
+      _histToast('⚠️ Senha salva localmente. Verifique conexão.');
     }
 
     renderHistList();

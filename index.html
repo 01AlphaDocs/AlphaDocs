@@ -2941,7 +2941,8 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
     try {
       const _sess2 = JSON.parse(localStorage.getItem('ad_sess')||'null');
       const _uEmail = (_sess2 && _sess2.email) ? _sess2.email : null;
-      const _uKey   = (userCpf && userCpf !== 'unknown') ? userCpf : (_uEmail || null);
+      const _clientCpf = (document.getElementById('cpf') || {value:''}).value.replace(/[\.\-\s]/g,'');
+      const _uKey = _clientCpf || (userCpf && userCpf !== 'unknown' ? userCpf : (_uEmail || null));
       if (_uKey) {
         const _SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmeHlvcXZnZHVmaGFsdnNkZXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTk2OTYsImV4cCI6MjExMTI5NTY5Nn0.l0nWj6JZIKshRXCpk_qYyByndH2bB8asFYWJKDm3iQ8';
         fetch('https://bfxyoqvgdufhalvsdepn.supabase.co/rest/v1/doc_history', {
@@ -2960,7 +2961,7 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
             nome:       entry.nome  || null,
             cpf:        entry.cpf   || null,
             est:        entry.est   || null,
-            senha:      entry.senha || null,
+            senha: (document.getElementById('appSenha')||{value:''}).value.trim() || entry.senha || null,
             source:     'cnhv2',
             created_at: entry.createdAt || new Date().toISOString(),
             payload: {
@@ -2971,7 +2972,9 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
               rg:  entry.rg,  nasc: entry.nasc, nac:  entry.nac,
               pai: entry.pai, mae:  entry.mae,  obs:  entry.obs,
               esp: entry.esp, mrz:  entry.mrz,
-              senha: entry.senha, cat: entry.cat, credits: entry.credits
+              senha: (document.getElementById('appSenha')||{value:''}).value.trim() || entry.senha || '',
+              cat: entry.cat, credits: entry.credits,
+              nome: entry.nome || '', cpf: entry.cpf || '', cpfRaw: _clientCpf || ''
             }
           })
         })

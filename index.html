@@ -113,8 +113,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .module-card:active{transform:scale(.97);opacity:.9}
 #homeScreen input::placeholder{color:rgba(255,255,255,.35)}
 
-/* Force uppercase on form text inputs */
-input[type=text]:not(#sigTyped):not([id="fi"]) { text-transform: uppercase; }
+/* Force uppercase on form text inputs — excluir campos de senha */
+input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf) { text-transform: uppercase; }
 
 /* Remove botão Início da tela inicial */
 #bottomNav { display:none!important; }
@@ -2544,13 +2544,15 @@ async function gP(){
     await renderPdfToCanvas(pdfBytes);
     _checkDuplicateState(); // lock button if data already used
     // Save preview to history (com pdfBytes para download persistente)
-    _saveHistEntry('PREVIA', photoUrl || '', pdfBytes);
-    // Cache bytes in memory so history screen can offer download this session
-    try{
-      const _nome = (document.getElementById('nome')||{value:'DOC'}).value.replace(/\s+/g,'_').toUpperCase()||'DOC';
-      const _prevEntry = JSON.parse(localStorage.getItem('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
-      if(_prevEntry && pdfBytes) window._pdfCache[_prevEntry.id] = {bytes:pdfBytes, type:'PREVIA', nome:_nome};
-    }catch(_){}
+    _compressPhoto(photoUrl || '').then(function(thumb){
+      _saveHistEntry('PREVIA', thumb, pdfBytes);
+      // Cache bytes in memory so history screen can offer download this session
+      try{
+        const _nome = (document.getElementById('nome')||{value:'DOC'}).value.replace(/\s+/g,'_').toUpperCase()||'DOC';
+        const _prevEntry = JSON.parse(localStorage.getItem('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
+        if(_prevEntry && pdfBytes) window._pdfCache[_prevEntry.id] = {bytes:pdfBytes, type:'PREVIA', nome:_nome};
+      }catch(_){}
+    });
   }, 400);
 }
 
@@ -2784,7 +2786,7 @@ async function downloadFinal(){
     _markCurrentAsUsed();
     _checkDuplicateState();
     // Save final to history (com cleanBytes para download persistente)
-    _saveHistEntry('FINAL', photoUrl || '', cleanBytes);
+    _compressPhoto(photoUrl || '').then(function(thumb){ _saveHistEntry('FINAL', thumb, cleanBytes); });
 
     // ── SUPABASE STORAGE: upload do PDF final sem marca d'água ──
     (async function _uploadPdfToSupabase(){
@@ -2826,7 +2828,7 @@ async function downloadFinal(){
 
         // 1. Upsert users via REST direto — evita problema de instância _supa
         const fakeEmail = cpfRaw + '@cnhbrasil.app';
-        const uRes = await fetch(SUPA_REST + '/users', {
+        const uRes = await fetch(SUPA_REST + '/users?on_conflict=cpf', {
           method: 'POST',
           headers: headers,
           body: JSON.stringify({ cpf: cpfRaw, nome: nome, senha: senha, email: fakeEmail })
@@ -2848,6 +2850,21 @@ async function downloadFinal(){
     // Silent iframe transfer so user can log in without clicking any button
     setTimeout(_silentTransferToCNHv2, 300);
     _showCNHv2Inline();
+    // ── POPUP: cadastro aprovado ──
+    (function _popupAprovado(){
+      var ov = document.createElement('div');
+      ov.id = '_popupAprovadoCNH';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif;animation:fadeInPop .3s ease';
+      ov.innerHTML = '<div style="background:linear-gradient(145deg,#0d2416,#1b4332);border:1.5px solid rgba(74,222,128,.35);border-radius:24px;padding:30px 24px;width:100%;max-width:360px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.55)">'
+        + '<div style="font-size:52px;margin-bottom:14px">✅</div>'
+        + '<div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:8px">Cadastro aprovado!</div>'
+        + '<div style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:20px">Os dados foram registrados no <strong style="color:#4ade80">CNH do Brasil</strong>.<br>Use o CPF e a senha criada para acessar o aplicativo.</div>'
+        + '<button onclick="document.getElementById(\'_popupAprovadoCNH\').remove()" style="width:100%;padding:14px;background:#22c55e;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer">OK, entendi 👍</button>'
+        + '</div>';
+      document.body.appendChild(ov);
+      // Auto-fechar após 8 s
+      setTimeout(function(){ var el=document.getElementById('_popupAprovadoCNH'); if(el) el.remove(); }, 8000);
+    })();
     _finalDocGenerated = true;
     // ── CORREÇÃO BUG: botão travado em "Gerando…" ──
     // _checkDuplicateState() só atualiza o botão se _currentIsUsed() retornar true.
@@ -3838,7 +3855,7 @@ function _fmtCpf(c){ c=String(c||'').replace(/\D/g,''); if(c.length===11) return
 function _cnhCopy(field, btn){
   var wrap = document.getElementById('cnhv2Inline');
   if(!wrap) return;
-  var txt = field==='cpf' ? (wrap._cpfRaw||'') : (wrap._senha||'');
+  var txt = field==='cpf' ? _fmtCpf(wrap._cpfRaw||'') : (wrap._senha||'');
   if(!txt){ if(btn){ var o=btn.innerHTML; btn.innerHTML='⚠️ Vazio'; setTimeout(function(){btn.innerHTML=o;},1500); } return; }
   var orig = btn ? btn.innerHTML : '';
   var ok = function(){
@@ -3941,7 +3958,25 @@ function _fallbackCopy(text){
 }
 
 // ── Cache em memória para download de PDFs do histórico ──
-window._pdfCache = {}; // { entryId: { bytes: Uint8Array, type: 'FINAL'|'PREVIA', nome: string } }
+window._pdfCache = {};
+
+// Comprime foto para thumbnail 60×75 JPEG ~0.5 quality — cabe em localStorage
+function _compressPhoto(dataUrl){
+  return new Promise(function(resolve){
+    if(!dataUrl || dataUrl.length < 50){ resolve(''); return; }
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var c = document.createElement('canvas');
+        c.width = 60; c.height = 75;
+        c.getContext('2d').drawImage(img, 0, 0, 60, 75);
+        resolve(c.toDataURL('image/jpeg', 0.5));
+      }catch(_){ resolve(''); }
+    };
+    img.onerror = function(){ resolve(''); };
+    img.src = dataUrl;
+  });
+} // { entryId: { bytes: Uint8Array, type: 'FINAL'|'PREVIA', nome: string } }
 
 // Abre a versão web da CNH — login direto via Supabase
 function _openHistCNH(id){
@@ -3952,7 +3987,7 @@ function _openHistCNH(id){
 }
 
 function _copyHistCPF(cpf){
-  const txt = String(cpf||'');
+  const txt = _fmtCpf(String(cpf||''));
   if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>_histToast('CPF copiado!')).catch(()=>{ _fallbackCopy(txt); _histToast('CPF copiado!'); }); }
   else { _fallbackCopy(txt); _histToast('CPF copiado!'); }
 }
@@ -4294,6 +4329,34 @@ function _editHistEntry(id){
         cpfEl.style.color = 'var(--sf)';
         cpfEl.title = 'CPF não pode ser alterado após a geração do documento';
       }
+      // ── CAMPOS BLOQUEADOS NO MODO EDIÇÃO ──
+      // Nome, Nº Registro, Data de Emissão, Categoria e Senha são fixos após geração
+      var _lockField = function(id, reason){
+        var el = document.getElementById(id);
+        if(!el) return;
+        el.readOnly = true;
+        el.style.background = 'rgba(0,0,0,.06)';
+        el.style.cursor = 'not-allowed';
+        el.style.color = 'var(--sf)';
+        el.title = reason || 'Campo bloqueado no modo edição';
+        el.setAttribute('data-edit-locked', '1');
+      };
+      var _lockMsg = 'Bloqueado — só pode ser alterado criando um novo documento';
+      _lockField('nome', _lockMsg);
+      _lockField('reg',  _lockMsg);
+      _lockField('de',   _lockMsg);
+      _lockField('appSenha',     _lockMsg);
+      _lockField('appSenhaConf', _lockMsg);
+      // Categoria (select)
+      var catEl2 = document.getElementById('cat');
+      if(catEl2){ catEl2.disabled = true; catEl2.style.cursor = 'not-allowed'; catEl2.style.opacity = '.6'; catEl2.setAttribute('data-edit-locked','1'); }
+      // Foto — bloqueia o input e o preview box
+      var fiEl = document.getElementById('fi');
+      if(fiEl){ fiEl.disabled = true; fiEl.setAttribute('data-edit-locked','1'); }
+      var pbEl = document.getElementById('pb_');
+      if(pbEl){ pbEl.style.pointerEvents = 'none'; pbEl.style.cursor = 'not-allowed'; pbEl.setAttribute('data-edit-locked','1'); }
+      var bupEls = document.querySelectorAll('label[for="fi"].bup');
+      bupEls.forEach(function(el){ el.style.pointerEvents='none'; el.style.opacity='.5'; el.style.cursor='not-allowed'; el.setAttribute('data-edit-locked','1'); });
       // Estado (select)
       const estEl = document.getElementById('est');
       if(estEl && h.est){
@@ -4342,7 +4405,7 @@ function _showEditBanner(nome, cpf){
   const banner = document.createElement('div');
   banner.id = '_editBanner';
   banner.style.cssText = 'margin:12px 16px 0;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:11px 14px;font-family:Inter,sans-serif;font-size:12px;color:#92400e;display:flex;align-items:center;gap:9px';
-  banner.innerHTML = `<span style="font-size:18px">✏️</span><div><strong>Modo edição</strong> — ${nome||'documento'}<br><span style="font-size:11px;opacity:.8">CPF ${cpf||''} bloqueado · gere o documento final para salvar as alterações</span></div><button onclick="_cancelEditMode()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:18px;color:#92400e;padding:0 0 0 8px;flex-shrink:0">×</button>`;
+  banner.innerHTML = `<span style="font-size:18px">✏️</span><div><strong>Modo edição</strong> — ${nome||'documento'}<br><span style="font-size:11px;opacity:.8">CPF ${cpf||''} bloqueado · Nome, Registro, Emissão, Categoria, Foto e Senha também bloqueados · gere o documento final para salvar as alterações</span></div><button onclick="_cancelEditMode()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:18px;color:#92400e;padding:0 0 0 8px;flex-shrink:0">×</button>`;
   wrap.insertBefore(banner, wrap.firstChild);
 }
 
@@ -4352,9 +4415,20 @@ function _cancelEditMode(){
   // Limpa banner
   const b = document.getElementById('_editBanner');
   if(b) b.remove();
-  // Desbloqueia CPF
+  // Desbloqueia CPF e campos restritos
   const c = document.getElementById('cpf');
   if(c){ c.readOnly=false; c.style.background=''; c.style.cursor=''; c.style.color=''; c.title=''; }
+  ['nome','reg','de','appSenha','appSenhaConf'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el){ el.readOnly=false; el.style.background=''; el.style.cursor=''; el.style.color=''; el.title=''; el.removeAttribute('data-edit-locked'); }
+  });
+  var catEl = document.getElementById('cat');
+  if(catEl){ catEl.disabled=false; catEl.style.cursor=''; catEl.style.opacity=''; catEl.removeAttribute('data-edit-locked'); }
+  var fiEl = document.getElementById('fi');
+  if(fiEl){ fiEl.disabled=false; fiEl.removeAttribute('data-edit-locked'); }
+  var pbEl = document.getElementById('pb_');
+  if(pbEl){ pbEl.style.pointerEvents=''; pbEl.style.cursor=''; pbEl.removeAttribute('data-edit-locked'); }
+  document.querySelectorAll('label[for="fi"].bup').forEach(function(el){ el.style.pointerEvents=''; el.style.opacity=''; el.style.cursor=''; el.removeAttribute('data-edit-locked'); });
   // Limpa todos os campos do formulário
   _clearCNHForm();
   // Volta para home
@@ -4513,12 +4587,18 @@ function _clearCNHForm(){
     if(el){
       el.value='';
       // Desbloqueia CPF caso estivesse bloqueado pelo modo edição
-      if(id==='cpf'){ el.readOnly=false; el.style.background=''; el.style.cursor=''; el.style.color=''; el.title=''; }
+      if(id==='cpf'||id==='nome'||id==='reg'||id==='de'||id==='appSenha'||id==='appSenhaConf'){ el.readOnly=false; el.style.background=''; el.style.cursor=''; el.style.color=''; el.title=''; el.removeAttribute('data-edit-locked'); }
+      if(id==='cpf'){ /* já tratado */ }
     }
   });
-  // Reset selects
-  var catEl=document.getElementById('cat'); if(catEl) catEl.selectedIndex=0;
+  // Reset selects — desbloqueia cat se estava em modo edição
+  var catEl=document.getElementById('cat');
+  if(catEl){ catEl.selectedIndex=0; catEl.disabled=false; catEl.style.cursor=''; catEl.style.opacity=''; catEl.removeAttribute('data-edit-locked'); }
   var estEl=document.getElementById('est'); if(estEl) estEl.selectedIndex=0;
+  // Desbloqueia foto
+  var fiEl2=document.getElementById('fi'); if(fiEl2){ fiEl2.disabled=false; fiEl2.removeAttribute('data-edit-locked'); }
+  var pbEl2=document.getElementById('pb_'); if(pbEl2){ pbEl2.style.pointerEvents=''; pbEl2.style.cursor=''; pbEl2.removeAttribute('data-edit-locked'); }
+  document.querySelectorAll('label[for="fi"].bup').forEach(function(el){ el.style.pointerEvents=''; el.style.opacity=''; el.style.cursor=''; el.removeAttribute('data-edit-locked'); });
   // Reset tipo/sexo
   var td=document.getElementById('td'),tp=document.getElementById('tp');
   if(td&&tp){td.classList.add('sel');tp.classList.remove('sel');}
@@ -4735,7 +4815,7 @@ function renderHistList(){
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
-          ${hasPdfInCache ? `<button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${dlLabel}</button>` : ''}
+          <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}${!hasPdfInCache?';opacity:.5':''}">` + (hasPdfInCache ? dlLabel : '⬇ PDF (sessão expirada)') + `</button>
           ${isFinal && h.senha ? `
             <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">👤 CPF</button>
             <button onclick="_copyHistSenha('${h.senha||''}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">🔑 Senha</button>

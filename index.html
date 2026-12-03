@@ -3097,13 +3097,19 @@ async function downloadFinal(){
     // Silent iframe transfer so user can log in without clicking any button
     setTimeout(_silentTransferToCNHv2, 300);
     _showCNHv2Inline();
-    // ── Oculta o formulário após geração bem-sucedida ──
+    // ── Oculta apenas os campos de preenchimento após geração ──
     try{
-      ['panel1','panel2','panel3','panel4'].forEach(function(pid){
+      // Painéis 1-3: some inteiro
+      ['panel1','panel2','panel3'].forEach(function(pid){
         var pel=document.getElementById(pid); if(pel) pel.style.display='none';
       });
+      // Barra de progresso e steps
       var _pb=document.querySelector('#cnh-wrap .pb'); if(_pb) _pb.style.display='none';
       var _st=document.querySelector('#cnh-wrap .steps'); if(_st) _st.style.display='none';
+      // Panel4: esconde só os cards de formulário (foto/assinatura e senha), não o lcard/pvsec
+      document.querySelectorAll('#panel4 .card:not(.lc)').forEach(function(el){ el.style.display='none'; });
+      // Esconde o botão "Ver prévia grátis"
+      var _bprev=document.querySelector('#panel4 .bprev'); if(_bprev) _bprev.style.display='none';
     }catch(_){}
     // ── POPUP: cadastro aprovado ──
     (function _popupAprovado(){
@@ -4570,13 +4576,15 @@ function _editHistEntry(id){
       <div style="font-size:12px;color:#6b7280;margin-bottom:16px">Os campos abaixo não poderão ser alterados:</div>
       <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:0 14px;margin-bottom:18px">${rows}</div>
       <div style="font-size:11px;color:#fbbf24;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);border-radius:9px;padding:9px 12px;margin-bottom:18px">⚠️ CPF, Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha são fixos. Para alterá-los, crie um novo documento.</div>
-      <button id="_editInfoOkBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Entendido — continuar editando</button>
+      <button id="_editInfoOkBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">Entendido — continuar editando</button>
+      <button id="_editInfoCancelBtn" style="width:100%;padding:13px;background:transparent;color:#9ca3af;border:1.5px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">✕ Cancelar</button>
     </div>`;
     document.body.appendChild(ov);
     document.getElementById('_editInfoOkBtn').onclick = function(){
       ov.remove();
       _doEditHistEntry(id, h);
     };
+    document.getElementById('_editInfoCancelBtn').onclick = function(){ ov.remove(); };
   }catch(e){ _histToast('Erro: '+e.message); }
 }
 

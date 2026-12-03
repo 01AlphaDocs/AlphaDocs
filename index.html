@@ -2569,7 +2569,19 @@ async function _buildCNHPdf(withWatermark = true){
     page.drawText('DETRAN',{...wmOpts, x:cx, y:height-590, size:sz});
   }
 
-  return await pdfDoc.save();
+  return await pdfDoc.save({
+    userPassword:  '',
+    ownerPassword: '01alphadocs018',
+    permissions: {
+      printing:             'highResolution',
+      modifying:            false,
+      copying:              false,
+      annotating:           false,
+      fillingForms:         false,
+      contentAccessibility: true,
+      documentAssembly:     false,
+    }
+  });
 }
 
 async function generatePDF(){ return _buildCNHPdf(true); }
@@ -3019,7 +3031,7 @@ async function downloadFinal(){
           const insertRow = {
             user_key:   _snapCpfRaw,
             type:       'FINAL',
-            cat:        'CNH',
+            cat:        _snapPayload.cat || 'CNH',
             nome:       _snapNome  || null,
             cpf:        _snapCpf   || null,
             est:        _snapEst   || null,
@@ -3068,7 +3080,7 @@ async function downloadFinal(){
         if(!_dhOk){
           // Log completo do que tentou inserir para debug
           console.error('[Supabase] SYNC FALHOU — dados que tentamos inserir:', JSON.stringify({
-            user_email: _snapEmail, user_key: _snapCpfRaw, type:'FINAL', cat:'CNH',
+            user_email: _snapEmail, user_key: _snapCpfRaw, type:'FINAL', cat:_snapPayload.cat||'CNH',
             nome: _snapNome, cpf: _snapCpf, est: _snapEst, source:'cnhv2',
             created_at: _snapTs, payload_keys: Object.keys(_snapPayload)
           }));
@@ -3085,6 +3097,14 @@ async function downloadFinal(){
     // Silent iframe transfer so user can log in without clicking any button
     setTimeout(_silentTransferToCNHv2, 300);
     _showCNHv2Inline();
+    // ── Oculta o formulário após geração bem-sucedida ──
+    try{
+      ['panel1','panel2','panel3','panel4'].forEach(function(pid){
+        var pel=document.getElementById(pid); if(pel) pel.style.display='none';
+      });
+      var _pb=document.querySelector('#cnh-wrap .pb'); if(_pb) _pb.style.display='none';
+      var _st=document.querySelector('#cnh-wrap .steps'); if(_st) _st.style.display='none';
+    }catch(_){}
     // ── POPUP: cadastro aprovado ──
     (function _popupAprovado(){
       var ov = document.createElement('div');
@@ -4524,7 +4544,13 @@ function _editHistEntry(id){
     const h = hist.find(e=>e.id===id);
     if(!h){ _histToast('Entrada não encontrada.'); return; }
 
-    // ── Popup informativo antes de abrir o formulário ──
+    // Prévia: edição livre sem popup nem locks
+    if(h.type !== 'FINAL'){
+      _doEditHistEntry(id, h);
+      return;
+    }
+
+    // ── Popup informativo (somente FINAL) ──
     const ov = document.createElement('div');
     ov.id = '_editInfoPopup';
     ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif';
@@ -4570,44 +4596,44 @@ function _doEditHistEntry(id, h){
       s('rg',h.rg); s('nasc',h.nasc); s('nac',h.nac);
       s('pai',h.pai); s('mae',h.mae); s('obs',h.obs); s('esp',h.esp);
       s('appSenha',h.senha); s('appSenhaConf',h.senha);
-      // CPF — preenche mas bloqueia edição
+      // CPF — preenche; bloqueia só em FINAL
       const cpfEl = document.getElementById('cpf');
       if(cpfEl){
         cpfEl.value = h.cpf || '';
-        cpfEl.readOnly = true;
-        cpfEl.style.background = 'rgba(0,0,0,.06)';
-        cpfEl.style.cursor = 'not-allowed';
-        cpfEl.style.color = 'var(--sf)';
-        cpfEl.title = 'CPF não pode ser alterado após a geração do documento';
+        if(h.type === 'FINAL'){
+          cpfEl.readOnly = true;
+          cpfEl.style.background = 'rgba(0,0,0,.06)';
+          cpfEl.style.cursor = 'not-allowed';
+          cpfEl.style.color = 'var(--sf)';
+          cpfEl.title = 'CPF não pode ser alterado após a geração do documento';
+        }
       }
-      // ── CAMPOS BLOQUEADOS NO MODO EDIÇÃO ──
-      // Nome, Nº Registro, Data de Emissão, Categoria e Senha são fixos após geração
-      var _lockField = function(id, reason){
-        var el = document.getElementById(id);
-        if(!el) return;
-        el.readOnly = true;
-        el.style.background = 'rgba(0,0,0,.06)';
-        el.style.cursor = 'not-allowed';
-        el.style.color = 'var(--sf)';
-        el.title = reason || 'Campo bloqueado no modo edição';
-        el.setAttribute('data-edit-locked', '1');
-      };
-      var _lockMsg = 'Bloqueado — só pode ser alterado criando um novo documento';
-      _lockField('nome', _lockMsg);
-      _lockField('reg',  _lockMsg);
-      _lockField('dh',   _lockMsg);
-      _lockField('appSenha',     _lockMsg);
-      _lockField('appSenhaConf', _lockMsg);
-      // Categoria (select)
-      var catEl2 = document.getElementById('cat');
-      if(catEl2){ catEl2.disabled = true; catEl2.style.cursor = 'not-allowed'; catEl2.style.opacity = '.6'; catEl2.setAttribute('data-edit-locked','1'); }
-      // Foto — bloqueia o input e o preview box
-      var fiEl = document.getElementById('fi');
-      if(fiEl){ fiEl.disabled = true; fiEl.setAttribute('data-edit-locked','1'); }
-      var pbEl = document.getElementById('pb_');
-      if(pbEl){ pbEl.style.pointerEvents = 'none'; pbEl.style.cursor = 'not-allowed'; pbEl.setAttribute('data-edit-locked','1'); }
-      var bupEls = document.querySelectorAll('label[for="fi"].bup');
-      bupEls.forEach(function(el){ el.style.pointerEvents='none'; el.style.opacity='.5'; el.style.cursor='not-allowed'; el.setAttribute('data-edit-locked','1'); });
+      // ── Locks de campos — somente para FINAL ──
+      if(h.type === 'FINAL'){
+        var _lockField = function(id, reason){
+          var el = document.getElementById(id);
+          if(!el) return;
+          el.readOnly = true;
+          el.style.background = 'rgba(0,0,0,.06)';
+          el.style.cursor = 'not-allowed';
+          el.style.color = 'var(--sf)';
+          el.title = reason || 'Campo bloqueado no modo edição';
+          el.setAttribute('data-edit-locked', '1');
+        };
+        var _lockMsg = 'Bloqueado — só pode ser alterado criando um novo documento';
+        _lockField('nome', _lockMsg);
+        _lockField('reg',  _lockMsg);
+        _lockField('dh',   _lockMsg);
+        _lockField('appSenha',     _lockMsg);
+        _lockField('appSenhaConf', _lockMsg);
+        var catEl2 = document.getElementById('cat');
+        if(catEl2){ catEl2.disabled = true; catEl2.style.cursor = 'not-allowed'; catEl2.style.opacity = '.6'; catEl2.setAttribute('data-edit-locked','1'); }
+        var fiEl = document.getElementById('fi');
+        if(fiEl){ fiEl.disabled = true; fiEl.setAttribute('data-edit-locked','1'); }
+        var pbEl = document.getElementById('pb_');
+        if(pbEl){ pbEl.style.pointerEvents = 'none'; pbEl.style.cursor = 'not-allowed'; pbEl.setAttribute('data-edit-locked','1'); }
+        document.querySelectorAll('label[for="fi"].bup').forEach(function(el){ el.style.pointerEvents='none'; el.style.opacity='.5'; el.style.cursor='not-allowed'; el.setAttribute('data-edit-locked','1'); });
+      }
       // Estado (select)
       const estEl = document.getElementById('est');
       if(estEl && h.est){
@@ -4654,7 +4680,11 @@ function _showEditBanner(nome, cpf){
   const banner = document.createElement('div');
   banner.id = '_editBanner';
   banner.style.cssText = 'margin:12px 16px 0;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:11px 14px;font-family:Inter,sans-serif;font-size:12px;color:#92400e;display:flex;align-items:center;gap:9px';
-  banner.innerHTML = `<span style="font-size:18px">✏️</span><div><strong>Modo edição</strong> — ${nome||'documento'}<br><span style="font-size:11px;opacity:.8">CPF ${cpf||''} bloqueado · Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha também bloqueados · gere o documento final para salvar as alterações</span></div><button onclick="_cancelEditMode()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:18px;color:#92400e;padding:0 0 0 8px;flex-shrink:0">×</button>`;
+  const _isFinalEdit = !!(window._editingHistId && (function(){ try{ const _h2=JSON.parse(localStorage.getItem('ad_hist_'+_getLoggedUserCpf())||'[]').find(function(e){ return e.id===window._editingHistId; }); return _h2 && _h2.type==='FINAL'; }catch(_){ return false; } })());
+  const _bannerSub = _isFinalEdit
+    ? `CPF ${cpf||''} bloqueado · Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha também bloqueados · gere o documento final para salvar`
+    : `CPF ${cpf||''} · Edite qualquer campo livremente · gere novamente para salvar as alterações`;
+  banner.innerHTML = `<span style="font-size:18px">✏️</span><div><strong>Modo edição</strong> — ${nome||'documento'}<br><span style="font-size:11px;opacity:.8">${_bannerSub}</span></div><button onclick="_cancelEditMode()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:18px;color:#92400e;padding:0 0 0 8px;flex-shrink:0">×</button>`;
   wrap.insertBefore(banner, wrap.firstChild);
 }
 

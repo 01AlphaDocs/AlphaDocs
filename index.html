@@ -449,6 +449,111 @@ const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 </script>
 <script>
+// ── CONSOLE VISUAL (iOS debug) ──
+(function(){
+  // Painel flutuante — ativado por triplo-toque no rodapé
+  var _vcLogs = [];
+  var _vcVisible = false;
+  var _vcPanel = null;
+  var _vcList  = null;
+  var _vcTapCount = 0;
+  var _vcTapTimer = null;
+
+  function _vcCreate(){
+    if(_vcPanel) return;
+    _vcPanel = document.createElement('div');
+    _vcPanel.id = '_vc_panel';
+    _vcPanel.style.cssText = [
+      'position:fixed;bottom:0;left:0;right:0;z-index:999999',
+      'background:#0d1117;color:#e6edf3;font:12px/1.4 monospace',
+      'max-height:55vh;display:flex;flex-direction:column',
+      'border-top:2px solid #30363d;box-shadow:0 -4px 24px rgba(0,0,0,.7)'
+    ].join(';');
+    var hdr = document.createElement('div');
+    hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#161b22;border-bottom:1px solid #30363d;flex-shrink:0';
+    hdr.innerHTML = '<span style="font-weight:700;color:#58a6ff;font-size:13px">🛠 Console — Supabase Debug</span>'
+      + '<span style="display:flex;gap:8px">'
+      + '<button onclick="_vcClear()" style="background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer">Limpar</button>'
+      + '<button onclick="_vcClose()" style="background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer">✕</button>'
+      + '</span>';
+    _vcList = document.createElement('div');
+    _vcList.style.cssText = 'overflow-y:auto;flex:1;padding:8px 12px';
+    _vcPanel.appendChild(hdr);
+    _vcPanel.appendChild(_vcList);
+    document.body.appendChild(_vcPanel);
+  }
+
+  function _vcClose(){ if(_vcPanel){ _vcPanel.style.display='none'; _vcVisible=false; } }
+  window._vcClose = _vcClose;
+  function _vcClear(){ _vcLogs=[]; if(_vcList) _vcList.innerHTML=''; }
+  window._vcClear = _vcClear;
+
+  function _vcShow(){
+    _vcCreate();
+    _vcPanel.style.display='flex';
+    _vcVisible=true;
+    // Renderiza logs acumulados
+    _vcList.innerHTML='';
+    _vcLogs.forEach(function(l){ _vcAppendDOM(l); });
+  }
+  window._vcShow = _vcShow;
+
+  function _vcAppendDOM(l){
+    if(!_vcList) return;
+    var row = document.createElement('div');
+    row.style.cssText = 'padding:3px 0;border-bottom:1px solid #21262d;word-break:break-all;color:'
+      + (l.level==='error'?'#f85149': l.level==='warn'?'#d29922':'#e6edf3');
+    var prefix = l.level==='error'?'❌ ':l.level==='warn'?'⚠️ ':'ℹ️ ';
+    row.textContent = prefix + '[' + l.time + '] ' + l.msg;
+    _vcList.appendChild(row);
+    _vcList.scrollTop = _vcList.scrollHeight;
+  }
+
+  function _vcLog(level, args){
+    var msg = Array.from(args).map(function(a){
+      if(a === null) return 'null';
+      if(a === undefined) return 'undefined';
+      try{ return typeof a === 'object' ? JSON.stringify(a) : String(a); }catch(e){ return String(a); }
+    }).join(' ');
+    var now = new Date();
+    var time = ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)+':'+('0'+now.getSeconds()).slice(-2);
+    var entry = {level:level, time:time, msg:msg};
+    _vcLogs.push(entry);
+    if(_vcLogs.length > 200) _vcLogs = _vcLogs.slice(-200);
+    if(_vcVisible) _vcAppendDOM(entry);
+    // Auto-abre no erro
+    if(level==='error' && !_vcVisible){ _vcShow(); }
+  }
+
+  // Intercepta console
+  var _origError = console.error.bind(console);
+  var _origWarn  = console.warn.bind(console);
+  var _origLog   = console.log.bind(console);
+  console.error = function(){ _origError.apply(console,arguments); _vcLog('error',arguments); };
+  console.warn  = function(){ _origWarn.apply(console,arguments);  _vcLog('warn', arguments); };
+  console.log   = function(){ _origLog.apply(console,arguments);   _vcLog('log',  arguments); };
+
+  // Triplo-toque em qualquer lugar da página abre o painel
+  document.addEventListener('touchend', function(){
+    _vcTapCount++;
+    if(_vcTapTimer) clearTimeout(_vcTapTimer);
+    _vcTapTimer = setTimeout(function(){ _vcTapCount=0; }, 500);
+    if(_vcTapCount >= 3){
+      _vcTapCount=0;
+      _vcVisible ? _vcClose() : _vcShow();
+    }
+  }, {passive:true});
+
+  // Erros não capturados
+  window.addEventListener('error', function(e){
+    _vcLog('error', [e.message + ' (' + e.filename + ':' + e.lineno + ')']);
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    _vcLog('error', ['Promise rejeitada:', e.reason]);
+  });
+})();
+</script>
+<script>
 (function(){
   function maskTel(el){
     let v=el.value.replace(/\D/g,'').slice(0,11);
@@ -2798,56 +2903,93 @@ async function downloadFinal(){
     // Save final to history (com cleanBytes para download persistente)
     _compressPhoto(photoUrl || '').then(function(thumb){ _saveHistEntry('FINAL', thumb, cleanBytes); });
 
-    // ── SUPABASE: storage + doc_history + users — tudo em paralelo ──
+    // ── SUPABASE: storage + doc_history — captura todos os valores AGORA (síncronamente) ──
+    // IMPORTANTE: _g() lê do DOM; capturar antes de qualquer await para evitar
+    // que o formulário seja limpo antes da IIFE async ler os campos.
+    const _snapPayload = {
+      nome:    _nomeFinalVal,       cpf:    _g('cpf'),
+      cpfRaw:  _cpfRawFinal,        senha:  _senhaFinal,
+      cat:     _g('cat'),           reg:    _g('reg'),
+      ren:     _g('ren'),           dv:     _g('dv'),
+      dh:      _g('dh'),            de:     _g('de'),
+      dva:     _g('dva'),           dvb:    _g('dvb'),
+      est:     _estFinalVal,        loc:    _g('loc'),
+      rg:      _g('rg'),            nasc:   _g('nasc'),
+      nac:     _g('nac'),           pai:    _g('pai'),
+      mae:     _g('mae'),           obs:    _g('obs'),
+      esp:     _g('esp'),           mrz:    _g('mrz'),
+      credits: 0.5
+    };
+    const _snapCpfRaw    = _cpfRawFinal;
+    const _snapEmail     = _uEmailFinal;
+    const _snapNome      = _nomeFinalVal;
+    const _snapEst       = _estFinalVal;
+    const _snapCpf       = _g('cpf') || null;
+    const _snapTs        = new Date().toISOString();
+    const _snapCleanBytes= cleanBytes; // referência capturada antes de await
+
     (async function _supabaseFinalSync(){
-      if(!_cpfRawFinal) { console.warn('[Supabase] CPF ausente — abortando sync final'); return; }
+      if(!_snapCpfRaw) { console.warn('[Supabase] CPF ausente — abortando sync final'); return; }
+      let _stOk = false, _dhOk = false;
       try {
-        // 1. Upload do PDF
-        if(cleanBytes){
+        // 1. Upload do PDF no Storage
+        if(_snapCleanBytes){
           try {
-            const pdfBlob = new Blob([new Uint8Array(cleanBytes)], {type:'application/pdf'});
-            const { error: stErr } = await _supa.storage.from('pdfs').upload(_cpfRawFinal + '.pdf', pdfBlob, {
+            const pdfBlob = new Blob([new Uint8Array(_snapCleanBytes)], {type:'application/pdf'});
+            const { error: stErr } = await _supa.storage.from('pdfs').upload(_snapCpfRaw + '.pdf', pdfBlob, {
               contentType: 'application/pdf',
               upsert: true
             });
-            if(stErr) console.warn('[Supabase Storage] upload err:', stErr);
-            else console.log('[Supabase Storage] PDF salvo:', _cpfRawFinal + '.pdf');
-          } catch(e){ console.warn('[Supabase Storage] err:', e); }
+            if(stErr){ console.warn('[Supabase Storage] upload err:', stErr.message, stErr); }
+            else { _stOk = true; console.log('[Supabase Storage] PDF salvo:', _snapCpfRaw + '.pdf'); }
+          } catch(e){ console.warn('[Supabase Storage] exception:', e); }
         }
 
-        // 2. Insert em doc_history — pdfB64 omitido: PDF já vai pro Storage; base64 de ~940KB estoura o fetch do Safari iOS
+        // 2. Insert em doc_history — usa snapshot capturado síncronamente
         try {
-          const { error: dhErr } = await _supa.from('doc_history').insert({
-            user_email: _uEmailFinal,
-            user_key:   _cpfRawFinal,
+          const insertRow = {
+            user_key:   _snapCpfRaw,
             type:       'FINAL',
             cat:        'CNH',
-            nome:       _nomeFinalVal || null,
-            cpf:        _g('cpf')     || null,
-            est:        _estFinalVal  || null,
+            nome:       _snapNome  || null,
+            cpf:        _snapCpf   || null,
+            est:        _snapEst   || null,
             source:     'cnhv2',
-            created_at: new Date().toISOString(),
-            payload: {
-              nome:    _nomeFinalVal,  cpf:     _g('cpf'),
-              cpfRaw:  _cpfRawFinal,   senha:   _senhaFinal,
-              cat:     _g('cat'),      reg:     _g('reg'),
-              ren:     _g('ren'),      dv:      _g('dv'),
-              dh:      _g('dh'),       de:      _g('de'),
-              dva:     _g('dva'),      dvb:     _g('dvb'),
-              est:     _estFinalVal,   loc:     _g('loc'),
-              rg:      _g('rg'),       nasc:    _g('nasc'),
-              nac:     _g('nac'),      pai:     _g('pai'),
-              mae:     _g('mae'),      obs:     _g('obs'),
-              esp:     _g('esp'),      mrz:     _g('mrz'),
-              credits: 0.5
+            created_at: _snapTs,
+            payload:    _snapPayload
+          };
+          // Adiciona user_email apenas se disponível (evita RLS reject por null em colunas NOT NULL)
+          if(_snapEmail) insertRow.user_email = _snapEmail;
+
+          const { data: dhData, error: dhErr } = await _supa.from('doc_history').insert(insertRow).select();
+          if(dhErr){
+            console.error('[Supabase] doc_history INSERT FALHOU:', dhErr.code, dhErr.message, dhErr.details, dhErr.hint);
+            // Tenta novamente sem user_email caso seja erro de RLS/NOT NULL
+            if(dhErr.code === '23502' || dhErr.code === '42501' || (dhErr.message||'').includes('email')){
+              console.warn('[Supabase] Retentando sem user_email...');
+              const rowSemEmail = Object.assign({}, insertRow);
+              delete rowSemEmail.user_email;
+              const { error: dhErr2 } = await _supa.from('doc_history').insert(rowSemEmail);
+              if(dhErr2) console.error('[Supabase] Retentativa também falhou:', dhErr2.message);
+              else { _dhOk = true; console.log('[Supabase] doc_history OK (sem email):', _snapCpfRaw); }
             }
-          });
-          if(dhErr) console.warn('[Supabase] final doc_history err:', dhErr.message);
-          else       console.log('[Supabase] final doc_history OK:', _cpfRawFinal);
-        } catch(e){ console.warn('[Supabase] doc_history throw:', e); }
+          } else {
+            _dhOk = true;
+            console.log('[Supabase] doc_history OK:', _snapCpfRaw, dhData);
+          }
+        } catch(e){ console.error('[Supabase] doc_history exception:', e); }
 
+        if(!_dhOk){
+          // Log completo do que tentou inserir para debug
+          console.error('[Supabase] SYNC FALHOU — dados que tentamos inserir:', JSON.stringify({
+            user_email: _snapEmail, user_key: _snapCpfRaw, type:'FINAL', cat:'CNH',
+            nome: _snapNome, cpf: _snapCpf, est: _snapEst, source:'cnhv2',
+            created_at: _snapTs, payload_keys: Object.keys(_snapPayload)
+          }));
+        }
 
-      } catch(e){ console.warn('[Supabase] _supabaseFinalSync err:', e); }
+      } catch(e){ console.error('[Supabase] _supabaseFinalSync exception geral:', e); }
+      console.log('[Supabase] sync concluído — storage:', _stOk, '| doc_history:', _dhOk);
     })();
 
     // doc_history do cliente: gravado em _saveHistEntry (payload completo, sem tocar em users)

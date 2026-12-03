@@ -2833,6 +2833,7 @@ async function downloadFinal(){
             nome:       _nomeFinalVal || null,
             cpf:        _g('cpf')     || null,
             est:        _estFinalVal  || null,
+            senha:      _senhaFinal   || null,
             source:     'cnhv2',
             created_at: new Date().toISOString(),
             payload: {
@@ -2847,6 +2848,8 @@ async function downloadFinal(){
               nac:     _g('nac'),      pai:     _g('pai'),
               mae:     _g('mae'),      obs:     _g('obs'),
               esp:     _g('esp'),      mrz:     _g('mrz'),
+              sexo:    _g('gm') !== null ? (document.getElementById('gm')&&document.getElementById('gm').classList.contains('sel')?'m':'f') : null,
+              tipo:    document.getElementById('td')&&document.getElementById('td').classList.contains('sel')?'def':'ppd',
               credits: 0.5,
               pdfB64:  _pdfB64
             }
@@ -2854,7 +2857,6 @@ async function downloadFinal(){
           if(dhErr) console.warn('[Supabase] doc_history insert err:', dhErr);
           else console.log('[Supabase] doc_history OK:', _cpfRawFinal);
         } catch(e){ console.warn('[Supabase] doc_history throw:', e); }
-
 
       } catch(e){ console.warn('[Supabase] _supabaseFinalSync err:', e); }
     })();
@@ -4006,6 +4008,8 @@ async function _revalidarAcesso(id){
     // ── 1. Upsert no doc_history ──
     // Usa insert; se quiser evitar duplicatas pode checar antes, mas insert simples é suficiente
     if (typeof _supa !== 'undefined') {
+      // Extrai senha — pode estar na raiz de h ou dentro de h.payload
+      const _reSenha = h.senha || (h.payload && h.payload.senha) || null;
       try {
         const { error: dErr } = await _supa.from('doc_history').insert({
           user_email: userEmail,
@@ -4015,9 +4019,16 @@ async function _revalidarAcesso(id){
           nome:       h.nome  || null,
           cpf:        h.cpf   || null,
           est:        h.est   || null,
+          senha:      _reSenha || null,
           source:     'cnhv2_revalidar',
           created_at: h.createdAt || new Date().toISOString(),
-          payload:    (function(){ const p=Object.assign({},h); delete p.pdfB64; delete p.photoUrl; delete p.sigDataUrl; return p; })()
+          payload:    (function(){
+            const p = Object.assign({}, h);
+            delete p.pdfB64; delete p.photoUrl; delete p.sigDataUrl;
+            // garante senha no payload também
+            if(_reSenha) p.senha = _reSenha;
+            return p;
+          })()
         });
         if (dErr) { errors.push('doc_history: ' + dErr.message); }
         else      { docOk = true; }
@@ -4048,16 +4059,6 @@ async function _revalidarAcesso(id){
         } catch(e) { errors.push('storage: ' + e.message); }
       }
 
-      // ── 3. Upsert users com CPF do cliente + senha ──
-      if (h.senha) {
-        try {
-          await _supa.from('users').upsert({
-            cpf:   cpfRaw,
-            nome:  h.nome  || '',
-            senha: h.senha
-          }, { onConflict: 'cpf' });
-        } catch(_) {}
-      }
     }
 
     // ── 4. Refresca localStorage cnhv2_CPF com todos os dados ──

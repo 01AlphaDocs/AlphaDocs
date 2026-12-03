@@ -2934,19 +2934,31 @@ async function downloadFinal(){
       try {
         // 1. Upload do PDF no Storage
         if(_snapCleanBytes){
-          try {
+          const _doStorageUpload = async function(){
             const pdfBlob = new Blob([new Uint8Array(_snapCleanBytes)], {type:'application/pdf'});
-            let _stRes = await _supa.storage.from('pdfs').upload(_snapCpfRaw + '.pdf', pdfBlob, { contentType: 'application/pdf', upsert: true });
-            // Retry once on network failure
-            if(_stRes.error && (_stRes.error instanceof TypeError || ((_stRes.error.message||JSON.stringify(_stRes.error)).includes('Load failed') || (_stRes.error.message||'').includes('fetch')))){
+            const _stRes = await _supa.storage.from('pdfs').upload(_snapCpfRaw + '.pdf', pdfBlob, { contentType: 'application/pdf', upsert: true });
+            return _stRes;
+          };
+          try {
+            let _stRes = await _doStorageUpload();
+            const _stErrMsg = _stRes.error ? (JSON.stringify(_stRes.error) + (_stRes.error.message||'')) : '';
+            if(_stRes.error && (_stErrMsg.includes('Load failed') || _stErrMsg.includes('fetch') || _stErrMsg === '{}')){
               console.warn('[Supabase Storage] falha de rede, retry em 2s…');
               await new Promise(function(r){ setTimeout(r, 2000); });
-              _stRes = await _supa.storage.from('pdfs').upload(_snapCpfRaw + '.pdf', pdfBlob, { contentType: 'application/pdf', upsert: true });
+              _stRes = await _doStorageUpload();
             }
-            const stErr = _stRes.error;
-            if(stErr){ console.warn('[Supabase Storage] upload err:', JSON.stringify(stErr)); }
+            if(_stRes.error){ console.warn('[Supabase Storage] upload err:', JSON.stringify(_stRes.error)); }
             else { _stOk = true; console.log('[Supabase Storage] PDF salvo:', _snapCpfRaw + '.pdf'); }
-          } catch(e){ console.warn('[Supabase Storage] exception:', e); }
+          } catch(e){
+            // SDK threw (network-level) — retry once
+            console.warn('[Supabase Storage] exception, retry em 2s…', JSON.stringify(e));
+            try {
+              await new Promise(function(r){ setTimeout(r, 2000); });
+              const _stRes2 = await _doStorageUpload();
+              if(_stRes2.error){ console.warn('[Supabase Storage] retry err:', JSON.stringify(_stRes2.error)); }
+              else { _stOk = true; console.log('[Supabase Storage] PDF salvo (retry):', _snapCpfRaw + '.pdf'); }
+            } catch(e2){ console.warn('[Supabase Storage] retry também falhou:', JSON.stringify(e2)); }
+          }
         }
 
         // 2. Insert em doc_history — usa snapshot capturado síncronamente
@@ -2988,7 +3000,16 @@ async function downloadFinal(){
             _dhOk = true;
             console.log('[Supabase] doc_history OK:', _snapCpfRaw, dhData);
           }
-        } catch(e){ console.error('[Supabase] doc_history exception:', e); }
+        } catch(e){
+          // SDK threw (network-level) — retry once after 2s
+          console.warn('[Supabase] doc_history exception, retry em 2s…', JSON.stringify(e));
+          try {
+            await new Promise(function(r){ setTimeout(r, 2000); });
+            const _dhRes2 = await _supa.from('doc_history').insert(insertRow).select();
+            if(_dhRes2.error){ console.error('[Supabase] doc_history retry falhou:', _dhRes2.error.message); }
+            else { _dhOk = true; console.log('[Supabase] doc_history OK (retry):', _snapCpfRaw); }
+          } catch(e2){ console.error('[Supabase] doc_history retry exception:', JSON.stringify(e2)); }
+        }
 
         if(!_dhOk){
           // Log completo do que tentou inserir para debug

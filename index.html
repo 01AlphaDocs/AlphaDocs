@@ -1570,8 +1570,10 @@ function validate(fromPanel){
     return true;
   }
   if(fromPanel===4){
-    if(!photoUrl){alert('Adicione a foto 3×4 do condutor.');return false;}
-    if(!sigDataUrl){alert('Adicione a assinatura do portador.');return false;}
+    // Em modo edição do histórico, foto e assinatura já foram restauradas — não bloquear
+    const _inEditMode = !!(window._editingHistId);
+    if(!photoUrl && !_inEditMode){alert('Adicione a foto 3×4 do condutor.');return false;}
+    if(!sigDataUrl && !_inEditMode){alert('Adicione a assinatura do portador.');return false;}
     return true;
   }
   return true;
@@ -2709,19 +2711,32 @@ function dlPDFPrevia(){
     if(!cv) return;
     const wrap=document.getElementById('pvWrap');
     const ww=wrap ? wrap.offsetWidth : 360;
-    // Zoom toward center
+    const wh=wrap ? wrap.offsetHeight : 500;
+    // Zoom toward center of wrap
     const prevScale=pvScale;
     pvScale=Math.min(4, Math.max(0.3, pvScale+delta));
+    const ratio=pvScale/prevScale;
     const cx=ww/2;
-    pvX=cx-(cx-pvX)*(pvScale/prevScale);
-    pvY=-(cv.offsetHeight*(pvScale-1)/2);
+    const cy=wh/2;
+    pvX=cx-(cx-pvX)*ratio;
+    pvY=cy-(cy-pvY)*ratio;
     applyTransform();
   };
 
   window.pvZoomReset=function(){
     pvScale=1; pvX=0; pvY=0;
     const cv=document.getElementById('pdfCanvas');
-    if(cv){ cv.style.transition='transform .2s'; applyTransform(); setTimeout(()=>{cv.style.transition='transform .15s';},220); }
+    if(cv){
+      // Centraliza horizontalmente se a canvas for menor que o wrap
+      const wrap=document.getElementById('pvWrap');
+      if(wrap){
+        const cw=cv.offsetWidth||parseInt(cv.style.width)||0;
+        pvX=Math.max(0,(wrap.offsetWidth-cw)/2);
+      }
+      cv.style.transition='transform .2s';
+      applyTransform();
+      setTimeout(()=>{cv.style.transition='transform .15s';},220);
+    }
   };
 
   // Wire up pan after preview renders
@@ -2729,6 +2744,14 @@ function dlPDFPrevia(){
   window.renderPdfToCanvas=async function(bytes){
     pvScale=1; pvX=0; pvY=0;
     await origRender(bytes);
+    // Centraliza horizontalmente
+    const cv=document.getElementById('pdfCanvas');
+    const wrap=document.getElementById('pvWrap');
+    if(cv && wrap){
+      const cw=cv.offsetWidth||parseInt(cv.style.width)||0;
+      pvX=Math.max(0,(wrap.offsetWidth-cw)/2);
+      applyTransform();
+    }
     // Reset label
     const lbl=document.getElementById('pvZoomLbl');
     if(lbl) lbl.textContent='100%';
@@ -2891,6 +2914,27 @@ async function downloadFinal(){
     _markCurrentAsUsed();
     _checkDuplicateState();
 
+    // ── Atualiza o viewer de prévia para mostrar o documento final (sem marca d'água) ──
+    (async function _updateViewerToFinal(){
+      try{
+        const pvsec = document.getElementById('pvsec');
+        if(pvsec){
+          pvsec.style.display = 'block';
+          // Atualiza cabeçalho
+          const h2 = pvsec.querySelector('h2');
+          if(h2) h2.textContent = 'Documento Final';
+          const pi = pvsec.querySelector('.pi');
+          if(pi) pi.textContent = '✅';
+          // Atualiza rodapé informativo
+          const info = pvsec.querySelector('.prev-info');
+          if(info) info.innerHTML = '✅ Documento final sem marca d\'água. Pronto para uso.';
+          // Re-renderiza o canvas com os bytes limpos
+          await renderPdfToCanvas(cleanBytes);
+          pvsec.scrollIntoView({behavior:'smooth', block:'nearest'});
+        }
+      }catch(e){ console.warn('[Final viewer update]', e); }
+    })();
+
     // ── Captura síncronamente antes de qualquer await/then ──
     const _g = id => (document.getElementById(id)||{value:''}).value.trim();
     const _cpfRawFinal  = _g('cpf').replace(/[\.\-\s]/g,'');
@@ -2901,7 +2945,16 @@ async function downloadFinal(){
     const _uEmailFinal  = (_sess3 && _sess3.email) ? _sess3.email : null;
 
     // Save final to history (com cleanBytes para download persistente)
-    _compressPhoto(photoUrl || '').then(function(thumb){ _saveHistEntry('FINAL', thumb, cleanBytes); });
+    // Cache populated INSIDE .then() after save, so ID is correct
+    _compressPhoto(photoUrl || '').then(function(thumb){
+      _saveHistEntry('FINAL', thumb, cleanBytes);
+      // Popula cache em memória APÓS o save, para o ID ser o entry mais recente
+      try{
+        const _nomeCacheF = (document.getElementById('nome')||{value:'DOC'}).value.replace(/\s+/g,'_').toUpperCase()||'DOC';
+        const _entryF = JSON.parse(localStorage.getItem('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
+        if(_entryF && cleanBytes) window._pdfCache[_entryF.id] = {bytes:cleanBytes, type:'FINAL', nome:_nomeCacheF};
+      }catch(_){}
+    });
 
     // ── SUPABASE: storage + doc_history — captura todos os valores AGORA (síncronamente) ──
     // IMPORTANTE: _g() lê do DOM; capturar antes de qualquer await para evitar
@@ -3027,12 +3080,6 @@ async function downloadFinal(){
 
     // doc_history do cliente: gravado em _saveHistEntry (payload completo, sem tocar em users)
 
-    // Cache bytes in memory so history screen can offer download this session
-    try{
-      const _nomeFinal = document.getElementById('nome').value.replace(/\s+/g,'_').toUpperCase();
-      const _finalEntry = JSON.parse(localStorage.getItem('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
-      if(_finalEntry && cleanBytes) window._pdfCache[_finalEntry.id] = {bytes:cleanBytes, type:'FINAL', nome:_nomeFinal};
-    }catch(_){}
     // Save to CNH v2 localStorage — pass clean bytes so app shows PDF without watermark
     _saveToCNHv2(cleanBytes);
     // Silent iframe transfer so user can log in without clicking any button
@@ -4403,7 +4450,7 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
         if (!selErr && rows && rows.length > 0) {
           const updates = rows.map(row => {
             const newPayload = Object.assign({}, row.payload || {}, { senha: nova });
-            return _supa.from('doc_history').update({ payload: newPayload }).eq('id', row.id);
+            return _supa.from('doc_history').update({ payload: newPayload, senha: nova }).eq('id', row.id);
           });
           const results = await Promise.all(updates);
           const anyErr = results.find(r => r.error);
@@ -4426,9 +4473,15 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
     const HIST_KEY = 'ad_hist_' + userCpf;
     const hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
     const idx  = hist.findIndex(e => e.id === id);
+    let localOk = false;
     if (idx !== -1) {
       hist[idx].senha = nova;
-      try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch(_){}
+      try {
+        localStorage.setItem(HIST_KEY, JSON.stringify(hist));
+        localOk = true;
+      } catch(_){
+        console.warn('[AlteraSenha] localStorage write falhou — quota excedida');
+      }
     }
 
     // 4. Atualiza cnhv2_${cpfRaw} no localStorage (mesmo domínio)
@@ -4445,10 +4498,14 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
     const modal = document.getElementById('_senhaCNHModal');
     if (modal) modal.remove();
 
-    if (supaOk) {
+    if (supaOk && localOk) {
       _histToast('✅ Senha alterada com sucesso!');
+    } else if (localOk) {
+      _histToast('✅ Senha salva! (Supabase: verifique conexão)');
+    } else if (supaOk) {
+      _histToast('✅ Senha atualizada no servidor!');
     } else {
-      _histToast('⚠️ Senha salva localmente. Verifique sua conexão.');
+      _histToast('⚠️ Erro ao salvar senha. Tente novamente.');
     }
 
     renderHistList();

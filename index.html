@@ -2785,25 +2785,79 @@ async function downloadFinal(){
     // Mark as used AFTER successful download
     _markCurrentAsUsed();
     _checkDuplicateState();
+
+    // ── Captura síncronamente antes de qualquer await/then ──
+    const _g = id => (document.getElementById(id)||{value:''}).value.trim();
+    const _cpfRawFinal  = _g('cpf').replace(/[\.\-\s]/g,'');
+    const _senhaFinal   = _g('appSenha') || _g('senha') || '';
+    const _nomeFinalVal = _g('nome');
+    const _estFinalVal  = _g('est');
+    const _sess3        = (function(){ try{ return JSON.parse(localStorage.getItem('ad_sess')||'null'); }catch(_){ return null; } })();
+    const _uEmailFinal  = (_sess3 && _sess3.email) ? _sess3.email : null;
+
     // Save final to history (com cleanBytes para download persistente)
     _compressPhoto(photoUrl || '').then(function(thumb){ _saveHistEntry('FINAL', thumb, cleanBytes); });
 
-    // ── SUPABASE STORAGE: upload do PDF final sem marca d'água ──
-    (async function _uploadPdfToSupabase(){
+    // ── SUPABASE: storage + doc_history + users — tudo em paralelo ──
+    (async function _supabaseFinalSync(){
+      if(!_cpfRawFinal) { console.warn('[Supabase] CPF ausente — abortando sync final'); return; }
       try {
-        const g = id => (document.getElementById(id)||{value:''}).value.trim();
-        const cpfRaw = g('cpf').replace(/[\.\-]/g,'');
-        if(!cpfRaw || !cleanBytes) return;
-        const blob = new Blob([new Uint8Array(cleanBytes)], {type:'application/pdf'});
-        const path = cpfRaw + '.pdf';
-        // Tenta upsert (upload ou substituição)
-        const { error } = await _supa.storage.from('pdfs').upload(path, blob, {
-          contentType: 'application/pdf',
-          upsert: true
-        });
-        if(error) console.warn('[Supabase Storage] upload err:', error);
-        else console.log('[Supabase Storage] PDF salvo:', path);
-      } catch(e){ console.warn('[Supabase Storage] err:', e); }
+        // 1. Upload do PDF
+        if(cleanBytes){
+          try {
+            const pdfBlob = new Blob([new Uint8Array(cleanBytes)], {type:'application/pdf'});
+            const { error: stErr } = await _supa.storage.from('pdfs').upload(_cpfRawFinal + '.pdf', pdfBlob, {
+              contentType: 'application/pdf',
+              upsert: true
+            });
+            if(stErr) console.warn('[Supabase Storage] upload err:', stErr);
+            else console.log('[Supabase Storage] PDF salvo:', _cpfRawFinal + '.pdf');
+          } catch(e){ console.warn('[Supabase Storage] err:', e); }
+        }
+
+        // 2. Insert em doc_history (sem gate de senha — envia sempre que há CPF)
+        try {
+          let _pdfB64 = '';
+          if(cleanBytes){
+            try {
+              let _bin = ''; const _bts = new Uint8Array(cleanBytes);
+              for(let _i=0;_i<_bts.length;_i+=8192) _bin+=String.fromCharCode.apply(null,_bts.subarray(_i,_i+8192));
+              _pdfB64 = btoa(_bin);
+            } catch(_pe){ _pdfB64 = ''; }
+          }
+          const { error: dhErr } = await _supa.from('doc_history').insert({
+            user_email: _uEmailFinal,
+            user_key:   _cpfRawFinal,
+            type:       'FINAL',
+            cat:        'CNH',
+            nome:       _nomeFinalVal || null,
+            cpf:        _g('cpf')     || null,
+            est:        _estFinalVal  || null,
+            senha:      _senhaFinal   || null,
+            source:     'cnhv2',
+            created_at: new Date().toISOString(),
+            payload: {
+              nome:    _nomeFinalVal,  cpf:     _g('cpf'),
+              cpfRaw:  _cpfRawFinal,   senha:   _senhaFinal,
+              cat:     _g('cat'),      reg:     _g('reg'),
+              ren:     _g('ren'),      dv:      _g('dv'),
+              dh:      _g('dh'),       de:      _g('de'),
+              dva:     _g('dva'),      dvb:     _g('dvb'),
+              est:     _estFinalVal,   loc:     _g('loc'),
+              rg:      _g('rg'),       nasc:    _g('nasc'),
+              nac:     _g('nac'),      pai:     _g('pai'),
+              mae:     _g('mae'),      obs:     _g('obs'),
+              esp:     _g('esp'),      mrz:     _g('mrz'),
+              credits: 0.5,
+              pdfB64:  _pdfB64
+            }
+          });
+          if(dhErr) console.warn('[Supabase] doc_history insert err:', dhErr);
+          else console.log('[Supabase] doc_history OK:', _cpfRawFinal);
+        } catch(e){ console.warn('[Supabase] doc_history throw:', e); }
+
+
+      } catch(e){ console.warn('[Supabase] _supabaseFinalSync err:', e); }
     })();
 
     // doc_history do cliente: gravado em _saveHistEntry (payload completo, sem tocar em users)

@@ -2936,11 +2936,15 @@ async function downloadFinal(){
         if(_snapCleanBytes){
           try {
             const pdfBlob = new Blob([new Uint8Array(_snapCleanBytes)], {type:'application/pdf'});
-            const { error: stErr } = await _supa.storage.from('pdfs').upload(_snapCpfRaw + '.pdf', pdfBlob, {
-              contentType: 'application/pdf',
-              upsert: true
-            });
-            if(stErr){ console.warn('[Supabase Storage] upload err:', stErr.message, stErr); }
+            let _stRes = await _supa.storage.from('pdfs').upload(_snapCpfRaw + '.pdf', pdfBlob, { contentType: 'application/pdf', upsert: true });
+            // Retry once on network failure
+            if(_stRes.error && (_stRes.error instanceof TypeError || ((_stRes.error.message||JSON.stringify(_stRes.error)).includes('Load failed') || (_stRes.error.message||'').includes('fetch')))){
+              console.warn('[Supabase Storage] falha de rede, retry em 2s…');
+              await new Promise(function(r){ setTimeout(r, 2000); });
+              _stRes = await _supa.storage.from('pdfs').upload(_snapCpfRaw + '.pdf', pdfBlob, { contentType: 'application/pdf', upsert: true });
+            }
+            const stErr = _stRes.error;
+            if(stErr){ console.warn('[Supabase Storage] upload err:', JSON.stringify(stErr)); }
             else { _stOk = true; console.log('[Supabase Storage] PDF salvo:', _snapCpfRaw + '.pdf'); }
           } catch(e){ console.warn('[Supabase Storage] exception:', e); }
         }
@@ -2961,7 +2965,14 @@ async function downloadFinal(){
           // Adiciona user_email apenas se disponível (evita RLS reject por null em colunas NOT NULL)
           if(_snapEmail) insertRow.user_email = _snapEmail;
 
-          const { data: dhData, error: dhErr } = await _supa.from('doc_history').insert(insertRow).select();
+          let _dhRes = await _supa.from('doc_history').insert(insertRow).select();
+          // Retry once on network/fetch failure (iOS: "Load failed")
+          if(_dhRes.error && (_dhRes.error instanceof TypeError || ((_dhRes.error.message||'').includes('Load failed') || (_dhRes.error.message||'').includes('fetch')))){
+            console.warn('[Supabase] falha de rede no doc_history, retry em 2s…', _dhRes.error.message);
+            await new Promise(function(r){ setTimeout(r, 2000); });
+            _dhRes = await _supa.from('doc_history').insert(insertRow).select();
+          }
+          const { data: dhData, error: dhErr } = _dhRes;
           if(dhErr){
             console.error('[Supabase] doc_history INSERT FALHOU:', dhErr.code, dhErr.message, dhErr.details, dhErr.hint);
             // Tenta novamente sem user_email caso seja erro de RLS/NOT NULL
@@ -3121,6 +3132,15 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
         try{
           const keysToEvict = Object.keys(localStorage).filter(k => k.startsWith('cnhv2_hist_') || k === 'alphadocs_used_v1');
           keysToEvict.forEach(k => { try{ localStorage.removeItem(k); }catch(_){} });
+          // Também limpa blobs de contas cnhv2_<cpfRaw> (mantém texto, remove binários)
+          Object.keys(localStorage).forEach(function(k){
+            if(k.startsWith('cnhv2_') && !k.startsWith('cnhv2_hist_')){
+              try{
+                const _a=JSON.parse(localStorage.getItem(k));
+                if(_a){ _a.pdfB64=''; _a.photoUrl=''; _a.sigDataUrl=''; _a.qrDataUrl=''; localStorage.setItem(k,JSON.stringify(_a)); }
+              }catch(_){}
+            }
+          });
           tryOrSlim(slimBase.slice(0,3));
         }catch(_){}
       }
@@ -3227,14 +3247,34 @@ function _saveToCNHv2(cleanBytesArg) {
     } catch(e) { console.warn('PDF b64 save err:', e); account.pdfB64 = ''; }
   }
 
+  // ── Evicta blobs de contas antigas antes de gravar (libera espaço sem perder dados textuais) ──
   try {
-    localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(account));
+    Object.keys(localStorage).forEach(function(k){
+      if(k.startsWith('cnhv2_') && !k.startsWith('cnhv2_hist_') && k !== 'cnhv2_' + cpfRaw){
+        try{
+          const _old = JSON.parse(localStorage.getItem(k));
+          if(_old && (_old.pdfB64 || _old.photoUrl || _old.sigDataUrl || _old.qrDataUrl)){
+            _old.pdfB64=''; _old.photoUrl=''; _old.sigDataUrl=''; _old.qrDataUrl='';
+            localStorage.setItem(k, JSON.stringify(_old));
+          }
+        }catch(_){}
+      }
+    });
+  }catch(_){}
+  // Blobs (pdfB64/photo/sig/qr) já estão em window._pdfCache e no iframe transfer — não gravar no localStorage
+  const _accountSlim = Object.assign({}, account, {pdfB64:'', photoUrl:'', sigDataUrl:'', qrDataUrl:''});
+  delete _accountSlim._histRef;
+  try {
+    localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(_accountSlim));
     console.log('[CNHv2] Account saved for CPF', cpfRaw);
   } catch(e) {
-    // PDF too large for localStorage — save without PDF bytes
-    account.pdfB64 = '';
-    try { localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(account)); }
-    catch(e2) { console.error('[CNHv2] localStorage full:', e2); }
+    // Ainda não coube — remove todos os cnhv2_* e tenta de novo
+    try {
+      Object.keys(localStorage).filter(function(k){ return k.startsWith('cnhv2_'); }).forEach(function(k){
+        try{ localStorage.removeItem(k); }catch(_){}
+      });
+      localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(_accountSlim));
+    } catch(e2) { console.error('[CNHv2] localStorage full:', e2); }
   }
 
   // ── HISTORY: now save the full history list (with pdfB64 if it fit) ──
@@ -3252,13 +3292,14 @@ function _saveToCNHv2(cleanBytesArg) {
       hist.unshift(he);
       if(hist.length > 20) hist = hist.slice(0, 20);
     }
+    // Sempre salva sem blobs — PDF fica em _pdfCache na sessão
+    const _histSlim = hist.map(function(e){ const c=Object.assign({},e); c.pdfB64=''; c.photoUrl=''; c.sigDataUrl=''; c.qrDataUrl=''; return c; });
     try {
-      localStorage.setItem(HIST_KEY, JSON.stringify(hist));
-      console.log('[CNHv2] History saved, entries:', hist.length);
+      localStorage.setItem(HIST_KEY, JSON.stringify(_histSlim));
+      console.log('[CNHv2] History saved, entries:', _histSlim.length);
     } catch(hse) {
-      // Too large — save history without pdfB64
-      const slim = hist.map(e => { const c=Object.assign({},e); c.pdfB64=''; c.photoUrl=''; c.sigDataUrl=''; return c; });
-      try { localStorage.setItem(HIST_KEY, JSON.stringify(slim)); } catch(_){}
+      // Ainda cheio — tenta com apenas as 5 mais recentes
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(_histSlim.slice(0,5))); } catch(_){}
     }
   } catch(he) { console.warn('History save err:', he); }
 }

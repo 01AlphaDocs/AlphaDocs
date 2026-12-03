@@ -1566,6 +1566,22 @@ function gMRZ(){
 
 // ── FILL EXAMPLE ──
 function fillExample(){
+  // ── Bloqueia exemplo com mesmos dados do histórico ──
+  try{
+    const _uCpf = _getLoggedUserCpf();
+    const _hist = JSON.parse(localStorage.getItem('ad_hist_'+_uCpf)||'[]');
+    const _nome = (document.getElementById('nome')||{value:''}).value.trim();
+    const _cpf  = ((document.getElementById('cpf')||{value:''}).value||'').replace(/[\.\-\s]/g,'');
+    const _reg  = (document.getElementById('reg')||{value:''}).value.trim();
+    const _pai  = (document.getElementById('pai')||{value:''}).value.trim();
+    const _mae  = (document.getElementById('mae')||{value:''}).value.trim();
+    const _dup = _hist.find(h=>{
+      const hcpf=(h.cpf||'').replace(/[\.\-\s]/g,'');
+      return (_cpf && hcpf && hcpf===_cpf) || (_nome && h.nome===_nome && _reg && h.reg===_reg);
+    });
+    if(_dup){ _histToast('⚠️ Já existe um documento com estes dados!',true); return; }
+  }catch(_){}
+
   // Random pick helpers
   const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
   const rndInt=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -1632,8 +1648,38 @@ function fillExample(){
   document.getElementById('est').value=estSel;
   const ufSel=ufMap[estSel]||'SP';
   document.getElementById('ren').value=ufSel+rnd(9);
-  const cidadeLocal=pick(cidades);
-  document.getElementById('loc').value=cidadeLocal[0]+', '+cidadeLocal[1];
+  // Local deve bater com o estado selecionado
+  const cidadesPorUF={
+    SP:['SÃO PAULO','CAMPINAS','SANTOS','RIBEIRÃO PRETO','SOROCABA'],
+    RJ:['RIO DE JANEIRO','NITERÓI','NOVA IGUAÇU','DUQUE DE CAXIAS','CAMPOS DOS GOYTACAZES'],
+    MG:['BELO HORIZONTE','UBERLÂNDIA','CONTAGEM','JUIZ DE FORA','BETIM'],
+    PR:['CURITIBA','LONDRINA','MARINGÁ','PONTA GROSSA','CASCAVEL'],
+    RS:['PORTO ALEGRE','CAXIAS DO SUL','PELOTAS','SANTA MARIA','CANOAS'],
+    BA:['SALVADOR','FEIRA DE SANTANA','VITÓRIA DA CONQUISTA','ILHÉUS','CAMAÇARI'],
+    CE:['FORTALEZA','CAUCAIA','JUAZEIRO DO NORTE','MARACANAÚ','SOBRAL'],
+    PE:['RECIFE','CARUARU','PETROLINA','OLINDA','JABOATÃO DOS GUARARAPES'],
+    AM:['MANAUS','PARINTINS','ITACOATIARA','MANACAPURU','COARI'],
+    GO:['GOIÂNIA','APARECIDA DE GOIÂNIA','ANÁPOLIS','RIO VERDE','LUZIÂNIA'],
+    SC:['FLORIANÓPOLIS','JOINVILLE','BLUMENAU','CHAPECÓ','ITAJAÍ'],
+    ES:['VITÓRIA','VILA VELHA','CARIACICA','SERRA','CACHOEIRO DE ITAPEMIRIM'],
+    PA:['BELÉM','ANANINDEUA','SANTARÉM','MARABÁ','CASTANHAL'],
+    MT:['CUIABÁ','VÁRZEA GRANDE','RONDONÓPOLIS','SINOP','TANGARÁ DA SERRA'],
+    MS:['CAMPO GRANDE','DOURADOS','TRÊS LAGOAS','CORUMBÁ','GRANDE DOURADOS'],
+    DF:['BRASÍLIA','TAGUATINGA','CEILÂNDIA','SAMAMBAIA','PLANALTINA'],
+    MA:['SÃO LUÍS','IMPERATRIZ','TIMON','CAXIAS','CODÓ'],
+    PB:['JOÃO PESSOA','CAMPINA GRANDE','SANTA RITA','PATOS','BAYEUX'],
+    RN:['NATAL','MOSSORÓ','PARNAMIRIM','CAICÓ','MACAÍBA'],
+    PI:['TERESINA','PARNAÍBA','PICOS','FLORIANO','BARRAS'],
+    AL:['MACEIÓ','ARAPIRACA','RIO LARGO','PALMEIRA DOS ÍNDIOS','MARECHAL DEODORO'],
+    SE:['ARACAJU','NOSSA SENHORA DO SOCORRO','LAGARTO','ITABAIANA','CARUARU'],
+    RO:['PORTO VELHO','JI-PARANÁ','ARIQUEMES','VILHENA','CACOAL'],
+    AC:['RIO BRANCO','CRUZEIRO DO SUL','SENA MADUREIRA','TARAUACÁ','FEIJÓ'],
+    AP:['MACAPÁ','SANTANA','LARANJAL DO JARI','OIAPOQUE','MAZAGÃO'],
+    RR:['BOA VISTA','CARACARAÍ','RORAINÓPOLIS','ALTO ALEGRE','MUCAJAÍ'],
+    TO:['PALMAS','ARAGUAÍNA','GURUPI','PORTO NACIONAL','PARAÍSO DO TOCANTINS'],
+  };
+  const _cidadesDoEst = cidadesPorUF[ufSel] || ['CAPITAL'];
+  document.getElementById('loc').value=pick(_cidadesDoEst)+', '+ufSel;
 
   gMRZ();
 
@@ -1714,13 +1760,7 @@ function fillExample(){
     img.src=sigDataUrl; img.style.display='block';
   })();
 
-  // Toast de confirmação
-  const toast=document.createElement('div');
-  toast.textContent='✦ Exemplo preenchido — clique em Continuar para ver a prévia!';
-  toast.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1b4332;color:#d8f3dc;padding:12px 20px;border-radius:999px;font-size:12px;font-weight:600;font-family:Inter,sans-serif;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.3);border:1px solid rgba(74,222,128,.3);white-space:nowrap;animation:fadeInUp .3s ease';
-  document.head.insertAdjacentHTML('beforeend','<style>@keyframes fadeInUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}</style>');
-  document.body.appendChild(toast);
-  setTimeout(()=>{toast.style.opacity='0';toast.style.transition='opacity .4s';setTimeout(()=>toast.remove(),400)},3000);
+  _histToast('✦ Exemplo preenchido — clique em Continuar para ver a prévia!');
 }
 
 function tObs(el,v){
@@ -2841,11 +2881,7 @@ async function downloadFinal(){
     // e o fingerprint não é salvo → _currentIsUsed() retorna false → botão fica preso.
     // Solução: sempre atualizar o botão explicitamente após sucesso, sem depender do check.
     try{
-      if(btn && btn.disabled){
-        btn.disabled = true;
-        btn.style.background = '#6b2d2d';
-        btn.innerHTML = '🚫 Documento já foi gerado com estes dados';
-      }
+      if(btn){ btn.style.display = 'none'; }
     }catch(_){}
   } catch(e){
     clearTimeout(_safetyTimer);
@@ -3986,11 +4022,13 @@ function _copyHistSenha(senha){
   else { _fallbackCopy(txt); _histToast('Senha copiada!'); }
 }
 
-function _histToast(msg){
+function _histToast(msg, isErr){
   let t = document.getElementById('_histToastEl');
-  if(!t){ t=document.createElement('div'); t.id='_histToastEl'; t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:9px 20px;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;z-index:9999;pointer-events:none;transition:opacity .3s'; document.body.appendChild(t); }
+  if(!t){ t=document.createElement('div'); t.id='_histToastEl'; document.body.appendChild(t); }
+  const isWarn = isErr || msg.startsWith('⚠️') || msg.startsWith('❌') || msg.startsWith('Erro');
+  t.style.cssText='position:fixed;top:env(safe-area-inset-top,16px);left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;z-index:99999;pointer-events:none;transition:opacity .3s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.35);'+(isWarn?'background:#ef4444;color:#fff;':'background:#22c55e;color:#fff;');
   t.textContent=msg; t.style.opacity='1';
-  clearTimeout(t._tid); t._tid=setTimeout(()=>{ t.style.opacity='0'; },1800);
+  clearTimeout(t._tid); t._tid=setTimeout(()=>{ t.style.opacity='0'; },2200);
 }
 
 // Revalida o acesso — reenvia todos os dados do documento ao Supabase
@@ -4293,6 +4331,39 @@ function _editHistEntry(id){
     const hist = JSON.parse(localStorage.getItem('ad_hist_'+userCpf)||'[]');
     const h = hist.find(e=>e.id===id);
     if(!h){ _histToast('Entrada não encontrada.'); return; }
+
+    // ── Popup informativo antes de abrir o formulário ──
+    const ov = document.createElement('div');
+    ov.id = '_editInfoPopup';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif';
+    const fields = [
+      {l:'Nome', v: h.nome||'—'},
+      {l:'CPF',  v: h.cpf||'—'},
+      {l:'Categoria', v: h.cat||'—'},
+      {l:'Registro',  v: h.reg||'—'},
+      {l:'1ª Habilitação', v: h.dh||'—'},
+      {l:'Validade', v: h.dv||'—'},
+      {l:'Emissão',  v: h.de||'—'},
+    ];
+    const rows = fields.map(f=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span style="font-size:12px;color:#9ca3af">${f.l}</span><span style="font-size:12px;font-weight:600;color:#fff">${f.v}</span></div>`).join('');
+    ov.innerHTML = `<div style="background:#0d1a0f;border:1.5px solid rgba(74,222,128,.2);border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.55)">
+      <div style="font-size:11px;font-weight:700;color:#4ade80;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Modo edição</div>
+      <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:4px">${h.nome||'Documento'}</div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:16px">Os campos abaixo não poderão ser alterados:</div>
+      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:0 14px;margin-bottom:18px">${rows}</div>
+      <div style="font-size:11px;color:#fbbf24;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);border-radius:9px;padding:9px 12px;margin-bottom:18px">⚠️ CPF, Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha são fixos. Para alterá-los, crie um novo documento.</div>
+      <button id="_editInfoOkBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Entendido — continuar editando</button>
+    </div>`;
+    document.body.appendChild(ov);
+    document.getElementById('_editInfoOkBtn').onclick = function(){
+      ov.remove();
+      _doEditHistEntry(id, h);
+    };
+  }catch(e){ _histToast('Erro: '+e.message); }
+}
+
+function _doEditHistEntry(id, h){
+  try{
     // Marca que estamos editando esta entrada
     window._editingHistId = id;
     // Abre o módulo CNH
@@ -4377,8 +4448,6 @@ function _editHistEntry(id){
       if(typeof gMRZ==='function') gMRZ();
       // Navega para o passo 1
       if(typeof go==='function') go(1);
-      // Banner indicando modo edição
-      _showEditBanner(h.nome, h.cpf);
       _histToast('Formulário preenchido — edite e gere novamente!');
     }, 350);
   }catch(e){ _histToast('Erro: '+e.message); }
@@ -4440,7 +4509,7 @@ function _dlHistPdf(id){
     }catch(_){}
   }
   const c = window._pdfCache[id];
-  if(!c){ alert('PDF não encontrado. Gere o documento novamente para baixar.'); return; }
+  if(!c){ _histToast('⚠️ PDF não disponível — gere novamente',true); return; }
   try{
     // application/octet-stream força download em todos os browsers (evita abrir inline)
     const blob = new Blob([new Uint8Array(c.bytes)], {type:'application/octet-stream'});
@@ -4452,8 +4521,8 @@ function _dlHistPdf(id){
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{ URL.revokeObjectURL(blobUrl); a.remove(); }, 500);
-  } catch(e){ alert('Erro ao baixar PDF: ' + e.message); }
-}
+    _histToast('⬇ PDF baixando…');
+  } catch(e){ _histToast('⚠️ Erro ao baixar PDF',true); }
 </script>
 
 <!-- ══ HISTORY SCREEN ══ -->
@@ -4613,7 +4682,7 @@ function _clearCNHForm(){
   var dupMsg=document.getElementById('dupMsgInline'); if(dupMsg) dupMsg.remove();
   // Restaura botão de gerar documento final
   var dlBtn=document.getElementById('dlBtn');
-  if(dlBtn){ dlBtn.disabled=false; dlBtn.style.background='#1b5e20'; dlBtn.innerHTML='🪪 Gerar documento final (sem marca d\'água)'; }
+  if(dlBtn){ dlBtn.disabled=false; dlBtn.style.display=''; dlBtn.style.background='#1b5e20'; dlBtn.innerHTML='🪪 Gerar documento final (sem marca d\'água)'; }
   // Volta ao step 1
   if(typeof go==='function') go(1);
   _finalDocGenerated=false;
@@ -4765,7 +4834,7 @@ function renderHistList(){
         ? '<span style="background:#1b4332;color:#4ade80;font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(74,222,128,.3)">DOCUMENTO FINAL</span>'
         : '<span style="background:rgba(234,179,8,.1);color:#ca8a04;font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(234,179,8,.2)">PRÉVIA</span>';
       const credBadge = isFinal ? '<span style="font-size:11px;color:#9ca3af">🔗 0,5</span>' : '';
-      const photo = h.photoUrl ? `<img src="${h.photoUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">` : '<span style="font-size:22px">👤</span>';
+      const photo = h.photoUrl ? `<img src="${h.photoUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'font-size:22px\\'>👤</span>'">` : '<span style="font-size:22px">👤</span>';
       const cpfRaw = (h.cpf||'').replace(/[\.\-]/g,'');
       const nomeFmt = (h.nome||'—');
       const catFmt = h.cat || '';
@@ -4803,7 +4872,7 @@ function renderHistList(){
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
-          <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}${!hasPdfInCache?';opacity:.5':''}">` + (hasPdfInCache ? dlLabel : '⬇ PDF (sessão expirada)') + `</button>
+          <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${hasPdfInCache ? dlLabel : (h.pdfB64 && h.pdfB64.length > 100 ? dlLabel : '⬇ PDF (sessão expirada)')}</button>
           ${isFinal && h.senha ? `
             <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">👤 CPF</button>
             <button onclick="_copyHistSenha('${h.senha||''}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">🔑 Senha</button>
@@ -4818,7 +4887,7 @@ function renderHistList(){
           <div>Validade: <span style="color:#fff">${h.dv||'—'}</span></div>
           <div>1ª Hab.: <span style="color:#fff">${h.dh||'—'}</span></div>
           <div>Registro: <span style="color:#fff">${h.reg||'—'}</span></div>
-          ${h.senha ? '<div>Senha app: <span style="color:#4ade80;font-weight:700">'+h.senha+'</span></div>' : ''}
+          ${isFinal && h.senha ? '<div>Senha app: <span style="color:#4ade80;font-weight:700">'+h.senha+'</span></div>' : ''}
           ${h.linkAcesso ? '<div style="margin-top:7px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px">🔗 Link de acesso</div><div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:7px;padding:7px 10px;word-break:break-all;font-family:monospace;font-size:10px;color:#4ade80;line-height:1.5;cursor:text;user-select:all">'+h.linkAcesso+'</div></div>' : ''}
         </div>
       </div>`;

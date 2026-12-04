@@ -383,7 +383,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tx)
             <div class="th">Telefone</div>
             <div class="th">Situação</div>
             <div class="th">Cadastro</div>
-            <div class="th">Último login</div>
+            <div class="th">Última vez online</div>
             <div class="th" title="Docs finais">Docs</div>
             <div class="th" title="Prévias">Prév.</div>
             <div class="th" title="Créditos">Créd.</div>
@@ -646,7 +646,7 @@ async function fetchCnhAccounts() {
         nome:        r.nome || '',
         senha:       r.senha || '',
         pdfB64:      r.pdf_b64 || '',
-        lastLogin:   r.last_login || null,
+        lastLogin:   r.last_login || r.last_seen || r.login_at || r.last_access || r.updated_at || null,
         revokedAt:   r.revoked_at || null,
         revokedBy:   r.revoked_by || '',
         createdAt:   r.created_at || null,
@@ -678,6 +678,7 @@ async function fetchUsersFromSupabase() {
         city:         u.city || '',
         region:       u.region || '',
         lastSeen:     u.last_seen || u.last_login || u.login_at || null,
+        cnhLastLogin: u.cnh_last_login || u.cnh_last_seen || u.cnh_login_at || null,
         credits:      u.credits || 0,
         cpf:          u.cpf || '',
       };
@@ -958,7 +959,7 @@ function buildUserList() {
             const cnhAcc = JSON.parse(cnhRaw);
             cnhSenha     = cnhAcc.senha     || '';
             cnhCpfLogin  = cnhAcc.cpf       || cnhAcc.cpfRaw || cpfDigits;
-            lastCnhLogin = lastCnhLogin || cnhAcc.lastLogin || cnhAcc.lastSeen || '';
+            lastCnhLogin = lastCnhLogin || cnhAcc.lastLogin || cnhAcc.lastSeen || cnhAcc.last_login || cnhAcc.last_seen || '';
           }
         } catch(_) {}
         if (!cnhSenha) {
@@ -975,6 +976,8 @@ function buildUserList() {
     }
 
     const resolvedCnhLogin = lastCnhLogin || data.cnhLastLogin || null;
+    // ^^ lastCnhLogin = cnh_accounts.last_login/last_seen/login_at/last_access/updated_at (Supabase) or localStorage
+    // data.cnhLastLogin = users.cnh_last_login / cnh_last_seen (Supabase)
     const resolvedCnhRevoked = cnhRevokedAt || data.cnhRevokedAt || null;
 
     return {
@@ -1292,7 +1295,7 @@ function renderUsers() {
       <div class="td" style="flex-direction:column;align-items:flex-start;gap:1px">
         ${u.lastSeen
           ? `<span style="font-size:11px;font-weight:600">${fmtDate(u.lastSeen)}</span>
-             <span style="font-size:9px;color:var(--mt)">último acesso</span>`
+             <span style="font-size:9px;color:var(--mt)">última vez online</span>`
           : `<span style="font-size:10px;color:var(--mt);font-style:italic">sem registro</span>`
         }
       </div>
@@ -1514,7 +1517,7 @@ function openDocDetail(idx, fromUserModal) {
         const acc = JSON.parse(accRaw);
         if (!senha)       senha       = acc.senha     || '';
         if (!pdfB64)      pdfB64      = acc.pdfB64    || '';
-        if (!lastCnhLogin) lastCnhLogin = acc.lastLogin || acc.lastSeen || '';
+        if (!lastCnhLogin) lastCnhLogin = acc.lastLogin || acc.lastSeen || acc.last_login || acc.last_seen || '';
       }
     } catch(_) {}
     if (!pdfB64 || !senha) {
@@ -1883,7 +1886,7 @@ function openDetail(encodedKey) {
         ${u.tel ? `<div class="info-row"><div class="label">Telefone</div><div class="value" style="display:flex;align-items:center;gap:8px">${esc(u.tel)} ${userWaLink}</div></div>` : ''}
         <div class="info-row"><div class="label">Cadastro</div><div class="value">${fmtDateFull(u.registeredAt)}</div></div>
         <div class="info-row"><div class="label">Último login AlphaDocs</div><div class="value" style="color:${u.lastSeen?'var(--g1)':'var(--mt);font-style:italic;font-size:11px'}">${u.lastSeen ? fmtDateFull(u.lastSeen) : 'Não registrado — verifique coluna last_seen no Supabase'}</div></div>
-        <div class="info-row"><div class="label">Último login CNH do Brasil</div><div class="value" style="color:${u.lastCnhLogin?'var(--g1)':'var(--mt);font-style:italic;font-size:11px'}">${u.lastCnhLogin ? fmtDateFull(u.lastCnhLogin) : 'Não registrado — verifique coluna cnh_last_login no Supabase'}</div></div>
+        <div class="info-row"><div class="label">Última vez online CNH do Brasil</div><div class="value" style="color:${u.lastCnhLogin?'var(--g1)':'var(--mt);font-style:italic;font-size:11px'}">${u.lastCnhLogin ? fmtDateFull(u.lastCnhLogin) : '—'}</div></div>
         <div class="info-row full">
           <div class="label">IP / Localização</div>
           <div class="value" style="font-family:monospace">

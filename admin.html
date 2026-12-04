@@ -430,8 +430,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tx)
             <thead>
               <tr>
                 <th>Tipo</th>
-                <th>Usuário (conta)</th>
-                <th>Gerado por</th>
+                <th>Gerado por (conta)</th>
                 <th>Nome titular</th>
                 <th>CPF titular</th>
                 <th>Categoria</th>
@@ -652,7 +651,10 @@ async function fetchUsersFromSupabase() {
         ip:           u.ip || '',
         city:         u.city || '',
         region:       u.region || '',
-        lastSeen:     u.last_seen || null,
+        // try several column names the main app might use
+        lastSeen:     u.last_seen || u.last_login || u.login_at || u.updated_at || null,
+        cnhLastLogin: u.cnh_last_login || u.last_cnh_login || u.cnh_login_at || null,
+        cnhRevokedAt: u.cnh_revoked_at || null,
         credits:      u.credits || 0,
         cpf:          u.cpf || '',
       };
@@ -938,6 +940,9 @@ function buildUserList() {
       }
     }
 
+    // prefer Supabase-sourced lastCnhLogin over localStorage if available
+    const resolvedCnhLogin = data.cnhLastLogin || lastCnhLogin || null;
+
     return {
       rawKey, userKey, isEmail,
       email, cpfDigits, tel,
@@ -954,7 +959,9 @@ function buildUserList() {
       finals, previas, credits, totalDep, pixHist, hist,
       isBanned: !!(m.bannedAt || data.bannedAt),
       isPaused: !!(m.pausedAt || data.pausedAt),
-      siteSenha, cnhSenha, cnhCpfLogin, lastCnhLogin,
+      siteSenha, cnhSenha, cnhCpfLogin,
+      lastCnhLogin: resolvedCnhLogin,
+      cnhRevokedAt: data.cnhRevokedAt || null,
       isOrphan: !!(data._orphan),
     };
   });
@@ -1246,8 +1253,11 @@ function renderUsers() {
       </div>
       <div class="td"><span style="font-size:11px">${fmtDate(u.registeredAt)}</span></div>
       <div class="td" style="flex-direction:column;align-items:flex-start;gap:1px">
-        <span style="font-size:11px;font-weight:600">${fmtDate(u.lastSeen) || '—'}</span>
-        ${u.lastSeen ? `<span style="font-size:9px;color:var(--mt)">último acesso</span>` : ''}
+        ${u.lastSeen
+          ? `<span style="font-size:11px;font-weight:600">${fmtDate(u.lastSeen)}</span>
+             <span style="font-size:9px;color:var(--mt)">último acesso</span>`
+          : `<span style="font-size:10px;color:var(--mt);font-style:italic">sem registro</span>`
+        }
       </div>
       <div class="td"><span style="font-weight:700;color:var(--g1)">${u.finals}</span></div>
       <div class="td"><span style="font-weight:600;color:#ca8a04">${u.previas}</span></div>
@@ -1677,31 +1687,53 @@ function openDocDetail(idx, fromUserModal) {
   document.getElementById('docDetailModal').classList.add('open');
 }
 
-function revokeCnhAccess(cpfDigits, doc, idx, fromUserModal) {
+async function revokeCnhAccess(cpfDigits, doc, idx, fromUserModal) {
   if (!cpfDigits) return;
 
-  // Remove account
+  const revokedAt = new Date().toISOString();
+
+  // Write revocation to Supabase (by cpf column)
+  try {
+    const { error: revokeErr } = await _supa
+      .from('users')
+      .update({ cnh_revoked_at: revokedAt, senha: null })
+      .eq('cpf', cpfDigits);
+    if (revokeErr) {
+      // fallback: try matching by cpf as text with or without formatting
+      const { error: revokeErr2 } = await _supa
+        .from('users')
+        .update({ cnh_revoked_at: revokedAt })
+        .like('cpf', '%' + cpfDigits.slice(-4));
+      if (revokeErr2) {
+        console.warn('revokeCnhAccess Supabase:', revokeErr2.message);
+        showToast('⚠️ Revogado localmente (Supabase: ' + revokeErr2.message + ')', 'info');
+      }
+    }
+  } catch(e) {
+    console.error('revokeCnhAccess:', e);
+    showToast('⚠️ Revogado localmente — erro Supabase: ' + (e.message || e), 'info');
+  }
+
+  // Also clear local cache (admin's browser view)
   localStorage.removeItem('cnhv2_' + cpfDigits);
 
-  // Mark in hist as revoked
   try {
     const histKey = 'cnhv2_hist_' + cpfDigits;
     const hist = JSON.parse(localStorage.getItem(histKey) || '[]');
-    const updated = hist.map(h => ({ ...h, pdfB64: '', senha: '', _revoked: true, _revokedAt: new Date().toISOString() }));
+    const updated = hist.map(h => ({ ...h, pdfB64: '', senha: '', _revoked: true, _revokedAt: revokedAt }));
     localStorage.setItem(histKey, JSON.stringify(updated));
   } catch(_) {}
 
-  // Also clear from ad_hist_
   try {
     const adHistKey = 'ad_hist_' + cpfDigits;
     const hist2 = JSON.parse(localStorage.getItem(adHistKey) || '[]');
     if (hist2.length) {
-      const updated2 = hist2.map(h => ({ ...h, pdfB64: '', senha: '', _revoked: true, _revokedAt: new Date().toISOString() }));
+      const updated2 = hist2.map(h => ({ ...h, pdfB64: '', senha: '', _revoked: true, _revokedAt: revokedAt }));
       localStorage.setItem(adHistKey, JSON.stringify(updated2));
     }
   } catch(_) {}
 
-  showToast('🚫 Acesso CNH revogado com sucesso', 'error');
+  showToast('🚫 Acesso CNH revogado', 'error');
   closeDocDetail();
   _buildLsCache();
   _userList = buildUserList();
@@ -1816,8 +1848,8 @@ function openDetail(encodedKey) {
         ${u.email && !u.isEmail ? `<div class="info-row"><div class="label">E-mail</div><div class="value">${esc(u.email)}</div></div>` : ''}
         ${u.tel ? `<div class="info-row"><div class="label">Telefone</div><div class="value" style="display:flex;align-items:center;gap:8px">${esc(u.tel)} ${userWaLink}</div></div>` : ''}
         <div class="info-row"><div class="label">Cadastro</div><div class="value">${fmtDateFull(u.registeredAt)}</div></div>
-        <div class="info-row"><div class="label">Último login</div><div class="value" style="color:${u.lastSeen?'var(--g1)':'var(--mt)'}">${fmtDateFull(u.lastSeen) || 'Sem registro'}</div></div>
-        ${u.lastCnhLogin ? `<div class="info-row"><div class="label">Último login CNH</div><div class="value">${fmtDateFull(u.lastCnhLogin)}</div></div>` : ''}
+        <div class="info-row"><div class="label">Último login AlphaDocs</div><div class="value" style="color:${u.lastSeen?'var(--g1)':'var(--mt);font-style:italic;font-size:11px'}">${u.lastSeen ? fmtDateFull(u.lastSeen) : 'Não registrado — verifique coluna last_seen no Supabase'}</div></div>
+        <div class="info-row"><div class="label">Último login CNH do Brasil</div><div class="value" style="color:${u.lastCnhLogin?'var(--g1)':'var(--mt);font-style:italic;font-size:11px'}">${u.lastCnhLogin ? fmtDateFull(u.lastCnhLogin) : 'Não registrado — verifique coluna cnh_last_login no Supabase'}</div></div>
         <div class="info-row full">
           <div class="label">IP / Localização</div>
           <div class="value" style="font-family:monospace">
@@ -1931,18 +1963,23 @@ async function executeBan() {
   if (!u) { closeConfirm(); return; }
 
   const email = u.email || u.rawKey;
+  if (!email || !email.includes('@')) {
+    showToast('❌ Sem e-mail válido para este usuário', 'error');
+    closeConfirm();
+    _pendingBan = null;
+    return;
+  }
   try {
-    if (isBanned) {
-      await _supa.from('users').update({ banned_at: null, banned_reason: null }).eq('email', email);
-    } else {
-      await _supa.from('users').update({
-        banned_at: new Date().toISOString(),
-        banned_reason: 'Banido pelo administrador'
-      }).eq('email', email);
-    }
+    const { error: banErr } = isBanned
+      ? await _supa.from('users').update({ banned_at: null, banned_reason: null }).eq('email', email)
+      : await _supa.from('users').update({
+          banned_at: new Date().toISOString(),
+          banned_reason: 'Banido pelo administrador'
+        }).eq('email', email);
+    if (banErr) throw banErr;
   } catch(e) {
     console.error('executeBan:', e);
-    showToast('❌ Erro ao atualizar ban', 'error');
+    showToast('❌ Erro ao banir: ' + (e.message || e), 'error');
     closeConfirm();
     _pendingBan = null;
     return;
@@ -1962,19 +1999,21 @@ async function togglePause(encodedKey, isPaused) {
   const u = _userList.find(x => x.rawKey === rawKey || x.userKey === rawKey);
   if (!u) return;
   const email = u.email || u.rawKey;
+  if (!email || !email.includes('@')) {
+    showToast('❌ Sem e-mail válido para este usuário', 'error');
+    return;
+  }
   try {
-    if (isPaused) {
-      await _supa.from('users').update({ paused_at: null }).eq('email', email);
-      showToast('▶ Cadastro reativado', 'success');
-    } else {
-      await _supa.from('users').update({ paused_at: new Date().toISOString() }).eq('email', email);
-      showToast('⏸ Cadastro pausado', 'info');
-    }
+    const { error: pauseErr } = isPaused
+      ? await _supa.from('users').update({ paused_at: null }).eq('email', email)
+      : await _supa.from('users').update({ paused_at: new Date().toISOString() }).eq('email', email);
+    if (pauseErr) throw pauseErr;
+    showToast(isPaused ? '▶ Cadastro reativado' : '⏸ Cadastro pausado', isPaused ? 'success' : 'info');
     closeModal();
     await loadAll();
   } catch(e) {
     console.error('togglePause:', e);
-    showToast('❌ Erro ao pausar cadastro', 'error');
+    showToast('❌ Erro ao pausar: ' + (e.message || e), 'error');
   }
 }
 

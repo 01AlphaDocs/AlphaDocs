@@ -632,6 +632,32 @@ function initLiveChannel() {
 //  DATA LAYER
 // ════════════════════════════════════════════════════════
 let _supaUsersCache = {};
+let _cnhAccountsCache = {}; // keyed by cpf (11 digits)
+
+async function fetchCnhAccounts() {
+  try {
+    const { data, error } = await _supa.from('cnh_accounts').select('*');
+    if (error || !data) { console.warn('Supabase cnh_accounts:', error); return {}; }
+    const obj = {};
+    data.forEach(r => {
+      const cpf = (r.cpf || '').replace(/\D/g, '');
+      if (!cpf) return;
+      obj[cpf] = {
+        nome:        r.nome || '',
+        senha:       r.senha || '',
+        pdfB64:      r.pdf_b64 || '',
+        lastLogin:   r.last_login || null,
+        revokedAt:   r.revoked_at || null,
+        revokedBy:   r.revoked_by || '',
+        createdAt:   r.created_at || null,
+      };
+    });
+    return obj;
+  } catch(e) {
+    console.warn('fetchCnhAccounts:', e);
+    return {};
+  }
+}
 
 async function fetchUsersFromSupabase() {
   try {
@@ -651,10 +677,7 @@ async function fetchUsersFromSupabase() {
         ip:           u.ip || '',
         city:         u.city || '',
         region:       u.region || '',
-        // try several column names the main app might use
-        lastSeen:     u.last_seen || u.last_login || u.login_at || u.updated_at || null,
-        cnhLastLogin: u.cnh_last_login || u.last_cnh_login || u.cnh_login_at || null,
-        cnhRevokedAt: u.cnh_revoked_at || null,
+        lastSeen:     u.last_seen || u.last_login || u.login_at || null,
         credits:      u.credits || 0,
         cpf:          u.cpf || '',
       };
@@ -916,32 +939,43 @@ function buildUserList() {
 
     const siteSenha = data.senha || '';
 
-    // CNH credentials
-    let cnhSenha = '', cnhCpfLogin = '', lastCnhLogin = '';
+    // CNH credentials — prefer Supabase cnh_accounts, fallback to localStorage
+    let cnhSenha = '', cnhCpfLogin = '', lastCnhLogin = '', cnhRevokedAt = null;
     if (cpfDigits) {
-      try {
-        const cnhRaw = _lsCache['cnhv2_' + cpfDigits];
-        if (cnhRaw) {
-          const cnhAcc = JSON.parse(cnhRaw);
-          cnhSenha      = cnhAcc.senha      || '';
-          cnhCpfLogin   = cnhAcc.cpf        || cnhAcc.cpfRaw || cpfDigits;
-          lastCnhLogin  = cnhAcc.lastLogin  || cnhAcc.lastSeen || '';
-        }
-      } catch(_) {}
+      // 1. Supabase cnh_accounts (source of truth)
+      const cnhSupaRec = _cnhAccountsCache[cpfDigits];
+      if (cnhSupaRec) {
+        cnhSenha     = cnhSupaRec.senha     || '';
+        cnhCpfLogin  = cpfDigits;
+        lastCnhLogin = cnhSupaRec.lastLogin || '';
+        cnhRevokedAt = cnhSupaRec.revokedAt || null;
+      }
+      // 2. localStorage fallback (same-browser sessions)
       if (!cnhSenha) {
-        const cnhHist = _lsCache['cnhv2_hist_' + cpfDigits];
-        if (cnhHist) {
-          try {
-            const entries = JSON.parse(cnhHist);
-            const e0 = entries[0];
-            if (e0) { cnhSenha = e0.senha || ''; cnhCpfLogin = e0.cpf || cpfDigits; }
-          } catch(_) {}
+        try {
+          const cnhRaw = _lsCache['cnhv2_' + cpfDigits];
+          if (cnhRaw) {
+            const cnhAcc = JSON.parse(cnhRaw);
+            cnhSenha     = cnhAcc.senha     || '';
+            cnhCpfLogin  = cnhAcc.cpf       || cnhAcc.cpfRaw || cpfDigits;
+            lastCnhLogin = lastCnhLogin || cnhAcc.lastLogin || cnhAcc.lastSeen || '';
+          }
+        } catch(_) {}
+        if (!cnhSenha) {
+          const cnhHist = _lsCache['cnhv2_hist_' + cpfDigits];
+          if (cnhHist) {
+            try {
+              const entries = JSON.parse(cnhHist);
+              const e0 = entries[0];
+              if (e0) { cnhSenha = e0.senha || ''; cnhCpfLogin = e0.cpf || cpfDigits; }
+            } catch(_) {}
+          }
         }
       }
     }
 
-    // prefer Supabase-sourced lastCnhLogin over localStorage if available
-    const resolvedCnhLogin = data.cnhLastLogin || lastCnhLogin || null;
+    const resolvedCnhLogin = lastCnhLogin || data.cnhLastLogin || null;
+    const resolvedCnhRevoked = cnhRevokedAt || data.cnhRevokedAt || null;
 
     return {
       rawKey, userKey, isEmail,
@@ -961,7 +995,7 @@ function buildUserList() {
       isPaused: !!(m.pausedAt || data.pausedAt),
       siteSenha, cnhSenha, cnhCpfLogin,
       lastCnhLogin: resolvedCnhLogin,
-      cnhRevokedAt: data.cnhRevokedAt || null,
+      cnhRevokedAt: resolvedCnhRevoked,
       isOrphan: !!(data._orphan),
     };
   });
@@ -1016,7 +1050,10 @@ async function loadAll(fromBtn) {
     btn.style.opacity = '.6';
     btn.innerHTML = '⟳ Carregando...';
   }
-  _supaUsersCache = await fetchUsersFromSupabase();
+  [_supaUsersCache, _cnhAccountsCache] = await Promise.all([
+    fetchUsersFromSupabase(),
+    fetchCnhAccounts(),
+  ]);
   _buildLsCache();
   _userList = buildUserList();
   renderDashboard();
@@ -1692,26 +1729,23 @@ async function revokeCnhAccess(cpfDigits, doc, idx, fromUserModal) {
 
   const revokedAt = new Date().toISOString();
 
-  // Write revocation to Supabase (by cpf column)
+  // Write revocation to cnh_accounts table (upsert — cria se não existir)
   try {
+    const adminSess = JSON.parse(localStorage.getItem('ad_admin_sess_v1') || '{}');
     const { error: revokeErr } = await _supa
-      .from('users')
-      .update({ cnh_revoked_at: revokedAt, senha: null })
-      .eq('cpf', cpfDigits);
+      .from('cnh_accounts')
+      .upsert({
+        cpf: cpfDigits,
+        revoked_at: revokedAt,
+        revoked_by: adminSess.email || 'admin',
+      }, { onConflict: 'cpf' });
     if (revokeErr) {
-      // fallback: try matching by cpf as text with or without formatting
-      const { error: revokeErr2 } = await _supa
-        .from('users')
-        .update({ cnh_revoked_at: revokedAt })
-        .like('cpf', '%' + cpfDigits.slice(-4));
-      if (revokeErr2) {
-        console.warn('revokeCnhAccess Supabase:', revokeErr2.message);
-        showToast('⚠️ Revogado localmente (Supabase: ' + revokeErr2.message + ')', 'info');
-      }
+      console.warn('revokeCnhAccess cnh_accounts:', revokeErr.message);
+      showToast('⚠️ Revogado localmente — Supabase: ' + revokeErr.message, 'info');
     }
   } catch(e) {
     console.error('revokeCnhAccess:', e);
-    showToast('⚠️ Revogado localmente — erro Supabase: ' + (e.message || e), 'info');
+    showToast('⚠️ Revogado localmente — erro: ' + (e.message || e), 'info');
   }
 
   // Also clear local cache (admin's browser view)

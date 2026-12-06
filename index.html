@@ -5985,7 +5985,64 @@ window.pronSetTipo = function(tipo) {
   }
 
   if (fa) fa.style.display = 'block';
+  pronAutoFill();
 };
+
+function pronAutoFill() {
+  var gv2 = function(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; };
+  function sv(id, val){ var el=document.getElementById(id); if(el && val) el.value = val; }
+  function ss(id, val){ var el=document.getElementById(id); if(el && val) el.value = val; }
+
+  // Dados pessoais
+  sv('pron-nome', gv2('nome'));
+  sv('pron-cpf',  gv2('cpf'));
+  sv('pron-nreg', gv2('reg'));
+  sv('pron-rg',   gv2('rg'));
+  var nacVal = gv2('nac'); sv('pron-nac', nacVal || 'BRASILEIRO(A)');
+  sv('pron-pai',  gv2('pai'));
+  sv('pron-mae',  gv2('mae'));
+
+  // Nascimento
+  sv('pron-nasc', gv2('nasc'));
+
+  // Município: combina loc + est do formulário principal
+  var loc = gv2('loc'); var est = gv2('est');
+  var mun = (loc && est) ? (loc + ', ' + est) : (loc || est || '');
+  if (mun) sv('pron-mun', mun.toUpperCase());
+
+  // Categoria (select — ler .value direto)
+  var catEl = document.getElementById('cat');
+  var catVal = catEl ? catEl.value : '';
+  if (!catVal) catVal = gv2('cat');
+  ss('pron-cat',     catVal);
+  ss('pron-cnh-cat', catVal);
+
+  // Datas CNH
+  sv('pron-hab1',      gv2('dh'));
+  sv('pron-valid',     gv2('dv'));
+  sv('pron-emissao',   gv2('de'));
+  sv('pron-cnh-valid', gv2('dv') || gv2('dva'));
+
+  // Dados CNH complementares
+  sv('pron-cnh-nreg', gv2('reg'));
+  sv('pron-renach',   gv2('ren'));
+  sv('pron-espelho',  gv2('esp'));
+  sv('pron-obs',      gv2('obs'));
+
+  // Foto: reutiliza a foto já carregada no formulário principal
+  try {
+    var fotoSrc = (typeof photoUrl !== 'undefined' && photoUrl) ? photoUrl : '';
+    if (!fotoSrc) {
+      var pboxImg = document.querySelector('.pbox img');
+      if (pboxImg && pboxImg.src && !pboxImg.src.endsWith('.svg')) fotoSrc = pboxImg.src;
+    }
+    if (fotoSrc) {
+      pronFotoDataUrl = fotoSrc;
+      var prev = document.getElementById('pron-foto-preview');
+      if (prev) prev.innerHTML = '<img src="'+fotoSrc+'" style="width:100%;height:100%;object-fit:cover;border-radius:6px">';
+    }
+  } catch(e) {}
+}
 
 window.pronFmtCpf = function(el) {
   var v = el.value.replace(/\D/g,'').slice(0,11);

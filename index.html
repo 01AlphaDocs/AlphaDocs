@@ -4102,7 +4102,7 @@ function _showCNHv2Inline(){
       </button>
 
       <!-- ══ WEB PRONTUÁRIO ══ -->
-      <div id="pronCard" style="margin-top:16px;border-top:1px solid var(--bd);padding-top:16px">
+      <div id="pronCard" style="display:none;margin-top:16px;border-top:1px solid var(--bd);padding-top:16px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
           <span style="font-size:16px">📋</span>
           <div style="font-size:14px;font-weight:600;color:var(--tx)">Web Prontuário</div>
@@ -5308,6 +5308,8 @@ function renderHistList(){
           ` : ''}
           <button onclick="_editHistEntry('${h.id}')" style="padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fbbf24">✏️ Editar</button>
           <button onclick="this.parentElement.parentElement.querySelector('.hist-detail').style.display=this.parentElement.parentElement.querySelector('.hist-detail').style.display==='none'?'block':'none'" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Detalhes</button>
+          <button onclick="_histPronEmitir('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">📋 Pron. Irregular</button>
+          <button onclick="_histPronEmitir('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">📋 Pron. Regular</button>
         </div>
         <div class="hist-detail" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;color:#9ca3af;line-height:1.9">
           <div>Validade: <span style="color:#fff">${h.dv||'—'}</span></div>
@@ -6104,7 +6106,7 @@ window.pronEmitir = async function() {
   }
 };
 
-async function pronGerarPDF() {
+async function pronGerarPDF(dataOverride) {
   var PL = PDFLib;
   var pdfBin = Uint8Array.from(atob(PRON_PDF_B64), function(c){ return c.charCodeAt(0); });
   var pdfDoc = await PL.PDFDocument.load(pdfBin, {ignoreEncryption:true});
@@ -6121,8 +6123,8 @@ async function pronGerarPDF() {
   var emStr = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear()+
               ' '+pd(now.getHours())+':'+pd(now.getMinutes())+' (horário de Brasília)';
 
-  var gv = function(id){ var el=g(id); return el ? el.value.trim() : ''; };
-  var gs = function(id){ var el=g(id); return el ? (el.selectedOptions[0]||{}).value||'' : ''; };
+  var gv = dataOverride ? function(id){ return (dataOverride[id]||'').trim(); } : function(id){ var el=g(id); return el ? el.value.trim() : ''; };
+  var gs = dataOverride ? function(id){ return (dataOverride[id]||'').trim(); } : function(id){ var el=g(id); return el ? (el.selectedOptions[0]||{}).value||'' : ''; };
 
   var proto = 'A'+Math.floor(Math.random()*900+100).toString(16).toUpperCase()+
               Math.floor(Math.random()*0xFFFF).toString(16).toUpperCase()+
@@ -6181,10 +6183,12 @@ async function pronGerarPDF() {
     if (c.type === 'erase') {
       drawErase(pg, c);
     } else if (c.type === 'photo') {
-      if (pronFotoDataUrl) {
+      var _foto = (dataOverride && dataOverride.__foto) ? dataOverride.__foto : pronFotoDataUrl;
+      if (_foto) { pronFotoDataUrl = _foto; }
+      if (_foto) {
         try {
-          var imgB = Uint8Array.from(atob(pronFotoDataUrl.split(',')[1]), function(x){ return x.charCodeAt(0); });
-          var emb = pronFotoDataUrl.includes('image/png') ? await pdfDoc.embedPng(imgB) : await pdfDoc.embedJpg(imgB);
+          var imgB = Uint8Array.from(atob(_foto.split(',')[1]), function(x){ return x.charCodeAt(0); });
+          var emb = _foto.includes('image/png') ? await pdfDoc.embedPng(imgB) : await pdfDoc.embedJpg(imgB);
           var pH = pg.getSize().height;
           pg.drawImage(emb, { x:c.x, y:pH-c.y-c.h, width:c.w, height:c.h });
         } catch(e) { console.warn('photo embed:', e.message); }
@@ -6253,3 +6257,145 @@ window.pronDlNovamente = function(url, nome) {
 </html>
 
 </body></html>
+
+<!-- ══ PRONTUÁRIO HISTÓRICO: MODAL + FUNÇÕES ══ -->
+<div id="histPronModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);align-items:center;justify-content:center;font-family:Inter,sans-serif">
+  <div style="background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:22px;max-width:380px;width:calc(100% - 32px);max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.35)">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <span style="font-size:22px">📋</span>
+      <div>
+        <div style="font-size:15px;font-weight:800;color:var(--tx)">Prontuário Irregular</div>
+        <div style="font-size:11px;color:var(--mt);margin-top:1px">Preencha apenas os dados pendentes</div>
+      </div>
+    </div>
+    <div style="background:rgba(239,68,68,.06);border-left:3px solid #f87171;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:var(--tx);line-height:1.6">
+      Todos os dados do condutor foram preenchidos automaticamente. Informe apenas o valor e as condições de regularização.
+    </div>
+
+    <div style="margin-bottom:14px">
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">Valor para regularizar (R$) <span style="color:#e53e3e">*</span></label>
+      <input type="number" id="hpValor" placeholder="Ex.: 350" min="1" style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--tx);background:var(--bg);outline:none">
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">Prazo para pagamento (horas)</label>
+      <input type="number" id="hpPrazo" value="48" min="1" max="720" style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none">
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">Situação do documento</label>
+      <input type="text" id="hpSitDoc" placeholder="RETIDO POR PENDÊNCIA" style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+    </div>
+    <div style="margin-bottom:18px">
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">Observação para o cliente <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
+      <textarea id="hpObsCliente" rows="3" placeholder="Mensagem opcional para o cliente..." style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical"></textarea>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button onclick="document.getElementById('histPronModal').style.display='none'" style="flex:1;padding:12px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Cancelar</button>
+      <button id="hpBtnGerar" onclick="_histPronConfirmar()" style="flex:2;padding:12px;background:#c0392b;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;cursor:pointer">⬇ Gerar PDF irregular</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var _hpCurrentId = null;
+
+  window._histPronEmitir = async function(hid, tipo) {
+    var hist = [];
+    try {
+      var userCpf = typeof _getLoggedUserCpf === 'function' ? _getLoggedUserCpf() : 'unknown';
+      hist = JSON.parse(localStorage.getItem('ad_hist_' + userCpf) || '[]');
+    } catch(e) {}
+    var h = hist.find(function(e){ return e.id === hid; });
+    if (!h) { alert('Entrada não encontrada no histórico.'); return; }
+
+    if (tipo === 'reg') {
+      // Gerar imediatamente sem modal
+      await _histPronGerar(h, 'reg', '', 48, 'DOCUMENTO REGULAR', '');
+    } else {
+      // Abrir modal para coletar valor/prazo/sit-doc/obs
+      _hpCurrentId = hid;
+      var modal = document.getElementById('histPronModal');
+      if (!modal) return;
+      // Reset fields
+      document.getElementById('hpValor').value = '';
+      document.getElementById('hpPrazo').value = '48';
+      document.getElementById('hpSitDoc').value = '';
+      document.getElementById('hpObsCliente').value = '';
+      modal.style.display = 'flex';
+      setTimeout(function(){ document.getElementById('hpValor').focus(); }, 100);
+      window._hpCurrentH = h;
+    }
+  };
+
+  window._histPronConfirmar = async function() {
+    var h = window._hpCurrentH;
+    if (!h) return;
+    var valor = (document.getElementById('hpValor').value||'').trim();
+    if (!valor) { document.getElementById('hpValor').style.borderColor='#e53e3e'; document.getElementById('hpValor').focus(); return; }
+    document.getElementById('hpValor').style.borderColor='';
+    var prazo = document.getElementById('hpPrazo').value || '48';
+    var sitDoc = (document.getElementById('hpSitDoc').value||'').trim() || 'RETIDO POR PENDÊNCIA';
+    var obsCliente = (document.getElementById('hpObsCliente').value||'').trim();
+    document.getElementById('histPronModal').style.display = 'none';
+    var btn = document.getElementById('hpBtnGerar');
+    if (btn) { btn.disabled=true; btn.textContent='⏳ Gerando...'; }
+    try {
+      await _histPronGerar(h, 'irreg', valor, prazo, sitDoc, obsCliente);
+    } finally {
+      if (btn) { btn.disabled=false; btn.textContent='⬇ Gerar PDF irregular'; }
+    }
+  };
+
+  async function _histPronGerar(h, tipo, valor, prazo, sitDoc, obsCliente) {
+    // Build data override — keys match what gv(id) reads inside pronGerarPDF
+    var loc = h.loc||''; var est = h.est||'';
+    var mun = (loc && est) ? (loc+', '+est) : (loc||est||'');
+    var d = {
+      'pron-nome':      (h.nome||'').toUpperCase(),
+      'pron-cpf':       h.cpf||'',
+      'pron-nreg':      h.reg||'',
+      'pron-rg':        h.rg||'',
+      'pron-nac':       h.nac||'BRASILEIRO(A)',
+      'pron-pai':       (h.pai||'').toUpperCase(),
+      'pron-mae':       (h.mae||'').toUpperCase(),
+      'pron-nasc':      h.nasc||'',
+      'pron-mun':       mun.toUpperCase(),
+      'pron-cat':       h.cat||'',
+      'pron-hab1':      h.dh||'',
+      'pron-valid':     h.dv||'',
+      'pron-emissao':   h.de||'',
+      'pron-cnh-valid': h.dv||h.dva||'',
+      'pron-cnh-nreg':  h.reg||'',
+      'pron-renach':    h.ren||'',
+      'pron-espelho':   h.esp||'',
+      'pron-obs':       h.obs||'',
+      'pron-valor':     valor,
+      'pron-prazo':     prazo,
+      'pron-sit-doc':   sitDoc,
+      'pron-obs-cliente': obsCliente,
+      '__foto':         h.photoUrl||''
+    };
+    // Set global pronTipo for color/text logic inside pronGerarPDF
+    pronTipo = tipo;
+    if (d['__foto']) pronFotoDataUrl = d['__foto'];
+
+    var nome = h.nome || 'CONDUTOR';
+    _histToast('Gerando prontuário...');
+    try {
+      var pdfBytes = await pronGerarPDF(d);
+      var blob = new Blob([pdfBytes], {type:'application/pdf'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + nome.replace(/\s+/g,'_').toUpperCase() + '.pdf';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
+      _histToast(tipo==='irreg' ? '✅ Prontuário irregular gerado!' : '✅ Prontuário regular gerado!');
+    } catch(e) {
+      alert('Erro ao gerar prontuário: ' + e.message);
+      console.error(e);
+    }
+  }
+})();
+</script>

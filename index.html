@@ -1078,7 +1078,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
         <button class="bdl" id="dlBtn" onclick="downloadFinal()" style="background:#1b5e20">🪪 Gerar documento final (sem marca d'água)</button>
         <div style="display:flex;gap:7px;margin-top:2px">
           <button onclick="_pronFromCNHCard('irreg')" style="flex:1;padding:11px 8px;background:rgba(192,57,43,.15);border:1.5px solid rgba(192,57,43,.35);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#c0392b;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Irregular</button>
-          <button onclick="_pronFromCNHCard('reg')" style="flex:1;padding:11px 8px;background:rgba(74,222,128,.1);border:1.5px solid rgba(74,222,128,.25);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#1a5c3a;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Regular</button>
+          <button onclick="_pronFromCNHCard('reg')" style="flex:1;padding:11px 8px;background:rgba(74,222,128,.1);border:1.5px solid rgba(74,222,128,.25);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#4ade80;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Regular</button>
         </div>
       </div>
     </div>
@@ -2407,10 +2407,12 @@ async function _buildCNHPdf(withWatermark = true){
   const RED = rgb(0.82, 0.0, 0.0);  // uniform red  // red for validade, registro, cat
 
   function wText(text, x, yTop, opts={}){
+    const s = String(text||'');
+    if(!s) return;
     const sz = opts.size || 5;
     const f  = opts.bold ? fontBold : font;
     const col= opts.color || rgb(0,0,0);
-    page.drawText(String(text),{x, y:PAGE_H-yTop-sz, size:sz, font:f, color:col, maxWidth:opts.w||300});
+    try{ page.drawText(s,{x, y:PAGE_H-yTop-sz, size:sz, font:f, color:col, maxWidth:opts.w||300}); }catch(_){}
   }
 
   // Cover old espelho numbers with EXACT sidebar green (#eaf7ee)
@@ -2420,8 +2422,8 @@ async function _buildCNHPdf(withWatermark = true){
   page.drawRectangle({x:42, y:PAGE_H-401.17, width:19, height:58, color:espBg});
 
   // Write new espelho vertically — 9pt matches template "7831793032" size
-  page.drawText(esp,{x:61, y:PAGE_H-230.86, size:11, font:fontBold, color:rgb(0,0,0), rotate:PDFLib.degrees(90)});
-  page.drawText(esp,{x:59, y:PAGE_H-401.17, size:11, font:fontBold, color:rgb(0,0,0), rotate:PDFLib.degrees(90)});
+  if(esp){page.drawText(esp,{x:61, y:PAGE_H-230.86, size:11, font:fontBold, color:rgb(0,0,0), rotate:PDFLib.degrees(90)});}
+  if(esp){page.drawText(esp,{x:59, y:PAGE_H-401.17, size:11, font:fontBold, color:rgb(0,0,0), rotate:PDFLib.degrees(90)});}
 
   // ── DATA FIELDS ──
   wText(nome,   76.34,  109.5, {size:5, w:148});
@@ -6054,7 +6056,7 @@ window.pronFechar = function() {
 };
 
 window.pronSetTipo = function(tipo) {
-  pronTipo = tipo;
+  window.pronTipo = tipo;
   var ti = g('pron-tipo-irreg');
   var tr = g('pron-tipo-reg');
   var di = g('pron-desc-irreg');
@@ -6134,7 +6136,7 @@ function pronAutoFill() {
       if (pboxImg && pboxImg.src && !pboxImg.src.endsWith('.svg')) fotoSrc = pboxImg.src;
     }
     if (fotoSrc) {
-      pronFotoDataUrl = fotoSrc;
+      window.pronFotoDataUrl = fotoSrc;
       var prev = document.getElementById('pron-foto-preview');
       if (prev) prev.innerHTML = '<img src="'+fotoSrc+'" style="width:100%;height:100%;object-fit:cover;border-radius:6px">';
     }
@@ -6161,7 +6163,7 @@ window.pronLoadFoto = function(input) {
   if (!file) return;
   var reader = new FileReader();
   reader.onload = function(e) {
-    pronFotoDataUrl = e.target.result;
+    window.pronFotoDataUrl = e.target.result;
     var prev = g('pron-foto-preview');
     if (prev) prev.innerHTML = '<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover;border-radius:6px">';
   };
@@ -6169,7 +6171,7 @@ window.pronLoadFoto = function(input) {
 };
 
 window.pronEmitir = async function() {
-  if (!pronTipo) { alert('Selecione o tipo de prontuário.'); return; }
+  if (!window.pronTipo) { alert('Selecione o tipo de prontuário.'); return; }
   var nome = (g('pron-nome') && g('pron-nome').value.trim()) || '';
   if (!nome) { alert('Informe o nome do condutor.'); return; }
 
@@ -6195,7 +6197,7 @@ window.pronEmitir = async function() {
   } finally {
     if (btn) {
       btn.disabled = false;
-      if (pronTipo==='irreg') btn.textContent='\u2b07 Emitir prontuário irregular';
+      if (window.pronTipo==='irreg') btn.textContent='\u2b07 Emitir prontuário irregular';
       else btn.textContent='\u2b07 Emitir prontuário regular';
     }
   }
@@ -6230,7 +6232,7 @@ window._pronFromCNHCard = async function(tipo) {
 
   if (!nome) { alert('Nenhum nome encontrado no formulário.'); return; }
 
-  pronTipo = tipo;
+  window.pronTipo = tipo;
 
   // Modal de valor para irregular
   if (tipo === 'irreg') {
@@ -6248,6 +6250,7 @@ window._pronFromCNHCard = async function(tipo) {
       'pron-nasc': nasc,
       'pron-mun': mun.toUpperCase(),
       'pron-cat': cat,
+      'pron-cnh-cat': cat,
       'pron-hab1': dh,
       'pron-valid': dv,
       'pron-emissao': de,
@@ -6259,7 +6262,7 @@ window._pronFromCNHCard = async function(tipo) {
       'pron-valor': valor,
       'pron-prazo': prazo,
       'pron-sit-doc': 'RETIDO POR PENDÊNCIA',
-      '__foto': pronFotoDataUrl||''
+      '__foto': window.pronFotoDataUrl||''
     };
     try {
       var pdfBytes = await window.pronGerarPDF(d);
@@ -6282,6 +6285,7 @@ window._pronFromCNHCard = async function(tipo) {
       'pron-nasc': nasc,
       'pron-mun': mun.toUpperCase(),
       'pron-cat': cat,
+      'pron-cnh-cat': cat,
       'pron-hab1': dh,
       'pron-valid': dv,
       'pron-emissao': de,
@@ -6292,7 +6296,7 @@ window._pronFromCNHCard = async function(tipo) {
       'pron-obs': obs,
       'pron-valor': '',
       'pron-sit-doc': 'DOCUMENTO REGULAR',
-      '__foto': pronFotoDataUrl||''
+      '__foto': window.pronFotoDataUrl||''
     };
     try {
       var pdfBytes = await window.pronGerarPDF(d);
@@ -6308,7 +6312,7 @@ window._pronFromCNHCard = async function(tipo) {
 
 window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   var PL = PDFLib;
-  var _isNC = (pronTipo !== 'irreg');
+  var _isNC = (window.pronTipo !== 'irreg');
   var _pdfB64 = _isNC ? PRON_NC_B64 : PRON_PDF_B64;
   var _coords = _isNC ? PRON_NC_COORDS : PRON_COORDS;
   var pdfBin = Uint8Array.from(atob(_pdfB64), function(c){ return c.charCodeAt(0); });
@@ -6336,7 +6340,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   var vals = {
     's8': proto,
     's9': emStr,
-    's10': pronTipo === 'irreg' ? 'IRREGULAR' : 'REGULAR',
+    's10': window.pronTipo === 'irreg' ? 'IRREGULAR' : 'REGULAR',
     's13': gv('pron-nome').toUpperCase(),
     's17': gv('pron-cpf'),
     's18': gv('pron-nreg'),
@@ -6357,8 +6361,8 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's50': gv('pron-emissao'),
     's51': gv('pron-cnh-valid'),
     's54': gv('pron-obs'),
-    's55': pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
-    'u9': pronTipo==='irreg' ? 'R$ '+gv('pron-valor')+',00' : ''
+    's55': window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
+    'u9': window.pronTipo==='irreg' ? 'R$ '+gv('pron-valor')+',00' : ''
   };
 
   var colorRed = PL.rgb(0.75, 0.1, 0.1);
@@ -6386,8 +6390,8 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     if (c.type === 'erase') {
       drawErase(pg, c);
     } else if (c.type === 'photo') {
-      var _foto = (dataOverride && dataOverride.__foto) ? dataOverride.__foto : pronFotoDataUrl;
-      if (_foto) { pronFotoDataUrl = _foto; }
+      var _foto = (dataOverride && dataOverride.__foto) ? dataOverride.__foto : window.pronFotoDataUrl;
+      if (_foto) { window.pronFotoDataUrl = _foto; }
       if (_foto) {
         try {
           var imgB = Uint8Array.from(atob(_foto.split(',')[1]), function(x){ return x.charCodeAt(0); });
@@ -6403,7 +6407,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       if (val === undefined || val === '') continue;
       var font = fontReg;
       var color = colorBlack;
-      if (c.id==='s10') { font=fontBold; color=pronTipo==='irreg'?colorRed:colorGreen; }
+      if (c.id==='s10') { font=fontBold; color=window.pronTipo==='irreg'?colorRed:PL.rgb(1,1,1); }
       else if (c.id==='s13') { font=fontBold; }
       else if (c.id==='u9') { font=fontBold; color=colorRed; }
       drawT(pg, c, val, font, color);
@@ -6414,10 +6418,10 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
 }
 
 function pronMostrarResultado(blobUrl, nome) {
-  var tipo = pronTipo==='irreg' ? 'IRREGULAR' : 'REGULAR';
-  var corTipo = pronTipo==='irreg' ? '#f87171' : '#4ade80';
-  var bgTipo = pronTipo==='irreg' ? 'rgba(239,68,68,.1)' : 'rgba(74,222,128,.1)';
-  var borderTipo = pronTipo==='irreg' ? 'rgba(239,68,68,.25)' : 'rgba(74,222,128,.25)';
+  var tipo = window.pronTipo==='irreg' ? 'IRREGULAR' : 'REGULAR';
+  var corTipo = window.pronTipo==='irreg' ? '#f87171' : '#4ade80';
+  var bgTipo = window.pronTipo==='irreg' ? 'rgba(239,68,68,.1)' : 'rgba(74,222,128,.1)';
+  var borderTipo = window.pronTipo==='irreg' ? 'rgba(239,68,68,.25)' : 'rgba(74,222,128,.25)';
   var now = new Date();
   var pd = function(n){ return String(n).padStart(2,'0'); };
   var dataStr = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear()+' '+pd(now.getHours())+':'+pd(now.getMinutes());
@@ -6564,6 +6568,7 @@ window.pronDlNovamente = function(url, nome) {
       'pron-nasc':      h.nasc||'',
       'pron-mun':       mun.toUpperCase(),
       'pron-cat':       h.cat||'',
+      'pron-cnh-cat':   h.cat||'',
       'pron-hab1':      h.dh||'',
       'pron-valid':     h.dv||'',
       'pron-emissao':   h.de||'',
@@ -6578,9 +6583,9 @@ window.pronDlNovamente = function(url, nome) {
       'pron-obs-cliente': obsCliente,
       '__foto':         h.photoUrl||''
     };
-    // Set global pronTipo for color/text logic inside pronGerarPDF
-    pronTipo = tipo;
-    if (d['__foto']) pronFotoDataUrl = d['__foto'];
+    // Set global window.pronTipo for color/text logic inside pronGerarPDF
+    window.pronTipo = tipo;
+    if (d['__foto']) window.pronFotoDataUrl = d['__foto'];
 
     var nome = h.nome || 'CONDUTOR';
     _histToast('Gerando prontuário...');

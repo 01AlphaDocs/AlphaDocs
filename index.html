@@ -2194,20 +2194,14 @@ document.getElementById('s2').innerHTML=
 <!-- ══ ATESTADO UNIMED MODULE ══ -->
 <style id="at-styles">
 #atestado-screen {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  background: #f0f4f8;
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  display:none; position:fixed; inset:0; z-index:200;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  background:#f0f4f8; font-family:'Segoe UI',system-ui,sans-serif;
   --acc:#1a56db;--acc2:#1340a8;--bg:#f0f4f8;--p1:#fff;--p2:#f1f5f9;
   --txt:#1e293b;--txt2:#64748b;--bd:#e2e8f0;--red:#dc2626;--grn:#16a34a;
-  color: var(--txt);
-  box-sizing: border-box;
+  color:var(--txt); box-sizing:border-box;
 }
-#atestado-screen.at-open { display: block; }
+#atestado-screen.at-open { display:block; }
 
 
 #atestado-screen{box-sizing:border-box;margin:0;padding:0}
@@ -2402,29 +2396,29 @@ document.getElementById('s2').innerHTML=
   <button class="btn-auto" onclick="atAutoFill()">🎲 Auto-preencher</button>
 </div>
 <div class="main">
-  <div class="pb" id="at_pb"></div>
-<div style="display:none" aria-hidden="true" id="at_sync-slaves"><input type="hidden" id="at_s4" value=""><input type="hidden" id="at_s5" value=""><input type="hidden" id="at_s23" value="ATESTADO MÉDICO"><input type="hidden" id="at_s24" value="Atesto para os devidos fins, a pedido que o(a) Sr(a). RITA DE CASSIA RAMOS PINTO, inscrito(a) no CPF sob o"><input type="hidden" id="at_s25" value="n 168.180.738-67, paciente sob meus cuidado, foi atendido(a) no dia 28/11/2026 as 09:00 apresentando"><input type="hidden" id="at_s26" value="quadro de Influenza ,vírus não identificado."><input type="hidden" id="at_s27" value="(Este atestado é válido para as finalidades previstas nos artigos 71 e 72, parágrafo 1ª do Decreto"><input type="hidden" id="at_s28" value="3048/99, e será expedido para justificar o afastamento do trabalho   2   dias)."><input type="hidden" id="at_s29" value="Eu, RITA DE CASSIA RAMOS PINTO, autorizo a inclusão da CID J11 no atestado médico."><input type="hidden" id="at_s30" value=""><input type="hidden" id="at_s37" value="CALILA ROCHA MENDONÇA:01212699, AC CNDL RFB v3, 26921,                               BRT             "><input type="hidden" id="at_s40" value="Impresso em:                        Criado por:"><input type="hidden" id="at_u3" value=""><input type="hidden" id="at_u4" value=""><input type="hidden" id="at_u5" value=""><input type="hidden" id="at_u6" value=""><input type="hidden" id="at_u7" value=""><input type="hidden" id="at_u8" value="28/11/2026 as 09:00"></div>
-  <div id="at_fc">
-<div class="fs act" id="st1"><h2 class="st-h">Dados Pessoais</h2><div class="fw"><div class="fg"><label for="at_s1">Unidade<span class="req">*</span></label><input type="text" id="at_s1" placeholder="Ex TELESSAUDE-UNIMEDSP" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_s2">Endereço Da Unidade<span class="req">*</span></label><input type="text" id="at_s2" placeholder="Av. Jundiaí, 405 -Anhangabaú, Jundiaí -SP, 13 08-053" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_s3">Cidade Da Unidade<span class="req">*</span></label><input type="text" id="at_s3" placeholder="Ex Natal " required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_s7">Nome Paciente<span class="req">*</span></label><input type="text" id="at_s7" placeholder="Ex RITA DE CASSIA RAMOS PINTO" required value="" onfocus="this.select()" oninput="atSyncSlaves('nome_paciente',this.value)" style="font-size:16px"></div><div class="fg"><label for="at_s9">Unidade<span class="req">*</span></label><input type="text" id="at_s9" placeholder="Ex UNIMEDSP" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_s10">Data Nascimento<span class="req">*</span></label><input type="text" id="at_s10" placeholder="Ex 09/07/1975" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_s12">Idade Paciente<span class="req">*</span></label><input type="text" id="at_s12" placeholder="Ex 51" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_s15">Nome Da Mãe<span class="req">*</span></label><input type="text" id="at_s15" placeholder="Ex ANA APARECIDA RAMOS" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_s20"><span class="req">*</span></label><div class="inp-gen-row"><input type="text" id="at_s20" placeholder="CALILA ROCHA MENDONÇA" required value="CALILA ROCHA MENDONÇA" onfocus="this.select()" style="font-size:16px"><button type="button" class="btn-gen" onclick="atGenField('s20',{'mode':'fixed','value':'CALILA ROCHA MENDONÇA','maxLen':11,'alpha':true})">&#10024; Gerar</button></div></div><div class="fg"><label for="at_s39">ANS-Nº34.388-</label><input type="text" id="at_s39" placeholder="ANS-Nº34.388-" value="ANS-Nº34.388-" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_s41">CALILA ROCHA MENDONÇA</label><input type="text" id="at_s41" placeholder="CALILA ROCHA MENDONÇA" value="CALILA ROCHA MENDONÇA" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_u9">CPF Paciente<span class="req">*</span></label><input type="text" id="at_u9" placeholder="Ex 297.392.682-86" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_u10">2<span class="req">*</span></label><input type="text" id="at_u10" placeholder="Ex 2" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="at_u11">Doença<span class="req">*</span></label><select id="at_u11" required style="font-size:16px"><option value="">Selecione...</option><option value="CID J11">CID J11</option><option value="DOENÇA DO MACACO">DOENÇA DO MACACO</option><option value="FREBRE">FREBRE</option></select></div></div><div class="sn"><span></span><button type="button" class="ba" onclick="atNS()">Próximo →</button></div></div>
-<div class="fs" id="st2"><h2 class="st-h">Outros dados</h2><div class="fw"><div class="fg"><label for="at_s21">Data e Horário<span class="req">*</span></label><input type="text" id="at_s21" placeholder="Ex 28/11/2026 09:00" required value="" onfocus="this.select()" oninput="atSyncSlaves('data_horario',this.value)" style="font-size:16px"></div><div class="fg"><label for="at_s42">CRM -SP: 2692 7</label><input type="text" id="at_s42" placeholder="CRM -SP: 2692 7" value="CRM -SP: 2692 7" onfocus="this.select()" style="font-size:16px"></div></div><div class="sn"><button type="button" class="bs" onclick="atPS()">← Voltar</button><button type="button" class="ba" onclick="atGP()">Gerar Documento ⚡</button></div></div>
+  <div class="pb" id="pb"></div>
+<div style="display:none" aria-hidden="true" id="sync-slaves"><input type="hidden" id="s4" value=""><input type="hidden" id="s5" value=""><input type="hidden" id="s23" value="ATESTADO MÉDICO"><input type="hidden" id="s24" value="Atesto para os devidos fins, a pedido que o(a) Sr(a). RITA DE CASSIA RAMOS PINTO, inscrito(a) no CPF sob o"><input type="hidden" id="s25" value="n 168.180.738-67, paciente sob meus cuidado, foi atendido(a) no dia 28/11/2026 as 09:00 apresentando"><input type="hidden" id="s26" value="quadro de Influenza ,vírus não identificado."><input type="hidden" id="s27" value="(Este atestado é válido para as finalidades previstas nos artigos 71 e 72, parágrafo 1ª do Decreto"><input type="hidden" id="s28" value="3048/99, e será expedido para justificar o afastamento do trabalho   2   dias)."><input type="hidden" id="s29" value="Eu, RITA DE CASSIA RAMOS PINTO, autorizo a inclusão da CID J11 no atestado médico."><input type="hidden" id="s30" value=""><input type="hidden" id="s37" value="CALILA ROCHA MENDONÇA:01212699, AC CNDL RFB v3, 26921,                               BRT             "><input type="hidden" id="s40" value="Impresso em:                        Criado por:"><input type="hidden" id="u3" value=""><input type="hidden" id="u4" value=""><input type="hidden" id="u5" value=""><input type="hidden" id="u6" value=""><input type="hidden" id="u7" value=""><input type="hidden" id="u8" value="28/11/2026 as 09:00"></div>
+  <div id="fc">
+<div class="fs act" id="st1"><h2 class="st-h">Dados Pessoais</h2><div class="fw"><div class="fg"><label for="s1">Unidade<span class="req">*</span></label><input type="text" id="s1" placeholder="Ex TELESSAUDE-UNIMEDSP" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="s2">Endereço Da Unidade<span class="req">*</span></label><input type="text" id="s2" placeholder="Av. Jundiaí, 405 -Anhangabaú, Jundiaí -SP, 13 08-053" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="s3">Cidade Da Unidade<span class="req">*</span></label><input type="text" id="s3" placeholder="Ex Natal " required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="s7">Nome Paciente<span class="req">*</span></label><input type="text" id="s7" placeholder="Ex RITA DE CASSIA RAMOS PINTO" required value="" onfocus="this.select()" oninput="atSyncSlaves('nome_paciente',this.value)" style="font-size:16px"></div><div class="fg"><label for="s9">Unidade<span class="req">*</span></label><input type="text" id="s9" placeholder="Ex UNIMEDSP" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="s10">Data Nascimento<span class="req">*</span></label><input type="text" id="s10" placeholder="Ex 09/07/1975" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="s12">Idade Paciente<span class="req">*</span></label><input type="text" id="s12" placeholder="Ex 51" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="s15">Nome Da Mãe<span class="req">*</span></label><input type="text" id="s15" placeholder="Ex ANA APARECIDA RAMOS" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="s20"><span class="req">*</span></label><div class="inp-gen-row"><input type="text" id="s20" placeholder="CALILA ROCHA MENDONÇA" required value="CALILA ROCHA MENDONÇA" onfocus="this.select()" style="font-size:16px"><button type="button" class="btn-gen" onclick="atGenField('s20',{'mode':'fixed','value':'CALILA ROCHA MENDONÇA','maxLen':11,'alpha':true})">&#10024; Gerar</button></div></div><div class="fg"><label for="s39">ANS-Nº34.388-</label><input type="text" id="s39" placeholder="ANS-Nº34.388-" value="ANS-Nº34.388-" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="s41">CALILA ROCHA MENDONÇA</label><input type="text" id="s41" placeholder="CALILA ROCHA MENDONÇA" value="CALILA ROCHA MENDONÇA" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="u9">CPF Paciente<span class="req">*</span></label><input type="text" id="u9" placeholder="Ex 297.392.682-86" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="u10">2<span class="req">*</span></label><input type="text" id="u10" placeholder="Ex 2" required value="" onfocus="this.select()" style="font-size:16px"></div><div class="fg"><label for="u11">Doença<span class="req">*</span></label><select id="u11" required style="font-size:16px"><option value="">Selecione...</option><option value="CID J11">CID J11</option><option value="DOENÇA DO MACACO">DOENÇA DO MACACO</option><option value="FREBRE">FREBRE</option></select></div></div><div class="sn"><span></span><button type="button" class="ba" onclick="atNS()">Próximo →</button></div></div>
+<div class="fs" id="st2"><h2 class="st-h">Outros dados</h2><div class="fw"><div class="fg"><label for="s21">Data e Horário<span class="req">*</span></label><input type="text" id="s21" placeholder="Ex 28/11/2026 09:00" required value="" onfocus="this.select()" oninput="atSyncSlaves('data_horario',this.value)" style="font-size:16px"></div><div class="fg"><label for="s42">CRM -SP: 2692 7</label><input type="text" id="s42" placeholder="CRM -SP: 2692 7" value="CRM -SP: 2692 7" onfocus="this.select()" style="font-size:16px"></div></div><div class="sn"><button type="button" class="bs" onclick="atPS()">← Voltar</button><button type="button" class="ba" onclick="atGP()">Gerar Documento ⚡</button></div></div>
   </div>
-  <div class="ldc" id="at_ldc">
+  <div class="ldc" id="ldc">
     <div class="sp"></div>
     <p style="font-weight:700;font-size:16px;margin-bottom:6px">Gerando documento...</p>
     <p style="color:var(--txt2);font-size:13px">Aguarde enquanto o PDF é gerado</p>
     <div class="lss">
-      <div class="lsi"><div class="lsd" id="atl1"></div>Carregando template PDF</div>
-      <div class="lsi"><div class="lsd" id="atl2"></div>Configurando tipografia</div>
-      <div class="lsi"><div class="lsd" id="atl3"></div>Preenchendo campos</div>
-      <div class="lsi"><div class="lsd" id="atl4"></div>Finalizando documento</div>
+      <div class="lsi"><div class="lsd" id="l1"></div>Carregando template PDF</div>
+      <div class="lsi"><div class="lsd" id="l2"></div>Configurando tipografia</div>
+      <div class="lsi"><div class="lsd" id="l3"></div>Preenchendo campos</div>
+      <div class="lsi"><div class="lsd" id="l4"></div>Finalizando documento</div>
     </div>
   </div>
-  <div class="pvs" id="at_pvs">
+  <div class="pvs" id="pvs">
     <div class="pvc">
       <div style="font-size:40px;margin-bottom:8px">📄</div>
       <h3>✅ Documento gerado!</h3>
       <p>Visualize abaixo. Baixe a prévia (com marca d'água) ou o documento final sem marca d'água.</p>
-      <iframe id="at_pvs-frame" class="pvs-iframe" title="Prévia do documento"></iframe>
+      <iframe id="pvs-frame" class="pvs-iframe" title="Prévia do documento"></iframe>
       <div class="pvs-actions">
         <button class="bs" onclick="atRst()">← Preencher novamente</button>
         <button class="btn-prev-dl" onclick="atDlPrevia()">⬇ Baixar prévia (marca d'água)</button>
@@ -2497,7 +2491,7 @@ function getVal(f){
 
 // Progress bar
 (function(){
-  const pb=document.getElementById('at_pb');
+  const pb=document.getElementById('pb');
   const names=["Dados Pessoais","Outros dados"];
   for(let i=0;i<atTs;i++){
     if(i>0){const l=document.createElement('div');l.className='pb-line';l.id='pl'+(i+1);pb.appendChild(l);}
@@ -2536,11 +2530,11 @@ function atPS(){
 }
 function atRst(){
   _pb=null;
-  document.getElementById('at_pvs').classList.remove('show');
-  document.getElementById('at_ldc').classList.remove('show');
+  document.getElementById('pvs').classList.remove('show');
+  document.getElementById('ldc').classList.remove('show');
   atCs=1;
-  document.getElementById('at-main-wrap').querySelectorAll('.fs').forEach((s,i)=>s.classList.toggle('act',i===0));
-  document.getElementById('at_fc').style.display='';
+  document.getElementById('atestado-screen').querySelectorAll('.fs').forEach((s,i)=>s.classList.toggle('act',i===0));
+  document.getElementById('fc').style.display='';
   atUpd();window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -2555,7 +2549,7 @@ function atPvImg(inp,fid){
 
 // Signature pads
 (function(){
-  document.getElementById('at-main-wrap').querySelectorAll('.sgp').forEach(c=>{
+  document.getElementById('atestado-screen').querySelectorAll('.sgp').forEach(c=>{
     const ctx=c.getContext('2d');
     ctx.lineWidth=2.5;ctx.strokeStyle='#1e293b';ctx.lineCap='round';ctx.lineJoin='round';
     let dn=false;
@@ -2619,9 +2613,9 @@ window.atAutoFill=function(){
 let atPbClean=null;
 
 async function atGP(){
-  document.getElementById('at_fc').style.display='none';
-  document.getElementById('at_ldc').classList.add('show');
-  document.getElementById('at_pvs').classList.remove('show');
+  document.getElementById('fc').style.display='none';
+  document.getElementById('ldc').classList.add('show');
+  document.getElementById('pvs').classList.remove('show');
   const ls=id=>document.getElementById(id);
   const st=async(id,fn)=>{ls(id).className='lsd a';await fn();ls(id).className='lsd d';};
   try{
@@ -2690,18 +2684,18 @@ async function atGP(){
     });
     await st('l4',async()=>{atPbClean=await doc.save();});
     const url=URL.createObjectURL(new Blob([atPbClean],{type:'application/pdf'}));
-    const pf=document.getElementById('at_pvs-frame');
+    const pf=document.getElementById('pvs-frame');
     if(pf){pf.src='about:blank';setTimeout(()=>{pf.src=url;},80);}
-    document.getElementById('at_ldc').classList.remove('show');
-    document.getElementById('at_pvs').classList.add('show');
-    document.getElementById('at_pvs').scrollIntoView({behavior:'smooth'});
+    document.getElementById('ldc').classList.remove('show');
+    document.getElementById('pvs').classList.add('show');
+    document.getElementById('pvs').scrollIntoView({behavior:'smooth'});
   }catch(e){
-    document.getElementById('at_ldc').classList.remove('show');
-    document.getElementById('at_fc').style.display='';
+    document.getElementById('ldc').classList.remove('show');
+    document.getElementById('fc').style.display='';
     let eb=document.getElementById('_gen_err');
     if(!eb){eb=document.createElement('div');eb.id='_gen_err';
       eb.style.cssText='background:#fef2f2;border:1.5px solid #fca5a5;border-radius:8px;padding:14px 18px;margin:12px 0;color:#991b1b;font-size:13px;';
-      document.getElementById('at_fc').insertAdjacentElement('beforebegin',eb);}
+      document.getElementById('fc').insertAdjacentElement('beforebegin',eb);}
     eb.innerHTML='<strong>Erro:</strong> '+e.message;eb.scrollIntoView({behavior:'smooth'});
   }
 }
@@ -2749,11 +2743,11 @@ function atDlP(){atDlFinal();}
 
 function atRst(){
   atPbClean=null;
-  document.getElementById('at_pvs').classList.remove('show');
-  document.getElementById('at_ldc').classList.remove('show');
+  document.getElementById('pvs').classList.remove('show');
+  document.getElementById('ldc').classList.remove('show');
   atCs=1;
-  document.getElementById('at-main-wrap').querySelectorAll('.fs').forEach((s,i)=>s.classList.toggle('act',i===0));
-  document.getElementById('at_fc').style.display='';
+  document.getElementById('atestado-screen').querySelectorAll('.fs').forEach((s,i)=>s.classList.toggle('act',i===0));
+  document.getElementById('fc').style.display='';
   atUpd();window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -2791,7 +2785,7 @@ function atGenField(fid,cfg){
 function tmplAssembleAdmin(fid){
   const f=A.fields.find(x=>x.id===fid);if(!f)return;
   const segs=parseTmpl(f.templateStr||'');
-  const inputs=document.getElementById('at-main-wrap').querySelectorAll('[data-tmpl-fid="'+fid+'"]');
+  const inputs=document.getElementById('atestado-screen').querySelectorAll('[data-tmpl-fid="'+fid+'"]');
   let out='',vi=0;
   for(const s of segs){
     if(s.editable){const inp=inputs[vi];out+=inp?(inp.value||s.text):s.text;vi++;}
@@ -2909,7 +2903,7 @@ function sgClear(fid){
   const ni=document.getElementById('sgn_'+fid);if(ni)ni.value='';
 }
 
-(function(){setTimeout(()=>{document.getElementById('at-main-wrap').querySelectorAll('.sgp').forEach(cv=>{const fid=cv.id.replace('sg_','');sgInitDraw(fid);});},250);})();
+(function(){setTimeout(()=>{document.getElementById('atestado-screen').querySelectorAll('.sgp').forEach(cv=>{const fid=cv.id.replace('sg_','');sgInitDraw(fid);});},250);})();
 </script>
 </body>
 </html>`;

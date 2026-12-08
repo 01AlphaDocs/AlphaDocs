@@ -5940,6 +5940,23 @@ var PRON_COORDS = [
     "categoryId": "cat1"
   },
   {
+    "id": "erase_s85",
+    "type": "erase",
+    "label": "",
+    "x": 48,
+    "y": 213,
+    "w": 496,
+    "h": 14,
+    "fontSize": 8.2,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat2"
+  },
+  {
     "id": "s85",
     "type": "text",
     "label": "Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente",
@@ -5955,6 +5972,23 @@ var PRON_COORDS = [
     "textAlign": "left",
     "rotation": 0,
     "categoryId": "cat2"
+  },
+  {
+    "id": "erase_s86",
+    "type": "erase",
+    "label": "",
+    "x": 48,
+    "y": 224.5,
+    "w": 496,
+    "h": 14,
+    "fontSize": 8.2,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat1"
   },
   {
     "id": "s86",
@@ -6369,6 +6403,23 @@ var PRON_NC_COORDS = [
     "categoryId": "cat1"
   },
   {
+    "id": "erase_s86b",
+    "type": "erase",
+    "label": "",
+    "x": 48,
+    "y": 224.5,
+    "w": 496,
+    "h": 14,
+    "fontSize": 8.2,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat1"
+  },
+  {
     "id": "s86",
     "type": "text",
     "label": "pela pendência financeira acima, sendo liberado imediatamente após a quitação.",
@@ -6452,6 +6503,23 @@ var PRON_NC_COORDS = [
     "textAlign": "left",
     "rotation": 0,
     "categoryId": "cat1"
+  },
+  {
+    "id": "erase_s85b",
+    "type": "erase",
+    "label": "",
+    "x": 48,
+    "y": 213,
+    "w": 496,
+    "h": 14,
+    "fontSize": 8.2,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat2"
   },
   {
     "id": "s85",
@@ -6885,7 +6953,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   for (var i=0; i<_coords.length; i++) {
     var c = _coords[i];
     // s74=rodapé pág1, s77/s81/s82/s83/s86/s88/s89/s91=pág2
-    var _page2ids = {'s77':1,'s81':1,'s82':1,'s83':1,'s85':1,'s86':1,'s88':1,'s89':1,'s91':1,'u9':1};
+    var _page2ids = {'s77':1,'s81':1,'s82':1,'s83':1,'s85':1,'s86':1,'s88':1,'s89':1,'s91':1,'u9':1,'erase_s85':1,'erase_s86':1,'erase_s85b':1,'erase_s86b':1};
     var pg = (_page2ids[c.id] && page2) ? page2 : page1;
 
     if (c.type === 'erase') {

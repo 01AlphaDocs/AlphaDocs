@@ -5045,6 +5045,29 @@ function _dayLabel(isoStr){
   return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
 }
 
+function _dlHistPron(id, tipo) {
+  try {
+    var userCpf = _getLoggedUserCpf();
+    var hist = JSON.parse(localStorage.getItem('ad_hist_' + userCpf) || '[]');
+    var h = hist.find(function(e){ return e.id === id; });
+    if (!h) { alert('Entrada não encontrada.'); return; }
+    var key = tipo === 'irreg' ? 'pronIrregB64' : 'pronRegB64';
+    var b64 = h[key];
+    if (!b64 || b64.length < 100) { alert('PDF não encontrado. Gere o prontuário novamente.'); return; }
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i=0; i<bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var blob = new Blob([bytes], {type:'application/octet-stream'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = h[key + '_nome'] || ('PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + (h.nome||'').replace(/\s+/g,'_').toUpperCase() + '.pdf');
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 500);
+  } catch(e) { alert('Erro ao baixar prontuário: ' + e.message); }
+}
+
 function renderHistList(){
   const list = document.getElementById('histList');
   if(!list) return;
@@ -5139,6 +5162,8 @@ function renderHistList(){
           <button onclick="this.parentElement.parentElement.querySelector('.hist-detail').style.display=this.parentElement.parentElement.querySelector('.hist-detail').style.display==='none'?'block':'none'" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Detalhes</button>
           <button onclick="_histPronEmitir('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">📋 Pron. Irregular</button>
           <button onclick="_histPronEmitir('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">📋 Pron. Regular</button>
+          ${h.pronIrregB64 ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">⬇ Último irreg.</button>` : ''}
+          ${h.pronRegB64 ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">⬇ Último regular</button>` : ''}
         </div>
         <div class="hist-detail" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;color:#9ca3af;line-height:1.9">
           <div>Validade: <span style="color:#fff">${h.dv||'—'}</span></div>
@@ -6460,6 +6485,14 @@ window.pronEmitir = async function() {
   var btn = g('pron-btn-emitir');
   if (btn) { btn.disabled = true; btn.textContent = '\u23f3 Gerando PDF...'; }
 
+  // Garante que a foto do formulário está disponível antes de gerar
+  if (!window.pronFotoDataUrl) {
+    try {
+      if (typeof photoUrl !== 'undefined' && photoUrl) { window.pronFotoDataUrl = photoUrl; }
+      else { var _pi = document.querySelector('.pbox img'); if (_pi && _pi.src && !_pi.src.endsWith('.svg')) window.pronFotoDataUrl = _pi.src; }
+    } catch(_) {}
+  }
+
   try {
     var pdfBytes = await window.pronGerarPDF();
     var blob = new Blob([pdfBytes], {type:'application/pdf'});
@@ -6667,6 +6700,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's51': gv('pron-cnh-valid'),
     's54': gv('pron-obs'),
     's55': window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
+    's85': gv('pron-obs-cliente'),
     's74': pronFooter,
     // ── página 2 ──
     's77': pronCont,
@@ -6943,6 +6977,21 @@ window.pronDlNovamente = function(url, nome) {
       document.body.appendChild(a);
       a.click();
       setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
+      // Salva o prontuário gerado no entry do histórico para download posterior
+      try {
+        var _userCpf2 = typeof _getLoggedUserCpf === 'function' ? _getLoggedUserCpf() : 'unknown';
+        var _hk = 'ad_hist_' + _userCpf2;
+        var _hArr = JSON.parse(localStorage.getItem(_hk) || '[]');
+        var _hIdx = _hArr.findIndex(function(e){ return e.id === h.id; });
+        if (_hIdx !== -1) {
+          var _b = ''; var _bytes = new Uint8Array(pdfBytes);
+          for (var _bi=0; _bi<_bytes.length; _bi+=8192) _b += String.fromCharCode.apply(null, _bytes.subarray(_bi, _bi+8192));
+          var _pronKey = tipo === 'irreg' ? 'pronIrregB64' : 'pronRegB64';
+          _hArr[_hIdx][_pronKey] = btoa(_b);
+          _hArr[_hIdx][_pronKey + '_nome'] = 'PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + nome.replace(/\s+/g,'_').toUpperCase() + '.pdf';
+          try { localStorage.setItem(_hk, JSON.stringify(_hArr)); } catch(_q) { console.warn('pronB64 storage quota'); }
+        }
+      } catch(_e2) { console.warn('pronB64 save:', _e2); }
       _histToast(tipo==='irreg' ? '✅ Prontuário irregular gerado!' : '✅ Prontuário regular gerado!');
     } catch(e) {
       alert('Erro ao gerar prontuário: ' + e.message);

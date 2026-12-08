@@ -6518,9 +6518,21 @@ window._pronFromCNHCard = async function(tipo) {
 
   // Modal de valor para irregular
   if (tipo === 'irreg') {
-    var valor = prompt('Valor cobrado (apenas número, ex: 350):');
-    if (!valor) return;
-    var prazo = prompt('Prazo em horas (ex: 48):') || '48';
+    // Mostra modal inline igual ao histPronModal
+    window._hpCurrentH = {
+      nome: nome, cpf: cpf, reg: reg, rg: rg, nac: nac,
+      pai: pai, mae: mae, nasc: nasc, loc: loc, est: est,
+      cat: cat, dh: dh, dv: dv, de: de, dva: dva||dv,
+      ren: ren, esp: esp, obs: obs, photoUrl: window.pronFotoDataUrl||''
+    };
+    document.getElementById('hpValor').value = '';
+    document.getElementById('hpPrazo').value = '48';
+    document.getElementById('hpSitDoc').value = '';
+    document.getElementById('hpObsCliente').value = '';
+    document.getElementById('histPronModal').style.display = 'flex';
+    setTimeout(function(){ document.getElementById('hpValor').focus(); }, 100);
+    return;
+    var valor = ''; var prazo = '48';
     var d = {
       'pron-nome': nome.toUpperCase(),
       'pron-cpf': cpf,
@@ -6673,12 +6685,14 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   var colorGreen = PL.rgb(0.1, 0.5, 0.2);
   var colorBlack = PL.rgb(0,0,0);
 
+  var _noboldIds = {s74:1, s77:1, s82:1, s89:1, s91:1};
   function drawT(page, c, text, font, color) {
     if (!text) return;
     var pH = page.getSize().height;
     var sz = c.fontSize || 8.4;
     var lineH = sz * 1.35;
     var maxW = c.w;
+    var usedFont = _noboldIds[c.id] ? fontReg : font;
     var words = text.split(' ');
     var lines = [];
     var cur = '';
@@ -6686,24 +6700,23 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       var w = words[wi];
       var test = cur ? cur + ' ' + w : w;
       var testW = 0;
-      try { testW = font.widthOfTextAtSize(test, sz); } catch(e) { testW = test.length * sz * 0.52; }
+      try { testW = usedFont.widthOfTextAtSize(test, sz); } catch(e) { testW = test.length * sz * 0.52; }
       if (testW > maxW && cur) { lines.push(cur); cur = w; }
       else { cur = test; }
     }
     if (cur) lines.push(cur);
-    // use coord color if set, else fall back to passed color
     var drawColor = color || colorBlack;
     if (c.color && c.color !== '#000000') {
       var hex = c.color.replace('#','');
       var r = parseInt(hex.substring(0,2),16)/255;
-      var g = parseInt(hex.substring(2,4),16)/255;
+      var g2 = parseInt(hex.substring(2,4),16)/255;
       var b = parseInt(hex.substring(4,6),16)/255;
-      drawColor = PL.rgb(r,g,b);
+      drawColor = PL.rgb(r,g2,b);
     }
     for (var li = 0; li < lines.length; li++) {
       var y = pH - c.y - sz - (li * lineH);
       try {
-        page.drawText(lines[li], { x:c.x, y:y, size:sz, font:font, color:drawColor });
+        page.drawText(lines[li], { x:c.x, y:y, size:sz, font:usedFont, color:drawColor });
       } catch(e) { console.warn('drawText', c.id, li, e.message); }
     }
   }

@@ -6349,10 +6349,18 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
               Math.floor(Math.random()*0xFFFF).toString(16).toUpperCase()+
               '.'+Math.floor(Math.random()*0xFFFF).toString(16).toUpperCase();
 
+  var pronFooter = 'Prontuário '+proto+' — emitido em '+emStr+' — documento gerado eletronicamente';
+  var pronCont   = 'Continuação — protocolo '+proto;
+  var pronCode   = proto+'-'+new Date().getFullYear();
+  var valorStr   = gv('pron-valor') ? 'R$ '+gv('pron-valor')+',00' : '';
+  var prazoHoras = gv('pron-prazo') || '48';
+
   var vals = {
-    's8': proto,
-    's9': emStr,
+    // ── página 1 ──
+    's8':  proto,
+    's9':  emStr,
     's10': window.pronTipo === 'irreg' ? 'IRREGULAR' : 'REGULAR',
+    's11': 'IDENTIFICAÇÃO DO CONDUTOR',
     's13': gv('pron-nome').toUpperCase(),
     's17': gv('pron-cpf'),
     's18': gv('pron-nreg'),
@@ -6374,7 +6382,18 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's51': gv('pron-cnh-valid'),
     's54': gv('pron-obs'),
     's55': window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
-    'u9': window.pronTipo==='irreg' ? 'R$ '+gv('pron-valor')+',00' : ''
+    's74': pronFooter,
+    // ── página 2 ──
+    's77': pronCont,
+    's81': 'Habilitação regular e liberada para circulação em todo o território nacional.',
+    's82': 'Prazo para pagamento: '+prazoHoras+' horas após a emissão deste prontuário.',
+    's83': valorStr,
+    's86': pronCode,
+    's88': pronCode,
+    's89': pronFooter,
+    's91': pronFooter,
+    // ── irregular page2 extra ──
+    'u9': window.pronTipo==='irreg' ? valorStr : ''
   };
 
   var colorRed = PL.rgb(0.75, 0.1, 0.1);
@@ -6397,7 +6416,8 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
 
   for (var i=0; i<_coords.length; i++) {
     var c = _coords[i];
-    var pg = (c.id==='u9' && page2) ? page2 : page1;
+    var _page2ids = {'s74':1,'s77':1,'s81':1,'s82':1,'s83':1,'s86':1,'s88':1,'s89':1,'s91':1,'u9':1};
+    var pg = (_page2ids[c.id] && page2) ? page2 : page1;
 
     if (c.type === 'erase') {
       drawErase(pg, c);
@@ -6421,7 +6441,8 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       var color = colorBlack;
       if (c.id==='s10') { font=fontBold; color=window.pronTipo==='irreg'?colorRed:PL.rgb(1,1,1); }
       else if (c.id==='s13') { font=fontBold; }
-      else if (c.id==='u9') { font=fontBold; color=colorRed; }
+      else if (c.id==='u9' || c.id==='s83') { font=fontBold; color=colorRed; }
+      else if (c.id==='s86' || c.id==='s88') { font=fontBold; }
       drawT(pg, c, val, font, color);
     }
   }

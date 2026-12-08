@@ -5926,10 +5926,10 @@ var PRON_COORDS = [
     "id": "erase_s38",
     "type": "erase",
     "label": "",
-    "x": 307,
-    "y": 400.5,
-    "w": 230,
-    "h": 13,
+    "x": 309.6,
+    "y": 403.1,
+    "w": 177.1,
+    "h": 10.1,
     "fontSize": 8.4,
     "color": "#ffffff",
     "bold": false,
@@ -5960,10 +5960,10 @@ var PRON_COORDS = [
     "id": "erase_s55",
     "type": "erase",
     "label": "",
-    "x": 307,
-    "y": 514.5,
-    "w": 230,
-    "h": 13,
+    "x": 309.6,
+    "y": 517.1,
+    "w": 160.1,
+    "h": 10.1,
     "fontSize": 8.4,
     "color": "#ffffff",
     "bold": false,
@@ -6542,10 +6542,10 @@ var PRON_NC_COORDS = [
     "id": "erase_s38b",
     "type": "erase",
     "label": "",
-    "x": 307,
-    "y": 400.5,
-    "w": 230,
-    "h": 13,
+    "x": 309.6,
+    "y": 403.1,
+    "w": 177.1,
+    "h": 10.1,
     "fontSize": 8.4,
     "color": "#ffffff",
     "bold": false,
@@ -6576,10 +6576,10 @@ var PRON_NC_COORDS = [
     "id": "erase_s55b",
     "type": "erase",
     "label": "",
-    "x": 307,
-    "y": 514.5,
-    "w": 230,
-    "h": 13,
+    "x": 309.6,
+    "y": 517.1,
+    "w": 160.1,
+    "h": 10.1,
     "fontSize": 8.4,
     "color": "#ffffff",
     "bold": false,
@@ -7076,6 +7076,12 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     var pg = (_page2ids[c.id] && page2) ? page2 : page1;
 
     if (c.type === 'erase') {
+      // Só apaga s85/s86 se há obs-cliente para escrever (evita bloco branco na página 2)
+      var _eraseSkip = {
+        'erase_s85': !obsClienteRaw, 'erase_s85b': !obsClienteRaw,
+        'erase_s86': !obsClienteRaw, 'erase_s86b': !obsClienteRaw
+      };
+      if (_eraseSkip[c.id]) continue;
       drawErase(pg, c);
     } else if (c.type === 'photo') {
       var _foto = (dataOverride && dataOverride.__foto) ? dataOverride.__foto : window.pronFotoDataUrl;

@@ -6854,6 +6854,8 @@ window._pronFromCNHCard = async function(tipo) {
     document.getElementById('hpPrazo').value = '48';
     document.getElementById('hpSitDoc').value = '';
     document.getElementById('hpObsCliente').value = '';
+    document.getElementById('hpObsCount').textContent = '0/190';
+    document.getElementById('hpObsCount').style.color = 'var(--mt)';
     document.getElementById('histPronModal').style.display = 'flex';
     setTimeout(function(){ document.getElementById('hpValor').focus(); }, 100);
     return;
@@ -7006,7 +7008,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's50': gv('pron-emissao'),
     's51': gv('pron-cnh-valid'),
     's54': gv('pron-obs'),
-    's55': window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
+    's55': (gv('pron-sit-doc')||'').trim() || (window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : 'DOCUMENTO REGULAR'),
     's85': obsClienteRaw ? obsL1 : (window.pronTipo==='irreg' ? 'Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente' : ''),
     's74': pronFooter,
     // ── página 2 ──
@@ -7177,8 +7179,11 @@ window.pronDlNovamente = function(url, nome) {
       <input type="text" id="hpSitDoc" placeholder="RETIDO POR PENDÊNCIA" style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
     </div>
     <div style="margin-bottom:18px">
-      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">Observação para o cliente <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
-      <textarea id="hpObsCliente" rows="3" placeholder="Mensagem opcional para o cliente..." style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical"></textarea>
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">
+        Observação para o cliente <span style="font-weight:400;color:var(--mt)">(opcional)</span>
+        <span id="hpObsCount" style="float:right;font-weight:400;font-size:11px;color:var(--mt)">0/190</span>
+      </label>
+      <textarea id="hpObsCliente" rows="3" maxlength="190" placeholder="Mensagem opcional para o cliente..." style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical" oninput="(function(el){var n=el.value.length;var c=document.getElementById('hpObsCount');c.textContent=n+'/190';c.style.color=n>=180?'#e53e3e':n>=150?'#d97706':'var(--mt)'})(this)"></textarea>
     </div>
     <div style="display:flex;gap:10px">
       <button onclick="document.getElementById('histPronModal').style.display='none'" style="flex:1;padding:12px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Cancelar</button>
@@ -7213,6 +7218,8 @@ window.pronDlNovamente = function(url, nome) {
       document.getElementById('hpPrazo').value = '48';
       document.getElementById('hpSitDoc').value = '';
       document.getElementById('hpObsCliente').value = '';
+      document.getElementById('hpObsCount').textContent = '0/190';
+      document.getElementById('hpObsCount').style.color = 'var(--mt)';
       modal.style.display = 'flex';
       setTimeout(function(){ document.getElementById('hpValor').focus(); }, 100);
       window._hpCurrentH = h;
@@ -7228,6 +7235,8 @@ window.pronDlNovamente = function(url, nome) {
     var prazo = document.getElementById('hpPrazo').value || '48';
     var sitDoc = (document.getElementById('hpSitDoc').value||'').trim() || 'RETIDO POR PENDÊNCIA';
     var obsCliente = (document.getElementById('hpObsCliente').value||'').trim();
+    // Atualiza foto no momento da confirmação — captura upload feito após abrir o modal
+    if (!h.photoUrl && window.pronFotoDataUrl) h.photoUrl = window.pronFotoDataUrl;
     document.getElementById('histPronModal').style.display = 'none';
     var btn = document.getElementById('hpBtnGerar');
     if (btn) { btn.disabled=true; btn.textContent='⏳ Gerando...'; }
@@ -7270,7 +7279,12 @@ window.pronDlNovamente = function(url, nome) {
     };
     // Set global window.pronTipo for color/text logic inside pronGerarPDF
     window.pronTipo = tipo;
-    if (d['__foto']) window.pronFotoDataUrl = d['__foto'];
+    // Foto: prioridade para o que veio no dataOverride; fallback pro global atual (pode ter sido carregado via upload no modal)
+    if (d['__foto']) {
+      window.pronFotoDataUrl = d['__foto'];
+    } else if (window.pronFotoDataUrl) {
+      d['__foto'] = window.pronFotoDataUrl;
+    }
 
     var nome = h.nome || 'CONDUTOR';
     _histToast('Gerando prontuário...');

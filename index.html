@@ -5928,7 +5928,7 @@ var PRON_COORDS = [
     "label": "RETIDO POR PENDÊNCIA",
     "x": 309.6,
     "y": 517.1,
-    "w": 108.1,
+    "w": 160.1,
     "h": 10.1,
     "fontSize": 8.4,
     "color": "#000000",
@@ -5942,12 +5942,12 @@ var PRON_COORDS = [
   {
     "id": "s85",
     "type": "text",
-    "label": "Observacao do cliente!",
-    "x": 60,
-    "y": 195,
-    "w": 450,
-    "h": 50,
-    "fontSize": 9.0,
+    "label": "Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente",
+    "x": 50,
+    "y": 215.3,
+    "w": 491.2,
+    "h": 9.8,
+    "fontSize": 8.2,
     "color": "#000000",
     "bold": false,
     "italic": false,
@@ -5955,6 +5955,23 @@ var PRON_COORDS = [
     "textAlign": "left",
     "rotation": 0,
     "categoryId": "cat2"
+  },
+  {
+    "id": "s86",
+    "type": "text",
+    "label": "pela pendência financeira acima, sendo liberado imediatamente após a quitação.",
+    "x": 50,
+    "y": 226.8,
+    "w": 298.4,
+    "h": 9.8,
+    "fontSize": 8.2,
+    "color": "#000000",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat1"
   }
 ];
 
@@ -6354,19 +6371,19 @@ var PRON_NC_COORDS = [
   {
     "id": "s86",
     "type": "text",
-    "label": "EABE.4ACBD0.BF440F-2026",
-    "x": 54,
-    "y": 265,
-    "w": 152.5,
-    "h": 13.2,
-    "fontSize": 11,
+    "label": "pela pendência financeira acima, sendo liberado imediatamente após a quitação.",
+    "x": 50,
+    "y": 226.8,
+    "w": 298.4,
+    "h": 9.8,
+    "fontSize": 8.2,
     "color": "#000000",
-    "bold": true,
+    "bold": false,
     "italic": false,
     "fontFamily": "Arial",
     "textAlign": "left",
     "rotation": 0,
-    "categoryId": "cat4"
+    "categoryId": "cat1"
   },
   {
     "id": "s89",
@@ -6425,7 +6442,7 @@ var PRON_NC_COORDS = [
     "label": "RETIDO POR PENDÊNCIA",
     "x": 309.6,
     "y": 517.1,
-    "w": 108.1,
+    "w": 160.1,
     "h": 10.1,
     "fontSize": 8.4,
     "color": "#000000",
@@ -6439,12 +6456,12 @@ var PRON_NC_COORDS = [
   {
     "id": "s85",
     "type": "text",
-    "label": "Observacao do cliente!",
-    "x": 60,
-    "y": 195,
-    "w": 450,
-    "h": 50,
-    "fontSize": 9.0,
+    "label": "Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente",
+    "x": 50,
+    "y": 215.3,
+    "w": 491.2,
+    "h": 9.8,
+    "fontSize": 8.2,
     "color": "#000000",
     "bold": false,
     "italic": false,
@@ -6805,14 +6822,14 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's51': gv('pron-cnh-valid'),
     's54': gv('pron-obs'),
     's55': window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
-    's85': gv('pron-obs-cliente'),
+    's85': gv('pron-obs-cliente') ? 'Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente' : '',
     's74': pronFooter,
     // ── página 2 ──
     's77': pronCont,
-    's81': 'Habilitação regular e liberada para circulação em todo o território nacional.',
+    's81': gv('pron-obs-cliente') ? '' : 'Habilitação regular e liberada para circulação em todo o território nacional.',
     's82': 'Prazo para pagamento: '+prazoHoras+' horas após a emissão deste prontuário.',
     's83': valorStr,
-    's86': pronCode,
+    's86': gv('pron-obs-cliente') ? (window.pronTipo==='irreg' ? 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.' : '') : pronCode,
     's88': pronCode,
     's89': pronFooter,
     's91': pronFooter,
@@ -6824,7 +6841,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   var colorGreen = PL.rgb(0.1, 0.5, 0.2);
   var colorBlack = PL.rgb(0,0,0);
 
-  var _noboldIds = {s74:1, s77:1, s82:1, s89:1, s91:1};
+  var _noboldIds = {s74:1, s77:1, s82:1, s85:1, s86:1, s89:1, s91:1};
   function drawT(page, c, text, font, color) {
     if (!text) return;
     var pH = page.getSize().height;

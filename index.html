@@ -5770,6 +5770,23 @@ var PRON_COORDS = [
     "categoryId": "cat4"
   },
   {
+    "id": "erase_s54",
+    "type": "erase",
+    "label": "",
+    "x": 50,
+    "y": 514.5,
+    "w": 240,
+    "h": 13,
+    "fontSize": 8.4,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat1"
+  },
+  {
     "id": "s54",
     "type": "text",
     "label": "EAR",
@@ -5906,6 +5923,23 @@ var PRON_COORDS = [
     "categoryId": "cat1"
   },
   {
+    "id": "erase_s38",
+    "type": "erase",
+    "label": "",
+    "x": 307,
+    "y": 400.5,
+    "w": 230,
+    "h": 13,
+    "fontSize": 8.4,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat3"
+  },
+  {
     "id": "s38",
     "type": "text",
     "label": "CNH DIGITAL (com QR Code e LOGIN APP)",
@@ -5921,6 +5955,23 @@ var PRON_COORDS = [
     "textAlign": "left",
     "rotation": 0,
     "categoryId": "cat3"
+  },
+  {
+    "id": "erase_s55",
+    "type": "erase",
+    "label": "",
+    "x": 307,
+    "y": 514.5,
+    "w": 230,
+    "h": 13,
+    "fontSize": 8.4,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat1"
   },
   {
     "id": "s55",
@@ -6352,6 +6403,23 @@ var PRON_NC_COORDS = [
     "categoryId": "cat4"
   },
   {
+    "id": "erase_s54b",
+    "type": "erase",
+    "label": "",
+    "x": 50,
+    "y": 514.5,
+    "w": 270,
+    "h": 13,
+    "fontSize": 8.4,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat1"
+  },
+  {
     "id": "s54",
     "type": "text",
     "label": "EAR",
@@ -6471,6 +6539,23 @@ var PRON_NC_COORDS = [
     "categoryId": "cat1"
   },
   {
+    "id": "erase_s38b",
+    "type": "erase",
+    "label": "",
+    "x": 307,
+    "y": 400.5,
+    "w": 230,
+    "h": 13,
+    "fontSize": 8.4,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat3"
+  },
+  {
     "id": "s38",
     "type": "text",
     "label": "CNH DIGITAL (com QR Code e LOGIN APP)",
@@ -6486,6 +6571,23 @@ var PRON_NC_COORDS = [
     "textAlign": "left",
     "rotation": 0,
     "categoryId": "cat3"
+  },
+  {
+    "id": "erase_s55b",
+    "type": "erase",
+    "label": "",
+    "x": 307,
+    "y": 514.5,
+    "w": 230,
+    "h": 13,
+    "fontSize": 8.4,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat1"
   },
   {
     "id": "s55",
@@ -6863,6 +6965,21 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   var valorStr   = gv('pron-valor') ? 'R$ '+gv('pron-valor')+',00' : '';
   var prazoHoras = gv('pron-prazo') || '48';
 
+  // ── divide obs-cliente em 2 linhas respeitando largura de s85 (491.2pt, ~95 chars) ──
+  var obsClienteRaw = gv('pron-obs-cliente');
+  var obsL1 = '', obsL2 = '';
+  if (obsClienteRaw) {
+    var _maxChars = 95;
+    if (obsClienteRaw.length <= _maxChars) {
+      obsL1 = obsClienteRaw;
+    } else {
+      var _cut = obsClienteRaw.lastIndexOf(' ', _maxChars);
+      if (_cut < 1) _cut = _maxChars;
+      obsL1 = obsClienteRaw.substring(0, _cut).trim();
+      obsL2 = obsClienteRaw.substring(_cut).trim().substring(0, _maxChars);
+    }
+  }
+
   var vals = {
     // ── página 1 ──
     's8':  proto,
@@ -6890,14 +7007,14 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's51': gv('pron-cnh-valid'),
     's54': gv('pron-obs'),
     's55': window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
-    's85': gv('pron-obs-cliente') ? gv('pron-obs-cliente') : (window.pronTipo==='irreg' ? 'Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente' : ''),
+    's85': obsClienteRaw ? obsL1 : (window.pronTipo==='irreg' ? 'Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente' : ''),
     's74': pronFooter,
     // ── página 2 ──
     's77': pronCont,
     's81': gv('pron-obs-cliente') ? '' : 'Habilitação regular e liberada para circulação em todo o território nacional.',
     's82': 'Prazo para pagamento: '+prazoHoras+' horas após a emissão deste prontuário.',
     's83': valorStr,
-    's86': gv('pron-obs-cliente') ? '' : (window.pronTipo==='irreg' ? 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.' : pronCode),
+    's86': obsClienteRaw ? obsL2 : (window.pronTipo==='irreg' ? 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.' : pronCode),
     's88': pronCode,
     's89': pronFooter,
     's91': pronFooter,

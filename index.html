@@ -5931,7 +5931,7 @@ var PRON_COORDS = [
     "w": 177.1,
     "h": 10.1,
     "fontSize": 8.4,
-    "color": "#ffffff",
+    "color": "#f2f2f2",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -5965,7 +5965,7 @@ var PRON_COORDS = [
     "w": 160.1,
     "h": 10.1,
     "fontSize": 8.4,
-    "color": "#ffffff",
+    "color": "#f2f2f2",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -6029,9 +6029,9 @@ var PRON_COORDS = [
     "type": "erase",
     "label": "",
     "x": 48,
-    "y": 224.5,
+    "y": 225.5,
     "w": 496,
-    "h": 14,
+    "h": 11,
     "fontSize": 8.2,
     "color": "#ffffff",
     "bold": false,
@@ -6475,9 +6475,9 @@ var PRON_NC_COORDS = [
     "type": "erase",
     "label": "",
     "x": 48,
-    "y": 224.5,
+    "y": 225.5,
     "w": 496,
-    "h": 14,
+    "h": 11,
     "fontSize": 8.2,
     "color": "#ffffff",
     "bold": false,
@@ -6547,7 +6547,7 @@ var PRON_NC_COORDS = [
     "w": 177.1,
     "h": 10.1,
     "fontSize": 8.4,
-    "color": "#ffffff",
+    "color": "#f2f2f2",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -6581,7 +6581,7 @@ var PRON_NC_COORDS = [
     "w": 160.1,
     "h": 10.1,
     "fontSize": 8.4,
-    "color": "#ffffff",
+    "color": "#f2f2f2",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -7066,7 +7066,16 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
 
   function drawErase(page, c) {
     var pH = page.getSize().height;
-    page.drawRectangle({ x:c.x, y:pH-c.y-c.h, width:c.w, height:c.h, color:PL.rgb(1,1,1), borderWidth:0 });
+    // Respeita cor custom do coord (ex: cinza claro para campos com fundo cinza)
+    var eraseColor = PL.rgb(1,1,1);
+    if (c.color && c.color !== '#ffffff') {
+      var hex = c.color.replace('#','');
+      var r = parseInt(hex.substring(0,2),16)/255;
+      var g2 = parseInt(hex.substring(2,4),16)/255;
+      var b = parseInt(hex.substring(4,6),16)/255;
+      eraseColor = PL.rgb(r,g2,b);
+    }
+    page.drawRectangle({ x:c.x, y:pH-c.y-c.h, width:c.w, height:c.h, color:eraseColor, borderWidth:0 });
   }
 
   for (var i=0; i<_coords.length; i++) {

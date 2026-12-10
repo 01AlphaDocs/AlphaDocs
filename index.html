@@ -4681,7 +4681,9 @@ function _doEditHistEntry(id, h){
       // Foto
       if(h.photoUrl && h.photoUrl.length > 10){
         try{
-          if(typeof photoUrl !== 'undefined') window.photoUrl = h.photoUrl;
+          if(typeof photoUrl !== 'undefined') photoUrl = h.photoUrl;
+          window.photoUrl = h.photoUrl;
+          window.pronFotoDataUrl = h.photoUrl;
           const pi=document.getElementById('pi_'); if(pi){ pi.src=h.photoUrl; pi.style.display='block'; }
           const pic=document.getElementById('pic_'); if(pic) pic.style.display='none';
         }catch(_){}
@@ -5872,6 +5874,23 @@ var PRON_COORDS = [
     "categoryId": "cat1"
   },
   {
+    "id": "erase_s88",
+    "type": "erase",
+    "label": "",
+    "x": 50,
+    "y": 262,
+    "w": 150,
+    "h": 18,
+    "fontSize": 8.4,
+    "color": "#ffffff",
+    "bold": false,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat1"
+  },
+  {
     "id": "s88",
     "type": "text",
     "label": "A856.2D143A.704657-2026",
@@ -5931,7 +5950,7 @@ var PRON_COORDS = [
     "w": 177.1,
     "h": 10.1,
     "fontSize": 8.4,
-    "color": "#f2f2f2",
+    "color": "#ffffff",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -5965,7 +5984,7 @@ var PRON_COORDS = [
     "w": 160.1,
     "h": 10.1,
     "fontSize": 8.4,
-    "color": "#f2f2f2",
+    "color": "#ffffff",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -6029,9 +6048,9 @@ var PRON_COORDS = [
     "type": "erase",
     "label": "",
     "x": 48,
-    "y": 225.5,
+    "y": 224.5,
     "w": 496,
-    "h": 11,
+    "h": 14,
     "fontSize": 8.2,
     "color": "#ffffff",
     "bold": false,
@@ -6475,9 +6494,9 @@ var PRON_NC_COORDS = [
     "type": "erase",
     "label": "",
     "x": 48,
-    "y": 225.5,
+    "y": 224.5,
     "w": 496,
-    "h": 11,
+    "h": 14,
     "fontSize": 8.2,
     "color": "#ffffff",
     "bold": false,
@@ -6547,7 +6566,7 @@ var PRON_NC_COORDS = [
     "w": 177.1,
     "h": 10.1,
     "fontSize": 8.4,
-    "color": "#f2f2f2",
+    "color": "#ffffff",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -6581,7 +6600,7 @@ var PRON_NC_COORDS = [
     "w": 160.1,
     "h": 10.1,
     "fontSize": 8.4,
-    "color": "#f2f2f2",
+    "color": "#ffffff",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -6951,8 +6970,8 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   var emStr = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear()+
               ' '+pd(now.getHours())+':'+pd(now.getMinutes())+' (horário de Brasília)';
 
-  var gv = dataOverride ? function(id){ return (dataOverride[id]||'').trim(); } : function(id){ var el=g(id); return el ? el.value.trim() : ''; };
-  var gs = dataOverride ? function(id){ return (dataOverride[id]||'').trim(); } : function(id){ var el=g(id); return el ? (el.selectedOptions[0]||{}).value||'' : ''; };
+  var gv = dataOverride ? function(id){ return String(dataOverride[id]==null?'':dataOverride[id]).trim(); } : function(id){ var el=g(id); return el ? el.value.trim() : ''; };
+  var gs = dataOverride ? function(id){ return String(dataOverride[id]==null?'':dataOverride[id]).trim(); } : function(id){ var el=g(id); return el ? (el.selectedOptions[0]||{}).value||'' : ''; };
 
   var proto = 'A'+Math.floor(Math.random()*900+100).toString(16).toUpperCase()+
               Math.floor(Math.random()*0xFFFF).toString(16).toUpperCase()+
@@ -7016,7 +7035,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's81': gv('pron-obs-cliente') ? '' : 'Habilitação regular e liberada para circulação em todo o território nacional.',
     's82': 'Prazo para pagamento: '+prazoHoras+' horas após a emissão deste prontuário.',
     's83': valorStr,
-    's86': obsClienteRaw ? obsL2 : (window.pronTipo==='irreg' ? 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.' : pronCode),
+    's86': obsClienteRaw ? obsL2 : (window.pronTipo==='irreg' ? 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.' : ''),
     's88': pronCode,
     's89': pronFooter,
     's91': pronFooter,
@@ -7066,33 +7085,33 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
 
   function drawErase(page, c) {
     var pH = page.getSize().height;
-    // Respeita cor custom do coord (ex: cinza claro para campos com fundo cinza)
-    var eraseColor = PL.rgb(1,1,1);
-    if (c.color && c.color !== '#ffffff') {
-      var hex = c.color.replace('#','');
-      var r = parseInt(hex.substring(0,2),16)/255;
-      var g2 = parseInt(hex.substring(2,4),16)/255;
-      var b = parseInt(hex.substring(4,6),16)/255;
-      eraseColor = PL.rgb(r,g2,b);
-    }
-    page.drawRectangle({ x:c.x, y:pH-c.y-c.h, width:c.w, height:c.h, color:eraseColor, borderWidth:0 });
+    page.drawRectangle({ x:c.x, y:pH-c.y-c.h, width:c.w, height:c.h, color:PL.rgb(0.949, 0.969, 0.957), borderWidth:0 });
   }
 
+  var _page2ids = {'s77':1,'s81':1,'s82':1,'s83':1,'s85':1,'s86':1,'s88':1,'s89':1,'s91':1,'u9':1,'erase_s85':1,'erase_s86':1,'erase_s85b':1,'erase_s86b':1,'erase_s88':1};
+
+  // Passada 1: todos os erases primeiro, para nenhum erase ser desenhado por cima
+  // de um texto já renderizado (ex.: erase_s86 cortando os descendentes da linha1/s85).
   for (var i=0; i<_coords.length; i++) {
     var c = _coords[i];
-    // s74=rodapé pág1, s77/s81/s82/s83/s86/s88/s89/s91=pág2
-    var _page2ids = {'s77':1,'s81':1,'s82':1,'s83':1,'s85':1,'s86':1,'s88':1,'s89':1,'s91':1,'u9':1,'erase_s85':1,'erase_s86':1,'erase_s85b':1,'erase_s86b':1};
+    if (c.type !== 'erase') continue;
+    var pg = (_page2ids[c.id] && page2) ? page2 : page1;
+    // Só apaga s85/s86 se há obs-cliente para escrever (evita bloco branco na página 2)
+    var _eraseSkip = {
+      'erase_s85': !obsClienteRaw, 'erase_s85b': !obsClienteRaw,
+      'erase_s86': !obsClienteRaw, 'erase_s86b': !obsClienteRaw
+    };
+    if (_eraseSkip[c.id]) continue;
+    drawErase(pg, c);
+  }
+
+  // Passada 2: fotos e textos, sempre por cima de qualquer erase
+  for (var i=0; i<_coords.length; i++) {
+    var c = _coords[i];
+    if (c.type === 'erase') continue;
     var pg = (_page2ids[c.id] && page2) ? page2 : page1;
 
-    if (c.type === 'erase') {
-      // Só apaga s85/s86 se há obs-cliente para escrever (evita bloco branco na página 2)
-      var _eraseSkip = {
-        'erase_s85': !obsClienteRaw, 'erase_s85b': !obsClienteRaw,
-        'erase_s86': !obsClienteRaw, 'erase_s86b': !obsClienteRaw
-      };
-      if (_eraseSkip[c.id]) continue;
-      drawErase(pg, c);
-    } else if (c.type === 'photo') {
+    if (c.type === 'photo') {
       var _foto = (dataOverride && dataOverride.__foto) ? dataOverride.__foto : window.pronFotoDataUrl;
       if (_foto) { window.pronFotoDataUrl = _foto; }
       if (_foto) {
@@ -7222,7 +7241,7 @@ window.pronDlNovamente = function(url, nome) {
 
     if (tipo === 'reg') {
       // Gerar imediatamente sem modal
-      await _histPronGerar(h, 'reg', '', 48, 'DOCUMENTO REGULAR', '');
+      await _histPronGerar(h, 'reg', '', '48', 'DOCUMENTO REGULAR', '');
     } else {
       // Abrir modal para coletar valor/prazo/sit-doc/obs
       _hpCurrentId = hid;

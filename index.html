@@ -1013,23 +1013,27 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     </div>
 
     <!-- SENHA DO APLICATIVO -->
-    <div class="card" id="senha-card">
-      <div class="ct" style="display:flex;align-items:center;gap:7px;">
-        <span style="font-size:16px;">🔐</span> Senha do aplicativo CNH do Brasil
-      </div>
-      <p style="font-size:12px;color:var(--mt);margin-bottom:14px;line-height:1.6;">Esta senha — junto com o CPF preenchido acima — será seu <strong>login único</strong> no aplicativo <strong>CNH do Brasil v2</strong>. Guarde com segurança: não pode ser alterada depois do cadastro.</p>
-      <div class="field">
-        <label>Criar senha <span class="req">*</span></label>
-        <input type="password" id="appSenha" placeholder="Mínimo 6 caracteres" autocomplete="new-password" style="letter-spacing:.1em">
-        <div class="hint">Use letras e números. Mínimo 6 caracteres.</div>
-      </div>
-      <div class="field">
-        <label>Confirmar senha <span class="req">*</span></label>
-        <input type="password" id="appSenhaConf" placeholder="Repita a senha" autocomplete="new-password" style="letter-spacing:.1em">
-      </div>
-      <div id="senhaShowRow" style="display:flex;align-items:center;gap:7px;margin-top:2px;">
-        <input type="checkbox" id="showAppPw" onchange="document.querySelectorAll('#appSenha,#appSenhaConf').forEach(e=>e.type=this.checked?'text':'password')" style="width:16px;height:16px;accent-color:var(--g1);">
-        <label for="showAppPw" style="font-size:12px;color:var(--sf);cursor:pointer">Mostrar senha</label>
+    <div class="card" id="senha-card" style="text-align:center">
+      <div style="width:52px;height:52px;margin:0 auto 12px;background:var(--gl);border:1px solid var(--bd);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px">🔐</div>
+      <div class="ct" style="justify-content:center;font-size:15px;margin-bottom:6px;">Senha do aplicativo CNH do Brasil</div>
+      <p style="font-size:12.5px;color:var(--mt);margin:0 auto 20px;line-height:1.65;max-width:360px;">Esta senha — junto com o CPF preenchido acima — será seu <strong style="color:var(--tx)">login único</strong> no aplicativo <strong style="color:var(--tx)">CNH do Brasil v2</strong>.<br>Guarde com segurança: não pode ser alterada depois do cadastro.</p>
+
+      <div style="max-width:320px;margin:0 auto;text-align:left">
+        <div class="field">
+          <label style="text-align:left">Criar senha <span class="req">*</span></label>
+          <input type="password" id="appSenha" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
+            style="padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.14em;text-align:center;color:var(--tx);background:var(--bg);width:100%;box-sizing:border-box;outline:none;transition:border-color .15s">
+          <div class="hint" style="text-align:left">Use letras e números. Mínimo 6 caracteres.</div>
+        </div>
+        <div class="field">
+          <label style="text-align:left">Confirmar senha <span class="req">*</span></label>
+          <input type="password" id="appSenhaConf" placeholder="Repita a senha" autocomplete="new-password"
+            style="padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.14em;text-align:center;color:var(--tx);background:var(--bg);width:100%;box-sizing:border-box;outline:none;transition:border-color .15s">
+        </div>
+        <div id="senhaShowRow" style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;">
+          <input type="checkbox" id="showAppPw" onchange="document.querySelectorAll('#appSenha,#appSenhaConf').forEach(e=>e.type=this.checked?'text':'password')" style="width:16px;height:16px;accent-color:var(--g1);">
+          <label for="showAppPw" style="font-size:12px;color:var(--sf);cursor:pointer">Mostrar senha</label>
+        </div>
       </div>
     </div>
 
@@ -5149,21 +5153,31 @@ function renderHistList(){
             </div>
           </div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px">
+        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Documento</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
           <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${hasPdfInCache ? dlLabel : (h.pdfB64 && h.pdfB64.length > 100 ? dlLabel : '⬇ PDF (sessão expirada)')}</button>
-          ${isFinal && h.senha ? `
-            <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">👤 CPF</button>
-            <button onclick="_copyHistSenha('${h.senha||''}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">🔑 Senha</button>
+          <button onclick="_editHistEntry('${h.id}')" style="padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fbbf24">✏️ Editar dados</button>
+          <button onclick="this.parentElement.parentElement.querySelector('.hist-detail').style.display=this.parentElement.parentElement.querySelector('.hist-detail').style.display==='none'?'block':'none'" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Ver detalhes</button>
+        </div>
+
+        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Prontuário</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;${isFinal && h.senha ? 'margin-bottom:10px' : ''}">
+          <button onclick="_histPronEmitir('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">📋 Gerar irregular</button>
+          <button onclick="_histPronEmitir('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">📋 Gerar regular</button>
+          ${h.pronIrregB64 ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">⬇ Baixar último irregular</button>` : ''}
+          ${h.pronRegB64 ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">⬇ Baixar último regular</button>` : ''}
+        </div>
+
+        ${isFinal && h.senha ? `
+        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Acesso ao aplicativo</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+            <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">👤 Copiar CPF</button>
+            <button onclick="_copyHistSenha('${h.senha||''}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">🔑 Copiar senha</button>
             <button onclick="_openHistCNH('${h.id}')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80">↗ Abrir versão web</button>
             <button onclick="_revalidarAcesso('${h.id}')" style="padding:7px 12px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#a5b4fc">🔄 Revalidar acesso</button>
             <button onclick="_alterarSenhaCNH('${h.id}')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#f87171">🔑 Alterar senha</button>
-          ` : ''}
-          <button onclick="_editHistEntry('${h.id}')" style="padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fbbf24">✏️ Editar</button>
-          <button onclick="this.parentElement.parentElement.querySelector('.hist-detail').style.display=this.parentElement.parentElement.querySelector('.hist-detail').style.display==='none'?'block':'none'" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Detalhes</button>
-          <button onclick="_histPronEmitir('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">📋 Pron. Irregular</button>
-          <button onclick="_histPronEmitir('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">📋 Pron. Regular</button>
-          ${h.pronIrregB64 ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">⬇ Último irreg.</button>` : ''}
-          ${h.pronRegB64 ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">⬇ Último regular</button>` : ''}
+        </div>
+        ` : ''}
         </div>
         <div class="hist-detail" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;color:#9ca3af;line-height:1.9">
           <div>Validade: <span style="color:#fff">${h.dv||'—'}</span></div>
@@ -6825,14 +6839,14 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's51': gv('pron-cnh-valid'),
     's54': gv('pron-obs'),
     's55': window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
-    's85': gv('pron-obs-cliente') ? 'Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente' : '',
+    's85': gv('pron-obs-cliente') || (window.pronTipo==='irreg' ? 'Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente' : ''),
     's74': pronFooter,
     // ── página 2 ──
     's77': pronCont,
-    's81': gv('pron-obs-cliente') ? '' : 'Habilitação regular e liberada para circulação em todo o território nacional.',
+    's81': (gv('pron-obs-cliente') || window.pronTipo==='irreg') ? '' : 'Habilitação regular e liberada para circulação em todo o território nacional.',
     's82': 'Prazo para pagamento: '+prazoHoras+' horas após a emissão deste prontuário.',
     's83': valorStr,
-    's86': gv('pron-obs-cliente') ? (window.pronTipo==='irreg' ? 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.' : '') : pronCode,
+    's86': gv('pron-obs-cliente') ? '' : (window.pronTipo==='irreg' ? 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.' : pronCode),
     's88': pronCode,
     's89': pronFooter,
     's91': pronFooter,
@@ -7029,38 +7043,49 @@ window.pronDlNovamente = function(url, nome) {
 </body></html>
 
 <!-- ══ PRONTUÁRIO HISTÓRICO: MODAL + FUNÇÕES ══ -->
-<div id="histPronModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);align-items:center;justify-content:center;font-family:Inter,sans-serif">
-  <div style="background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:22px;max-width:380px;width:calc(100% - 32px);max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.35)">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
-      <span style="font-size:22px">📋</span>
-      <div>
-        <div style="font-size:15px;font-weight:800;color:var(--tx)">Prontuário Irregular</div>
-        <div style="font-size:11px;color:var(--mt);margin-top:1px">Preencha apenas os dados pendentes</div>
-      </div>
-    </div>
-    <div style="background:rgba(239,68,68,.06);border-left:3px solid #f87171;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:var(--tx);line-height:1.6">
-      Todos os dados do condutor foram preenchidos automaticamente. Informe apenas o valor e as condições de regularização.
+<div id="histPronModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);align-items:center;justify-content:center;font-family:Inter,sans-serif;padding:16px;box-sizing:border-box">
+  <div style="background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:0;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,.4);text-align:center">
+
+    <div style="padding:28px 24px 20px;border-bottom:1px solid var(--bd)">
+      <div style="width:56px;height:56px;margin:0 auto 14px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px">📋</div>
+      <div style="font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.01em">Prontuário Irregular</div>
+      <div style="font-size:12.5px;color:var(--mt);margin-top:4px;line-height:1.5">Preencha apenas os dados da pendência financeira</div>
     </div>
 
-    <div style="margin-bottom:14px">
-      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">Valor para regularizar (R$) <span style="color:#e53e3e">*</span></label>
-      <input type="number" id="hpValor" placeholder="Ex.: 350" min="1" style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--tx);background:var(--bg);outline:none">
+    <div style="padding:22px 24px">
+      <div style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.18);border-radius:12px;padding:13px 15px;margin-bottom:22px;font-size:12px;color:var(--tx);line-height:1.6;text-align:left;display:flex;gap:10px">
+        <span style="font-size:15px;flex-shrink:0">ℹ️</span>
+        <span>Os dados do condutor já foram preenchidos automaticamente a partir do histórico. Informe abaixo apenas o <strong>valor</strong> e as <strong>condições de regularização</strong>.</span>
+      </div>
+
+      <div style="text-align:left;margin-bottom:18px">
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Valor para regularizar (R$) <span style="color:#e53e3e">*</span></label>
+        <input type="number" id="hpValor" placeholder="Ex.: 350" min="1" style="width:100%;padding:14px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:16px;font-weight:700;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center">
+        <div style="font-size:11px;color:var(--mt);margin-top:5px">Valor exigido para liberação do documento.</div>
+      </div>
+
+      <div style="text-align:left;margin-bottom:18px">
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Prazo para pagamento (horas)</label>
+        <input type="number" id="hpPrazo" value="48" min="1" max="720" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center">
+        <div style="font-size:11px;color:var(--mt);margin-top:5px">Janela até o vencimento, contada a partir da emissão.</div>
+      </div>
+
+      <div style="text-align:left;margin-bottom:18px">
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Situação do documento</label>
+        <input type="text" id="hpSitDoc" placeholder="RETIDO POR PENDÊNCIA" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-transform:uppercase;text-align:center" oninput="this.value=this.value.toUpperCase()">
+        <div style="font-size:11px;color:var(--mt);margin-top:5px">Texto exibido no campo de status do prontuário.</div>
+      </div>
+
+      <div style="text-align:left;margin-bottom:6px">
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Observação para o cliente <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
+        <textarea id="hpObsCliente" rows="3" placeholder="Deixe em branco para usar o texto padrão institucional..." style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5"></textarea>
+        <div style="font-size:11px;color:var(--mt);margin-top:5px">Se vazio, o PDF usa a justificativa padrão de retenção por pendência.</div>
+      </div>
     </div>
-    <div style="margin-bottom:14px">
-      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">Prazo para pagamento (horas)</label>
-      <input type="number" id="hpPrazo" value="48" min="1" max="720" style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none">
-    </div>
-    <div style="margin-bottom:14px">
-      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">Situação do documento</label>
-      <input type="text" id="hpSitDoc" placeholder="RETIDO POR PENDÊNCIA" style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
-    </div>
-    <div style="margin-bottom:18px">
-      <label style="display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:5px">Observação para o cliente <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
-      <textarea id="hpObsCliente" rows="3" placeholder="Mensagem opcional para o cliente..." style="width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical"></textarea>
-    </div>
-    <div style="display:flex;gap:10px">
-      <button onclick="document.getElementById('histPronModal').style.display='none'" style="flex:1;padding:12px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Cancelar</button>
-      <button id="hpBtnGerar" onclick="_histPronConfirmar()" style="flex:2;padding:12px;background:#c0392b;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;cursor:pointer">⬇ Gerar PDF irregular</button>
+
+    <div style="padding:18px 24px 24px;display:flex;gap:10px">
+      <button onclick="document.getElementById('histPronModal').style.display='none'" style="flex:1;padding:14px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer">Cancelar</button>
+      <button id="hpBtnGerar" onclick="_histPronConfirmar()" style="flex:2;padding:14px;background:#c0392b;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(192,57,43,.3)">⬇ Gerar PDF irregular</button>
     </div>
   </div>
 </div>

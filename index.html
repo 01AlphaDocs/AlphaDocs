@@ -5577,9 +5577,9 @@ var PRON_COORDS = [
     "type": "erase",
     "label": "",
     "x": 50,
-    "y": 514.5,
+    "y": 516.1,
     "w": 240,
-    "h": 13,
+    "h": 11.5,
     "fontSize": 8.4,
     "color": "#ffffff",
     "bold": false,
@@ -5683,7 +5683,7 @@ var PRON_COORDS = [
     "w": 150,
     "h": 18,
     "fontSize": 8.4,
-    "color": "#ffffff",
+    "color": "#f2f7f4",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -6227,9 +6227,9 @@ var PRON_NC_COORDS = [
     "type": "erase",
     "label": "",
     "x": 50,
-    "y": 514.5,
-    "w": 270,
-    "h": 13,
+    "y": 516.1,
+    "w": 250,
+    "h": 11.5,
     "fontSize": 8.4,
     "color": "#ffffff",
     "bold": false,
@@ -6469,7 +6469,7 @@ var PRON_NC_COORDS = [
     "w": 150,
     "h": 18,
     "fontSize": 8.4,
-    "color": "#ffffff",
+    "color": "#f2f7f4",
     "bold": false,
     "italic": false,
     "fontFamily": "Arial",
@@ -6666,6 +6666,14 @@ window.pronEmitir = async function() {
 
 // ── Gerar prontuário direto do card CNH ──
 window._pronFromCNHCard = async function(tipo) {
+  // Garante que a foto do formulário CNH está disponível antes de montar o prontuário
+  if (!window.pronFotoDataUrl) {
+    try {
+      if (typeof photoUrl !== 'undefined' && photoUrl) { window.pronFotoDataUrl = photoUrl; }
+      else { var _pi = document.querySelector('.pbox img'); if (_pi && _pi.src && !_pi.src.endsWith('.svg')) window.pronFotoDataUrl = _pi.src; }
+    } catch(_) {}
+  }
+
   // Coleta dados dos campos do formulário CNH ativo
   function fv(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
   function fs(id){ var el=document.getElementById(id); return el ? (el.selectedOptions[0]||{}).value||'' : ''; }

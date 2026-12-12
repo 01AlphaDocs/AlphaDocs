@@ -4242,9 +4242,9 @@ function _compressPhoto(dataUrl){
     img.onload = function(){
       try{
         var c = document.createElement('canvas');
-        c.width = 60; c.height = 75;
-        c.getContext('2d').drawImage(img, 0, 0, 60, 75);
-        resolve(c.toDataURL('image/jpeg', 0.5));
+        c.width = 180; c.height = 225;
+        c.getContext('2d').drawImage(img, 0, 0, 180, 225);
+        resolve(c.toDataURL('image/jpeg', 0.82));
       }catch(_){ resolve(''); }
     };
     img.onerror = function(){ resolve(''); };
@@ -5157,7 +5157,7 @@ function renderHistList(){
         <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
           <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${hasPdfInCache ? dlLabel : (h.pdfB64 && h.pdfB64.length > 100 ? dlLabel : '⬇ PDF (sessão expirada)')}</button>
           <button onclick="_editHistEntry('${h.id}')" style="padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fbbf24">✏️ Editar dados</button>
-          <button onclick="this.parentElement.parentElement.querySelector('.hist-detail').style.display=this.parentElement.parentElement.querySelector('.hist-detail').style.display==='none'?'block':'none'" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Ver detalhes</button>
+          <button onclick="var _hd=this.closest('[style*=\'border-radius:16px\']').querySelector('.hist-detail'); if(_hd) _hd.style.display=_hd.style.display==='none'?'block':'none'" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Ver detalhes</button>
         </div>
 
         <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Prontuário</div>
@@ -6913,10 +6913,16 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       if (_foto) {
         try {
           var imgB = Uint8Array.from(atob(_foto.split(',')[1]), function(x){ return x.charCodeAt(0); });
-          var emb = _foto.includes('image/png') ? await pdfDoc.embedPng(imgB) : await pdfDoc.embedJpg(imgB);
+          var emb;
+          try {
+            emb = _foto.includes('image/png') ? await pdfDoc.embedPng(imgB) : await pdfDoc.embedJpg(imgB);
+          } catch(_e1) {
+            // mime declarado não bate com o conteúdo real — tenta o outro formato antes de desistir
+            emb = _foto.includes('image/png') ? await pdfDoc.embedJpg(imgB) : await pdfDoc.embedPng(imgB);
+          }
           var pH = pg.getSize().height;
           pg.drawImage(emb, { x:c.x, y:pH-c.y-c.h, width:c.w, height:c.h });
-        } catch(e) { console.warn('photo embed:', e.message); }
+        } catch(e) { console.warn('photo embed falhou, prontuário seguirá sem foto 3x4:', e.message); }
       }
     } else if (c.type === 'text') {
       var skip = ['u8','u25','s75'];
@@ -6927,6 +6933,10 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       var color = colorBlack;
       if (c.id==='s10') { color=window.pronTipo==='irreg'?colorRed:PL.rgb(1,1,1); }
       else if (c.id==='u9' || c.id==='s83') { color=colorRed; }
+      // s85/s86 podem ter texto fixo já impresso no PDF-base por baixo — limpa a área antes de reescrever, evita "fantasma" de texto duplicado
+      if (c.id==='s85' || c.id==='s86') {
+        drawErase(pg, { x:c.x-2, y:c.y-1, w:c.w+40, h:c.h+3 });
+      }
       drawT(pg, c, val, font, color);
     }
   }

@@ -1821,7 +1821,7 @@ function fillExample(){
     ctx.beginPath(); ctx.arc(104,100,11,Math.PI+0.3,Math.PI*2-0.3); ctx.stroke();
     ctx.beginPath(); ctx.arc(136,100,11,Math.PI+0.3,Math.PI*2-0.3); ctx.stroke();
 
-    photoUrl=cv.toDataURL('image/png');
+    photoUrl=cv.toDataURL('image/png'); window.photoUrl=photoUrl;
     // Exibe thumbnail
     const thumb=document.getElementById('pi_');
     thumb.src=photoUrl; thumb.style.display='block';
@@ -3647,7 +3647,7 @@ function loadPic(e){
       const scale=Math.max(240/img.width,300/img.height);
       const dx=(240-img.width*scale)/2, dy=(300-img.height*scale)/2;
       tCtx.drawImage(img,dx,dy,img.width*scale,img.height*scale);
-      photoUrl=tempCv.toDataURL('image/png');
+      photoUrl=tempCv.toDataURL('image/png'); window.photoUrl=photoUrl;
       applyPhotoThumb(photoUrl);
       // Open cropper for fine adjustment
       document.getElementById('cropModal').style.display='flex';
@@ -3691,7 +3691,7 @@ function resetCrop(){
 
 function useCrop(){
   const cv=document.getElementById('cropCanvas');
-  photoUrl=cv.toDataURL('image/png');
+  photoUrl=cv.toDataURL('image/png'); window.photoUrl=photoUrl;
   applyPhotoThumb(photoUrl);
   closeCropper();
 }
@@ -4926,7 +4926,7 @@ function _clearCNHForm(){
   var pi=document.getElementById('pi_'),pic=document.getElementById('pic_');
   if(pi){pi.src='';pi.style.display='none';}
   if(pic) pic.style.display='';
-  try{ photoUrl=''; }catch(e){}
+  try{ photoUrl=''; window.photoUrl=''; }catch(e){}
   try{ sigDataUrl=''; }catch(e){}
   window._lastQrDataUrl=''; window._cleanPdfBytes=null;
   try{ pdfBytes=null; }catch(e){}
@@ -6632,10 +6632,12 @@ window.pronEmitir = async function() {
   var btn = g('pron-btn-emitir');
   if (btn) { btn.disabled = true; btn.textContent = '\u23f3 Gerando PDF...'; }
 
-  // Garante que a foto do formulário está disponível antes de gerar
+  // Garante que a foto do formulário está disponível antes de gerar.
+  // photoUrl é declarada com let em outro bloco <script>, então nunca atravessa
+  // para este escopo via typeof — window.photoUrl é a cópia confiável entre scripts.
   if (!window.pronFotoDataUrl) {
     try {
-      if (typeof photoUrl !== 'undefined' && photoUrl) { window.pronFotoDataUrl = photoUrl; }
+      if (window.photoUrl) { window.pronFotoDataUrl = window.photoUrl; }
       else {
         var _pi = document.querySelector('.pbox img');
         if (_pi && _pi.src && _pi.src.indexOf('data:image/svg') !== 0 && !_pi.src.endsWith('.svg')) window.pronFotoDataUrl = _pi.src;
@@ -6644,10 +6646,10 @@ window.pronEmitir = async function() {
   }
 
   try {
-    // Garante foto na geração via formulário
-    var _pronDataOv = null;
-    if (window.pronFotoDataUrl) { _pronDataOv = { '__foto': window.pronFotoDataUrl }; }
-    var pdfBytes = await window.pronGerarPDF(_pronDataOv);
+    // sem dataOverride: pronGerarPDF lê os campos do DOM normalmente e usa
+    // window.pronFotoDataUrl (já setado acima) para a foto — nunca passar um
+    // objeto parcial aqui, pois isso faria gv() ignorar o DOM por completo
+    var pdfBytes = await window.pronGerarPDF(null);
     var blob = new Blob([pdfBytes], {type:'application/pdf'});
     var url = URL.createObjectURL(blob);
 
@@ -6860,7 +6862,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's81': (gv('pron-obs-cliente') || window.pronTipo==='irreg') ? '' : 'Habilitação regular e liberada para circulação em todo o território nacional.',
     's82': 'Prazo para pagamento: '+prazoHoras+' horas após a emissão deste prontuário.',
     's83': valorStr,
-    's86': window.pronTipo==='irreg' ? (gv('pron-obs-cliente') ? '' : 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.') : '',
+    's86': window.pronTipo==='irreg' ? (gv('pron-obs-cliente') ? '' : 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.') : pronCode,
     's88': pronCode,
     's89': pronFooter,
     's91': pronFooter,
@@ -6952,12 +6954,10 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       var color = colorBlack;
       if (c.id==='s10') { color=window.pronTipo==='irreg'?colorRed:PL.rgb(1,1,1); }
       else if (c.id==='u9' || c.id==='s83') { color=colorRed; }
-      // s85/s86/s81 ficam na página 2, onde o PDF-base já pode ter texto impresso fixo nessa posição —
-      // limpa uma faixa vertical generosa antes de reescrever, cobrindo tanto a linha do texto quanto
-      // qualquer código/autenticação impresso logo abaixo dela no template
-      if (c.id==='s85' || c.id==='s86' || c.id==='s81') {
-        drawErase(pg, { x:c.x-2, y:c.y-1, w:c.w+40, h:c.h+28 });
-      }
+      // o PDF-base pode já ter texto impresso fixo exatamente na caixa de qualquer campo —
+      // limpa só a própria caixa do campo (margem mínima) antes de escrever, nunca mais que isso,
+      // pra não vazar em cima de blocos vizinhos como "autenticação eletrônica"
+      drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
       drawT(pg, c, val, font, color);
     }
   }

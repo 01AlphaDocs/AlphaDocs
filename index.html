@@ -6908,7 +6908,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's50': gv('pron-emissao'),
     's51': gv('pron-cnh-valid'),
     's54': gv('pron-obs'),
-    's55': window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
+    's55': window.pronTipo==='irreg' ? (gv('pron-sit-doc')||'RETIDO POR PENDÊNCIA') : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
     's85': window.pronTipo==='irreg' ? (gv('pron-obs-cliente') || 'Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente') : '',
     's74': pronFooter,
     // ── página 2 ──
@@ -7018,7 +7018,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
         // de distância). quando o texto do cliente é longo, cada uma pode quebrar em 2
         // linhas próprias. a limpeza cobre da linha 1 até logo antes do bloco de
         // autenticação (s88, y=265) — nunca ultrapassa isso, pra não tocar no cinza.
-        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:48 });
+        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:34 });
       } else if (c.id==='s81' || c.id==='s55') {
         drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
       }

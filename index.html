@@ -6497,6 +6497,23 @@ var PRON_NC_COORDS = [
     "textAlign": "left",
     "rotation": 0,
     "categoryId": "cat2"
+  },
+  {
+    "id": "s88b",
+    "type": "text",
+    "label": "A1CBB664.7E82-2026",
+    "x": 54,
+    "y": 265,
+    "w": 141.6,
+    "h": 13.2,
+    "fontSize": 11,
+    "color": "#000000",
+    "bold": true,
+    "italic": false,
+    "fontFamily": "Arial",
+    "textAlign": "left",
+    "rotation": 0,
+    "categoryId": "cat4"
   }
 ];
 window.pronTipo = null;
@@ -6637,11 +6654,20 @@ window.pronEmitir = async function() {
   // para este escopo via typeof — window.photoUrl é a cópia confiável entre scripts.
   if (!window.pronFotoDataUrl) {
     try {
-      if (window.photoUrl) { window.pronFotoDataUrl = window.photoUrl; }
-      else {
-        var _pi = document.querySelector('.pbox img');
-        if (_pi && _pi.src && _pi.src.indexOf('data:image/svg') !== 0 && !_pi.src.endsWith('.svg')) window.pronFotoDataUrl = _pi.src;
+      var _cand = null;
+      if (window.photoUrl) {
+        _cand = window.photoUrl;
+      } else {
+        // procura qualquer <img> com foto real já carregada na tela (não placeholder/svg/ícone)
+        var _imgs = document.querySelectorAll('.pbox img, #pron-foto-preview img, [id*="foto"] img, [class*="foto"] img');
+        for (var _ii = 0; _ii < _imgs.length; _ii++) {
+          var _src = _imgs[_ii].src || '';
+          if (_src.indexOf('data:image/svg') === 0 || _src.endsWith('.svg') || !_src) continue;
+          if (_src.indexOf('data:image/') === 0) { _cand = _src; break; }
+        }
       }
+      if (_cand) window.pronFotoDataUrl = _cand;
+      else console.warn('nenhuma foto 3x4 encontrada para o prontuário — gerado sem foto');
     } catch(_) {}
   }
 
@@ -6862,7 +6888,8 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's81': (gv('pron-obs-cliente') || window.pronTipo==='irreg') ? '' : 'Habilitação regular e liberada para circulação em todo o território nacional.',
     's82': 'Prazo para pagamento: '+prazoHoras+' horas após a emissão deste prontuário.',
     's83': valorStr,
-    's86': window.pronTipo==='irreg' ? (gv('pron-obs-cliente') ? '' : 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.') : pronCode,
+    's86': window.pronTipo==='irreg' ? (gv('pron-obs-cliente') ? '' : 'pela pendência financeira acima, sendo liberado imediatamente após a quitação.') : '',
+    's88b': window.pronTipo==='irreg' ? '' : pronCode,
     's88': pronCode,
     's89': pronFooter,
     's91': pronFooter,
@@ -6918,7 +6945,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   for (var i=0; i<_coords.length; i++) {
     var c = _coords[i];
     // s74=rodapé pág1, s77/s81/s82/s83/s86/s88/s89/s91=pág2
-    var _page2ids = {'s77':1,'s81':1,'s82':1,'s83':1,'s85':1,'s86':1,'s88':1,'s89':1,'s91':1,'u9':1};
+    var _page2ids = {'s77':1,'s81':1,'s82':1,'s83':1,'s85':1,'s86':1,'s88':1,'s88b':1,'s89':1,'s91':1,'u9':1};
     var pg = (_page2ids[c.id] && page2) ? page2 : page1;
 
     if (c.type === 'erase') {
@@ -6954,10 +6981,13 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       var color = colorBlack;
       if (c.id==='s10') { color=window.pronTipo==='irreg'?colorRed:PL.rgb(1,1,1); }
       else if (c.id==='u9' || c.id==='s83') { color=colorRed; }
-      // o PDF-base pode já ter texto impresso fixo exatamente na caixa de qualquer campo —
-      // limpa só a própria caixa do campo (margem mínima) antes de escrever, nunca mais que isso,
-      // pra não vazar em cima de blocos vizinhos como "autenticação eletrônica"
-      drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
+      // só estes campos têm texto-fantasma impresso no PDF-base sobre fundo BRANCO —
+      // limpar com retângulo branco aqui é seguro. Qualquer outro campo pode estar
+      // sobre uma faixa colorida do template (cabeçalho verde, etc.) e um erase branco
+      // ali apagaria a cor de fundo por engano — por isso a lista é restrita, não universal.
+      if (c.id==='s85' || c.id==='s86' || c.id==='s81' || c.id==='s55') {
+        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
+      }
       drawT(pg, c, val, font, color);
     }
   }

@@ -6995,7 +6995,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
         // s85 pode quebrar em 2-3 linhas quando o texto do cliente é longo (o box original
         // só previa 1 linha); a limpeza cobre até a altura de s86 logo abaixo, pra nenhuma
         // linha extra ficar sobre texto de fundo não apagado
-        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:(c.h*2)+2 });
+        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:(c.h*1.5)+2 });
       } else if (c.id==='s86' || c.id==='s81' || c.id==='s55') {
         drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
       }

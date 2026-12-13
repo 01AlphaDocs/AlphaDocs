@@ -7018,7 +7018,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
         // de distância). quando o texto do cliente é longo, cada uma pode quebrar em 2
         // linhas próprias. a limpeza cobre da linha 1 até logo antes do bloco de
         // autenticação (s88, y=265) — nunca ultrapassa isso, pra não tocar no cinza.
-        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:34 });
+        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:33 });
       } else if (c.id==='s81' || c.id==='s55') {
         drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
       }

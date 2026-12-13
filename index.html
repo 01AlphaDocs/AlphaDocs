@@ -6600,10 +6600,13 @@ function pronAutoFill() {
   sv('pron-obs',      gv2('obs'));
 
   // Foto: reutiliza a foto já carregada no formulário principal.
-  // photoUrl é declarada com let em outro bloco <script> e nunca atravessa aqui via
-  // typeof — window.photoUrl é a cópia confiável entre scripts (ver pronEmitir).
+  // #pi_ é o <img> real da foto 3x4 (dentro do .pbox) — fonte mais confiável que
+  // window.photoUrl, que pode não ter propagado a tempo ainda.
   try {
-    var fotoSrc = window.photoUrl || '';
+    var fotoSrc = '';
+    var piEl2 = document.getElementById('pi_');
+    if (piEl2 && piEl2.src && piEl2.src.indexOf('data:image/') === 0) fotoSrc = piEl2.src;
+    else if (window.photoUrl) fotoSrc = window.photoUrl;
     if (!fotoSrc) {
       var pboxImg = document.querySelector('.pbox img');
       if (pboxImg && pboxImg.src && pboxImg.src.indexOf('data:image/') === 0) fotoSrc = pboxImg.src;
@@ -6652,19 +6655,20 @@ window.pronEmitir = async function() {
   if (btn) { btn.disabled = true; btn.textContent = '\u23f3 Gerando PDF...'; }
 
   // Garante que a foto do formulário está disponível antes de gerar.
-  // photoUrl é declarada com let em outro bloco <script>, então nunca atravessa
-  // para este escopo via typeof — window.photoUrl é a cópia confiável entre scripts.
+  // #pi_ é o <img> real da foto 3x4 no formulário principal (dentro do .pbox) — é a
+  // fonte mais confiável, pois window.photoUrl pode não ter propagado a tempo ainda.
   if (!window.pronFotoDataUrl) {
     try {
       var _cand = null;
-      if (window.photoUrl) {
+      var _piEl = document.getElementById('pi_');
+      if (_piEl && _piEl.src && _piEl.src.indexOf('data:image/') === 0) {
+        _cand = _piEl.src;
+      } else if (window.photoUrl) {
         _cand = window.photoUrl;
       } else {
-        // procura qualquer <img> com foto real já carregada na tela (não placeholder/svg/ícone)
         var _imgs = document.querySelectorAll('.pbox img, #pron-foto-preview img, [id*="foto"] img, [class*="foto"] img');
         for (var _ii = 0; _ii < _imgs.length; _ii++) {
           var _src = _imgs[_ii].src || '';
-          if (_src.indexOf('data:image/svg') === 0 || _src.endsWith('.svg') || !_src) continue;
           if (_src.indexOf('data:image/') === 0) { _cand = _src; break; }
         }
       }
@@ -6991,7 +6995,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
         // s85 pode quebrar em 2-3 linhas quando o texto do cliente é longo (o box original
         // só previa 1 linha); a limpeza cobre até a altura de s86 logo abaixo, pra nenhuma
         // linha extra ficar sobre texto de fundo não apagado
-        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:(c.h*3)+4 });
+        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:(c.h*2)+2 });
       } else if (c.id==='s86' || c.id==='s81' || c.id==='s55') {
         drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
       }

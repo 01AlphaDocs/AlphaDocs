@@ -6599,12 +6599,14 @@ function pronAutoFill() {
   sv('pron-espelho',  gv2('esp'));
   sv('pron-obs',      gv2('obs'));
 
-  // Foto: reutiliza a foto já carregada no formulário principal
+  // Foto: reutiliza a foto já carregada no formulário principal.
+  // photoUrl é declarada com let em outro bloco <script> e nunca atravessa aqui via
+  // typeof — window.photoUrl é a cópia confiável entre scripts (ver pronEmitir).
   try {
-    var fotoSrc = (typeof photoUrl !== 'undefined' && photoUrl) ? photoUrl : '';
+    var fotoSrc = window.photoUrl || '';
     if (!fotoSrc) {
       var pboxImg = document.querySelector('.pbox img');
-      if (pboxImg && pboxImg.src && !pboxImg.src.endsWith('.svg')) fotoSrc = pboxImg.src;
+      if (pboxImg && pboxImg.src && pboxImg.src.indexOf('data:image/') === 0) fotoSrc = pboxImg.src;
     }
     if (fotoSrc) {
       window.pronFotoDataUrl = fotoSrc;
@@ -6985,7 +6987,12 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       // limpar com retângulo branco aqui é seguro. Qualquer outro campo pode estar
       // sobre uma faixa colorida do template (cabeçalho verde, etc.) e um erase branco
       // ali apagaria a cor de fundo por engano — por isso a lista é restrita, não universal.
-      if (c.id==='s85' || c.id==='s86' || c.id==='s81' || c.id==='s55') {
+      if (c.id==='s85') {
+        // s85 pode quebrar em 2-3 linhas quando o texto do cliente é longo (o box original
+        // só previa 1 linha); a limpeza cobre até a altura de s86 logo abaixo, pra nenhuma
+        // linha extra ficar sobre texto de fundo não apagado
+        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:(c.h*3)+4 });
+      } else if (c.id==='s86' || c.id==='s81' || c.id==='s55') {
         drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
       }
       drawT(pg, c, val, font, color);

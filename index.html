@@ -1080,9 +1080,12 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
         </div>
         <button onclick="dlPDFPrevia()" style="width:100%;padding:13px;background:var(--cd);color:var(--g1);border:1.5px solid var(--g2);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">⬇️ Baixar prévia (com marca d'água)</button>
         <button class="bdl" id="dlBtn" onclick="downloadFinal()" style="background:#1b5e20">🪪 Gerar documento final (sem marca d'água)</button>
-        <div style="display:flex;gap:7px;margin-top:2px">
-          <button onclick="_pronFromCNHCard('irreg')" style="flex:1;padding:11px 8px;background:rgba(192,57,43,.15);border:1.5px solid rgba(192,57,43,.35);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#c0392b;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Irregular</button>
-          <button onclick="_pronFromCNHCard('reg')" style="flex:1;padding:11px 8px;background:rgba(74,222,128,.1);border:1.5px solid rgba(74,222,128,.25);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#4ade80;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Regular</button>
+        <div id="pronCNHCardWrap" style="display:none">
+          <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:10px 0 6px">Prontuário</div>
+          <div style="display:flex;gap:7px">
+            <button onclick="_pronFromCNHCard('irreg')" style="flex:1;padding:11px 8px;background:rgba(192,57,43,.15);border:1.5px solid rgba(192,57,43,.35);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#c0392b;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Irregular</button>
+            <button onclick="_pronFromCNHCard('reg')" style="flex:1;padding:11px 8px;background:rgba(74,222,128,.1);border:1.5px solid rgba(74,222,128,.25);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#4ade80;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Regular</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2952,6 +2955,12 @@ async function downloadFinal(){
     // Mark as used AFTER successful download
     _markCurrentAsUsed();
     _checkDuplicateState();
+
+    // Revela os botões de prontuário só depois do documento final ser gerado
+    try {
+      var _pcw = document.getElementById('pronCNHCardWrap');
+      if (_pcw) _pcw.style.display = 'block';
+    } catch(_) {}
 
     // ── Atualiza o viewer de prévia para mostrar o documento final (sem marca d'água) ──
     (async function _updateViewerToFinal(){
@@ -6739,11 +6748,17 @@ window._pronFromCNHCard = async function(tipo) {
   // Modal de valor para irregular
   if (tipo === 'irreg') {
     // Mostra modal inline igual ao histPronModal
+    var _fotoAtual = '';
+    try {
+      var _piCard = document.getElementById('pi_');
+      if (_piCard && _piCard.src && _piCard.src.indexOf('data:image/') === 0) _fotoAtual = _piCard.src;
+      else if (window.photoUrl) _fotoAtual = window.photoUrl;
+    } catch(_) {}
     window._hpCurrentH = {
       nome: nome, cpf: cpf, reg: reg, rg: rg, nac: nac,
       pai: pai, mae: mae, nasc: nasc, loc: loc, est: est,
       cat: cat, dh: dh, dv: dv, de: de, dva: dva||dv,
-      ren: ren, esp: esp, obs: obs, photoUrl: window.pronFotoDataUrl||''
+      ren: ren, esp: esp, obs: obs, photoUrl: _fotoAtual
     };
     document.getElementById('hpValor').value = '';
     document.getElementById('hpPrazo').value = '48';
@@ -6810,7 +6825,14 @@ window._pronFromCNHCard = async function(tipo) {
       'pron-obs': obs,
       'pron-valor': '',
       'pron-sit-doc': 'DOCUMENTO REGULAR',
-      '__foto': window.pronFotoDataUrl||''
+      '__foto': (function(){
+        try {
+          var _pi = document.getElementById('pi_');
+          if (_pi && _pi.src && _pi.src.indexOf('data:image/') === 0) return _pi.src;
+          if (window.photoUrl) return window.photoUrl;
+        } catch(_) {}
+        return '';
+      })()
     };
     try {
       var pdfBytes = await window.pronGerarPDF(d);
@@ -6992,11 +7014,12 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       // sobre uma faixa colorida do template (cabeçalho verde, etc.) e um erase branco
       // ali apagaria a cor de fundo por engano — por isso a lista é restrita, não universal.
       if (c.id==='s85') {
-        // s85 pode quebrar em 2-3 linhas quando o texto do cliente é longo (o box original
-        // só previa 1 linha); a limpeza cobre até a altura de s86 logo abaixo, pra nenhuma
-        // linha extra ficar sobre texto de fundo não apagado
-        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:(c.h*1.5)+2 });
-      } else if (c.id==='s86' || c.id==='s81' || c.id==='s55') {
+        // s85 é a linha 1 e s86 é a linha 2 do mesmo parágrafo (y 215.3 e 226.8, 11.5pt
+        // de distância). quando o texto do cliente é longo, cada uma pode quebrar em 2
+        // linhas próprias. a limpeza cobre da linha 1 até logo antes do bloco de
+        // autenticação (s88, y=265) — nunca ultrapassa isso, pra não tocar no cinza.
+        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:48 });
+      } else if (c.id==='s81' || c.id==='s55') {
         drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
       }
       drawT(pg, c, val, font, color);

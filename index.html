@@ -46,22 +46,22 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;padding-bottom:60px}
 .topbar{background:var(--g1);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
-.wrap{max-width:510px;margin:0 auto;padding:22px 16px}
-.pb{height:5px;background:var(--bd);border-radius:3px;margin-bottom:22px;overflow:hidden}
+.wrap{max-width:510px;margin:0 auto;padding:17px 14px}
+.pb{height:5px;background:var(--bd);border-radius:3px;margin-bottom:16px;overflow:hidden}
 .pf{height:100%;background:linear-gradient(90deg,var(--g2),var(--g1));border-radius:3px;transition:width .4s}
-.steps{display:flex;gap:7px;margin-bottom:22px;overflow-x:auto;padding-bottom:3px}
+.steps{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:3px}
 .step{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--bd);background:var(--cd);font-size:12px;font-weight:600;color:var(--mt);white-space:nowrap;cursor:default;flex-shrink:0;transition:all .2s}
 .step.active{background:var(--g1);border-color:var(--g1);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .step.done{background:var(--gl);border-color:var(--g2);color:var(--g1)}
 .step .dot{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
-.card{background:var(--cd);border-radius:var(--rad);box-shadow:var(--sh);padding:20px;margin-bottom:14px;border:1px solid var(--bd)}
-.ct{font-size:14px;font-weight:600;margin-bottom:14px}
-.field{margin-bottom:16px}
+.card{background:var(--cd);border-radius:var(--rad);box-shadow:var(--sh);padding:16px;margin-bottom:11px;border:1px solid var(--bd)}
+.ct{font-size:14px;font-weight:600;margin-bottom:11px}
+.field{margin-bottom:12px}
 .field label{display:block;font-size:12px;font-weight:500;color:var(--sf);margin-bottom:5px}
 .req{color:#e53e3e;margin-left:2px}
 .hint{font-size:11px;color:var(--mt);margin-top:3px}
 .ab{display:inline-block;font-size:10px;font-weight:600;background:var(--gc);color:var(--g1);padding:1px 7px;border-radius:999px;margin-left:5px}
-input[type=text],select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;transition:border-color .15s;-webkit-appearance:none}
+input[type=text],select,textarea{width:100%;padding:10px 13px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;transition:border-color .15s;-webkit-appearance:none}
 input:focus,select:focus,textarea:focus{border-color:var(--bf);box-shadow:0 0 0 3px rgba(45,106,79,.12)}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:34px;cursor:pointer}
 .ir{display:flex;gap:7px;align-items:flex-start}
@@ -85,7 +85,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .bs:hover{border-color:var(--g2);color:var(--g1)}
 .bgg{padding:9px 13px;background:var(--gl);color:var(--g1);border:1.5px solid var(--gc);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:3px;transition:all .15s}
 .bgg:hover{background:var(--gc)}
-.bprev{width:100%;padding:14px;background:var(--gbtn);color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;margin-top:14px}
+.bprev{width:100%;padding:14px;background:var(--gbtn);color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;margin-top:10px}
 .bprev:hover{background:var(--g1)}
 .pr{display:flex;align-items:center;gap:11px}
 .pbox{width:68px;height:85px;border:2px dashed var(--bd);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--bg);overflow:hidden;flex-shrink:0;cursor:pointer;transition:border-color .15s}
@@ -93,8 +93,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .pbox img{width:100%;height:100%;object-fit:cover}
 .bup{padding:9px 13px;background:var(--cd);color:var(--sf);border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s}
 .bup:hover{border-color:var(--g2);color:var(--g1)}
-.ps{background:var(--cd);border-radius:var(--rad);box-shadow:var(--sh);border:1px solid var(--bd);overflow:hidden;margin-bottom:14px}
-.ph{padding:14px 18px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--bd)}
+.ps{background:var(--cd);border-radius:var(--rad);box-shadow:var(--sh);border:1px solid var(--bd);overflow:hidden;margin-bottom:11px}
+.ph{padding:12px 16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--bd)}
 .ph h2{font-size:14px;font-weight:600}
 .pi{width:30px;height:30px;background:var(--gl);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
 .panel{display:none}
@@ -311,26 +311,36 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 }
 .toast{
   pointer-events:auto;
-  display:flex;align-items:flex-start;gap:10px;
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;gap:11px;
   max-width:420px;width:100%;
   background:var(--cd);
   color:var(--tx);
   border:1px solid var(--bd);
-  border-left:4px solid #e0a62a;
-  border-radius:var(--rs);
-  box-shadow:0 8px 28px rgba(0,0,0,.16);
-  padding:13px 14px;
+  border-radius:16px;
+  box-shadow:0 14px 36px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.08);
+  padding:13px 15px 15px;
   font-size:13px;line-height:1.5;
   cursor:pointer;
-  animation:toastIn .25s ease-out
+  --_tcol:#e0a62a;--_tglow:rgba(224,166,42,.18);
+  animation:toastIn .32s cubic-bezier(.22,1.1,.36,1)
 }
-.toast.t-error{border-left-color:#e5484d}
-.toast.t-success{border-left-color:var(--g2)}
-.toast.t-leaving{animation:toastOut .2s ease-in forwards}
-.toast-ic{flex-shrink:0;font-size:16px;line-height:1.3}
-.toast-msg{flex:1;font-weight:500}
-@keyframes toastIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes toastOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-8px)}}
+.toast.t-error{--_tcol:#e5484d;--_tglow:rgba(229,72,77,.18)}
+.toast.t-success{--_tcol:var(--g2);--_tglow:rgba(31,122,82,.18)}
+.toast.t-info{--_tcol:#2563eb;--_tglow:rgba(37,99,235,.16)}
+.toast.t-leaving{animation:toastOut .22s ease-in forwards}
+.toast-ic{
+  flex-shrink:0;width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+  background:var(--_tglow);color:var(--_tcol);
+  box-shadow:0 0 0 1px var(--_tglow)
+}
+.toast-msg{flex:1;font-weight:600;letter-spacing:-.01em}
+.toast-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--_tcol);opacity:.55;transform-origin:left;animation:toastBar 4.2s linear forwards}
+@keyframes toastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(-16px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-10px) scale(.96)}}
 
 /* ══════════════════════════════════
    UNIFIED BUTTON SYSTEM — same height/radius, text always centered
@@ -402,10 +412,11 @@ window.showToast = function(msg, type){
   try{
     var stack = document.getElementById('toastStack');
     if(!stack) { window.alert(msg); return; }
+    var cls = type==='error' ? ' t-error' : type==='success' ? ' t-success' : type==='info' ? ' t-info' : '';
     var el = document.createElement('div');
-    el.className = 'toast' + (type==='error' ? ' t-error' : type==='success' ? ' t-success' : '');
-    var ic = type==='success' ? '✓' : type==='error' ? '⚠' : '⚠';
-    el.innerHTML = '<span class="toast-ic">'+ic+'</span><span class="toast-msg"></span>';
+    el.className = 'toast' + cls;
+    var ic = type==='success' ? '✓' : type==='error' ? '✕' : type==='info' ? 'i' : '!';
+    el.innerHTML = '<span class="toast-ic">'+ic+'</span><span class="toast-msg"></span><span class="toast-bar"></span>';
     el.querySelector('.toast-msg').textContent = String(msg);
     el.addEventListener('click', function(){ dismiss(el); });
     stack.appendChild(el);
@@ -1973,12 +1984,9 @@ function fillExample(){
   })();
 
   // Toast de confirmação
-  const toast=document.createElement('div');
-  toast.textContent='✦ Exemplo preenchido — clique em Continuar para ver a prévia!';
-  toast.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1b4332;color:#d8f3dc;padding:12px 20px;border-radius:999px;font-size:12px;font-weight:600;font-family:Inter,sans-serif;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.3);border:1px solid rgba(74,222,128,.3);white-space:nowrap;animation:fadeInUp .3s ease';
-  document.head.insertAdjacentHTML('beforeend','<style>@keyframes fadeInUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}</style>');
-  document.body.appendChild(toast);
-  setTimeout(()=>{toast.style.opacity='0';toast.style.transition='opacity .4s';setTimeout(()=>toast.remove(),400)},3000);
+  if (typeof window.showToast === 'function') {
+    window.showToast('Exemplo preenchido — clique em Continuar para ver a prévia!', 'success');
+  }
 }
 
 function tObs(el,v){
@@ -4730,7 +4738,7 @@ function _editHistEntry(id){
       <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:4px">${h.nome||'Documento'}</div>
       <div style="font-size:12px;color:#6b7280;margin-bottom:16px">Os campos abaixo não poderão ser alterados:</div>
       <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:0 14px;margin-bottom:18px">${rows}</div>
-      <div style="font-size:11px;color:#fbbf24;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);border-radius:9px;padding:9px 12px;margin-bottom:18px">⚠️ CPF, Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha são fixos. Para alterá-los, crie um novo documento.</div>
+      <div style="display:flex;gap:9px;align-items:flex-start;font-size:11.5px;line-height:1.55;color:#fde68a;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.22);box-shadow:0 0 0 1px rgba(234,179,8,.08),0 6px 18px rgba(234,179,8,.08);border-radius:12px;padding:11px 13px;margin-bottom:18px"><span style="flex-shrink:0;width:20px;height:20px;border-radius:50%;background:rgba(234,179,8,.18);color:#fbbf24;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">!</span><span><strong style="color:#fbbf24">CPF, Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha</strong> são fixos. Para alterá-los, crie um novo documento.</span></div>
       <button id="_editInfoOkBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">Entendido — continuar editando</button>
       <button id="_editInfoCancelBtn" style="width:100%;padding:13px;background:transparent;color:#9ca3af;border:1.5px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">✕ Cancelar</button>
     </div>`;
@@ -5296,7 +5304,7 @@ function renderHistList(){
         <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Documento</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
           <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${hasPdfInCache ? dlLabel : (h.pdfB64 && h.pdfB64.length > 100 ? dlLabel : '⬇ PDF (sessão expirada)')}</button>
-          <button onclick="_editHistEntry('${h.id}')" style="padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fbbf24">✏️ Editar dados</button>
+          <button onclick="_editHistEntry('${h.id}')" style="${isFinal ? 'padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);color:#fbbf24' : 'padding:7px 14px;background:linear-gradient(135deg,#1f7a52,#153f2d);border:none;color:#fff;box-shadow:0 4px 14px rgba(31,122,82,.35)'};border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer">${isFinal ? '✏️ Editar dados' : '✅ Finalizar'}</button>
           <button onclick="_toggleHistDetail(this)" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Ver detalhes</button>
         </div>
 
@@ -5537,11 +5545,9 @@ async function saveProfile(){
   localStorage.setItem('ad_sess', JSON.stringify(sess));
   cancelEditProfile();
   _loadProfileData();
-  var toast = document.createElement('div');
-  toast.textContent = '✅ Perfil atualizado!';
-  toast.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:10px 22px;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;z-index:99999;white-space:nowrap;box-shadow:0 4px 20px rgba(34,197,94,.4);pointer-events:none';
-  document.body.appendChild(toast);
-  setTimeout(function(){ toast.style.transition='opacity .4s'; toast.style.opacity='0'; setTimeout(function(){ toast.remove(); },400); }, 2500);
+  if (typeof window.showToast === 'function') {
+    window.showToast('Perfil atualizado!', 'success');
+  }
 }
 
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeToolsMenu(); });
@@ -7251,8 +7257,8 @@ window.pronDlNovamente = function(url, nome) {
     </div>
 
     <div style="padding:22px 24px">
-      <div style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.18);border-radius:12px;padding:13px 15px;margin-bottom:22px;font-size:12px;color:var(--tx);line-height:1.6;text-align:left;display:flex;gap:10px">
-        <span style="font-size:15px;flex-shrink:0">ℹ️</span>
+      <div style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.18);box-shadow:0 6px 18px rgba(239,68,68,.08);border-radius:14px;padding:13px 15px;margin-bottom:18px;font-size:12px;color:var(--tx);line-height:1.6;text-align:left;display:flex;gap:11px;align-items:flex-start">
+        <span style="flex-shrink:0;width:24px;height:24px;border-radius:50%;background:rgba(239,68,68,.12);color:#e5484d;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800">i</span>
         <span>Os dados do condutor já foram preenchidos automaticamente a partir do histórico. Informe abaixo apenas o <strong>valor</strong> e as <strong>condições de regularização</strong>.</span>
       </div>
 

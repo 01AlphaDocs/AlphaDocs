@@ -142,7 +142,7 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 
 /* ══ PIX DEP SCREEN ══ */
 #pixDepScreen { display:none; min-height:100vh; background:var(--bg); color:var(--tx); }
-.pd-saldo-hero{background:linear-gradient(135deg,#1b4332,#2d6a4f);border-radius:14px;padding:22px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+.pd-saldo-hero{background:linear-gradient(135deg,#14532d,#1f8a4c);border-radius:var(--rad);padding:24px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden;box-shadow:var(--sh-lg)}
 .pd-saldo-hero::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07)}
 .pd-saldo-label{font-size:11px;font-weight:600;opacity:.75;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
 .pd-saldo-value{font-size:38px;font-weight:800;line-height:1;margin-bottom:4px}
@@ -150,11 +150,11 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 .pd-saldo-hist-btn{margin-top:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 16px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .pd-bal-pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .pd-valor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
-.pd-vbtn{padding:12px 8px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:var(--tx);cursor:pointer;text-align:center;transition:all .15s}
-.pd-vbtn:hover{border-color:var(--g2);color:var(--g2)}
-.pd-vbtn.sel{background:var(--g1);border-color:var(--g1);color:#fff}
-.pd-vbtn .cred{font-size:10px;font-weight:500;opacity:.65;display:block;margin-top:2px}
-.pd-vbtn.sel .cred{opacity:.8}
+.pd-vbtn{padding:13px 8px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:var(--tx);cursor:pointer;text-align:center;transition:all .18s var(--ease)}
+.pd-vbtn:hover{border-color:var(--g2);color:var(--g2);transform:translateY(-1px)}
+.pd-vbtn.sel{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:var(--g1);color:#fff;box-shadow:var(--sh-btn)}
+.pd-vbtn .cred{font-size:10px;font-weight:600;opacity:.65;display:block;margin-top:2px}
+.pd-vbtn.sel .cred{opacity:.85}
 .pd-custom-wrap{position:relative;margin-bottom:16px}
 .pd-custom-wrap label{display:block;font-size:12px;font-weight:500;color:var(--sf);margin-bottom:5px}
 .pd-custom-wrap .prefix{position:absolute;left:13px;bottom:12px;font-size:13px;font-weight:600;color:var(--sf)}
@@ -163,9 +163,9 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 .pd-resumo{background:var(--gl);border:1.5px solid var(--gc);border-radius:var(--rs);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .pd-resumo .r-label{font-size:12px;color:var(--g1);font-weight:500}
 .pd-resumo .r-val{font-size:16px;font-weight:700;color:var(--g1)}
-.pd-btn-gerar{width:100%;padding:14px;background:#0077b6;color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;letter-spacing:.02em}
-.pd-btn-gerar:hover{background:#00b4d8}
-.pd-btn-gerar:disabled{opacity:.55;cursor:not-allowed}
+.pd-btn-gerar{width:100%;padding:15px;background:#0077b6;color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s var(--ease);letter-spacing:.01em;box-shadow:0 2px 10px rgba(0,119,182,.25)}
+.pd-btn-gerar:hover{background:#00b4d8;box-shadow:0 4px 14px rgba(0,180,216,.35);transform:translateY(-1px)}
+.pd-btn-gerar:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
 .pd-pix-box{display:none}
 .pd-pix-box.show{display:block}
 .pd-qr-wrap{text-align:center;padding:16px 0 10px}
@@ -194,8 +194,8 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 .pd-hist-ic.pend{background:#fffbeb}
 .pd-hist-ic.exp{background:#fef2f2}
 .pd-tabs{display:flex;gap:0;background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--rs);padding:3px;margin-bottom:16px}
-.pd-tab{flex:1;padding:9px;border:none;border-radius:7px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;background:transparent;color:var(--mt)}
-.pd-tab.active{background:var(--g1);color:#fff}
+.pd-tab{flex:1;padding:10px;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .18s var(--ease);background:transparent;color:var(--mt)}
+.pd-tab.active{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:var(--sh-btn)}
 .pd-alert-info{padding:11px 14px;border-radius:var(--rs);font-size:12px;line-height:1.5;margin-bottom:12px;background:var(--gl);border:1px solid var(--gc);color:var(--g1)}
 
 /* ══ TEMA CLARO — telas com cores fixas ══ */
@@ -386,21 +386,21 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
           <input id="loginEmail" type="email" inputmode="email" placeholder="seuemail@exemplo.com" autocomplete="email"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
+            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);text-transform:none"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:20px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
           <div style="position:relative">
             <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
+              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
               onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
               onkeydown="if(event.key==='Enter')doLogin()">
             <button onclick="togglePw('loginSenha')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px">👁</button>
           </div>
         </div>
         <div id="loginErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doLogin()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+        <button onclick="doLogin()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:filter .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);box-shadow:0 4px 16px rgba(27,67,50,.4)" onmouseover="this.style.filter='brightness(1.1)'" onmouseout="this.style.filter='none'">
           Entrar →
         </button>
       </div>
@@ -413,27 +413,27 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nome completo</label>
           <input id="cadNome" type="text" placeholder="Seu nome completo" autocomplete="name"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
+            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);text-transform:none"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
           <input id="cadEmail" type="email" inputmode="email" placeholder="seuemail@exemplo.com" autocomplete="email"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
+            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);text-transform:none"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Telefone</label>
           <input id="cadTel" type="tel" inputmode="tel" placeholder="(00) 90000-0000" maxlength="15" autocomplete="tel"
             oninput="maskTel(this)"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .15s"
+            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
           <div style="position:relative">
             <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
+              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
               onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
             <button onclick="togglePw('cadSenha')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px">👁</button>
           </div>
@@ -447,7 +447,7 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
         <div style="margin-bottom:20px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Confirmar senha</label>
           <input id="cadConf" type="password" placeholder="Repita a senha" autocomplete="new-password"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
+            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
             onkeydown="if(event.key==='Enter')doCad()">
         </div>
@@ -798,7 +798,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   <!-- Home header -->
   <div style="padding:20px 18px 0;background:var(--bg)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <button onclick="openToolsMenu()" id="toolsMenuBtn" aria-label="Menu" style="width:38px;height:38px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex-shrink:0;padding:0">
+      <button onclick="openToolsMenu()" id="toolsMenuBtn" aria-label="Menu" style="width:38px;height:38px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex-shrink:0;padding:0">
         <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
         <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
         <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
@@ -1200,7 +1200,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
           </div>
         </div>
 
-        <div id="pdErrBox" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:12px 14px;font-size:12px;color:#991b1b;line-height:1.6;margin-bottom:12px;word-break:break-all"></div>
+        <div id="pdErrBox" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:12px 14px;font-size:12px;color:#991b1b;line-height:1.6;margin-bottom:12px;word-break:break-all"></div>
 
         <button class="pd-btn-gerar" id="pdBtnGerar" onclick="pdGerarPix()">
           <span>⚡</span> Gerar QR Code Pix
@@ -1972,14 +1972,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">CPF</label>
           <input id="loginCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"
             oninput="maskCPF(this)"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .15s"
+            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:20px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
           <div style="position:relative">
             <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
+              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
               onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
               onkeydown="if(event.key==='Enter')doLogin()">
             <button onclick="togglePw('loginSenha','eyeLogin')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px" id="eyeLogin">👁</button>
@@ -1999,21 +1999,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nome completo</label>
           <input id="cadNome" type="text" placeholder="Seu nome"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
+            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);text-transform:none"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">CPF</label>
           <input id="cadCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"
             oninput="maskCPF(this)"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .15s"
+            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
           <div style="position:relative">
             <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
+              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
               onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
             <button onclick="togglePw('cadSenha','eyeCad')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px" id="eyeCad">👁</button>
           </div>
@@ -2028,7 +2028,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div style="margin-bottom:20px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Confirmar senha</label>
           <input id="cadConf" type="password" placeholder="Repita a senha" autocomplete="new-password"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
+            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
             onkeydown="if(event.key==='Enter')doCad()">
         </div>
@@ -3611,17 +3611,25 @@ gMRZ();
 </div>
 
 <!-- ══ SIGNATURE MODAL ══ -->
-<div id="sigModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px">
-  <div style="background:#f0f0f0;border-radius:20px;width:100%;max-width:420px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+<div id="sigModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;animation:sigModalFade .2s cubic-bezier(.4,0,.2,1)">
+  <style>
+    @keyframes sigModalFade{from{opacity:0}to{opacity:1}}
+    @keyframes sigModalPop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    #sigModal button{transition:all .18s cubic-bezier(.4,0,.2,1)}
+    #sigModal button:hover{filter:brightness(1.06)}
+    #sigModal .sigcol{transition:transform .15s cubic-bezier(.4,0,.2,1)}
+    #sigModal .sigcol:hover{transform:scale(1.08)}
+  </style>
+  <div style="background:#f0f0f0;border-radius:22px;width:100%;max-width:420px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:sigModalPop .22s cubic-bezier(.4,0,.2,1)">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
       <span style="color:var(--g1);font-size:17px">✏️</span>
-      <h2 style="font-size:17px;font-weight:700;flex:1">Gerar assinatura</h2>
+      <h2 style="font-size:17.5px;font-weight:700;flex:1;letter-spacing:-.01em">Gerar assinatura</h2>
       <button onclick="closeSig()" style="background:none;border:none;font-size:20px;color:var(--sf);cursor:pointer">×</button>
     </div>
     <!-- tabs -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ddd;border-radius:999px;padding:4px;margin-bottom:14px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ddd;border-radius:999px;padding:4px;margin-bottom:16px">
       <button id="tabDigitar" onclick="setSigTab('digitar')" style="padding:10px;border-radius:999px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:var(--cd);color:var(--tx);display:flex;align-items:center;justify-content:center;gap:5px">T Digitar</button>
-      <button id="tabDesenhar" onclick="setSigTab('desenhar')" style="padding:10px;border-radius:999px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:var(--g1);color:#fff;display:flex;align-items:center;justify-content:center;gap:5px">✏️ Desenhar</button>
+      <button id="tabDesenhar" onclick="setSigTab('desenhar')" style="padding:10px;border-radius:999px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:var(--g1);color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:var(--sh-btn)">✏️ Desenhar</button>
     </div>
     <!-- digitar panel -->
     <div id="sigDigitarPanel" style="display:none;margin-bottom:12px">
@@ -3670,7 +3678,7 @@ gMRZ();
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center">
       <button onclick="closeSig()" style="padding:12px 20px;border-radius:999px;border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:var(--sf)">Cancelar</button>
-      <button onclick="useSig()" style="padding:12px 24px;border-radius:999px;border:none;background:var(--g1);color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px">✓ Usar assinatura</button>
+      <button onclick="useSig()" style="padding:12px 24px;border-radius:999px;border:none;background:var(--g1);color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:var(--sh-btn)">✓ Usar assinatura</button>
     </div>
   </div>
 </div>
@@ -4904,11 +4912,11 @@ function _dlHistPdf(id){
 </div>
 
 <!-- ══ BOTTOM NAV ══ -->
-<div id="bottomNav" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:#0a1409;border-top:1px solid rgba(255,255,255,.08);padding:0 0 env(safe-area-inset-bottom,0px);font-family:Inter,sans-serif">
+<div id="bottomNav" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:#0a1409;border-top:1px solid rgba(255,255,255,.08);padding:0 0 env(safe-area-inset-bottom,0px);font-family:Inter,sans-serif;box-shadow:0 -2px 16px rgba(0,0,0,.25)">
   <div style="display:flex;max-width:510px;margin:0 auto">
-    <button id="navHome" onclick="showHome()" style="flex:1;padding:12px 8px;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:#4ade80">
+    <button id="navHome" onclick="showHome()" style="flex:1;padding:12px 8px;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:#4ade80;transition:color .18s cubic-bezier(.4,0,.2,1)">
       <span style="font-size:20px">🏠</span>
-      <span style="font-size:10px;font-weight:600">Início</span>
+      <span style="font-size:10px;font-weight:700">Início</span>
     </button>
   </div>
 </div>
@@ -5289,29 +5297,29 @@ function renderHistList(){
   </div>
   <div style="flex:1;overflow-y:auto;padding:16px 14px">
 
-    <button onclick="closeToolsMenu();openProfile()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-align:left">
+    <button onclick="closeToolsMenu();openProfile()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-align:left;transition:all .18s cubic-bezier(.4,0,.2,1)">
       <div style="width:40px;height:40px;background:rgba(74,222,128,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">👤</div>
       <div><div style="font-size:13px;font-weight:700;color:#fff">Meu perfil</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Ver e editar dados da conta</div></div>
     </button>
 
-    <button onclick="closeToolsMenu();showHist()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-align:left">
+    <button onclick="closeToolsMenu();showHist()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-align:left;transition:all .18s cubic-bezier(.4,0,.2,1)">
       <div style="width:40px;height:40px;background:rgba(99,102,241,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📋</div>
       <div><div style="font-size:13px;font-weight:700;color:#fff">Histórico completo</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Todos os documentos gerados</div></div>
     </button>
 
-    <a href="https://chat.whatsapp.com/IPo0YfJ9Vh2GEiBXQh1PmF?s=cl&p=i&iam=2" target="_blank" rel="noopener" onclick="closeToolsMenu()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-decoration:none;box-sizing:border-box">
+    <a href="https://chat.whatsapp.com/IPo0YfJ9Vh2GEiBXQh1PmF?s=cl&p=i&iam=2" target="_blank" rel="noopener" onclick="closeToolsMenu()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(.4,0,.2,1)">
       <div style="width:40px;height:40px;background:rgba(37,211,102,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">👥</div>
       <div><div style="font-size:13px;font-weight:700;color:#fff">Grupo de membros</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Avisos, novidades e atualizações</div></div>
     </a>
 
-    <a href="https://wa.me/message/36F7R6TKDW3DH1" target="_blank" rel="noopener" onclick="closeToolsMenu()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-decoration:none;box-sizing:border-box">
+    <a href="https://wa.me/message/36F7R6TKDW3DH1" target="_blank" rel="noopener" onclick="closeToolsMenu()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(.4,0,.2,1)">
       <div style="width:40px;height:40px;background:linear-gradient(135deg,#25d366,#128c7e);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">💬</div>
       <div><div style="font-size:13px;font-weight:700;color:#fff">Suporte WhatsApp</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Fale com nossa equipe</div></div>
     </a>
 
     <div style="height:1px;background:rgba(255,255,255,.08);margin:6px 0 14px"></div>
 
-    <button onclick="closeToolsMenu();logoutApp()" style="width:100%;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);border-radius:14px;padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;text-align:left">
+    <button onclick="closeToolsMenu();logoutApp()" style="width:100%;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;text-align:left;transition:all .18s cubic-bezier(.4,0,.2,1)">
       <div style="width:40px;height:40px;background:rgba(239,68,68,.12);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🚪</div>
       <div><div style="font-size:13px;font-weight:700;color:#f87171">Sair da conta</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Encerrar sessão</div></div>
     </button>
@@ -5323,28 +5331,28 @@ function renderHistList(){
 <div id="profileScreen" style="display:none;min-height:100vh;background:#0d1a0f;color:#fff;flex-direction:column;font-family:Inter,sans-serif">
   <div style="background:#0a1409;padding:env(safe-area-inset-top,0px) 0 0;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.07)">
     <div style="display:flex;align-items:center;gap:10px;padding:14px 18px">
-      <button onclick="closeProfile()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>
-      <div style="flex:1"><div style="font-size:11px;color:#4ade80;font-weight:600;text-transform:uppercase;letter-spacing:.06em">CONTA</div><div style="font-size:18px;font-weight:800">Meu perfil</div></div>
+      <button onclick="closeProfile()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .18s cubic-bezier(.4,0,.2,1)">←</button>
+      <div style="flex:1"><div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.08em">CONTA</div><div style="font-size:19px;font-weight:800;letter-spacing:-.02em">Meu perfil</div></div>
     </div>
   </div>
   <div style="padding:20px 18px 100px">
     <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:28px">
-      <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#1b4332,#2d6a4f);display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:12px;border:3px solid rgba(74,222,128,.3)">👤</div>
-      <div id="profName" style="font-size:20px;font-weight:800;color:#fff">—</div>
+      <div style="width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#14532d,#1f8a4c);display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:14px;border:3px solid rgba(74,222,128,.3);box-shadow:0 6px 20px rgba(0,0,0,.25)">👤</div>
+      <div id="profName" style="font-size:20px;font-weight:800;color:#fff;letter-spacing:-.01em">—</div>
       <div id="profEmail" style="font-size:13px;color:#9ca3af;margin-top:3px">—</div>
     </div>
     <div id="profViewMode">
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;margin-bottom:14px">
-        <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px">Dados cadastrais</div>
-        <div style="margin-bottom:12px"><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Nome</div><div id="profNameView" style="font-size:14px;color:#fff;font-weight:600;margin-top:3px">—</div></div>
-        <div style="margin-bottom:12px"><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">E-mail</div><div id="profEmailView" style="font-size:14px;color:#fff;font-weight:600;margin-top:3px">—</div></div>
-        <div><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Telefone</div><div id="profTelView" style="font-size:14px;color:#fff;font-weight:600;margin-top:3px">—</div></div>
+      <div style="background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:19px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.12)">
+        <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:15px">Dados cadastrais</div>
+        <div style="margin-bottom:13px"><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Nome</div><div id="profNameView" style="font-size:14px;color:#fff;font-weight:600;margin-top:4px">—</div></div>
+        <div style="margin-bottom:13px"><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">E-mail</div><div id="profEmailView" style="font-size:14px;color:#fff;font-weight:600;margin-top:4px">—</div></div>
+        <div><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Telefone</div><div id="profTelView" style="font-size:14px;color:#fff;font-weight:600;margin-top:4px">—</div></div>
       </div>
-      <button onclick="openEditProfile()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:14px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">✏️ Editar perfil</button>
+      <button onclick="openEditProfile()" style="width:100%;padding:15px;background:linear-gradient(135deg,#14532d,#1f8a4c);color:#fff;border:none;border-radius:var(--rs);font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 16px rgba(20,83,45,.35);transition:filter .18s cubic-bezier(.4,0,.2,1)">✏️ Editar perfil</button>
     </div>
     <div id="profEditMode" style="display:none">
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;margin-bottom:14px">
-        <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px">Editar dados</div>
+      <div style="background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:19px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.12)">
+        <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:17px">Editar dados</div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nome completo</label>
           <input id="profEditNome" type="text" placeholder="Seu nome" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box;text-transform:none" onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
@@ -5363,8 +5371,8 @@ function renderHistList(){
         <div id="profEditErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-top:14px"></div>
       </div>
       <div style="display:flex;gap:10px">
-        <button onclick="cancelEditProfile()" style="flex:1;padding:14px;background:rgba(255,255,255,.07);color:#9ca3af;border:1px solid rgba(255,255,255,.12);border-radius:14px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;cursor:pointer">Cancelar</button>
-        <button onclick="saveProfile()" style="flex:2;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:14px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">✓ Salvar</button>
+        <button onclick="cancelEditProfile()" style="flex:1;padding:15px;background:rgba(255,255,255,.07);color:#9ca3af;border:1px solid rgba(255,255,255,.12);border-radius:var(--rs);font-family:Inter,sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .18s cubic-bezier(.4,0,.2,1)">Cancelar</button>
+        <button onclick="saveProfile()" style="flex:2;padding:15px;background:linear-gradient(135deg,#14532d,#1f8a4c);color:#fff;border:none;border-radius:var(--rs);font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 16px rgba(20,83,45,.35);transition:filter .18s cubic-bezier(.4,0,.2,1)">✓ Salvar</button>
       </div>
     </div>
   </div>

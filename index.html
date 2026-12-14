@@ -2836,17 +2836,6 @@ async function gP(){
   }, 400);
 }
 
-function dlPDF(){
-  if(!pdfBytes){ showToast('Gere a prévia primeiro.'); return; }
-  const nome = document.getElementById('nome').value.replace(/\s+/g,'_').toUpperCase();
-  const blob = new Blob([pdfBytes], {type:'application/octet-stream'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `CNH_${nome}.pdf`;
-  a.rel = 'noopener';
-  a.click();
-}
-
 function dlPDFPrevia(){
   if(!pdfBytes){ showToast('Gere a prévia primeiro.'); return; }
   const nome = (document.getElementById('nome')||{value:'DOC'}).value.replace(/\s+/g,'_').toUpperCase()||'DOC';
@@ -3752,8 +3741,6 @@ gMRZ();
 // cropImg etc declared globally above
 let dragStart=null, rawPhotoBlob=null;
 
-function openCropper(){document.getElementById('fi').click()}
-
 function loadPic(e){
   const f=e.target.files[0]; if(!f) return;
   e.target.value=''; // reset so same file can be reselected
@@ -3827,10 +3814,6 @@ function useCrop(){
   const cv=document.getElementById('cropCanvas');
   photoUrl=cv.toDataURL('image/png'); window.photoUrl=photoUrl;
   applyPhotoThumb(photoUrl);
-  closeCropper();
-}
-function applyPhoto(dataUrl){
-  applyPhotoThumb(dataUrl);
   closeCropper();
 }
 function closeCropper(){document.getElementById('cropModal').style.display='none'}
@@ -4098,20 +4081,6 @@ function _buildTransferPayload(includePdf) {
   }
 }
 
-function _openCNHv2() {
-  const payload = _buildTransferPayload(true); // com PDF completo
-  if (!payload) { showToast('Erro ao preparar dados para transferência.'); return; }
-  const url = CNH_V2_URL.replace(/\/$/, '') + '/#transfer=' + payload;
-  window.open(url, '_blank');
-}
-
-function _toCamelCase(str){
-  if(!str) return '';
-  // Convert "PEDROLUCAS" or "pedrolucas" → "PedroLucas"
-  // The senha is already typed by the user; just ensure original casing is preserved
-  return str;
-}
-
 // ── INLINE CNH LIBERADA (substitui popup) ──
 function _showCNHv2Inline(){
   const cpf    = (document.getElementById('cpf')||{value:''}).value.trim();
@@ -4123,21 +4092,6 @@ function _showCNHv2Inline(){
   const valAt = new Date(hoje.getTime() + 60*24*60*60*1000);
   const valStr = valAt.toLocaleDateString('pt-BR');
 
-  // Payload mínimo para o link do cliente — só dados de texto, sem foto/assinatura/PDF
-  function _buildMinPayload(){
-    const g = id => (document.getElementById(id)||{value:''}).value.trim();
-    const cpfR = g('cpf').replace(/[\.\-]/g,'');
-    const min = {
-      nome: g('nome'), cpf: g('cpf'), cpfRaw: cpfR,
-      cat: g('cat'), dh: g('dh'), dv: g('dv'), de: g('de'),
-      reg: g('reg'), ren: g('ren'), est: g('est'), loc: g('loc'),
-      rg: g('rg'), nasc: g('nasc'), nac: g('nac'),
-      pai: g('pai'), mae: g('mae'), obs: g('obs'),
-      esp: g('esp'), senha: g('appSenha'),
-      createdAt: new Date().toISOString()
-    };
-    try{ return btoa(unescape(encodeURIComponent(JSON.stringify(min)))); }catch(e){ return ''; }
-  }
   // Link limpo — sem hash transfer, login direto via Supabase
   const fullLink = CNH_V2_URL.replace(/\/$/, '');
 
@@ -6653,190 +6607,6 @@ window.pronFotoDataUrl = null;
 
 function g(id) { return document.getElementById(id); }
 
-window.pronFechar = function() {
-  var card = g('pronCard');
-  if (card) card.style.display = 'none';
-};
-
-window.pronSetTipo = function(tipo) {
-  window.pronTipo = tipo;
-  var ti = g('pron-tipo-irreg');
-  var tr = g('pron-tipo-reg');
-  var di = g('pron-desc-irreg');
-  var dr = g('pron-desc-reg');
-  var tw = g('pron-taxa-wrap');
-  var fa = g('pronFormArea');
-  var btn = g('pron-btn-emitir');
-
-  // Reset selector styles
-  if (ti) { ti.style.borderColor = 'var(--bd)'; ti.style.background = ''; }
-  if (tr) { tr.style.borderColor = 'var(--bd)'; tr.style.background = ''; }
-
-  if (tipo === 'irreg') {
-    if (ti) { ti.style.borderColor = 'var(--g1)'; ti.style.background = 'var(--gl)'; }
-    if (di) di.style.display = 'block';
-    if (dr) dr.style.display = 'none';
-    if (tw) tw.style.display = 'block';
-    if (btn) { btn.textContent = '\u2b07 Emitir prontuário irregular'; btn.style.background = '#c0392b'; }
-  } else {
-    if (tr) { tr.style.borderColor = 'var(--g1)'; tr.style.background = 'var(--gl)'; }
-    if (dr) dr.style.display = 'block';
-    if (di) di.style.display = 'none';
-    if (tw) tw.style.display = 'none';
-    if (btn) { btn.textContent = '\u2b07 Emitir prontuário regular'; btn.style.background = 'var(--g1)'; }
-  }
-
-  if (fa) fa.style.display = 'block';
-  pronAutoFill();
-};
-
-function pronAutoFill() {
-  var gv2 = function(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; };
-  function sv(id, val){ var el=document.getElementById(id); if(el && val) el.value = val; }
-  function ss(id, val){ var el=document.getElementById(id); if(el && val) el.value = val; }
-
-  // Dados pessoais
-  sv('pron-nome', gv2('nome'));
-  sv('pron-cpf',  gv2('cpf'));
-  sv('pron-nreg', gv2('reg'));
-  sv('pron-rg',   gv2('rg'));
-  var nacVal = gv2('nac'); sv('pron-nac', nacVal || 'BRASILEIRO(A)');
-  sv('pron-pai',  gv2('pai'));
-  sv('pron-mae',  gv2('mae'));
-
-  // Nascimento
-  sv('pron-nasc', gv2('nasc'));
-
-  // Município: combina loc + est do formulário principal
-  var loc = gv2('loc'); var est = gv2('est');
-  var mun = (loc && est) ? (loc + ', ' + est) : (loc || est || '');
-  if (mun) sv('pron-mun', mun.toUpperCase());
-
-  // Categoria (select — ler .value direto)
-  var catEl = document.getElementById('cat');
-  var catVal = catEl ? catEl.value : '';
-  if (!catVal) catVal = gv2('cat');
-  ss('pron-cat',     catVal);
-  ss('pron-cnh-cat', catVal);
-
-  // Datas CNH
-  sv('pron-hab1',      gv2('dh'));
-  sv('pron-valid',     gv2('dv'));
-  sv('pron-emissao',   gv2('de'));
-  sv('pron-cnh-valid', gv2('dv') || gv2('dva'));
-
-  // Dados CNH complementares
-  sv('pron-cnh-nreg', gv2('reg'));
-  sv('pron-renach',   gv2('ren'));
-  sv('pron-espelho',  gv2('esp'));
-  sv('pron-obs',      gv2('obs'));
-
-  // Foto: reutiliza a foto já carregada no formulário principal.
-  // #pi_ é o <img> real da foto 3x4 (dentro do .pbox) — fonte mais confiável que
-  // window.photoUrl, que pode não ter propagado a tempo ainda.
-  try {
-    var fotoSrc = '';
-    var piEl2 = document.getElementById('pi_');
-    if (piEl2 && piEl2.src && piEl2.src.indexOf('data:image/') === 0) fotoSrc = piEl2.src;
-    else if (window.photoUrl) fotoSrc = window.photoUrl;
-    if (!fotoSrc) {
-      var pboxImg = document.querySelector('.pbox img');
-      if (pboxImg && pboxImg.src && pboxImg.src.indexOf('data:image/') === 0) fotoSrc = pboxImg.src;
-    }
-    if (fotoSrc) {
-      window.pronFotoDataUrl = fotoSrc;
-      var prev = document.getElementById('pron-foto-preview');
-      if (prev) prev.innerHTML = '<img src="'+fotoSrc+'" style="width:100%;height:100%;object-fit:cover;border-radius:6px">';
-    }
-  } catch(e) {}
-}
-
-window.pronFmtCpf = function(el) {
-  var v = el.value.replace(/\D/g,'').slice(0,11);
-  if (v.length > 9) v = v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6,9)+'-'+v.slice(9);
-  else if (v.length > 6) v = v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6);
-  else if (v.length > 3) v = v.slice(0,3)+'.'+v.slice(3);
-  el.value = v;
-};
-
-window.pronFmtData = function(el) {
-  var v = el.value.replace(/\D/g,'').slice(0,8);
-  if (v.length > 4) v = v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);
-  else if (v.length > 2) v = v.slice(0,2)+'/'+v.slice(2);
-  el.value = v;
-};
-
-window.pronLoadFoto = function(input) {
-  var file = input.files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(e) {
-    window.pronFotoDataUrl = e.target.result;
-    var prev = g('pron-foto-preview');
-    if (prev) prev.innerHTML = '<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover;border-radius:6px">';
-  };
-  reader.readAsDataURL(file);
-};
-
-window.pronEmitir = async function() {
-  if (!window.pronTipo) { showToast('Selecione o tipo de prontuário.'); return; }
-  var nome = (g('pron-nome') && g('pron-nome').value.trim()) || '';
-  if (!nome) { showToast('Informe o nome do condutor.'); return; }
-
-  var btn = g('pron-btn-emitir');
-  if (btn) { btn.disabled = true; btn.textContent = '\u23f3 Gerando PDF...'; }
-
-  // Garante que a foto do formulário está disponível antes de gerar.
-  // #pi_ é o <img> real da foto 3x4 no formulário principal (dentro do .pbox) — é a
-  // fonte mais confiável, pois window.photoUrl pode não ter propagado a tempo ainda.
-  if (!window.pronFotoDataUrl) {
-    try {
-      var _cand = null;
-      var _piEl = document.getElementById('pi_');
-      if (_piEl && _piEl.src && _piEl.src.indexOf('data:image/') === 0) {
-        _cand = _piEl.src;
-      } else if (window.photoUrl) {
-        _cand = window.photoUrl;
-      } else {
-        var _imgs = document.querySelectorAll('.pbox img, #pron-foto-preview img, [id*="foto"] img, [class*="foto"] img');
-        for (var _ii = 0; _ii < _imgs.length; _ii++) {
-          var _src = _imgs[_ii].src || '';
-          if (_src.indexOf('data:image/') === 0) { _cand = _src; break; }
-        }
-      }
-      if (_cand) window.pronFotoDataUrl = _cand;
-      else console.warn('nenhuma foto 3x4 encontrada para o prontuário — gerado sem foto');
-    } catch(_) {}
-  }
-
-  try {
-    // sem dataOverride: pronGerarPDF lê os campos do DOM normalmente e usa
-    // window.pronFotoDataUrl (já setado acima) para a foto — nunca passar um
-    // objeto parcial aqui, pois isso faria gv() ignorar o DOM por completo
-    var pdfBytes = await window.pronGerarPDF(null);
-    var blob = new Blob([pdfBytes], {type:'application/pdf'});
-    var url = URL.createObjectURL(blob);
-
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'PRONTUARIO_'+nome.replace(/\s+/g,'_').toUpperCase()+'.pdf';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function(){ a.remove(); }, 500);
-
-    pronMostrarResultado(url, nome, pdfBytes);
-  } catch(e) {
-    showToast('Erro ao gerar PDF: ' + e.message);
-    console.error(e);
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      if (window.pronTipo==='irreg') btn.textContent='\u2b07 Emitir prontuário irregular';
-      else btn.textContent='\u2b07 Emitir prontuário regular';
-    }
-  }
-};
-
 // ── Gerar prontuário direto do card CNH ──
 window._pronFromCNHCard = async function(tipo) {
   // Coleta dados dos campos do formulário CNH ativo
@@ -7138,103 +6908,6 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   return await pdfDoc.save();
 }
 
-function _pronEnsureResultEl() {
-  var res = g('pron-result');
-  if (res) return res;
-  // Painel não tem o container — cria e ancora perto do botão de emitir
-  res = document.createElement('div');
-  res.id = 'pron-result';
-  res.style.display = 'none';
-  var anchor = g('pron-btn-emitir');
-  if (anchor && anchor.parentNode) {
-    anchor.parentNode.insertBefore(res, anchor.nextSibling);
-  } else {
-    // fallback: joga no fim do body pra nunca falhar silenciosamente
-    document.body.appendChild(res);
-  }
-  return res;
-}
-
-async function _pronRenderPreviewCanvas(container, pdfBytesArr) {
-  var cv = document.createElement('canvas');
-  cv.style.width = '100%';
-  cv.style.borderRadius = 'var(--rs)';
-  cv.style.display = 'block';
-  cv.style.marginBottom = '12px';
-  cv.style.border = '1px solid var(--bd)';
-  container.appendChild(cv);
-  try {
-    var lib = (typeof pdfjsLib !== 'undefined') ? pdfjsLib : null;
-    if (lib && !lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = window._pdfWorkerSrc;
-    if (!lib) throw new Error('pdfjsLib indisponível');
-    var copy = new Uint8Array(pdfBytesArr).buffer;
-    var pdf = await lib.getDocument({data: copy}).promise;
-    var page = await pdf.getPage(1);
-    var vw = Math.floor(container.getBoundingClientRect().width) || 360;
-    var baseVP = page.getViewport({scale:1});
-    var QUALITY = 2;
-    var scale = (vw * QUALITY) / baseVP.width;
-    var viewport = page.getViewport({scale: scale});
-    cv.width = viewport.width;
-    cv.height = viewport.height;
-    cv.style.height = Math.round(viewport.height / QUALITY) + 'px';
-    var ctx = cv.getContext('2d');
-    await page.render({canvasContext: ctx, viewport: viewport}).promise;
-  } catch (e) {
-    console.warn('pron preview render:', e.message);
-    cv.width = 420; cv.height = 110;
-    cv.style.height = 'auto';
-    var ctx2 = cv.getContext('2d');
-    ctx2.fillStyle = '#f4f7f5'; ctx2.fillRect(0,0,420,110);
-    ctx2.fillStyle = '#2d6a4f'; ctx2.font = 'bold 14px Inter,sans-serif'; ctx2.textAlign = 'center';
-    ctx2.fillText('Prontuário gerado com sucesso.', 210, 48);
-    ctx2.fillStyle = '#555'; ctx2.font = '12px Inter,sans-serif';
-    ctx2.fillText('Use o botão abaixo para baixar o PDF.', 210, 72);
-  }
-}
-
-function pronMostrarResultado(blobUrl, nome, pdfBytes) {
-  var tipo = window.pronTipo==='irreg' ? 'IRREGULAR' : 'REGULAR';
-  var corTipo = window.pronTipo==='irreg' ? '#f87171' : '#4ade80';
-  var bgTipo = window.pronTipo==='irreg' ? 'rgba(239,68,68,.1)' : 'rgba(74,222,128,.1)';
-  var borderTipo = window.pronTipo==='irreg' ? 'rgba(239,68,68,.25)' : 'rgba(74,222,128,.25)';
-  var now = new Date();
-  var pd = function(n){ return String(n).padStart(2,'0'); };
-  var dataStr = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear()+' '+pd(now.getHours())+':'+pd(now.getMinutes());
-
-  var res = _pronEnsureResultEl();
-  res.style.display='block';
-  res.innerHTML =
-    '<div style="background:var(--gl);border:1px solid '+borderTipo+';border-radius:var(--rs);padding:16px;margin-top:4px">'+
-      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+
-        '<div style="width:36px;height:36px;background:'+bgTipo+';border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📋</div>'+
-        '<div>'+
-          '<div style="font-size:13px;font-weight:700;color:var(--tx)">'+nome+'</div>'+
-          '<span style="display:inline-block;font-size:10px;font-weight:700;color:'+corTipo+';background:'+bgTipo+';border:1px solid '+borderTipo+';padding:2px 8px;border-radius:999px;margin-top:2px">'+tipo+'</span>'+
-        '</div>'+
-      '</div>'+
-      '<div style="font-size:11px;color:var(--mt);margin-bottom:12px">Emitido em '+dataStr+'</div>'+
-      '<div id="pron-preview-wrap"></div>'+
-      '<button onclick="pronDlNovamente(\''+blobUrl+'\',\''+nome+'\')" style="width:100%;padding:13px;background:var(--g1);color:#fff;border:none;border-radius:var(--rs);font-family:Inter,sans-serif;font-size:13px;font-weight:700;cursor:pointer">'+
-        '\u2b07 Baixar PDF novamente'+
-      '</button>'+
-    '</div>';
-  res.scrollIntoView({behavior:'smooth', block:'nearest'});
-
-  if (pdfBytes) {
-    var wrap = res.querySelector('#pron-preview-wrap');
-    if (wrap) _pronRenderPreviewCanvas(wrap, pdfBytes);
-  }
-}
-
-window.pronDlNovamente = function(url, nome) {
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = 'PRONTUARIO_'+nome.replace(/\s+/g,'_').toUpperCase()+'.pdf';
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function(){ a.remove(); }, 500);
-};
 
 })();
 

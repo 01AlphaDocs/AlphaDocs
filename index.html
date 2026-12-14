@@ -8,35 +8,43 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
 <style>
-/* ── TEMA CLARO ── */
+/* ── TEMA CLARO — verde refinado, mais sóbrio ── */
 :root{
-  --g1:#1a5c3a;--g2:#2a7a52;--gbtn:#236644;--gl:#e6f7ee;--gc:#c3ecd5;
-  --tx:#111a14;--sf:#4a5e53;--mt:#7a9080;--bd:#ccddd4;--bf:#2a7a52;
-  --bg:#f2f7f4;--cd:#fff;--sh:0 2px 14px rgba(0,0,0,.06);--rad:16px;--rs:10px;
+  --g1:#12503a;--g2:#1f7a52;--gbtn:#1b6b48;--gl:#eaf6ef;--gc:#c7e8d4;
+  --tx:#13201a;--sf:#51645b;--mt:#86988d;--bd:#d6e3db;--bf:#1f7a52;
+  --bg:#f3f7f5;--bg2:#eaf1ec;--cd:#fff;
+  --sh:0 2px 16px rgba(18,51,37,.07);--sh-lg:0 10px 34px rgba(18,51,37,.10);
+  --rad:16px;--rs:11px;
   color-scheme:light
 }
-/* ── TEMA ESCURO (sistema) ── */
+/* ── TEMA ESCURO (sistema) — verde esmeralda profundo ── */
 @media(prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --g1:#3ecf72;--g2:#2ab85e;--gbtn:#1f9e50;--gl:#0a2416;--gc:#103420;
-    --tx:#e8f5ed;--sf:#90a89a;--mt:#5a7265;--bd:#213328;--bf:#2ab85e;
-    --bg:#0b1811;--cd:#0e2018;color-scheme:dark
+    --g1:#34c77d;--g2:#22a862;--gbtn:#1c8f54;--gl:#0b2a1b;--gc:#11402a;
+    --tx:#e9f5ef;--sf:#93ab9e;--mt:#5c7569;--bd:#1d3527;--bf:#22a862;
+    --bg:#0a130e;--bg2:#0d1912;--cd:#101d16;
+    --sh:0 2px 16px rgba(0,0,0,.35);--sh-lg:0 12px 34px rgba(0,0,0,.45);
+    color-scheme:dark
   }
 }
 /* ── TEMA ESCURO (manual) ── */
 :root[data-theme="dark"]{
-  --g1:#3ecf72;--g2:#2ab85e;--gbtn:#1f9e50;--gl:#0a2416;--gc:#103420;
-  --tx:#e8f5ed;--sf:#90a89a;--mt:#5a7265;--bd:#213328;--bf:#2ab85e;
-  --bg:#0b1811;--cd:#0e2018;color-scheme:dark
+  --g1:#34c77d;--g2:#22a862;--gbtn:#1c8f54;--gl:#0b2a1b;--gc:#11402a;
+  --tx:#e9f5ef;--sf:#93ab9e;--mt:#5c7569;--bd:#1d3527;--bf:#22a862;
+  --bg:#0a130e;--bg2:#0d1912;--cd:#101d16;
+  --sh:0 2px 16px rgba(0,0,0,.35);--sh-lg:0 12px 34px rgba(0,0,0,.45);
+  color-scheme:dark
 }
 /* ── TEMA CLARO (manual) ── */
 :root[data-theme="light"]{
-  --g1:#1a5c3a;--g2:#2a7a52;--gbtn:#236644;--gl:#e6f7ee;--gc:#c3ecd5;
-  --tx:#111a14;--sf:#4a5e53;--mt:#7a9080;--bd:#ccddd4;--bf:#2a7a52;
-  --bg:#f2f7f4;--cd:#fff;color-scheme:light
+  --g1:#12503a;--g2:#1f7a52;--gbtn:#1b6b48;--gl:#eaf6ef;--gc:#c7e8d4;
+  --tx:#13201a;--sf:#51645b;--mt:#86988d;--bd:#d6e3db;--bf:#1f7a52;
+  --bg:#f3f7f5;--bg2:#eaf1ec;--cd:#fff;
+  --sh:0 2px 16px rgba(18,51,37,.07);--sh-lg:0 10px 34px rgba(18,51,37,.10);
+  color-scheme:light
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:60px}
+body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;padding-bottom:60px}
 .topbar{background:var(--g1);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 .wrap{max-width:510px;margin:0 auto;padding:22px 16px}
 .pb{height:5px;background:var(--bd);border-radius:3px;margin-bottom:22px;overflow:hidden}
@@ -102,8 +110,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .ldot.done{background:var(--g2);color:#fff}
 .ldot.act{background:var(--g1);color:#fff;animation:pulse .8s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-.bdl{width:100%;padding:13px;background:#1565c0;color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;margin-top:10px}
-.bdl:hover{background:#0d47a1}
+.bdl{width:100%;padding:13px;background:var(--gbtn);color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;margin-top:10px}
+.bdl:hover{background:var(--g1)}
 .bdl:disabled{opacity:.6;cursor:wait}
 #pdfViewer{display:none}
 #pdfCanvas{width:100%;border-radius:var(--rs);display:block}
@@ -142,8 +150,8 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 .pd-resumo{background:var(--gl);border:1.5px solid var(--gc);border-radius:var(--rs);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .pd-resumo .r-label{font-size:12px;color:var(--g1);font-weight:500}
 .pd-resumo .r-val{font-size:16px;font-weight:700;color:var(--g1)}
-.pd-btn-gerar{width:100%;padding:14px;background:#0077b6;color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;letter-spacing:.02em}
-.pd-btn-gerar:hover{background:#00b4d8}
+.pd-btn-gerar{width:100%;padding:14px;background:var(--gbtn);color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;letter-spacing:.02em}
+.pd-btn-gerar:hover{background:var(--g1)}
 .pd-btn-gerar:disabled{opacity:.55;cursor:not-allowed}
 .pd-pix-box{display:none}
 .pd-pix-box.show{display:block}
@@ -291,9 +299,81 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 /* 7. Botões de itens do drawer com fundo .05 */
 :root[data-theme="light"] #toolsMenuDrawer button[style*="background:rgba(255,255,255,.05)"]{background:rgba(0,0,0,.04)!important;border-color:rgba(0,0,0,.1)!important}
 :root[data-theme="light"] #toolsMenuDrawer a[style*="background:rgba(255,255,255,.05)"]{background:rgba(0,0,0,.04)!important;border-color:rgba(0,0,0,.1)!important}
+
+/* ══════════════════════════════════
+   TOAST — professional notifications (replaces native showToast())
+   ══════════════════════════════════ */
+#toastStack{
+  position:fixed;left:0;right:0;
+  top:calc(env(safe-area-inset-top,0px) + 14px);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  z-index:999999;pointer-events:none;padding:0 16px
+}
+.toast{
+  pointer-events:auto;
+  display:flex;align-items:flex-start;gap:10px;
+  max-width:420px;width:100%;
+  background:var(--cd);
+  color:var(--tx);
+  border:1px solid var(--bd);
+  border-left:4px solid #e0a62a;
+  border-radius:var(--rs);
+  box-shadow:0 8px 28px rgba(0,0,0,.16);
+  padding:13px 14px;
+  font-size:13px;line-height:1.5;
+  cursor:pointer;
+  animation:toastIn .25s ease-out
+}
+.toast.t-error{border-left-color:#e5484d}
+.toast.t-success{border-left-color:var(--g2)}
+.toast.t-leaving{animation:toastOut .2s ease-in forwards}
+.toast-ic{flex-shrink:0;font-size:16px;line-height:1.3}
+.toast-msg{flex:1;font-weight:500}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-8px)}}
+
+/* ══════════════════════════════════
+   UNIFIED BUTTON SYSTEM — same height/radius, text always centered
+   ══════════════════════════════════ */
+.btn,.bp,.bs,.bgg,.bup,.bprev,.bdl,.gbt,.oc,.pd-vbtn,.pd-tab,.pd-btn-gerar,.pd-btn-copy,.to{
+  display:flex;align-items:center;justify-content:center;text-align:center
+}
+.btn,.bp,.bs,.bprev,.bdl,.pd-btn-gerar{min-height:46px}
+.bgg,.bup,.pd-btn-copy{min-height:38px}
+.btn:active,.bp:active,.bs:active,.bgg:active,.bup:active,.bprev:active,.bdl:active,
+.gbt:active,.oc:active,.pd-vbtn:active,.pd-tab:active,.pd-btn-gerar:active,.pd-btn-copy:active,
+.to:active,.step:active,.module-card:active{
+  transform:scale(.96);
+  filter:brightness(.97)
+}
 </style>
 </head>
 <body>
+
+<div id="toastStack"></div>
+<script>
+window.showToast = function(msg, type){
+  try{
+    var stack = document.getElementById('toastStack');
+    if(!stack) { window.alert(msg); return; }
+    var el = document.createElement('div');
+    el.className = 'toast' + (type==='error' ? ' t-error' : type==='success' ? ' t-success' : '');
+    var ic = type==='success' ? '✓' : type==='error' ? '⚠' : '⚠';
+    el.innerHTML = '<span class="toast-ic">'+ic+'</span><span class="toast-msg"></span>';
+    el.querySelector('.toast-msg').textContent = String(msg);
+    el.addEventListener('click', function(){ dismiss(el); });
+    stack.appendChild(el);
+    var timer = setTimeout(function(){ dismiss(el); }, 4200);
+    function dismiss(node){
+      if(!node || node._gone) return;
+      node._gone = true;
+      clearTimeout(timer);
+      node.classList.add('t-leaving');
+      setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); }, 220);
+    }
+  }catch(e){ window.alert(msg); }
+};
+</script>
 
 <!-- ══ VIEWER DIRETO via #viewer= hash (QR code fallback) ══ -->
 <div id="qrViewerScreen" style="display:none;position:fixed;inset:0;z-index:999999;background:#f0f0f0;overflow-y:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"></div>
@@ -1573,32 +1653,32 @@ function validate(fromPanel){
     for(const id of ids){
       const el=document.getElementById(id);
       if(!el||!el.value.trim()){
-        alert(msg+'.');
+        showToast(msg+'.');
         el.focus(); return false;
       }
     }
     return true;
   };
   if(fromPanel===1){
-    if(!document.getElementById('cat').value){alert('Selecione a categoria da CNH.');document.getElementById('cat').focus();return false;}
-    if(!document.getElementById('dh').value){alert('Preencha a data da 1ª Habilitação.');document.getElementById('dh').focus();return false;}
+    if(!document.getElementById('cat').value){showToast('Selecione a categoria da CNH.');document.getElementById('cat').focus();return false;}
+    if(!document.getElementById('dh').value){showToast('Preencha a data da 1ª Habilitação.');document.getElementById('dh').focus();return false;}
     return true;
   }
   if(fromPanel===2){
     return req(['nome','nasc','rg','reg','cpf'],'Dados pessoais incompletos');
   }
   if(fromPanel===3){
-    if(!document.getElementById('esp').value){alert('Preencha o Nº do espelho.');document.getElementById('esp').focus();return false;}
-    if(!document.getElementById('est').value){alert('Selecione o estado.');document.getElementById('est').focus();return false;}
-    if(!document.getElementById('ren').value){alert('Preencha o Nº do RENACH.');document.getElementById('ren').focus();return false;}
-    if(!document.getElementById('loc').value){alert('Preencha o local.');document.getElementById('loc').focus();return false;}
+    if(!document.getElementById('esp').value){showToast('Preencha o Nº do espelho.');document.getElementById('esp').focus();return false;}
+    if(!document.getElementById('est').value){showToast('Selecione o estado.');document.getElementById('est').focus();return false;}
+    if(!document.getElementById('ren').value){showToast('Preencha o Nº do RENACH.');document.getElementById('ren').focus();return false;}
+    if(!document.getElementById('loc').value){showToast('Preencha o local.');document.getElementById('loc').focus();return false;}
     return true;
   }
   if(fromPanel===4){
     // Em modo edição do histórico, foto e assinatura já foram restauradas — não bloquear
     const _inEditMode = !!(window._editingHistId);
-    if(!photoUrl && !_inEditMode){alert('Adicione a foto 3×4 do condutor.');return false;}
-    if(!sigDataUrl && !_inEditMode){alert('Adicione a assinatura do portador.');return false;}
+    if(!photoUrl && !_inEditMode){showToast('Adicione a foto 3×4 do condutor.');return false;}
+    if(!sigDataUrl && !_inEditMode){showToast('Adicione a assinatura do portador.');return false;}
     return true;
   }
   return true;
@@ -1670,7 +1750,7 @@ function syncEst(){
 function gren(){
   const est=document.getElementById('est').value;
   if(!est){
-    alert('Selecione o estado antes de gerar o RENACH.');
+    showToast('Selecione o estado antes de gerar o RENACH.');
     document.getElementById('est').focus();
     return;
   }
@@ -2619,8 +2699,8 @@ async function gP(){
   // Validate app password
   const pw  = (document.getElementById('appSenha')||{value:''}).value.trim();
   const pw2 = (document.getElementById('appSenhaConf')||{value:''}).value.trim();
-  if(!pw || pw.length < 6){ alert('Crie uma senha de pelo menos 6 caracteres para o aplicativo CNH do Brasil.'); document.getElementById('appSenha').focus(); return; }
-  if(pw !== pw2){ alert('As senhas não coincidem. Verifique a confirmação.'); document.getElementById('appSenhaConf').focus(); return; }
+  if(!pw || pw.length < 6){ showToast('Crie uma senha de pelo menos 6 caracteres para o aplicativo CNH do Brasil.'); document.getElementById('appSenha').focus(); return; }
+  if(pw !== pw2){ showToast('As senhas não coincidem. Verifique a confirmação.'); document.getElementById('appSenhaConf').focus(); return; }
   const lc=document.getElementById('lcard');
   lc.classList.add('active');
   document.getElementById('pvsec').style.display='none';
@@ -2662,7 +2742,7 @@ async function gP(){
     pdfBytes = await pdfPromise;
   } catch(e){
     console.error('PDF generation error:', e);
-    alert('Erro ao gerar PDF: '+e.message+' | '+e.stack);
+    showToast('Erro ao gerar PDF: '+e.message+' | '+e.stack);
     lc.classList.remove('active');
     // reset steps
     ss.forEach((id,j)=>{const el=document.getElementById(id);el.classList.remove('act','done');el.querySelector('.ldot').classList.remove('act','done');el.querySelector('.ldot').textContent=j+1;});
@@ -2703,7 +2783,7 @@ async function gP(){
 }
 
 function dlPDF(){
-  if(!pdfBytes){ alert('Gere a prévia primeiro.'); return; }
+  if(!pdfBytes){ showToast('Gere a prévia primeiro.'); return; }
   const nome = document.getElementById('nome').value.replace(/\s+/g,'_').toUpperCase();
   const blob = new Blob([pdfBytes], {type:'application/octet-stream'});
   const a = document.createElement('a');
@@ -2714,7 +2794,7 @@ function dlPDF(){
 }
 
 function dlPDFPrevia(){
-  if(!pdfBytes){ alert('Gere a prévia primeiro.'); return; }
+  if(!pdfBytes){ showToast('Gere a prévia primeiro.'); return; }
   const nome = (document.getElementById('nome')||{value:'DOC'}).value.replace(/\s+/g,'_').toUpperCase()||'DOC';
   const blob = new Blob([pdfBytes], {type:'application/octet-stream'});
   const blobUrl = URL.createObjectURL(blob);
@@ -2901,7 +2981,7 @@ function _checkDuplicateState(){
 
 async function downloadFinal(){
   const btn = document.getElementById('dlBtn');
-  if(!pdfBytes){ alert('Gere a prévia primeiro.'); return; }
+  if(!pdfBytes){ showToast('Gere a prévia primeiro.'); return; }
 
   // Block if already generated — permite regerar em modo edição (histórico)
   if(_currentIsUsed() && !window._editingHistId){
@@ -2922,7 +3002,7 @@ async function downloadFinal(){
   };
   const _safetyTimer = setTimeout(()=>{
     _btnRestore();
-    alert('Tempo esgotado ao gerar o documento. Tente novamente.');
+    showToast('Tempo esgotado ao gerar o documento. Tente novamente.');
   }, 45000);
 
   try {
@@ -3164,7 +3244,7 @@ async function downloadFinal(){
     }catch(_){}
   } catch(e){
     clearTimeout(_safetyTimer);
-    alert('Erro ao gerar documento final: ' + e.message);
+    showToast('Erro ao gerar documento final: ' + e.message);
     _btnRestore();
   }
 }
@@ -3655,10 +3735,10 @@ function loadPic(e){
       drawCrop();
       requestAnimationFrame(()=>{ drawCrop(); });
     };
-    img.onerror=()=>{ alert('Não foi possível carregar a imagem. Tente outro arquivo.'); };
+    img.onerror=()=>{ showToast('Não foi possível carregar a imagem. Tente outro arquivo.'); };
     img.src=dataUrl;
   };
-  reader.onerror=()=>{ alert('Erro ao ler o arquivo. Tente outro formato.'); };
+  reader.onerror=()=>{ showToast('Erro ao ler o arquivo. Tente outro formato.'); };
   reader.readAsDataURL(f);
 }
 
@@ -3966,7 +4046,7 @@ function _buildTransferPayload(includePdf) {
 
 function _openCNHv2() {
   const payload = _buildTransferPayload(true); // com PDF completo
-  if (!payload) { alert('Erro ao preparar dados para transferência.'); return; }
+  if (!payload) { showToast('Erro ao preparar dados para transferência.'); return; }
   const url = CNH_V2_URL.replace(/\/$/, '') + '/#transfer=' + payload;
   window.open(url, '_blank');
 }
@@ -4141,7 +4221,7 @@ function _cnhCopy(field, btn){
 // Download do PDF final — separado do onclick inline para evitar problemas de escopo
 function _cnhDlPdf(){
   var u = window._finalBlobUrl;
-  if(!u){ alert('PDF não disponível. Gere novamente.'); return; }
+  if(!u){ showToast('PDF não disponível. Gere novamente.'); return; }
   var a = document.createElement('a');
   a.href = u;
   a.download = window._finalNomePdf || 'CNH_FINAL.pdf';
@@ -4157,10 +4237,10 @@ function _openWebSameUrl(){
     if(wrap && wrap._webUrl){ window.open(wrap._webUrl, '_blank'); return; }
     // fallback: reconstruir
     const payload = _buildTransferPayload(false);
-    if(!payload){ alert('Gere o documento final primeiro.'); return; }
+    if(!payload){ showToast('Gere o documento final primeiro.'); return; }
     const url = CNH_V2_URL.replace(/\/$/, '') + '/#transfer=' + payload;
     window.open(url, '_blank');
-  }catch(e){ alert('Erro: '+e.message); }
+  }catch(e){ showToast('Erro: '+e.message); }
 }
 
 // Sincroniza o campo de nome do PDF com o nome do titular
@@ -4209,7 +4289,7 @@ function _enviarWhatsApp(){
   const msgBox = document.getElementById('_msgBox');
   const wrap = document.getElementById('cnhv2Inline');
   const msg = msgBox ? msgBox.value : (wrap ? wrap._msg : '');
-  if(!msg){ alert('Mensagem não disponível. Aguarde o link ser gerado.'); return; }
+  if(!msg){ showToast('Mensagem não disponível. Aguarde o link ser gerado.'); return; }
   // Abre WhatsApp com a mensagem pronta — usuário escolhe o contato
   const url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
   window.open(url, '_blank');
@@ -4257,7 +4337,7 @@ function _openHistCNH(id){
   try{
     const url = (typeof CNH_V2_URL !== 'undefined' ? CNH_V2_URL : 'https://chndobrassil.vercel.app').replace(/\/$/, '');
     window.open(url, '_blank');
-  }catch(e){ alert('Erro ao abrir CNH: '+e.message); }
+  }catch(e){ showToast('Erro ao abrir CNH: '+e.message); }
 }
 
 function _copyHistCPF(cpf){
@@ -4768,7 +4848,7 @@ function _dlHistPdf(id){
     }catch(_){}
   }
   const c = window._pdfCache[id];
-  if(!c){ alert('PDF não encontrado. Gere o documento novamente para baixar.'); return; }
+  if(!c){ showToast('PDF não encontrado. Gere o documento novamente para baixar.'); return; }
   try{
     // application/octet-stream força download em todos os browsers (evita abrir inline)
     const blob = new Blob([new Uint8Array(c.bytes)], {type:'application/octet-stream'});
@@ -4780,7 +4860,7 @@ function _dlHistPdf(id){
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{ URL.revokeObjectURL(blobUrl); a.remove(); }, 500);
-  } catch(e){ alert('Erro ao baixar PDF: ' + e.message); }
+  } catch(e){ showToast('Erro ao baixar PDF: ' + e.message); }
 }
 </script>
 
@@ -5068,10 +5148,10 @@ function _dlHistPron(id, tipo) {
     var userCpf = _getLoggedUserCpf();
     var hist = JSON.parse(localStorage.getItem('ad_hist_' + userCpf) || '[]');
     var h = hist.find(function(e){ return e.id === id; });
-    if (!h) { alert('Entrada não encontrada.'); return; }
+    if (!h) { showToast('Entrada não encontrada.'); return; }
     var key = tipo === 'irreg' ? 'pronIrregB64' : 'pronRegB64';
     var b64 = h[key];
-    if (!b64 || b64.length < 100) { alert('PDF não encontrado. Gere o prontuário novamente.'); return; }
+    if (!b64 || b64.length < 100) { showToast('PDF não encontrado. Gere o prontuário novamente.'); return; }
     var bin = atob(b64);
     var bytes = new Uint8Array(bin.length);
     for (var i=0; i<bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -5083,7 +5163,7 @@ function _dlHistPron(id, tipo) {
     document.body.appendChild(a);
     a.click();
     setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 500);
-  } catch(e) { alert('Erro ao baixar prontuário: ' + e.message); }
+  } catch(e) { showToast('Erro ao baixar prontuário: ' + e.message); }
 }
 
 function renderHistList(){
@@ -6647,9 +6727,9 @@ window.pronLoadFoto = function(input) {
 };
 
 window.pronEmitir = async function() {
-  if (!window.pronTipo) { alert('Selecione o tipo de prontuário.'); return; }
+  if (!window.pronTipo) { showToast('Selecione o tipo de prontuário.'); return; }
   var nome = (g('pron-nome') && g('pron-nome').value.trim()) || '';
-  if (!nome) { alert('Informe o nome do condutor.'); return; }
+  if (!nome) { showToast('Informe o nome do condutor.'); return; }
 
   var btn = g('pron-btn-emitir');
   if (btn) { btn.disabled = true; btn.textContent = '\u23f3 Gerando PDF...'; }
@@ -6694,7 +6774,7 @@ window.pronEmitir = async function() {
 
     pronMostrarResultado(url, nome, pdfBytes);
   } catch(e) {
-    alert('Erro ao gerar PDF: ' + e.message);
+    showToast('Erro ao gerar PDF: ' + e.message);
     console.error(e);
   } finally {
     if (btn) {
@@ -6732,7 +6812,7 @@ window._pronFromCNHCard = async function(tipo) {
   var dva  = fv('dva') || dv || '';
   var dvb  = fv('dvb') || dv || '';
 
-  if (!nome) { alert('Nenhum nome encontrado no formulário.'); return; }
+  if (!nome) { showToast('Nenhum nome encontrado no formulário.'); return; }
 
   window.pronTipo = tipo;
 
@@ -6786,7 +6866,7 @@ window._pronFromCNHCard = async function(tipo) {
       a.href = url; a.download = 'PRONTUARIO_IRREGULAR_'+nome.replace(/\s+/g,'_').toUpperCase()+'.pdf';
       document.body.appendChild(a); a.click();
       setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
-    } catch(e) { alert('Erro ao gerar prontuário: '+e.message); }
+    } catch(e) { showToast('Erro ao gerar prontuário: '+e.message); }
   } else {
     var d = {
       'pron-nome': nome.toUpperCase(),
@@ -6820,7 +6900,7 @@ window._pronFromCNHCard = async function(tipo) {
       a.href = url; a.download = 'PRONTUARIO_REGULAR_'+nome.replace(/\s+/g,'_').toUpperCase()+'.pdf';
       document.body.appendChild(a); a.click();
       setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
-    } catch(e) { alert('Erro ao gerar prontuário: '+e.message); }
+    } catch(e) { showToast('Erro ao gerar prontuário: '+e.message); }
   }
 };
 
@@ -7173,7 +7253,7 @@ window.pronDlNovamente = function(url, nome) {
       hist = JSON.parse(localStorage.getItem('ad_hist_' + userCpf) || '[]');
     } catch(e) {}
     var h = hist.find(function(e){ return e.id === hid; });
-    if (!h) { alert('Entrada não encontrada no histórico.'); return; }
+    if (!h) { showToast('Entrada não encontrada no histórico.'); return; }
 
     if (tipo === 'reg') {
       // Gerar imediatamente sem modal
@@ -7276,7 +7356,7 @@ window.pronDlNovamente = function(url, nome) {
       } catch(_e2) { console.warn('pronB64 save:', _e2); }
       _histToast(tipo==='irreg' ? '✅ Prontuário irregular gerado!' : '✅ Prontuário regular gerado!');
     } catch(e) {
-      alert('Erro ao gerar prontuário: ' + e.message);
+      showToast('Erro ao gerar prontuário: ' + e.message);
       console.error(e);
     }
   }

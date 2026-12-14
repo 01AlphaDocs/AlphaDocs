@@ -1552,7 +1552,6 @@ async function renderPdfToCanvas(pdfBytesArr){
     const loadingTask=lib.getDocument({data:copy});
     const pdf=await loadingTask.promise;
     const page=await pdf.getPage(1);
-    const dpr=Math.min(window.devicePixelRatio||1,3);
     const QUALITY=3; // render 3× container — sharp preview
     const vw=Math.floor(canvas.parentElement.getBoundingClientRect().width)||420;
     const baseVP=page.getViewport({scale:1});
@@ -2753,16 +2752,6 @@ async function gP(){
   }, 400);
 }
 
-function dlPDF(){
-  if(!pdfBytes){ alert('Gere a prévia primeiro.'); return; }
-  const nome = document.getElementById('nome').value.replace(/\s+/g,'_').toUpperCase();
-  const blob = new Blob([pdfBytes], {type:'application/octet-stream'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `CNH_${nome}.pdf`;
-  a.rel = 'noopener';
-  a.click();
-}
 
 function dlPDFPrevia(){
   if(!pdfBytes){ alert('Gere a prévia primeiro.'); return; }
@@ -2791,7 +2780,6 @@ function dlPDFPrevia(){
     // Set wrap height so it doesn't collapse
     const wrap=document.getElementById('pvWrap');
     if(wrap){
-      const nat=cv.getBoundingClientRect();
       wrap.style.height=Math.max(220, cv.offsetHeight*pvScale+Math.abs(pvY)+20)+'px';
     }
   }
@@ -3650,7 +3638,6 @@ gMRZ();
         </select>
       </div>
       <input type="text" id="sigTyped" placeholder="Digite sua assinatura..." style="width:100%;padding:12px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Dancing Script',cursive;font-size:26px;color:#111;background:#fff;outline:none;transition:font-family .15s" oninput="previewTypedSig()">
-      <canvas id="sigTypedCanvas" width="360" height="80" style="display:none"></canvas>
     </div>
     <!-- desenhar panel -->
     <div id="sigDesenharPanel" style="margin-bottom:12px">
@@ -3688,9 +3675,8 @@ gMRZ();
 <script>
 // ══ PHOTO CROPPER ══
 // cropImg etc declared globally above
-let dragStart=null, rawPhotoBlob=null;
+let rawPhotoBlob=null;
 
-function openCropper(){document.getElementById('fi').click()}
 
 function loadPic(e){
   const f=e.target.files[0]; if(!f) return;
@@ -3765,10 +3751,6 @@ function useCrop(){
   const cv=document.getElementById('cropCanvas');
   photoUrl=cv.toDataURL('image/png'); window.photoUrl=photoUrl;
   applyPhotoThumb(photoUrl);
-  closeCropper();
-}
-function applyPhoto(dataUrl){
-  applyPhotoThumb(dataUrl);
   closeCropper();
 }
 function closeCropper(){document.getElementById('cropModal').style.display='none'}
@@ -4036,19 +4018,7 @@ function _buildTransferPayload(includePdf) {
   }
 }
 
-function _openCNHv2() {
-  const payload = _buildTransferPayload(true); // com PDF completo
-  if (!payload) { alert('Erro ao preparar dados para transferência.'); return; }
-  const url = CNH_V2_URL.replace(/\/$/, '') + '/#transfer=' + payload;
-  window.open(url, '_blank');
-}
 
-function _toCamelCase(str){
-  if(!str) return '';
-  // Convert "PEDROLUCAS" or "pedrolucas" → "PedroLucas"
-  // The senha is already typed by the user; just ensure original casing is preserved
-  return str;
-}
 
 // ── INLINE CNH LIBERADA (substitui popup) ──
 function _showCNHv2Inline(){
@@ -4062,20 +4032,6 @@ function _showCNHv2Inline(){
   const valStr = valAt.toLocaleDateString('pt-BR');
 
   // Payload mínimo para o link do cliente — só dados de texto, sem foto/assinatura/PDF
-  function _buildMinPayload(){
-    const g = id => (document.getElementById(id)||{value:''}).value.trim();
-    const cpfR = g('cpf').replace(/[\.\-]/g,'');
-    const min = {
-      nome: g('nome'), cpf: g('cpf'), cpfRaw: cpfR,
-      cat: g('cat'), dh: g('dh'), dv: g('dv'), de: g('de'),
-      reg: g('reg'), ren: g('ren'), est: g('est'), loc: g('loc'),
-      rg: g('rg'), nasc: g('nasc'), nac: g('nac'),
-      pai: g('pai'), mae: g('mae'), obs: g('obs'),
-      esp: g('esp'), senha: g('appSenha'),
-      createdAt: new Date().toISOString()
-    };
-    try{ return btoa(unescape(encodeURIComponent(JSON.stringify(min)))); }catch(e){ return ''; }
-  }
   // Link limpo — sem hash transfer, login direto via Supabase
   const fullLink = CNH_V2_URL.replace(/\/$/, '');
 
@@ -4125,7 +4081,6 @@ function _showCNHv2Inline(){
   const senhaDots = '•'.repeat(senha.length);
 
   // Versão truncada do link para exibição visual (não afeta o que é copiado)
-  const linkDisplay = fullLink.length > 55 ? fullLink.slice(0,52)+'...' : fullLink;
 
   // Armazena valores copiáveis no wrap para acesso via funções globais
   wrap._cpfRaw  = cpfRaw;
@@ -4781,21 +4736,6 @@ function _doEditHistEntry(id, h){
 }
 
 // Banner visível no topo do formulário CNH indicando modo edição
-function _showEditBanner(nome, cpf){
-  const wrap = document.getElementById('cnh-wrap');
-  if(!wrap) return;
-  const old = document.getElementById('_editBanner');
-  if(old) old.remove();
-  const banner = document.createElement('div');
-  banner.id = '_editBanner';
-  banner.style.cssText = 'margin:12px 16px 0;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:11px 14px;font-family:Inter,sans-serif;font-size:12px;color:#92400e;display:flex;align-items:center;gap:9px';
-  const _isFinalEdit = !!(window._editingHistId && (function(){ try{ const _h2=JSON.parse(localStorage.getItem('ad_hist_'+_getLoggedUserCpf())||'[]').find(function(e){ return e.id===window._editingHistId; }); return _h2 && _h2.type==='FINAL'; }catch(_){ return false; } })());
-  const _bannerSub = _isFinalEdit
-    ? `CPF ${cpf||''} bloqueado · Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha também bloqueados · gere o documento final para salvar`
-    : `CPF ${cpf||''} · Edite qualquer campo livremente · gere novamente para salvar as alterações`;
-  banner.innerHTML = `<span style="font-size:18px">✏️</span><div><strong>Modo edição</strong> — ${nome||'documento'}<br><span style="font-size:11px;opacity:.8">${_bannerSub}</span></div><button onclick="_cancelEditMode()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:18px;color:#92400e;padding:0 0 0 8px;flex-shrink:0">×</button>`;
-  wrap.insertBefore(banner, wrap.firstChild);
-}
 
 // Cancela modo edição: limpa formulário e volta para home
 function _cancelEditMode(){
@@ -5512,18 +5452,6 @@ function _updateThemeBtn(isDark){
   if(homeBtn) homeBtn.textContent = isDark ? '☀️' : '🌙';
 }
 
-function _toggleTheme(){
-  var current = document.documentElement.getAttribute('data-theme');
-  var nowDark  = current !== 'dark';
-  document.documentElement.setAttribute('data-theme', nowDark ? 'dark' : 'light');
-  localStorage.setItem('ad_theme', nowDark ? 'dark' : 'light');
-  _updateThemeBtn(nowDark);
-  // Drawer: deixa o CSS cuidar (via [data-theme="light"] #toolsMenuDrawer)
-  // Mas o background inline sobrepõe o CSS — limpar para CSS assumir
-  var drawer = document.getElementById('toolsMenuDrawer');
-  if(drawer) drawer.style.background = '';
-  closeToolsMenu();
-}
 </script>
 <script>
 
@@ -6994,7 +6922,6 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   };
 
   var colorRed = PL.rgb(0.75, 0.1, 0.1);
-  var colorGreen = PL.rgb(0.1, 0.5, 0.2);
   var colorBlack = PL.rgb(0,0,0);
 
   var _noboldIds = {s74:1, s77:1, s82:1, s85:1, s86:1, s89:1, s91:1};

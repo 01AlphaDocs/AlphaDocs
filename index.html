@@ -291,6 +291,102 @@ div[style*="position:fixed;bottom:24px;left:50%"],div[style*="position:fixed;bot
 .ui-preview #pronCNHCardWrap{margin-bottom:14px}
 .ui-eyebrow{font-size:10.5px;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:.07em;text-align:center}
 #pronCNHCardWrap .ui-label{text-align:center}
+
+/* ══ v8 — estilo profissional: textos centralizados só em títulos; blocos alinhados à esquerda ══ */
+.ui-panel,.ui-card,.ui-doc,.ui-modal-body,.ui-modal-foot,.ui-field,.ui-dl,.ui-notice,.ui-menu-item,.ui-stat,.ui-search,.ui-seg,.ui-tabs,.ui-senha-form,.ui-preview-head,.ui-subbar-title,.ui-module,.ui-module-body,.ui-linkbox,.ui-detail,.pd-saldo-hero,.pd-resumo,.pd-status-row,.pd-pix-box,.pd-custom-wrap,.ui-hero-card{text-align:left}
+.ui-hero,.ui-subbar-title,.ui-modal-head,.ui-modal-head-row,.pd-success-card,.ui-empty,.ui-avatar-block,.ui-main,.ui-wrap>.ui-lead-c,.ui-hero h1,.ui-hero p,.ui-section-title,.ui-stats,.ui-senha-ic,.ui-center,.ui-center-block{text-align:center}
+.ui-stats .ui-stat{text-align:center}
+.ui-subbar-title{text-align:center}
+.ui-panel{padding:16px;margin-bottom:12px;border-radius:10px;box-shadow:none;border-color:var(--bd)}
+.ui-panel-title{font-size:14px;font-weight:700;text-align:left;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+.ui-desc{font-size:12px;color:var(--mt);margin:-4px 0 14px;line-height:1.5;text-align:left}
+.ui-label{text-align:left;font-size:10.5px;color:var(--sf);letter-spacing:.05em;margin-bottom:8px}
+.ui-field label{text-align:left;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--sf);margin-bottom:6px}
+.ui-field input,.ui-field textarea,.ui-field select{border-radius:8px;min-height:40px}
+.ui-hint{text-align:left;font-size:11px;margin-top:6px}
+.ui-notice{border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.5}
+.ui-btn,.ui-btn-sm{text-transform:none}
+.ui-btn{min-height:42px;border-radius:8px;font-size:13.5px;font-weight:600;margin-top:10px}
+.ui-btn-sm{min-height:34px;border-radius:6px;font-size:12px;font-weight:600;width:100%;justify-content:center}
+.ui-actions{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ui-actions-row{grid-template-columns:1fr 1fr;gap:10px}
+.ui-modal-foot{grid-template-columns:1fr 1fr;gap:10px}
+.ui-modal-foot .ui-btn{margin-top:0}
+.ui-actions-col .ui-btn{margin-top:0}
+.ui-doc{padding:14px;border-radius:10px;box-shadow:none;margin-bottom:12px}
+.ui-doc-head{padding-bottom:12px}
+.ui-doc-sec{margin-bottom:12px}
+.ui-doc-name{font-size:14px;font-weight:700}
+.ui-doc-meta,.ui-doc-time{font-size:11.5px}
+.ui-dl>div{text-align:left}
+.ui-avatar-block{margin:4px 0 14px}
+.ui-menu-item{border-radius:8px;box-shadow:none}
+.ui-menu-item small{font-size:11.5px}
+.ui-stat{border-radius:8px;box-shadow:none}
+.ui-search{border-radius:8px;min-height:40px;box-shadow:none}
+.ui-module{border-radius:10px;box-shadow:none;padding:14px}
+.ui-module h3{font-size:15px;font-weight:700}
+.ui-section-title{font-size:11px;letter-spacing:.06em}
+.ui-hero h1{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.ui-hero p{font-size:13px;color:var(--sf)}
+.ui-tags .ui-tag{border-radius:6px}
+.pd-tab,.ui-pill{border-radius:8px;min-height:38px;font-size:12.5px;font-weight:600}
+.pd-vbtn{border-radius:8px;min-height:56px}
+.pd-btn-gerar,.pd-btn-copy{border-radius:8px}
+.pd-saldo-hero{border-radius:10px;box-shadow:none;padding:18px}
+.pd-saldo-hero .pd-saldo-label{text-align:center}
+.pd-saldo-hero .pd-saldo-value,.pd-saldo-hero .pd-saldo-sub{text-align:center}
+.pd-status-row{border-radius:8px}
+.pron-type{border-radius:10px;min-height:96px}
+.ui-subbar{padding:10px 14px}
+.ui-subbar-title small{font-size:10.5px;color:var(--mt);font-weight:600;letter-spacing:.04em}
+.ui-subbar-title b{font-size:15px}
+@media(max-width:360px){.ui-actions{grid-template-columns:1fr}}
+.ui-grid2 .ui-field label{min-height:34px;display:flex;align-items:flex-end;line-height:1.3}
+.ui-grid2 .ui-field{display:flex;flex-direction:column}
+.ui-grid2 .ui-field input,.ui-grid2 .ui-field textarea{margin-top:auto}
+.ui-subbar .ui-btn-sm{width:auto;flex-shrink:0;padding:6px 12px}
+.ui-subbar-title{flex:1;min-width:0;padding:0 6px}
+.ui-subbar-title b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-subbar-title small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ui-subbar .ui-icon-btn{flex-shrink:0}
+span[style*="background:#1b4332"]{color:#fff!important}
+/* ══ UI PRO — ajuste final e organizado. Mesmos tokens e cores; só espaçamento, hierarquia e alinhamento. ══ */
+:root{--pro-gap:16px;--pro-gap-sm:10px;--pro-radius:var(--rad)}
+body{-webkit-font-smoothing:antialiased;line-height:1.45}
+.ui-section-title{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 var(--pro-gap-sm);opacity:.8}
+.ui-panel-title{font-size:16px;font-weight:700;margin:0 0 4px}
+.ui-panel,.ui-module,.ui-doc,.ui-stat,.ui-preview{border-radius:var(--pro-radius);box-shadow:var(--sh)}
+.ui-panel{padding:var(--pro-gap);margin-bottom:var(--pro-gap)}
+.ui-modal-head,.ui-modal-body,.ui-modal-foot,.ui-drawer-head{padding-left:var(--pro-gap);padding-right:var(--pro-gap)}
+.ui-modal-body{padding-top:var(--pro-gap);padding-bottom:var(--pro-gap)}
+.ui-field{margin-bottom:var(--pro-gap-sm)}
+.ui-field label,.ui-label{font-size:13px;font-weight:600}
+.ui-hint{font-size:12px;opacity:.8;margin-top:4px}
+.ui-notice{border-radius:var(--rs);padding:12px 14px;margin:var(--pro-gap-sm) 0;font-size:13px;line-height:1.45}
+.ui-btn{font-weight:600;letter-spacing:.01em}
+.ui-actions,.ui-actions-row,.ui-modal-foot{gap:var(--pro-gap-sm)}
+.ui-empty{text-align:center;padding:24px 16px;opacity:.85}
+.ui-subbar-title{font-weight:700}
+/* Títulos continuam centralizados; containers e campos ficam alinhados à esquerda */
+.ui-panel,.ui-field,.ui-grid2,.ui-doc,.ui-dl{text-align:left}
+/* ══ UI FIT — formulários mais compactos para concluir ações sem rolar. Só espaçamento e tamanho. ══ */
+.ui-field input,.ui-field select,.ui-field textarea,.ui-field input:not([type=checkbox]){min-height:38px;padding:8px 10px}
+.ui-field{margin-bottom:8px}
+.ui-grid2 .ui-field label{min-height:0;display:block;margin-bottom:4px}
+.ui-field label{margin-bottom:4px}
+.ui-panel{padding:12px;margin-bottom:12px}
+.ui-panel-title{font-size:15px;margin:0 0 8px}
+.ui-section-title{margin:0 0 8px}
+.ui-notice{padding:8px 10px;margin:6px 0;line-height:1.35}
+.ui-desc,.ui-hint{margin-top:2px;margin-bottom:6px;line-height:1.35}
+.ui-grid2{gap:8px 10px}
+/* Etapa 1 da CNH: campos de categoria e 1ª habilitação lado a lado; avisos e datas em linha inteira */
+#panel1 .card + .card{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}
+#panel1 .card + .card > .field{grid-column:auto}
+#panel1 .card + .card > .field:first-of-type,#panel1 .card + .card > .field:nth-of-type(2){grid-column:auto}
+#panel1 .card + .card > div:not(.field){grid-column:1/-1}
+#panel1 .card + .card > .field-grid-2{grid-column:1/-1}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -981,7 +1077,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   <main class="ui-main">
     <div class="ui-hero">
       <h1>O que você quer criar hoje?</h1>
-      <p>Escolha um módulo, preencha passo a passo e veja a prévia grátis antes de gerar.</p>
+      <p>Escolha um módulo, preencha os dados e veja a prévia grátis antes de gerar.</p>
     </div>
 
     <div class="ui-search">
@@ -1001,18 +1097,6 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
           </div>
           <h3>CNH DIGITAL</h3>
           <p>Carteira Nacional de Habilitação digital com foto 3×4, assinatura e QR Code.</p>
-        </div>
-        <div class="ui-module-foot">
-          <span class="ui-tag">🆓 Grátis</span>
-          <span class="ui-open">Abrir →</span>
-        </div>
-      </article>
-      <article class="ui-module" onclick="openPronScreen()">
-        <div class="ui-module-icon">📋</div>
-        <div class="ui-module-body">
-          <div class="ui-tags"><span class="ui-tag">Pendência</span></div>
-          <h3>PRONTUÁRIO</h3>
-          <p>Emite prontuário regular ou irregular com os dados do condutor.</p>
         </div>
         <div class="ui-module-foot">
           <span class="ui-tag">🆓 Grátis</span>
@@ -1059,6 +1143,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   <div class="panel active" id="panel1">
     <div class="card">
       <div class="ct" style="margin-bottom:14px">Tipo de CNH</div>
+      <p class="ui-desc">Defina o tipo de habilitação e o sexo do condutor. <b>Definitiva</b>: emissão 1 ano após a 1ª habilitação e validade de 10 anos a partir da emissão. <b>Provisória (PPD)</b>: emissão igual à 1ª habilitação. O sexo escolhido é enviado ao aplicativo; confira antes de avançar.</p>
       <div class="to sel" id="td" onclick="st('def')"><h3>Definitiva</h3><p>Emissão 1 ano após a 1ª habilitação · todas as categorias</p></div>
       <div class="to" id="tp" onclick="st('ppd')"><h3>Provisória (PPD)</h3><p>Emissão igual à 1ª habilitação · categorias A, B e AB</p></div>
 
@@ -1072,6 +1157,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     </div>
     <div class="card">
       <div class="ct" style="margin-bottom:12px">Categoria e primeira habilitação</div>
+      <p class="ui-desc">Informe a categoria e a data da primeira habilitação. O sistema calcula as validades sozinho a partir dessa data; use o campo de categoria para indicar a letra (A, B, AB etc.) que aparece no documento.</p>
       <div class="field"><label>Categoria da CNH <span class="req">*</span></label>
         <select id="cat"><option value="" disabled selected>Selecione a categoria</option><option value="A">A</option><option value="B">B</option><option value="AB">AB</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></div>
       <div class="field"><label>Data da 1ª Habilitação <span class="req">*</span></label>
@@ -1102,6 +1188,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   <div class="panel" id="panel2">
     <div class="card">
       <div class="ct" style="margin-bottom:12px">Identificação</div>
+      <p class="ui-desc">Preencha os dados exatamente como constam no documento: nome, CPF, RG, filiação e naturalidade. Esses campos vão direto para o PDF, então um erro de digitação aparece no documento final. Use o botão de avançar só depois de conferir.</p>
       <div class="field"><label>Nacionalidade <span class="req">*</span></label><input type="text" id="nac" placeholder="Ex: BRASILEIRO(A)" value=""></div>
       <div class="field"><label>Nome completo do habilitado <span class="req">*</span></label><input type="text" id="nome" placeholder="Ex: JOÃO SILVA SOUZA" value="" oninput="gMRZ();_syncPdfName()"></div>
       <div class="field"><label>Data, local e UF de nascimento <span class="req">*</span></label><input type="text" id="nasc" placeholder="Ex: 28/07/1990, SÃO PAULO, SP" oninput="gMRZ()" value=""></div>
@@ -1146,6 +1233,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   <div class="panel" id="panel3">
     <div class="card">
       <div class="ct" style="margin-bottom:12px;display:flex;align-items:center;gap:7px">Código MRZ <span class="ab" style="margin-left:0">automático</span></div>
+      <p class="ui-desc">O código MRZ (as linhas de letras e números no rodapé do documento) é gerado automaticamente a partir dos dados das etapas anteriores. Você não precisa digitar nada aqui; apenas confira que o código corresponde ao nome e ao CPF.</p>
       <!-- MRZ — no topo, preenchido automaticamente -->
       <div class="field">
         <textarea id="mrz" rows="3" style="font-family:'Courier New',monospace;font-size:11px;background:var(--bg);resize:none;color:#333;width:100%;border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px" readonly></textarea>
@@ -1155,6 +1243,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
       <div style="height:1px;background:var(--bd);margin:18px 0 16px"></div>
 
       <div class="ct" style="margin-bottom:12px">Número do documento</div>
+      <p class="ui-desc">Gere os números automaticamente com o botão de gerar, ou digite-os manualmente se já tiver os números oficiais. O número de registro e o RENACH identificam o condutor no sistema e precisam ser únicos.</p>
       <div class="field"><label>Nº do espelho (10 dígitos) <span class="req">*</span></label>
         <div class="ir"><input type="text" id="esp" placeholder="Ex: 2925052626" maxlength="10"><button class="bgg" onclick="gesp()">✦ Gerar</button></div></div>
       <div class="field"><label>Nº do formulário RENACH <span class="req">*</span></label>
@@ -1191,6 +1280,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   <div class="panel" id="panel4">
     <div class="card">
       <div class="ct" style="margin-bottom:12px">Foto do condutor</div>
+      <p class="ui-desc">Envie uma foto 3×4 com fundo branco e rosto centralizado. Use o controle de zoom e arraste a imagem para enquadrar o rosto. A foto aparece no documento final. Se não houver foto, o documento é gerado sem ela.</p>
       <!-- FOTO -->
       <div class="field"><label>Foto 3×4 do condutor <span class="req">*</span></label>
         <div class="pr">
@@ -1207,6 +1297,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
       <div style="height:1px;background:var(--bd);margin:18px 0 16px"></div>
 
       <div class="ct" style="margin-bottom:12px">Assinatura</div>
+      <p class="ui-desc">Desenhe a assinatura com o dedo ou o mouse, ou envie uma imagem dela. Use o botão de limpar para apagar e refazer. A assinatura é colocada no documento na posição padrão.</p>
       <!-- ASSINATURA -->
       <div class="field"><label>Assinatura do portador <span class="req">*</span></label>
         <div style="display:flex;gap:8px;align-items:center">
@@ -1228,7 +1319,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     <section class="ui-panel ui-center-block" id="senha-card">
       <div class="ui-senha-ic" aria-hidden="true">🔐</div>
       <h3 class="ui-panel-title">Senha do aplicativo CNH do Brasil</h3>
-      <p class="ui-lead-c">Esta senha, junto com o CPF preenchido acima, será seu <b>login único</b> no aplicativo <b>CNH do Brasil v2</b>. Guarde com segurança.</p>
+      <p class="ui-lead-c">Use esta senha com o CPF para entrar no aplicativo <b>CNH do Brasil v2</b>. Guarde-a em local seguro.</p>
       <div class="ui-senha-form">
         <div class="ui-field">
           <label for="appSenha">Criar senha <span class="ui-req">*</span></label>
@@ -1303,7 +1394,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 <div id="pixDepScreen" class="ui-page">
   <header class="ui-subbar">
     <button class="ui-icon-btn" onclick="showHome()" aria-label="Voltar">←</button>
-    <div class="ui-subbar-title"><small>Recarregue seus créditos</small><b>Depósito Pix</b></div>
+    <div class="ui-subbar-title"><small>Saldo e recargas</small><b>Depósito Pix</b></div>
     <div class="pd-bal-pill" id="pdBalPill">💎 — créditos</div>
   </header>
 
@@ -1350,7 +1441,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 
       <section class="ui-panel pd-pix-box" id="pdPixBox">
         <h3 class="ui-panel-title">📱 <span id="pdPixTitle">Pagar via Pix</span></h3>
-        <div class="ui-notice ui-notice-info">Escaneie o QR Code ou copie o código abaixo. O saldo é creditado automaticamente após o pagamento.</div>
+        <div class="ui-notice ui-notice-info">Pague pelo QR Code ou pelo código abaixo. O saldo é creditado após a confirmação.</div>
 
         <div class="pd-qr-wrap">
           <img id="pdQrImg" src="" alt="QR Code" style="display:none">
@@ -1375,7 +1466,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
       <section class="ui-panel pd-success-card" id="pdSuccessCard">
         <div class="pd-success-ic" aria-hidden="true">🎉</div>
         <h3 class="pd-success-title">Pagamento confirmado!</h3>
-        <p class="ui-muted">Seu depósito foi processado com sucesso.</p>
+        <p class="ui-muted">Depósito processado com sucesso.</p>
         <div class="pd-success-cred" id="pdSuccessCred">+0</div>
         <div class="ui-muted">créditos adicionados ao seu saldo</div>
         <button class="ui-btn ui-btn-primary" onclick="pdNovoDeposito()">Fazer outro depósito</button>
@@ -3605,7 +3696,7 @@ gMRZ();
         <div id="cropArea" class="ui-crop-area"><canvas id="cropCanvas" width="240" height="300"></canvas></div>
       </div>
       <div class="ui-zoom-row"><span aria-hidden="true">⊕</span><input type="range" id="zoomSlider" min="0.5" max="4" step="0.01" value="1" aria-label="Zoom"></div>
-      <p class="ui-hint ui-center">Arraste a foto para posicionar o rosto.</p>
+      <p class="ui-hint">Arraste a foto para posicionar o rosto.</p>
       <button class="ui-btn ui-btn-success" onclick="useCrop()">✓ Usar esta foto</button>
       <div class="ui-actions-row">
         <button class="ui-btn ui-btn-ghost" onclick="resetCrop()">↺ Resetar</button>
@@ -3667,7 +3758,7 @@ gMRZ();
           </div>
         </div>
         <div class="ui-sig-canvas"><canvas id="sigCanvas" width="380" height="160"></canvas></div>
-        <p class="ui-hint ui-center">Desenhe com o dedo ou mouse. O traço é suavizado.</p>
+        <p class="ui-hint">Desenhe com o dedo ou mouse.</p>
       </div>
     </div>
     <footer class="ui-modal-foot">
@@ -4811,7 +4902,7 @@ function _dlHistPdf(id){
     <button class="ui-btn-sm is-danger" onclick="logoutApp()">Sair</button>
   </header>
   <main class="ui-wrap">
-    <p class="ui-lead-c">Baixe o PDF, veja as páginas e recupere os dados de acesso digital.</p>
+    <p class="ui-lead-c">Aqui ficam todos os documentos que você gerou. Use a busca para localizar por nome, CPF ou módulo; os filtros separam os finais das prévias. Em cada item, você pode baixar o PDF, ver os detalhes ou apagar o registro.</p>
     <div class="ui-stats">
       <div class="ui-stat"><b id="histStatFinal">0</b><small>finais</small></div>
       <div class="ui-stat"><b id="histStatPrevia">0</b><small>prévias</small></div>
@@ -5201,10 +5292,10 @@ function renderHistList(){
 <div id="pronCard" class="ui-page" style="display:none">
   <header class="ui-subbar">
     <button class="ui-icon-btn" onclick="pronFechar()" aria-label="Voltar">←</button>
-    <div class="ui-subbar-title"><small>Documento de situação</small><b>Prontuário</b></div>
+    <div class="ui-subbar-title"><small>Regular ou irregular</small><b>Prontuário</b></div>
   </header>
   <main class="ui-wrap">
-    <p class="ui-lead-c">Escolha o tipo, confira os dados do condutor e emita o PDF. Os campos abaixo já vêm preenchidos a partir do formulário da CNH.</p>
+    <p class="ui-lead-c">Escolha se o prontuário é <b>Irregular</b> (há pendência financeira e o documento fica retido) ou <b>Regular</b> (a habilitação está em dia e o documento é liberado). Os campos vêm preenchidos automaticamente dos dados da CNH; confira-os e preencha valor, prazo e status antes de emitir.</p>
 
     <section class="ui-panel">
       <h3 class="ui-panel-title">1. Tipo de prontuário</h3>
@@ -5284,6 +5375,7 @@ function renderHistList(){
     <button class="ui-menu-item" onclick="closeToolsMenu();showHist()"><span class="ui-menu-ic" aria-hidden="true">📋</span><span><b>Histórico completo</b><small>Todos os documentos gerados</small></span></button>
     <a class="ui-menu-item" href="https://chat.whatsapp.com/IPo0YfJ9Vh2GEiBXQh1PmF?s=cl&p=i&iam=2" target="_blank" rel="noopener" onclick="closeToolsMenu()"><span class="ui-menu-ic" aria-hidden="true">👥</span><span><b>Grupo de membros</b><small>Avisos, novidades e atualizações</small></span></a>
     <a class="ui-menu-item" href="https://wa.me/message/36F7R6TKDW3DH1" target="_blank" rel="noopener" onclick="closeToolsMenu()"><span class="ui-menu-ic" aria-hidden="true">💬</span><span><b>Suporte WhatsApp</b><small>Fale com nossa equipe</small></span></a>
+    <button class="ui-menu-item" onclick="closeToolsMenu();openPronScreen()"><span class="ui-menu-ic" aria-hidden="true">📋</span><span><b>Prontuário</b><small>Emitir regular ou irregular</small></span></button>
     <div class="ui-menu-sep"></div>
     <button class="ui-menu-item is-danger" onclick="closeToolsMenu();logoutApp()"><span class="ui-menu-ic" aria-hidden="true">🚪</span><span><b>Sair da conta</b><small>Encerrar sessão</small></span></button>
   </nav>
@@ -7173,10 +7265,10 @@ window.pronFechar=function(){
     <header class="ui-modal-head">
       <div class="ui-modal-ic" aria-hidden="true">📋</div>
       <h3 id="hpTitle">Prontuário Irregular</h3>
-      <p class="ui-muted">Preencha apenas os dados da pendência financeira</p>
+      <p class="ui-muted">Informe apenas a pendência financeira.</p>
     </header>
     <div class="ui-modal-body">
-      <div class="ui-notice ui-notice-info">Os dados do condutor já foram preenchidos automaticamente a partir do histórico. Informe abaixo apenas o <strong>valor</strong> e as <strong>condições de regularização</strong>.</div>
+      <div class="ui-notice ui-notice-info">Os dados do condutor vêm do histórico. Informe o <strong>valor</strong> e as <strong>condições</strong>.</div>
 
       <div class="ui-field">
         <label for="hpValor">Valor para regularizar (R$) <span class="ui-req">*</span></label>

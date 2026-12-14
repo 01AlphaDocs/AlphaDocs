@@ -1,4 +1,297 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* ══ UI v4 — login, início, cartões, botões e avisos. Cores dos tokens originais. ══ */
+.ui-auth{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px 24px;background:var(--bg);color:var(--tx);overflow-y:auto;font-family:'Inter',sans-serif}
+.ui-auth-box{width:100%;max-width:380px}
+.ui-brand{text-align:center;margin-bottom:18px}
+.ui-logo{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.ui-logo-a{color:var(--g3)}
+.ui-logo-b{color:var(--tx)}
+.ui-lead{font-size:13px;color:var(--sf);margin-top:6px}
+.ui-seg{display:flex;background:var(--gl);border:1px solid var(--bd);border-radius:var(--rs);padding:3px;margin-bottom:14px}
+.ui-seg-btn{flex:1;min-height:40px;border:none;border-radius:8px;background:transparent;color:var(--sf);font:600 13px 'Inter',sans-serif;cursor:pointer;text-align:center}
+.ui-seg-btn.is-on{background:var(--g1);color:var(--cd)}
+.ui-card{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:16px;box-shadow:var(--sh)}
+.ui-field{margin-bottom:12px}
+.ui-field label{display:block;font-size:11px;font-weight:600;color:var(--sf);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;text-align:left}
+.ui-field input{width:100%;min-height:42px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:var(--rs);background:var(--bg);color:var(--tx);font:14px 'Inter',sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+.ui-field input:focus{border-color:var(--bf);box-shadow:0 0 0 3px rgba(31,138,76,.14)}
+.ui-pw{position:relative}
+.ui-pw input{padding-right:44px}
+.ui-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;background:none;cursor:pointer;font-size:15px}
+.ui-btn{width:100%;min-height:44px;padding:10px 16px;border:none;border-radius:var(--rs);font:700 14px 'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;margin-top:6px}
+.ui-btn-primary{background:var(--gbtn);color:#fff;box-shadow:var(--sh-btn)}
+.ui-btn-primary:hover{background:var(--g1)}
+.ui-switch{text-align:center;font-size:12px;color:var(--mt);margin-top:12px}
+.ui-link{border:none;background:none;color:var(--g2);font:600 12px 'Inter',sans-serif;cursor:pointer;padding:0}
+.ui-notice{border-radius:var(--rs);padding:10px 12px;font-size:12.5px;line-height:1.45;margin:4px 0 10px;text-align:center;border-left:4px solid transparent}
+.ui-notice-err{background:rgba(220,53,69,.10);border-left-color:#dc3545;color:#dc3545}
+.ui-notice-info{background:var(--gl);border-left-color:var(--g2);color:var(--g1);display:flex;flex-direction:column;gap:2px;align-items:center;margin-top:14px}
+.ui-strength-track{height:4px;background:var(--bd);border-radius:2px;overflow:hidden;margin-top:6px}
+.ui-strength-fill{height:100%;width:0;border-radius:2px;transition:all .3s}
+.ui-hint{font-size:11px;color:var(--mt);margin-top:4px;text-align:left}
+.ui-home{min-height:100vh;background:var(--bg);color:var(--tx);flex-direction:column}
+.ui-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--cd);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.ui-icon-btn{width:38px;height:38px;border-radius:var(--rs);border:1px solid var(--bd);background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;flex-shrink:0}
+.ui-icon-btn span{display:block;width:18px;height:2px;background:var(--g1);border-radius:2px}
+.ui-logo-sm{font-size:18px}
+.ui-top-actions{display:flex;gap:6px;align-items:center}
+.ui-chip{border-radius:999px;border:1px solid rgba(74,222,128,.2);background:rgba(74,222,128,.12);color:#4ade80;font:600 11px 'Inter',sans-serif;padding:5px 10px;cursor:pointer;white-space:nowrap;min-height:28px}
+.ui-chip-info{border-color:rgba(0,180,216,.2);background:rgba(0,180,216,.12);color:#00b4d8}
+.ui-main{max-width:520px;width:100%;margin:0 auto;padding:16px 14px 28px;text-align:center}
+.ui-hero h1{font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.02em;color:var(--tx)}
+.ui-hero p{font-size:13px;color:var(--sf);margin:6px auto 14px;max-width:340px;line-height:1.5}
+.ui-search{display:flex;align-items:center;gap:8px;background:var(--cd);border:1.5px solid var(--bd);border-radius:var(--rs);padding:0 12px;min-height:42px;margin-bottom:16px;text-align:left;box-shadow:var(--sh)}
+.ui-search input{flex:1;border:none;outline:none;background:none;color:var(--tx);font:14px 'Inter',sans-serif;min-height:40px}
+.ui-section-title{font-size:11px;font-weight:700;color:var(--sf);text-transform:uppercase;letter-spacing:.07em;margin:4px 0 10px;text-align:center}
+.ui-modules{display:grid;gap:10px;margin-bottom:4px}
+.ui-module{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:14px;cursor:pointer;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:12px;box-shadow:var(--sh)}
+.ui-module:hover{box-shadow:var(--sh-lg)}
+.ui-module-icon{width:46px;height:46px;border-radius:12px;background:rgba(74,222,128,.12);display:flex;align-items:center;justify-content:center;font-size:22px}
+.ui-module-body h3{font-size:15px;font-weight:700;margin:6px 0 2px;color:var(--tx)}
+.ui-module-body p{font-size:12px;color:var(--mt);line-height:1.45}
+.ui-module-foot{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bd);padding-top:10px}
+.ui-tags{display:flex;gap:5px;flex-wrap:wrap}
+.ui-tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(74,222,128,.1);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.ui-tag-hot{background:rgba(239,68,68,.15);color:#f87171;border-color:rgba(239,68,68,.2)}
+.ui-open{color:#4ade80;font-size:13px;font-weight:600}
+.ui-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ui-stat{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rs);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:var(--sh)}
+.ui-stat span{font-size:16px}
+.ui-stat small{font-size:11px;color:var(--mt)}
+.ui-stat b{font-size:13px;color:var(--g1)}
+/* ══ REMODELAGEM v3 — layout, centralização, botões iguais, avisos distintos. Cores = tokens originais. ══ */
+:root{--rad:14px;--rs:10px;--rs-sm:8px;--sh:0 1px 2px rgba(16,40,28,.05),0 2px 8px rgba(16,40,28,.05);--sh-lg:0 4px 14px rgba(16,40,28,.08);--sh-btn:0 1px 3px rgba(20,83,45,.16);--ease:cubic-bezier(.2,.7,.2,1)}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.45;letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+/* Espaço: menos vazio no topo, base e entre blocos */
+#authScreen,#homeScreen,#histScreen,#profileScreen,#pixDepScreen{min-height:100vh;box-sizing:border-box}
+[style*="padding:60px"],[style*="padding:56px"],[style*="padding:48px"],[style*="padding:40px"],[style*="padding-top:60px"],[style*="padding-top:48px"],[style*="padding-top:40px"],[style*="padding-top:32px"]{padding-top:20px!important}
+[style*="padding:60px"],[style*="padding:48px"],[style*="padding:40px"],[style*="padding:32px"]{padding-bottom:20px!important}
+[style*="margin-top:40px"],[style*="margin-top:32px"],[style*="margin-top:28px"]{margin-top:14px!important}
+[style*="margin-bottom:32px"],[style*="margin-bottom:28px"],[style*="margin-bottom:24px"]{margin-bottom:12px!important}
+.wrap{max-width:520px;padding:14px 14px 90px}
+.card{padding:16px;margin-bottom:10px}
+.ps{margin-bottom:10px}
+.field{margin-bottom:12px}
+.steps{margin-bottom:14px;justify-content:center}
+.pb{margin-bottom:14px}
+/* Títulos e textos de apoio centralizados */
+.ct,.ph h2,.ph{justify-content:center;text-align:center}
+.ph{padding:12px 14px}
+.hint,.prev-info,.pd-alert-info,.pd-timer-txt{text-align:center}
+#authScreen,#homeScreen,#pixDepScreen .pd-saldo-hero,.pd-success-card,.pd-status-row{text-align:center}
+#homeScreen h1,#authScreen h1,#authScreen p,#homeScreen p{text-align:center}
+/* Campos: altura padrão */
+input[type=text],select,textarea{min-height:42px;padding:9px 12px;font-size:14px;text-align:left}
+/* Botões: mesmo tamanho dentro de cada linha de ação */
+.btn,.bp,.bs,.bgg,.bup,.bprev,.bdl,.pd-btn-gerar,.pd-btn-copy,.pd-saldo-hist-btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:10px 16px;border-radius:var(--rs);font-size:13.5px;font-weight:600}
+.br{gap:8px;display:flex;justify-content:stretch}
+.br>*{flex:1 1 0;min-width:0}
+.bprev,.bdl,.pd-btn-gerar{width:100%}
+.gr{grid-template-columns:1fr 1fr;gap:8px}
+.gbt,.oc{min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:var(--rs);font-weight:600}
+.cg{justify-content:center}
+.pd-valor-grid{gap:8px}
+.pd-vbtn{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* Ações sempre visíveis: barra fixa no rodapé, sem precisar descer */
+.br,.bprev,.bdl,.pd-btn-gerar{position:sticky;bottom:10px;z-index:50}
+.br{background:var(--cd);padding:8px;border-radius:var(--rad);box-shadow:var(--sh-lg);border:1px solid var(--bd);margin-top:10px}
+.br .btn{box-shadow:none}
+.bprev,.bdl,.pd-btn-gerar{box-shadow:var(--sh-lg)}
+/* Avisos: cada tipo com aparência própria, usando as cores já existentes */
+.pd-alert-info{border-left:4px solid var(--g2);border-radius:var(--rs);padding:10px 12px;background:var(--gl);color:var(--g1);font-size:12.5px}
+.pd-status-row{border-radius:var(--rs);padding:10px 12px;justify-content:center;border-left-width:4px}
+.pd-status-row.pending{border-left-color:#f59e0b}
+.pd-status-row.paid{border-left-color:#22c55e}
+.pd-status-row.expired{border-left-color:#ef4444}
+.hint{font-style:normal;font-size:11px;color:var(--mt)}
+.req{font-weight:700}
+/* Telas e cartões com ritmo compacto */
+.to{padding:10px 12px;margin-bottom:6px;text-align:center}
+.to p{font-size:11px}
+.module-card{border-radius:var(--rad)!important;padding:14px!important}
+#homeScreen [style*="border-radius:999px"],#authScreen [style*="border-radius:999px"],#histScreen [style*="border-radius:999px"]{border-radius:var(--rs)!important}
+@media(max-width:480px){.wrap{padding:10px 10px 90px}.card{padding:14px}.gr{grid-template-columns:1fr 1fr}}
+
+/* ajustes finais da home e do assistente */
+.ui-search input{border:none!important;background:transparent!important;padding:0!important;box-shadow:none!important;min-height:0}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow:visible}
+.step{white-space:normal;justify-content:center;text-align:center;line-height:1.25}
+/* ══ UI v5 — histórico, perfil, depósito PIX, prontuário, cartões, avisos e campos. Cores dos tokens originais. ══ */
+.ui-page{min-height:100vh;background:var(--bg);color:var(--tx);font-family:'Inter',sans-serif;flex-direction:column}
+.ui-subbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--cd);border-bottom:1px solid var(--bd)}
+.ui-subbar-title{flex:1;text-align:center;min-width:0}
+.ui-subbar-title small{display:block;font-size:10.5px;font-weight:700;color:var(--g2);text-transform:uppercase;letter-spacing:.07em}
+.ui-subbar-title b{display:block;font-size:16px;font-weight:800;letter-spacing:-.015em;color:var(--tx)}
+.ui-wrap{max-width:520px;width:100%;margin:0 auto;padding:14px 14px 40px;text-align:center}
+.ui-lead-c{font-size:12.5px;color:var(--sf);margin-bottom:12px;line-height:1.5}
+.ui-panel{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:14px;margin-bottom:12px;box-shadow:var(--sh);text-align:center}
+.ui-panel-title{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:10px;text-align:center}
+.ui-label{font-size:10px;font-weight:800;color:var(--mt);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;text-align:left}
+.ui-muted{color:var(--mt);font-size:12px}
+.ui-req{color:#dc3545}
+.ui-hint{font-size:11px;color:var(--mt);margin-top:4px;text-align:left}
+.ui-ok-txt{color:#4ade80;font-weight:700}
+.ui-empty{text-align:center;padding:26px 16px;color:var(--mt);display:flex;flex-direction:column;align-items:center;gap:4px}
+.ui-empty>div:first-child{font-size:34px;margin-bottom:6px}
+.ui-empty b{color:var(--tx);font-size:14px}
+.ui-empty span{font-size:12px}
+.ui-tabs{display:flex;gap:6px;margin-bottom:10px;justify-content:center;flex-wrap:wrap}
+.ui-pill,.pd-tab{flex:1;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--bd);border-radius:var(--rs);background:var(--cd);color:var(--sf);font:700 12px 'Inter',sans-serif;cursor:pointer;text-align:center;transition:background .15s,color .15s}
+.ui-pill.is-on,.pd-tab.active{background:var(--g1);border-color:var(--g1);color:var(--cd)}
+.ui-btn{width:100%;min-height:44px;padding:10px 16px;border:none;border-radius:var(--rs);font:700 13.5px 'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;gap:6px;margin-top:8px}
+.ui-btn-primary{background:var(--gbtn);color:#fff;box-shadow:var(--sh-btn)}
+.ui-btn-primary:hover{background:var(--g1)}
+.ui-btn-ghost{background:var(--cd);color:var(--sf);border:1px solid var(--bd)}
+.ui-btn-danger{background:#c0392b;color:#fff}
+.ui-btn:disabled{opacity:.55;cursor:wait}
+.ui-btn-sm{min-height:34px;padding:7px 12px;border-radius:var(--rs);border:1px solid transparent;font:700 11.5px 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+.ui-btn-sm.is-blue{background:#1565c0;color:#fff;border-color:#1565c0}
+.ui-btn-sm.is-amber{background:rgba(234,179,8,.12);color:#fbbf24;border-color:rgba(234,179,8,.3)}
+.ui-btn-sm.is-ok{background:rgba(74,222,128,.12);color:#4ade80;border-color:rgba(74,222,128,.25)}
+.ui-btn-sm.is-danger{background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.25)}
+.ui-btn-sm.is-info{background:rgba(99,102,241,.15);color:#a5b4fc;border-color:rgba(99,102,241,.3)}
+.ui-btn-sm.is-ghost{background:var(--cd);color:var(--sf);border-color:var(--bd)}
+.ui-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.ui-actions-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.ui-actions-row .ui-btn{margin-top:0}
+.ui-dl{display:grid;gap:10px}
+.ui-dl>div{padding-bottom:10px;border-bottom:1px solid var(--bd);text-align:center}
+.ui-dl>div:last-child{border-bottom:none;padding-bottom:0}
+.ui-dl dt{font-size:10px;font-weight:800;color:var(--mt);text-transform:uppercase;letter-spacing:.07em}
+.ui-dl dd{font-size:14px;font-weight:600;color:var(--tx);margin-top:3px;word-break:break-word}
+.ui-avatar-block{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 16px}
+.ui-avatar{width:76px;height:76px;border-radius:50%;background:var(--gl);border:2px solid var(--gc);display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:8px}
+.ui-person{font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.015em}
+.ui-doc{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:14px;margin-bottom:10px;box-shadow:var(--sh);text-align:left}
+.ui-doc-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+.ui-doc-thumb{position:relative;width:56px;height:70px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:22px}
+.ui-doc-thumb img{width:100%;height:100%;object-fit:cover}
+.ui-doc-check{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:50%;background:#22c55e;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;border:2px solid var(--cd)}
+.ui-doc-info{flex:1;min-width:0}
+.ui-doc-name{font-size:14.5px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-doc-meta{font-size:11px;color:var(--mt);margin-top:2px}
+.ui-doc-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.ui-doc-time{font-size:11px;color:var(--sf)}
+.ui-doc-sec{margin-bottom:10px}
+.ui-doc-sec:last-of-type{margin-bottom:0}
+.ui-detail{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);font-size:12px;color:var(--sf);line-height:1.8}
+.ui-detail b{color:var(--tx);font-weight:600}
+.ui-linkbox{margin-top:8px}
+.ui-linkval{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:var(--rs-sm);padding:8px 10px;word-break:break-all;font-family:monospace;font-size:10px;color:#4ade80;line-height:1.5;user-select:all}
+.ui-modal-bg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.ui-modal{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);width:100%;max-width:420px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh-lg);display:flex;flex-direction:column}
+.ui-modal-head{text-align:center;padding:20px 20px 14px;border-bottom:1px solid var(--bd)}
+.ui-modal-head h3{font-size:17px;font-weight:800;color:var(--tx);margin-top:8px}
+.ui-modal-head p{font-size:12px;margin-top:3px}
+.ui-modal-ic{width:52px;height:52px;margin:0 auto;border-radius:16px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);display:flex;align-items:center;justify-content:center;font-size:24px}
+.ui-modal-body{padding:16px 20px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.ui-modal-body .ui-notice{text-align:left}
+.ui-modal-foot{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding:14px 20px 18px;border-top:1px solid var(--bd)}
+.ui-modal-foot .ui-btn{margin-top:0}
+.ui-hero-card{background:linear-gradient(135deg,#14532d,#1f8a4c);color:#fff;border-radius:var(--rad);padding:18px;margin-bottom:12px;text-align:center;box-shadow:var(--sh-lg)}
+.ui-field input:not([type=checkbox]),.ui-field textarea{width:100%;min-height:42px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:var(--rs);background:var(--bg);color:var(--tx);font:14px 'Inter',sans-serif;outline:none}
+.ui-field textarea{resize:vertical;min-height:70px}
+.ui-field input:focus,.ui-field textarea:focus{border-color:var(--bf);box-shadow:0 0 0 3px rgba(31,138,76,.14)}
+.ui-field label{display:block;font-size:12px;font-weight:700;color:var(--sf);margin-bottom:5px;text-align:left}
+.ui-field{margin-bottom:12px}
+.ui-notice{border-radius:var(--rs);padding:10px 12px;font-size:12.5px;line-height:1.5;text-align:left;border-left:4px solid transparent;margin:0}
+.ui-notice-info strong{display:block;margin-bottom:2px}
+.ui-modal-body .ui-notice strong{display:inline;margin:0}
+.pd-vbtn{min-height:58px}
+.pd-tab{display:inline-block}
+.pd-success-ic{font-size:48px;text-align:center;margin-bottom:8px}
+.pd-success-title{font-size:19px;font-weight:800;color:var(--g1);text-align:center;margin-bottom:4px}
+.pd-success-cred{font-size:28px;font-weight:800;color:var(--g2);margin:10px 0 2px;text-align:center}
+.pd-success-card .ui-btn{margin-top:14px}
+.pd-success-card{text-align:center}
+.pd-pix-box .ui-notice{margin-bottom:12px}
+.pd-status-row{justify-content:center}
+.pd-hist-item{text-align:left}
+.pd-saldo-hero{text-align:center}
+.pd-saldo-hist-btn{margin:12px auto 0}
+.pd-btn-gerar{min-height:46px}
+.pd-custom-wrap input{min-height:42px}
+
+/* prontuário */
+.pron-types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pron-type{min-height:112px;padding:12px 10px;border:1.5px solid var(--bd);border-radius:var(--rad);background:var(--cd);color:var(--tx);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-family:'Inter',sans-serif}
+.pron-type span{font-size:24px}
+.pron-type b{font-size:14px;font-weight:800}
+.pron-type small{font-size:11px;color:var(--mt);line-height:1.4}
+.ui-grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.ui-grid2 .ui-field{margin-bottom:10px}
+.ui-grid2 .ui-field:has(textarea){grid-column:1 / -1}
+#pronFormArea .ui-panel .ui-field input{text-transform:uppercase}
+#pronFormArea .ui-panel input[id="pron-mun"],#pronFormArea .ui-panel input[id="pron-nasc"]{text-transform:none}
+.pron-photo{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pron-photo-box{width:84px;height:104px;border:2px dashed var(--bd);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;background:var(--bg);overflow:hidden;font-size:24px}
+.pron-photo-box img{width:100%;height:100%;object-fit:cover}
+#pron-btn-emitir{margin-top:4px;background:var(--g1)}
+#pron-btn-emitir:disabled{opacity:.55;cursor:wait}
+@media(max-width:360px){.ui-grid2,.pron-types{grid-template-columns:1fr}}
+
+/* avisos flutuantes: forma e tipografia unificadas; cada cor original preservada */
+div[style*="position:fixed;bottom:24px;left:50%"],div[style*="position:fixed;bottom:80px;left:50%"],div[style*="position:fixed;bottom:100px;left:50%"]{border-radius:var(--rad)!important;padding:10px 16px!important;font-family:'Inter',sans-serif!important;font-size:13px!important;font-weight:700!important;line-height:1.4!important;text-align:center!important;max-width:calc(100% - 32px)!important;width:max-content!important;box-shadow:var(--sh-lg)!important;white-space:normal!important;z-index:9500!important}
+/* modais, drawer e gerador CNH */
+.ui-modal-sm{max-width:400px}
+.ui-modal-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:16px 18px;border-bottom:1px solid var(--bd)}
+.ui-modal-head-row h3{font-size:16px;font-weight:800;color:var(--tx);margin:0}
+.ui-modal-sm .ui-modal-body{padding:16px 18px;gap:12px}
+.ui-modal-sm .ui-modal-foot{padding:14px 18px 16px}
+.ui-center,.ui-center-block{text-align:center}
+.ui-grow{flex:1}
+.ui-overlay{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.5)}
+.ui-drawer{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:86vw;z-index:9001;background:var(--cd);border-right:1px solid var(--bd);flex-direction:column;box-shadow:var(--sh-lg);font-family:'Inter',sans-serif}
+.ui-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 14px;border-bottom:1px solid var(--bd)}
+.ui-drawer-head small{display:block;font-size:10.5px;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:.07em}
+.ui-drawer-head b{display:block;font-size:16px;font-weight:800;color:var(--tx)}
+.ui-drawer-body{flex:1;overflow-y:auto;padding:14px 12px}
+.ui-menu-item{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--bd);border-radius:var(--rs);background:var(--bg);color:var(--tx);text-align:left;margin-bottom:8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
+.ui-menu-item b{display:block;font-size:13.5px;font-weight:700}
+.ui-menu-item small{display:block;font-size:11px;color:var(--mt);margin-top:2px}
+.ui-menu-ic{width:38px;height:38px;border-radius:10px;background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ui-menu-item.is-danger{border-color:rgba(239,68,68,.2)}
+.ui-menu-item.is-danger .ui-menu-ic{background:rgba(239,68,68,.12)}
+.ui-menu-item.is-danger b{color:#dc3545}
+.ui-menu-sep{height:1px;background:var(--bd);margin:8px 0 12px}
+.ui-seg{display:flex;background:var(--gl);border:1px solid var(--bd);border-radius:var(--rs);padding:3px;margin-bottom:12px}
+.ui-seg-btn{flex:1;min-height:38px;border:none;border-radius:8px;background:transparent;color:var(--sf);font:700 13px 'Inter',sans-serif;cursor:pointer}
+.ui-seg-btn.is-on{background:var(--g1);color:var(--cd)}
+.ui-sig-typed{width:100%;min-height:56px;padding:10px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Dancing Script',cursive;font-size:28px;text-align:center;background:var(--bg);color:var(--tx);outline:none;margin-top:8px}
+.ui-sig-tools{display:flex;align-items:flex-end;gap:10px}
+.ui-sig-tools .ui-field{margin:0}
+.ui-swatches{display:flex;gap:8px;justify-content:center}
+.sigcol{width:34px;height:34px;border-radius:50%;border:2px solid var(--cd);box-shadow:0 0 0 1px var(--bd);cursor:pointer;padding:0}
+.ui-sig-canvas{border-radius:var(--rs);overflow:hidden;background:#fff;border:1px solid var(--bd)}
+.ui-sig-canvas canvas{width:100%;display:block;touch-action:none;cursor:crosshair}
+.ui-crop-stage{display:flex;justify-content:center}
+.ui-crop-area{position:relative;width:240px;height:300px;max-width:100%;border-radius:var(--rad);border:2px solid var(--g2);overflow:hidden;background:#111;cursor:grab;touch-action:none}
+.ui-crop-area canvas{display:block}
+.ui-zoom-row{display:flex;align-items:center;gap:10px}
+.ui-zoom-row input{flex:1;accent-color:var(--g2)}
+.ui-btn-success{background:#1b5e20;color:#fff}
+.ui-actions-col{display:flex;flex-direction:column;gap:8px}
+.ui-actions-col .ui-btn{margin-top:0}
+.ui-check{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:2px}
+.ui-check input{width:16px;height:16px;accent-color:var(--g1)}
+.ui-check label{font-size:12px;color:var(--sf);cursor:pointer}
+.ui-senha-ic{width:52px;height:52px;margin:0 auto 10px;background:var(--gl);border:1px solid var(--bd);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.ui-senha-form{max-width:320px;margin:0 auto;text-align:left}
+.ui-name-row{display:flex;align-items:center;gap:8px}
+.ui-name-row input{flex:1;text-transform:uppercase}
+.ui-name-row span{font-size:12px;color:var(--mt)}
+.ui-preview{padding:0;overflow:hidden}
+.ui-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--bd)}
+.ui-preview-head .ui-panel-title{margin:0}
+.ui-zoom{display:flex;align-items:center;gap:6px}
+.ui-zoom span{font-size:11px;font-weight:700;color:var(--sf);min-width:38px;text-align:center}
+.ui-preview-wrap{overflow:hidden;position:relative;cursor:grab;touch-action:none;background:var(--bg);border-bottom:1px solid var(--bd)}
+.ui-preview .ui-notice{margin:12px 14px}
+.ui-preview .ui-field,.ui-preview .ui-actions-col,.ui-preview #pronCNHCardWrap{margin-left:14px;margin-right:14px}
+.ui-preview .ui-actions-col{margin-bottom:14px}
+.ui-preview #pronCNHCardWrap{margin-bottom:14px}
+.ui-eyebrow{font-size:10.5px;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:.07em;text-align:center}
+#pronCNHCardWrap .ui-label{text-align:center}
+</style></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -363,102 +656,65 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 </script>
 
 <!-- ══ AUTH SCREEN ══ -->
-<div id="authScreen" style="position:fixed;inset:0;background:#0a1409;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 20px 40px;font-family:'Inter',sans-serif;overflow-y:auto">
-  <div style="width:100%;max-width:400px">
+<div id="authScreen" class="ui-auth">
+  <div class="ui-auth-box">
+    <header class="ui-brand">
+      <div class="ui-logo"><span class="ui-logo-a">Alpha</span><span class="ui-logo-b">Docs</span></div>
+      <p class="ui-lead">Acesse sua conta para continuar</p>
+    </header>
 
-    <!-- Logo -->
-    <div style="text-align:center;margin-bottom:32px">
-      <div style="font-size:28px;font-weight:900;letter-spacing:-.04em;margin-bottom:8px">
-        <span style="background:linear-gradient(135deg,#4ade80,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
+    <div class="ui-seg" role="tablist">
+      <button id="tabLoginBtn" class="ui-seg-btn is-on" role="tab" onclick="authTab('login')">Entrar</button>
+      <button id="tabCadBtn" class="ui-seg-btn" role="tab" onclick="authTab('cad')">Cadastrar</button>
+    </div>
+
+    <!-- LOGIN -->
+    <section id="loginPanel" class="ui-card">
+      <div class="ui-field">
+        <label for="loginCpf">CPF</label>
+        <input id="loginCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this)">
       </div>
-      <p style="font-size:13px;color:#9ca3af">Acesse sua conta para continuar</p>
-    </div>
-
-    <!-- Tabs -->
-    <div style="display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:24px;border:1px solid rgba(255,255,255,.08)">
-      <button id="tabLoginBtn" onclick="authTab('login')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:#1b4332;color:#4ade80">Entrar</button>
-      <button id="tabCadBtn" onclick="authTab('cad')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:#9ca3af">Cadastrar</button>
-    </div>
-
-    <!-- LOGIN PANEL -->
-    <div id="loginPanel" style="display:block">
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px">
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
-          <input id="loginEmail" type="email" inputmode="email" placeholder="seuemail@exemplo.com" autocomplete="email"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);text-transform:none"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
+      <div class="ui-field">
+        <label for="loginSenha">Senha</label>
+        <div class="ui-pw">
+          <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button id="eyeLogin" class="ui-eye" type="button" onclick="togglePw('loginSenha','eyeLogin')" aria-label="Mostrar senha">👁</button>
         </div>
-        <div style="margin-bottom:20px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
-          <div style="position:relative">
-            <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
-              onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
-              onkeydown="if(event.key==='Enter')doLogin()">
-            <button onclick="togglePw('loginSenha')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px">👁</button>
-          </div>
-        </div>
-        <div id="loginErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doLogin()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:filter .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);box-shadow:0 4px 16px rgba(27,67,50,.4)" onmouseover="this.style.filter='brightness(1.1)'" onmouseout="this.style.filter='none'">
-          Entrar →
-        </button>
       </div>
-      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:#4ade80;cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-    </div>
+      <div id="loginErr" class="ui-notice ui-notice-err" style="display:none"></div>
+      <button class="ui-btn ui-btn-primary" onclick="doLogin()">Entrar</button>
+      <p class="ui-switch">Não tem conta? <button class="ui-link" onclick="authTab('cad')">Cadastre-se grátis</button></p>
+    </section>
 
-    <!-- CADASTRO PANEL -->
-    <div id="cadPanel" style="display:none">
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px">
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nome completo</label>
-          <input id="cadNome" type="text" placeholder="Seu nome completo" autocomplete="name"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);text-transform:none"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-        </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
-          <input id="cadEmail" type="email" inputmode="email" placeholder="seuemail@exemplo.com" autocomplete="email"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);text-transform:none"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-        </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Telefone</label>
-          <input id="cadTel" type="tel" inputmode="tel" placeholder="(00) 90000-0000" maxlength="15" autocomplete="tel"
-            oninput="maskTel(this)"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-        </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
-          <div style="position:relative">
-            <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
-              onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-            <button onclick="togglePw('cadSenha')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px">👁</button>
-          </div>
-          <div style="margin-top:7px">
-            <div style="height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden">
-              <div id="strengthBar" style="height:100%;width:0%;border-radius:2px;transition:all .3s"></div>
-            </div>
-            <div id="strengthLabel" style="font-size:10px;color:#6b7280;margin-top:3px"></div>
-          </div>
-        </div>
-        <div style="margin-bottom:20px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Confirmar senha</label>
-          <input id="cadConf" type="password" placeholder="Repita a senha" autocomplete="new-password"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
-            onkeydown="if(event.key==='Enter')doCad()">
-        </div>
-        <div id="cadErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doCad()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
-          Criar conta →
-        </button>
+    <!-- CADASTRO -->
+    <section id="cadPanel" class="ui-card" style="display:none">
+      <div class="ui-field">
+        <label for="cadNome">Nome completo</label>
+        <input id="cadNome" type="text" placeholder="Seu nome">
       </div>
-      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Já tem conta? <span onclick="authTab('login')" style="color:#4ade80;cursor:pointer;font-weight:600">Entrar</span></p>
-    </div>
-
+      <div class="ui-field">
+        <label for="cadCpf">CPF</label>
+        <input id="cadCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this)">
+      </div>
+      <div class="ui-field">
+        <label for="cadSenha">Senha</label>
+        <div class="ui-pw">
+          <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+          <button id="eyeCad" class="ui-eye" type="button" onclick="togglePw('cadSenha','eyeCad')" aria-label="Mostrar senha">👁</button>
+        </div>
+        <div class="ui-strength">
+          <div class="ui-strength-track"><div id="strengthBar" class="ui-strength-fill"></div></div>
+          <div id="strengthLabel" class="ui-hint"></div>
+        </div>
+      </div>
+      <div class="ui-field">
+        <label for="cadConf">Confirmar senha</label>
+        <input id="cadConf" type="password" placeholder="Repita a senha" autocomplete="new-password" onkeydown="if(event.key==='Enter')doCad()">
+      </div>
+      <div id="cadErr" class="ui-notice ui-notice-err" style="display:none"></div>
+      <button class="ui-btn ui-btn-primary" onclick="doCad()">Criar conta</button>
+      <p class="ui-switch">Já tem conta? <button class="ui-link" onclick="authTab('login')">Entrar</button></p>
+    </section>
   </div>
 </div>
 
@@ -586,26 +842,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   }
   window.maskTel=maskTel;
 
-  function togglePw(inputId){
-    const el=document.getElementById(inputId);
-    el.type=el.type==='password'?'text':'password';
-  }
-  window.togglePw=togglePw;
 
-  function authTab(tab){
-    const login=tab==='login';
-    document.getElementById('loginPanel').style.display=login?'block':'none';
-    document.getElementById('cadPanel').style.display=login?'none':'block';
-    const tl=document.getElementById('tabLoginBtn');
-    const tc=document.getElementById('tabCadBtn');
-    tl.style.background=login?'#1b4332':'transparent';
-    tl.style.color=login?'#4ade80':'#9ca3af';
-    tc.style.background=login?'transparent':'#1b4332';
-    tc.style.color=login?'#9ca3af':'#4ade80';
-    document.getElementById('loginErr').style.display='none';
-    document.getElementById('cadErr').style.display='none';
-  }
-  window.authTab=authTab;
 
   function _showGroupBanner(fromAutoLogin){
     const old = document.getElementById('_grpBanner');
@@ -681,7 +918,6 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     el.style.display='block';
   }
 
-  function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim()); }
 
   function _adBroadcast(type,extra){
     try{ const ch=new BroadcastChannel('alphadocs_live'); ch.postMessage({type,...extra}); ch.close(); }catch(_){}
@@ -708,32 +944,6 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   }
 
   // Login — autentica contra Supabase
-  async function doLogin(){
-    document.getElementById('loginErr').style.display='none';
-    const email=document.getElementById('loginEmail').value.trim().toLowerCase();
-    const senha=document.getElementById('loginSenha').value;
-    if(!validEmail(email)){ showErr('loginErr','Informe um e-mail v\u00e1lido.'); return; }
-    if(!senha){ showErr('loginErr','Informe a senha.'); return; }
-    const btn=document.querySelector('#loginPanel .bp');
-    if(btn){ btn.disabled=true; btn.textContent='Entrando\u2026'; }
-    try{
-      const {data:user}=await _supa.from('users').select('*').eq('email',email).maybeSingle();
-      if(!user){ showErr('loginErr','E-mail n\u00e3o cadastrado.'); return; }
-      if(user.senha!==senha){ showErr('loginErr','Senha incorreta.'); return; }
-      if(user.banned_at){ showErr('loginErr','\u274c Sua conta foi suspensa. Entre em contato com o suporte.'); return; }
-      if(user.paused_at){ showErr('loginErr','\u23f8 Seu cadastro est\u00e1 pausado. Voc\u00ea n\u00e3o pode acessar o sistema no momento. Entre em contato com o suporte.'); return; }
-      localStorage.setItem('ad_sess',JSON.stringify({email,nome:user.nome}));
-      _adFetchAndStoreIP(email);
-      _adBroadcast('userLogin',{label:'Login: '+user.nome});
-      enterApp(user.nome);
-    }catch(e){
-      showErr('loginErr','Erro de conex\u00e3o. Tente novamente.');
-      console.error(e);
-    }finally{
-      if(btn){ btn.disabled=false; btn.textContent='Entrar \u2192'; }
-    }
-  }
-  window.doLogin=doLogin;
 
   function pwStrength(pw){
     if(pw.length<4) return {w:'10%',c:'#ef4444',l:'Muito fraca'};
@@ -752,122 +962,76 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   });
 
   // Cadastro — insere no Supabase
-  async function doCad(){
-    document.getElementById('cadErr').style.display='none';
-    const nome=document.getElementById('cadNome').value.trim();
-    const email=document.getElementById('cadEmail').value.trim().toLowerCase();
-    const tel=document.getElementById('cadTel').value.trim();
-    const senha=document.getElementById('cadSenha').value;
-    const conf=document.getElementById('cadConf').value;
-    if(!nome){ showErr('cadErr','Informe seu nome.'); return; }
-    if(!validEmail(email)){ showErr('cadErr','Informe um e-mail v\u00e1lido.'); return; }
-    if(tel.replace(/\D/g,'').length<10){ showErr('cadErr','Informe um telefone v\u00e1lido.'); return; }
-    if(senha.length<6){ showErr('cadErr','Senha deve ter no m\u00ednimo 6 caracteres.'); return; }
-    if(senha!==conf){ showErr('cadErr','As senhas n\u00e3o coincidem.'); return; }
-    const btn=document.querySelector('#cadPanel .bp');
-    if(btn){ btn.disabled=true; btn.textContent='Cadastrando\u2026'; }
-    try{
-      const {data:existing}=await _supa.from('users').select('id').eq('email',email).maybeSingle();
-      if(existing){ showErr('cadErr','E-mail j\u00e1 cadastrado. Fa\u00e7a login.'); return; }
-      const {error}=await _supa.from('users').insert({
-        email, nome, tel, senha,
-        cpf: cpf || '',
-        registered_at: new Date().toISOString(),
-        credits: 0
-      });
-      if(error){ showErr('cadErr','Erro ao cadastrar. Tente novamente.'); console.error(error); return; }
-      localStorage.setItem('ad_sess',JSON.stringify({email,nome}));
-      _adFetchAndStoreIP(email);
-      _adBroadcast('userRegister',{label:'Cadastro: '+nome});
-      enterApp(nome);
-    }catch(e){
-      showErr('cadErr','Erro de conex\u00e3o. Tente novamente.');
-      console.error(e);
-    }finally{
-      if(btn){ btn.disabled=false; btn.textContent='Criar conta \u2192'; }
-    }
-  }
-  window.doCad=doCad;
 
 })();
 </script>
 
 
 <!-- ══ HOME SCREEN ══ -->
-<div id="homeScreen" style="min-height:100vh;background:var(--bg);color:var(--tx);display:none;flex-direction:column">
-  <!-- Home header -->
-  <div style="padding:20px 18px 0;background:var(--bg)">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <button onclick="openToolsMenu()" id="toolsMenuBtn" aria-label="Menu" style="width:38px;height:38px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex-shrink:0;padding:0">
-        <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
-        <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
-        <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
-      </button>
-      <div style="font-size:22px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(135deg,#4ade80,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha<span style="-webkit-text-fill-color:#fff">Docs</span></div>
-      <div style="display:flex;align-items:center;gap:7px">
+<div id="homeScreen" class="ui-home" style="display:none">
+  <header class="ui-topbar">
+    <button id="toolsMenuBtn" class="ui-icon-btn" onclick="openToolsMenu()" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="ui-logo ui-logo-sm"><span class="ui-logo-a">Alpha</span><span class="ui-logo-b">Docs</span></div>
+    <div class="ui-top-actions">
+      <button id="homeCredPill" class="ui-chip" onclick="openModule('pix')">🔗 <span id="homeCredCount">0</span></button>
+      <button class="ui-chip ui-chip-info" onclick="openModule('pix')">💳 Depósito</button>
+    </div>
+  </header>
 
-        <div id="homeCredPill" onclick="openModule('pix')" style="font-size:11px;color:#4ade80;background:rgba(74,222,128,.12);padding:4px 10px;border-radius:999px;border:1px solid rgba(74,222,128,.2);cursor:pointer;display:flex;align-items:center;gap:4px">🔗 <span id="homeCredCount">0</span></div>
-        <button onclick="openModule('pix')" style="font-size:11px;color:#00b4d8;background:rgba(0,180,216,.12);padding:4px 10px;border-radius:999px;border:1px solid rgba(0,180,216,.2);cursor:pointer;font-family:Inter,sans-serif;font-weight:600">💳 Depósito</button>
-      </div>
+  <main class="ui-main">
+    <div class="ui-hero">
+      <h1>O que você quer criar hoje?</h1>
+      <p>Escolha um módulo, preencha passo a passo e veja a prévia grátis antes de gerar.</p>
     </div>
-    <h1 style="font-size:26px;font-weight:800;line-height:1.2;margin-bottom:8px;color:var(--tx);letter-spacing:-.02em">O que você quer<br>criar hoje?</h1>
-    <p style="font-size:13px;color:var(--sf);margin-bottom:18px">Escolha um módulo, preencha passo a passo<br>e veja a prévia grátis antes de gerar.</p>
-    <!-- Search -->
-    <div style="background:var(--cd);border:1.5px solid var(--bd);border-radius:var(--rs);padding:13px 16px;display:flex;align-items:center;gap:10px;margin-bottom:20px;box-shadow:var(--sh);transition:border-color .18s var(--ease)">
-      <span style="font-size:16px;opacity:.5">🔍</span>
-      <input id="moduleSearch" type="text" placeholder="Buscar módulo pelo nome..." style="background:none;border:none;outline:none;color:var(--tx);font-size:14px;width:100%;font-family:Inter,sans-serif" oninput="filterModules(this.value)">
+
+    <div class="ui-search">
+      <span aria-hidden="true">🔍</span>
+      <input id="moduleSearch" type="text" placeholder="Buscar módulo pelo nome..." oninput="filterModules(this.value)">
     </div>
-  </div>
-  <!-- Modules section — prioridade de navegação: ação principal logo após a busca -->
-  <div style="padding:0 18px 24px">
-    <div style="font-size:11px;color:var(--sf);margin-bottom:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em">Módulos disponíveis</div>
-    <div id="moduleList">
+
+    <h2 class="ui-section-title">Módulos disponíveis</h2>
+    <div id="moduleList" class="ui-modules">
       <!-- CNH MODULE CARD -->
-      <div class="module-card" onclick="openModule('cnh')" style="background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s var(--ease);box-shadow:var(--sh)">
-        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
-          <div style="width:48px;height:48px;background:rgba(74,222,128,.12);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🪪</div>
-          <div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-              <span style="background:rgba(239,68,68,.15);color:#f87171;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid rgba(239,68,68,.2);letter-spacing:.01em">🔥 Mais gerado</span>
-              <span style="background:rgba(74,222,128,.1);color:#4ade80;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid rgba(74,222,128,.2);letter-spacing:.01em">QR Code</span>
-            </div>
-            <div style="font-size:15.5px;font-weight:700;color:var(--tx);line-height:1.3;letter-spacing:-.01em">CNH DIGITAL</div>
-            <div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">Carteira Nacional de Habilitação digital com foto 3×4, assinatura e QR Code.</div>
+      <article class="ui-module" onclick="openModule('cnh')">
+        <div class="ui-module-icon">🪪</div>
+        <div class="ui-module-body">
+          <div class="ui-tags">
+            <span class="ui-tag ui-tag-hot">🔥 Mais gerado</span>
+            <span class="ui-tag">QR Code</span>
           </div>
+          <h3>CNH DIGITAL</h3>
+          <p>Carteira Nacional de Habilitação digital com foto 3×4, assinatura e QR Code.</p>
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <span style="background:rgba(74,222,128,.1);color:#4ade80;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(74,222,128,.2)">🆓 Grátis</span>
-          <span style="color:#4ade80;font-size:13px;font-weight:600">Abrir →</span>
+        <div class="ui-module-foot">
+          <span class="ui-tag">🆓 Grátis</span>
+          <span class="ui-open">Abrir →</span>
         </div>
-      </div>
-
+      </article>
+      <article class="ui-module" onclick="openPronScreen()">
+        <div class="ui-module-icon">📋</div>
+        <div class="ui-module-body">
+          <div class="ui-tags"><span class="ui-tag">Pendência</span></div>
+          <h3>PRONTUÁRIO</h3>
+          <p>Emite prontuário regular ou irregular com os dados do condutor.</p>
+        </div>
+        <div class="ui-module-foot">
+          <span class="ui-tag">🆓 Grátis</span>
+          <span class="ui-open">Abrir →</span>
+        </div>
+      </article>
     </div>
 
-    <!-- Banner — informativo, abaixo da ação principal -->
-    <div style="background:linear-gradient(135deg,#064e1a,#065f46);border-radius:var(--rs);padding:14px 16px;margin-bottom:16px;border:1px solid rgba(74,222,128,.2);box-shadow:var(--sh)">
-      <div style="font-size:13px;font-weight:700;color:#4ade80;margin-bottom:3px">∞ Prévias ilimitadas ativas</div>
-      <div style="font-size:12px;color:#a7f3d0">Preencha e visualize antes de baixar.</div>
+    <div class="ui-notice ui-notice-info">
+      <strong>∞ Prévias ilimitadas ativas</strong>
+      <span>Preencha e visualize antes de baixar.</span>
     </div>
 
-    <!-- Stats cards — resumo do sistema, rodapé informativo -->
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:8px">
-      <div style="background:var(--cd);border-radius:var(--rs);padding:14px 12px;border:1px solid var(--bd);box-shadow:var(--sh)">
-        <div style="font-size:18px;margin-bottom:4px">🔗</div>
-        <div style="font-size:11px;color:var(--mt)">Créditos</div>
-        <div style="font-size:14px;font-weight:700;color:var(--g1)">∞ Livre</div>
-      </div>
-      <div style="background:var(--cd);border-radius:var(--rs);padding:14px 12px;border:1px solid var(--bd);box-shadow:var(--sh)">
-        <div style="font-size:18px;margin-bottom:4px">📋</div>
-        <div style="font-size:11px;color:var(--mt)">Módulos</div>
-        <div style="font-size:14px;font-weight:700;color:var(--tx)">1</div>
-      </div>
-      <div style="background:var(--cd);border-radius:var(--rs);padding:14px 12px;border:1px solid var(--bd);box-shadow:var(--sh)">
-        <div style="font-size:18px;margin-bottom:4px">⚡</div>
-        <div style="font-size:11px;color:var(--mt)">Sistema</div>
-        <div style="font-size:14px;font-weight:700;color:var(--g1)">Online</div>
-      </div>
+    <div class="ui-stats">
+      <div class="ui-stat"><span>🔗</span><small>Créditos</small><b>∞ Livre</b></div>
+      <div class="ui-stat"><span>📋</span><small>Módulos</small><b>1</b></div>
+      <div class="ui-stat"><span>⚡</span><small>Sistema</small><b>Online</b></div>
     </div>
-  </div>
+  </main>
 </div>
 
 <!-- ══ CNH MODULE SCREEN ══ -->
@@ -1061,37 +1225,34 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     </div>
 
     <!-- SENHA DO APLICATIVO -->
-    <div class="card" id="senha-card" style="text-align:center">
-      <div style="width:52px;height:52px;margin:0 auto 12px;background:var(--gl);border:1px solid var(--bd);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px">🔐</div>
-      <div class="ct" style="justify-content:center;font-size:15px;margin-bottom:6px;">Senha do aplicativo CNH do Brasil</div>
-      <p style="font-size:12.5px;color:var(--mt);margin:0 auto 20px;line-height:1.65;max-width:360px;">Esta senha — junto com o CPF preenchido acima — será seu <strong style="color:var(--tx)">login único</strong> no aplicativo <strong style="color:var(--tx)">CNH do Brasil v2</strong>.<br>Guarde com segurança: não pode ser alterada depois do cadastro.</p>
-
-      <div style="max-width:320px;margin:0 auto;text-align:left">
-        <div class="field">
-          <label style="text-align:left">Criar senha <span class="req">*</span></label>
-          <input type="password" id="appSenha" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
-            style="padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.14em;text-align:center;color:var(--tx);background:var(--bg);width:100%;box-sizing:border-box;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)">
-          <div class="hint" style="text-align:left">Use letras e números. Mínimo 6 caracteres.</div>
+    <section class="ui-panel ui-center-block" id="senha-card">
+      <div class="ui-senha-ic" aria-hidden="true">🔐</div>
+      <h3 class="ui-panel-title">Senha do aplicativo CNH do Brasil</h3>
+      <p class="ui-lead-c">Esta senha, junto com o CPF preenchido acima, será seu <b>login único</b> no aplicativo <b>CNH do Brasil v2</b>. Guarde com segurança.</p>
+      <div class="ui-senha-form">
+        <div class="ui-field">
+          <label for="appSenha">Criar senha <span class="ui-req">*</span></label>
+          <input id="appSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+          <div class="ui-hint">Use letras e números. Mínimo 6 caracteres.</div>
         </div>
-        <div class="field">
-          <label style="text-align:left">Confirmar senha <span class="req">*</span></label>
-          <input type="password" id="appSenhaConf" placeholder="Repita a senha" autocomplete="new-password"
-            style="padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.14em;text-align:center;color:var(--tx);background:var(--bg);width:100%;box-sizing:border-box;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)">
+        <div class="ui-field">
+          <label for="appSenhaConf">Confirmar senha <span class="ui-req">*</span></label>
+          <input id="appSenhaConf" type="password" placeholder="Repita a senha" autocomplete="new-password">
         </div>
-        <div id="senhaShowRow" style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;">
-          <input type="checkbox" id="showAppPw" onchange="document.querySelectorAll('#appSenha,#appSenhaConf').forEach(e=>e.type=this.checked?'text':'password')" style="width:16px;height:16px;accent-color:var(--g1);">
-          <label for="showAppPw" style="font-size:12px;color:var(--sf);cursor:pointer">Mostrar senha</label>
+        <div id="senhaShowRow" class="ui-check">
+          <input type="checkbox" id="showAppPw" onchange="document.querySelectorAll('#appSenha,#appSenhaConf').forEach(e=>e.type=this.checked?'text':'password')">
+          <label for="showAppPw">Mostrar senha</label>
         </div>
       </div>
-    </div>
+    </section>
 
-    <button class="bprev" onclick="gP()">👁 Ver prévia grátis</button>
+    <button class="ui-btn ui-btn-primary" onclick="gP()">👁 Ver prévia grátis</button>
 
     <!-- LOADING -->
-    <div class="card lc" id="lcard">
-      <div style="font-size:10px;color:var(--g2);font-weight:600;margin-bottom:3px">Prévia grátis</div>
-      <div style="font-size:15px;font-weight:700;margin-bottom:12px">CNH DIGITAL (com QR Code e LOGIN APP)</div>
-      <div style="font-size:12px;color:var(--mt);margin-bottom:5px">Preparando sua prévia</div>
+    <section class="ui-panel lc" id="lcard">
+      <div class="ui-eyebrow">Prévia grátis</div>
+      <h3 class="ui-panel-title">CNH DIGITAL (com QR Code e LOGIN APP)</h3>
+      <div class="ui-muted">Preparando sua prévia</div>
       <div class="lbar"><div class="lfill" id="lf_" style="width:0%"></div></div>
       <div>
         <div class="ls" id="ls1"><div class="ldot">1</div> Preparando os dados do formulário</div>
@@ -1101,79 +1262,67 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
         <div class="ls" id="ls5"><div class="ldot">5</div> Renderizando as páginas em imagem</div>
         <div class="ls" id="ls6"><div class="ldot">6</div> Finalizando a prévia</div>
       </div>
-    </div>
+    </section>
 
     <!-- PREVIEW OUTPUT -->
-    <div class="ps" id="pvsec" style="display:none">
-      <div class="ph"><div class="pi">👁</div><h2>Prévia do documento</h2>
-        <!-- zoom controls -->
-        <div style="display:flex;align-items:center;gap:6px;margin-left:auto">
-          <button onclick="pvZoom(-0.2)" style="width:30px;height:30px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx)">−</button>
-          <span id="pvZoomLbl" style="font-size:11px;font-weight:600;color:var(--sf);min-width:34px;text-align:center">100%</span>
-          <button onclick="pvZoom(0.2)" style="width:30px;height:30px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx)">+</button>
-          <button onclick="pvZoomReset()" style="height:30px;padding:0 10px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:11px;font-weight:600;cursor:pointer;color:var(--sf)">↺</button>
+    <section class="ui-panel ui-preview" id="pvsec" style="display:none">
+      <header class="ui-preview-head">
+        <h3 class="ui-panel-title">👁 Prévia do documento</h3>
+        <div class="ui-zoom">
+          <button class="ui-btn-sm is-ghost" onclick="pvZoom(-0.2)" aria-label="Diminuir zoom">−</button>
+          <span id="pvZoomLbl">100%</span>
+          <button class="ui-btn-sm is-ghost" onclick="pvZoom(0.2)" aria-label="Aumentar zoom">+</button>
+          <button class="ui-btn-sm is-ghost" onclick="pvZoomReset()" aria-label="Restaurar zoom">↺</button>
         </div>
-      </div>
-      <div id="pvWrap" style="overflow:hidden;position:relative;cursor:grab;touch-action:none;background:var(--bg);border-bottom:1px solid var(--bd)">
+      </header>
+      <div id="pvWrap" class="ui-preview-wrap">
         <iframe id="pdfViewer" style="display:none" sandbox=""></iframe>
-        <canvas id="pdfCanvas" style="display:block;transform-origin:0 0;transition:transform .15s"></canvas>
+        <canvas id="pdfCanvas"></canvas>
       </div>
-      <div class="prev-info">⚠️ Esta é a prévia com marca d'água. Use o botão abaixo para gerar o documento final sem marcas.</div>
-      <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:9px">
-        <!-- Campo para alterar nome do PDF — acima de ambos os botões -->
-        <div style="display:flex;align-items:center;gap:8px;padding:4px 0 2px">
-          <label style="font-size:11px;font-weight:600;color:var(--sf);white-space:nowrap;flex-shrink:0">📄 Nome do PDF:</label>
-          <input type="text" id="pdfNameInput" placeholder="CNH_NOME_FINAL" style="flex:1;padding:9px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;color:var(--tx);background:var(--bg);outline:none;text-transform:uppercase" onfocus="this.style.borderColor='var(--bf)'" onblur="this.style.borderColor='var(--bd)'">
-          <span style="font-size:11px;color:var(--mt);white-space:nowrap">.pdf</span>
-        </div>
-        <button onclick="dlPDFPrevia()" style="width:100%;padding:13px;background:var(--cd);color:var(--g1);border:1.5px solid var(--g2);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">⬇️ Baixar prévia (com marca d'água)</button>
-        <button class="bdl" id="dlBtn" onclick="downloadFinal()" style="background:#1b5e20">🪪 Gerar documento final (sem marca d'água)</button>
-        <div id="pronCNHCardWrap" style="display:none">
-          <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:10px 0 6px">Prontuário</div>
-          <div style="display:flex;gap:7px">
-            <button onclick="_pronFromCNHCard('irreg')" style="flex:1;padding:11px 8px;background:rgba(192,57,43,.15);border:1.5px solid rgba(192,57,43,.35);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#c0392b;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Irregular</button>
-            <button onclick="_pronFromCNHCard('reg')" style="flex:1;padding:11px 8px;background:rgba(74,222,128,.1);border:1.5px solid rgba(74,222,128,.25);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#4ade80;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Regular</button>
-          </div>
+      <div class="ui-notice ui-notice-err">⚠️ Esta é a prévia com marca d'água. Use o botão abaixo para gerar o documento final sem marcas.</div>
+      <div class="ui-field">
+        <label for="pdfNameInput">Nome do arquivo</label>
+        <div class="ui-name-row"><input id="pdfNameInput" type="text" placeholder="CNH_NOME_FINAL"><span>.pdf</span></div>
+      </div>
+      <div class="ui-actions-col">
+        <button class="ui-btn ui-btn-ghost" onclick="dlPDFPrevia()">⬇️ Baixar prévia (com marca d'água)</button>
+        <button class="ui-btn ui-btn-success" id="dlBtn" onclick="downloadFinal()">🪪 Gerar documento final (sem marca d'água)</button>
+      </div>
+      <div id="pronCNHCardWrap" style="display:none">
+        <div class="ui-label">Prontuário</div>
+        <div class="ui-actions-row">
+          <button class="ui-btn-sm is-danger" onclick="_pronFromCNHCard('irreg')">📋 Gerar irregular</button>
+          <button class="ui-btn-sm is-ok" onclick="_pronFromCNHCard('reg')">📋 Gerar regular</button>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 </div>
 
 <!-- ══ PIX DEPOSIT SCREEN ══ -->
-<div id="pixDepScreen">
-  <!-- Topbar -->
-  <div style="background:var(--g1);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)">
-    <button onclick="showHome()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:7px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>
-    <div style="flex:1">
-      <div style="font-size:14px;font-weight:700">Depósito Pix</div>
-      <div style="font-size:11px;opacity:.65">Recarregue seus créditos</div>
-    </div>
+<div id="pixDepScreen" class="ui-page">
+  <header class="ui-subbar">
+    <button class="ui-icon-btn" onclick="showHome()" aria-label="Voltar">←</button>
+    <div class="ui-subbar-title"><small>Recarregue seus créditos</small><b>Depósito Pix</b></div>
     <div class="pd-bal-pill" id="pdBalPill">💎 — créditos</div>
-  </div>
+  </header>
 
-  <div style="max-width:480px;margin:0 auto;padding:22px 16px 60px">
-
-    <div class="pd-tabs">
+  <main class="ui-wrap">
+    <div class="ui-tabs">
       <button class="pd-tab active" id="pdTabDep" onclick="pdSwitchTab('dep')">💳 Depositar</button>
       <button class="pd-tab" id="pdTabHist" onclick="pdSwitchTab('hist')">📋 Histórico</button>
     </div>
 
-    <!-- ── TELA DEPÓSITO ── -->
     <div id="pdScreenDep">
-
-      <!-- Saldo hero -->
-      <div class="pd-saldo-hero">
+      <section class="pd-saldo-hero">
         <div class="pd-saldo-label">Saldo disponível</div>
         <div class="pd-saldo-value" id="pdHeroCreditos">0</div>
         <div class="pd-saldo-sub" id="pdHeroSub">créditos · equivale a R$ 0,00</div>
         <button class="pd-saldo-hist-btn" onclick="pdSwitchTab('hist')">Ver histórico →</button>
-      </div>
+      </section>
 
-      <!-- Valor -->
-      <div class="card" id="pdFormCard">
-        <div class="ct" style="display:flex;align-items:center;gap:7px;margin-bottom:16px"><span style="font-size:16px">💰</span> Valor do depósito</div>
-
+      <section class="ui-panel" id="pdFormCard">
+        <h3 class="ui-panel-title">💰 Valor do depósito</h3>
         <div class="pd-valor-grid" id="pdValorGrid">
           <button class="pd-vbtn" onclick="pdSelVal(1,this)">R$ 1<span class="cred">1 crédito</span></button>
           <button class="pd-vbtn" onclick="pdSelVal(5,this)">R$ 5<span class="cred">5 créditos</span></button>
@@ -1184,34 +1333,24 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
         </div>
 
         <div class="pd-custom-wrap" id="pdCustomWrap" style="display:none">
-          <label>Valor personalizado</label>
+          <label for="pdCustomVal">Valor personalizado</label>
           <span class="prefix">R$</span>
           <input type="number" id="pdCustomVal" min="1" step="1" placeholder="1" oninput="pdOnCustomInput()">
         </div>
 
         <div class="pd-resumo" id="pdResumo" style="display:none">
-          <div>
-            <div class="r-label">Você receberá</div>
-            <div class="r-val" id="pdResumoCred">— créditos</div>
-          </div>
-          <div style="text-align:right">
-            <div class="r-label">Valor Pix</div>
-            <div class="r-val" id="pdResumoVal">R$ —</div>
-          </div>
+          <div><div class="r-label">Você receberá</div><div class="r-val" id="pdResumoCred">— créditos</div></div>
+          <div><div class="r-label">Valor Pix</div><div class="r-val" id="pdResumoVal">R$ —</div></div>
         </div>
 
-        <div id="pdErrBox" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:12px 14px;font-size:12px;color:#991b1b;line-height:1.6;margin-bottom:12px;word-break:break-all"></div>
+        <div id="pdErrBox" class="ui-notice ui-notice-err" style="display:none"></div>
 
-        <button class="pd-btn-gerar" id="pdBtnGerar" onclick="pdGerarPix()">
-          <span>⚡</span> Gerar QR Code Pix
-        </button>
-      </div>
+        <button class="pd-btn-gerar" id="pdBtnGerar" onclick="pdGerarPix()">⚡ Gerar QR Code Pix</button>
+      </section>
 
-      <!-- Pix display -->
-      <div class="card pd-pix-box" id="pdPixBox">
-        <div class="ct" style="display:flex;align-items:center;gap:7px;margin-bottom:12px"><span style="font-size:16px">📱</span> <span id="pdPixTitle">Pagar via Pix</span></div>
-
-        <div class="pd-alert-info">📌 Escaneie o QR Code ou copie o código abaixo. O saldo é creditado automaticamente após o pagamento.</div>
+      <section class="ui-panel pd-pix-box" id="pdPixBox">
+        <h3 class="ui-panel-title">📱 <span id="pdPixTitle">Pagar via Pix</span></h3>
+        <div class="ui-notice ui-notice-info">Escaneie o QR Code ou copie o código abaixo. O saldo é creditado automaticamente após o pagamento.</div>
 
         <div class="pd-qr-wrap">
           <img id="pdQrImg" src="" alt="QR Code" style="display:none">
@@ -1221,41 +1360,37 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
         <div class="pd-pix-code-label">Pix copia e cola</div>
         <div class="pd-pix-code-box">
           <textarea id="pdPixCode" readonly></textarea>
-          <button class="pd-btn-copy" id="pdBtnCopy" onclick="pdCopyPix()">📋 Copiar</button>
+          <button class="ui-btn-sm is-ok" id="pdBtnCopy" onclick="pdCopyPix()">📋 Copiar</button>
         </div>
 
         <div class="pd-status-row pending" id="pdStatusRow">
-          <div class="pd-status-dot"></div>
+          <span class="pd-status-dot"></span>
           <span id="pdStatusTxt">Aguardando pagamento…</span>
           <span class="pd-timer-txt" id="pdTimerTxt">15:00</span>
         </div>
 
-        <button onclick="pdCancelarPix()" style="width:100%;margin-top:10px;padding:11px;background:transparent;color:var(--mt);border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer">Cancelar / Novo depósito</button>
-      </div>
+        <button class="ui-btn ui-btn-ghost" onclick="pdCancelarPix()">Cancelar / Novo depósito</button>
+      </section>
 
-      <!-- Sucesso -->
-      <div class="card pd-success-card" id="pdSuccessCard">
-        <div style="font-size:52px;margin-bottom:14px;text-align:center">🎉</div>
-        <div style="font-size:20px;font-weight:800;color:var(--g1);margin-bottom:6px;text-align:center">Pagamento confirmado!</div>
-        <div style="font-size:13px;color:var(--sf);margin-bottom:18px;line-height:1.5;text-align:center">Seu depósito foi processado com sucesso.</div>
-        <div style="font-size:28px;font-weight:800;color:var(--g2);margin-bottom:4px;text-align:center" id="pdSuccessCred">+0</div>
-        <div style="font-size:12px;color:var(--mt);text-align:center">créditos adicionados ao seu saldo</div>
-        <button onclick="pdNovoDeposito()" style="margin-top:16px;padding:12px 24px;background:var(--g1);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:block;margin-left:auto;margin-right:auto">Fazer outro depósito</button>
-      </div>
-
-    </div><!-- /pdScreenDep -->
-
-    <!-- ── TELA HISTÓRICO ── -->
-    <div id="pdScreenHist" style="display:none">
-      <div class="card">
-        <div class="ct" style="display:flex;align-items:center;gap:7px;margin-bottom:12px"><span style="font-size:16px">📋</span> Extrato de depósitos</div>
-        <div id="pdHistList">
-          <div style="text-align:center;padding:32px 20px;color:var(--mt);font-size:13px"><div style="font-size:36px;margin-bottom:10px">📭</div>Nenhum depósito ainda.</div>
-        </div>
-      </div>
+      <section class="ui-panel pd-success-card" id="pdSuccessCard">
+        <div class="pd-success-ic" aria-hidden="true">🎉</div>
+        <h3 class="pd-success-title">Pagamento confirmado!</h3>
+        <p class="ui-muted">Seu depósito foi processado com sucesso.</p>
+        <div class="pd-success-cred" id="pdSuccessCred">+0</div>
+        <div class="ui-muted">créditos adicionados ao seu saldo</div>
+        <button class="ui-btn ui-btn-primary" onclick="pdNovoDeposito()">Fazer outro depósito</button>
+      </section>
     </div>
 
-  </div>
+    <div id="pdScreenHist" style="display:none">
+      <section class="ui-panel">
+        <h3 class="ui-panel-title">📋 Extrato de depósitos</h3>
+        <div id="pdHistList">
+          <div class="ui-empty"><div>📭</div><b>Nenhum depósito ainda</b><span>Seus depósitos Pix aparecem aqui.</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
 </div>
 
 <!-- qrcode-generator for pix -->
@@ -1589,16 +1724,6 @@ async function renderPdfToCanvas(pdfBytesArr){
 </div><!-- /cnh-wrap -->
 
 <script>
-function openModule(id){
-  document.getElementById('homeScreen').style.display='none';
-  document.getElementById('cnh-topbar').style.display='block';
-  document.getElementById('cnh-wrap').style.display='block';
-}
-function goHome(){
-  document.getElementById('homeScreen').style.display='flex';
-  document.getElementById('cnh-topbar').style.display='none';
-  document.getElementById('cnh-wrap').style.display='none';
-}
 function filterModules(q){
   const cards=document.querySelectorAll('.module-card');
   cards.forEach(c=>{
@@ -1945,102 +2070,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </style>
 </head>
 <body>
-
-<!-- ══ AUTH SCREEN ══ -->
-<div id="authScreen" style="position:fixed;inset:0;background:#0a1409;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Inter',sans-serif;overflow-y:auto">
-  <div style="width:100%;max-width:400px">
-
-    <!-- Logo -->
-    <div style="text-align:center;margin-bottom:32px">
-      <div style="font-size:28px;font-weight:900;letter-spacing:-.04em;margin-bottom:8px">
-        <span style="background:linear-gradient(135deg,#4ade80,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
-      </div>
-      <p style="font-size:13px;color:#9ca3af">Acesse sua conta para continuar</p>
-    </div>
-
-    <!-- Tabs -->
-    <div style="display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:24px;border:1px solid rgba(255,255,255,.08)">
-      <button id="tabLoginBtn" onclick="authTab('login')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:#1b4332;color:#4ade80">Entrar</button>
-      <button id="tabCadBtn" onclick="authTab('cad')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:#9ca3af">Cadastrar</button>
-    </div>
-
-    <!-- LOGIN PANEL -->
-    <div id="loginPanel" style="display:block">
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px">
-        <div style="margin-bottom:16px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">CPF</label>
-          <input id="loginCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"
-            oninput="maskCPF(this)"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-        </div>
-        <div style="margin-bottom:20px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
-          <div style="position:relative">
-            <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
-              onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
-              onkeydown="if(event.key==='Enter')doLogin()">
-            <button onclick="togglePw('loginSenha','eyeLogin')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px" id="eyeLogin">👁</button>
-          </div>
-        </div>
-        <div id="loginErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doLogin()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
-          Entrar →
-        </button>
-      </div>
-      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:#4ade80;cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-    </div>
-
-    <!-- CADASTRO PANEL -->
-    <div id="cadPanel" style="display:none">
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px">
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nome completo</label>
-          <input id="cadNome" type="text" placeholder="Seu nome"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1);text-transform:none"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-        </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">CPF</label>
-          <input id="cadCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"
-            oninput="maskCPF(this)"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-        </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
-          <div style="position:relative">
-            <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
-              onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-            <button onclick="togglePw('cadSenha','eyeCad')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px" id="eyeCad">👁</button>
-          </div>
-          <!-- Strength bar -->
-          <div style="margin-top:7px">
-            <div style="height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden">
-              <div id="strengthBar" style="height:100%;width:0%;border-radius:2px;transition:all .3s"></div>
-            </div>
-            <div id="strengthLabel" style="font-size:10px;color:#6b7280;margin-top:3px"></div>
-          </div>
-        </div>
-        <div style="margin-bottom:20px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Confirmar senha</label>
-          <input id="cadConf" type="password" placeholder="Repita a senha" autocomplete="new-password"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
-            onkeydown="if(event.key==='Enter')doCad()">
-        </div>
-        <div id="cadErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doCad()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
-          Criar conta →
-        </button>
-      </div>
-      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Já tem conta? <span onclick="authTab('login')" style="color:#4ade80;cursor:pointer;font-weight:600">Entrar</span></p>
-    </div>
-
-  </div>
-</div>
 
 <!-- ══ AUTH JS ══ -->
 <script>
@@ -3565,108 +3594,86 @@ gMRZ();
 
 
 <!-- ══ PHOTO CROPPER MODAL ══ -->
-<div id="cropModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;animation:cropModalFade .2s cubic-bezier(.4,0,.2,1)">
-  <style>
-    @keyframes cropModalFade{from{opacity:0}to{opacity:1}}
-    @keyframes cropModalPop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
-    #cropModal button{transition:all .18s cubic-bezier(.4,0,.2,1)}
-    #cropModal button:hover{filter:brightness(1.08)}
-  </style>
-  <div style="background:#0d1a12;border-radius:22px;width:100%;max-width:420px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(74,222,128,.15);animation:cropModalPop .22s cubic-bezier(.4,0,.2,1)">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <h2 style="font-size:17px;font-weight:700;color:#fff;letter-spacing:-.01em">Ajustar foto 3x4</h2>
-      <button onclick="closeCropper()" style="background:none;border:none;font-size:20px;color:#aaa;cursor:pointer;line-height:1">×</button>
-    </div>
-    <!-- crop area -->
-    <div style="display:flex;justify-content:center;margin-bottom:16px">
-      <div style="position:relative;width:240px;height:300px;border-radius:14px;border:2.5px solid var(--g2);overflow:hidden;background:#111;cursor:grab;touch-action:none;box-shadow:0 4px 20px rgba(0,0,0,.3)" id="cropArea">
-        <canvas id="cropCanvas" width="240" height="300"></canvas>
+<div id="cropModal" class="ui-modal-bg" style="display:none">
+  <div class="ui-modal ui-modal-sm" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+    <header class="ui-modal-head ui-modal-head-row">
+      <h3 id="cropTitle">Ajustar foto 3×4</h3>
+      <button class="ui-icon-btn" onclick="closeCropper()" aria-label="Fechar">×</button>
+    </header>
+    <div class="ui-modal-body">
+      <div class="ui-crop-stage">
+        <div id="cropArea" class="ui-crop-area"><canvas id="cropCanvas" width="240" height="300"></canvas></div>
       </div>
-    </div>
-    <!-- zoom -->
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
-      <span style="font-size:16px;color:#4ade80">⊕</span>
-      <input type="range" id="zoomSlider" min="0.5" max="4" step="0.01" value="1" style="flex:1;accent-color:var(--g2)">
-    </div>
-    <p style="font-size:12px;color:#9ca3af;text-align:center;margin-bottom:18px">Arraste a foto para posicionar o rosto.</p>
-    <!-- Ação principal em destaque, secundárias discretas abaixo -->
-    <button onclick="useCrop()" style="width:100%;padding:14px;border-radius:999px;border:none;background:#22c55e;color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(34,197,94,.3);margin-bottom:10px">✓ Usar foto</button>
-    <div style="display:flex;justify-content:center;gap:18px">
-      <button onclick="resetCrop()" style="background:none;border:none;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;color:#9ca3af;display:flex;align-items:center;gap:5px">↺ Resetar</button>
-      <button onclick="closeCropper()" style="background:none;border:none;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;color:#9ca3af">Pular ajuste</button>
+      <div class="ui-zoom-row"><span aria-hidden="true">⊕</span><input type="range" id="zoomSlider" min="0.5" max="4" step="0.01" value="1" aria-label="Zoom"></div>
+      <p class="ui-hint ui-center">Arraste a foto para posicionar o rosto.</p>
+      <button class="ui-btn ui-btn-success" onclick="useCrop()">✓ Usar esta foto</button>
+      <div class="ui-actions-row">
+        <button class="ui-btn ui-btn-ghost" onclick="resetCrop()">↺ Resetar</button>
+        <button class="ui-btn ui-btn-ghost" onclick="closeCropper()">Pular ajuste</button>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- ══ SIGNATURE MODAL ══ -->
-<div id="sigModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;animation:sigModalFade .2s cubic-bezier(.4,0,.2,1)">
-  <style>
-    @keyframes sigModalFade{from{opacity:0}to{opacity:1}}
-    @keyframes sigModalPop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
-    #sigModal button{transition:all .18s cubic-bezier(.4,0,.2,1)}
-    #sigModal button:hover{filter:brightness(1.06)}
-    #sigModal .sigcol{transition:transform .15s cubic-bezier(.4,0,.2,1)}
-    #sigModal .sigcol:hover{transform:scale(1.08)}
-  </style>
-  <div style="background:#f0f0f0;border-radius:22px;width:100%;max-width:420px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:sigModalPop .22s cubic-bezier(.4,0,.2,1)">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
-      <span style="color:var(--g1);font-size:17px">✏️</span>
-      <h2 style="font-size:17.5px;font-weight:700;flex:1;letter-spacing:-.01em">Gerar assinatura</h2>
-      <button onclick="closeSig()" style="background:none;border:none;font-size:20px;color:var(--sf);cursor:pointer">×</button>
-    </div>
-    <!-- tabs -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ddd;border-radius:999px;padding:4px;margin-bottom:16px">
-      <button id="tabDigitar" onclick="setSigTab('digitar')" style="padding:10px;border-radius:999px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:var(--cd);color:var(--tx);display:flex;align-items:center;justify-content:center;gap:5px">T Digitar</button>
-      <button id="tabDesenhar" onclick="setSigTab('desenhar')" style="padding:10px;border-radius:999px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:var(--g1);color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:var(--sh-btn)">✏️ Desenhar</button>
-    </div>
-    <!-- digitar panel -->
-    <div id="sigDigitarPanel" style="display:none;margin-bottom:12px">
-      <div style="margin-bottom:8px">
-        <div style="font-size:12px;font-weight:500;color:var(--sf);margin-bottom:5px">Estilo de fonte</div>
-        <select id="sigFontSelect" onchange="previewTypedSig()" style="width:100%;padding:9px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none">
-          <option value="Arial" style="font-family:Arial,sans-serif">Arial</option>
-          <option value="Georgia" style="font-family:Georgia,serif">Georgia</option>
-          <option value="Courier New" style="font-family:'Courier New',monospace">Courier New</option>
-          <option value="Verdana" style="font-family:Verdana,sans-serif">Verdana</option>
-          <option value="Dancing Script" style="font-family:'Dancing Script',cursive">Dancing Script</option>
-          <option value="Pacifico" style="font-family:'Pacifico',cursive">Pacifico</option>
-          <option value="Sacramento" style="font-family:'Sacramento',cursive">Sacramento</option>
-          <option value="Great Vibes" style="font-family:'Great Vibes',cursive">Great Vibes</option>
-          <option value="Satisfy" style="font-family:'Satisfy',cursive">Satisfy</option>
-          <option value="Allura" style="font-family:'Allura',cursive">Allura</option>
-          <option value="Alex Brush" style="font-family:'Alex Brush',cursive">Alex Brush</option>
-        </select>
+<div id="sigModal" class="ui-modal-bg" style="display:none">
+  <div class="ui-modal ui-modal-sm" role="dialog" aria-modal="true" aria-labelledby="sigTitle">
+    <header class="ui-modal-head ui-modal-head-row">
+      <h3 id="sigTitle">✏️ Gerar assinatura</h3>
+      <button class="ui-icon-btn" onclick="closeSig()" aria-label="Fechar">×</button>
+    </header>
+    <div class="ui-modal-body">
+      <div class="ui-seg">
+        <button id="tabDigitar" class="ui-seg-btn is-on" onclick="setSigTab('digitar')">Digitar</button>
+        <button id="tabDesenhar" class="ui-seg-btn" onclick="setSigTab('desenhar')">Desenhar</button>
       </div>
-      <input type="text" id="sigTyped" placeholder="Digite sua assinatura..." style="width:100%;padding:12px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Dancing Script',cursive;font-size:26px;color:#111;background:#fff;outline:none;transition:font-family .15s" oninput="previewTypedSig()">
-    </div>
-    <!-- desenhar panel -->
-    <div id="sigDesenharPanel" style="margin-bottom:12px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-        <div>
-          <div style="font-size:13px;font-weight:500;margin-bottom:4px">Espessura (<span id="thickVal">3</span>px)</div>
-          <input type="range" id="thickSlider" min="1" max="10" value="3" style="width:200px;accent-color:var(--g2)" oninput="document.getElementById('thickVal').textContent=this.value">
+
+      <div id="sigDigitarPanel" style="display:none">
+        <div class="ui-field">
+          <label for="sigFontSelect">Estilo de fonte</label>
+          <select id="sigFontSelect" onchange="previewTypedSig()">
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Dancing Script">Dancing Script</option>
+            <option value="Pacifico">Pacifico</option>
+            <option value="Sacramento">Sacramento</option>
+            <option value="Great Vibes">Great Vibes</option>
+            <option value="Satisfy">Satisfy</option>
+            <option value="Allura">Allura</option>
+            <option value="Alex Brush">Alex Brush</option>
+          </select>
         </div>
-        <button onclick="clearSigCanvas()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">◇ Limpar</button>
+        <input id="sigTyped" type="text" class="ui-sig-typed" placeholder="Digite sua assinatura...">
       </div>
-      <div style="margin-bottom:10px">
-        <div style="font-size:13px;font-weight:500;margin-bottom:6px">Cor</div>
-        <div style="display:flex;gap:8px">
-          <div class="sigcol" data-color="#1a1a2e" style="width:36px;height:36px;border-radius:8px;background:#1a1a2e;cursor:pointer;border:3px solid #666" onclick="setSigColor(this)"></div>
-          <div class="sigcol" data-color="#1a1a4a" style="width:36px;height:36px;border-radius:8px;background:#1a1a4a;cursor:pointer" onclick="setSigColor(this)"></div>
-          <div class="sigcol" data-color="#2255cc" style="width:36px;height:36px;border-radius:8px;background:#2255cc;cursor:pointer" onclick="setSigColor(this)"></div>
-          <div class="sigcol" data-color="#000000" style="width:36px;height:36px;border-radius:8px;background:#000;cursor:pointer" onclick="setSigColor(this)"></div>
-          <div class="sigcol" data-color="#8b0000" style="width:36px;height:36px;border-radius:8px;background:#8b0000;cursor:pointer" onclick="setSigColor(this)"></div>
+
+      <div id="sigDesenharPanel">
+        <div class="ui-sig-tools">
+          <div class="ui-field ui-grow">
+            <label for="thickSlider">Espessura (<span id="thickVal">3</span>px)</label>
+            <input type="range" id="thickSlider" min="1" max="10" value="3" oninput="document.getElementById('thickVal').textContent=this.value">
+          </div>
+          <button class="ui-btn-sm is-ghost" onclick="clearSigCanvas()">🗑 Limpar</button>
         </div>
+        <div class="ui-field">
+          <label>Cor</label>
+          <div class="ui-swatches">
+            <button class="sigcol" data-color="#1a1a2e" style="background:#1a1a2e" onclick="setSigColor(this)" aria-label="Azul escuro"></button>
+            <button class="sigcol" data-color="#1a1a4a" style="background:#1a1a4a" onclick="setSigColor(this)" aria-label="Azul marinho"></button>
+            <button class="sigcol" data-color="#2255cc" style="background:#2255cc" onclick="setSigColor(this)" aria-label="Azul"></button>
+            <button class="sigcol" data-color="#000000" style="background:#000" onclick="setSigColor(this)" aria-label="Preto"></button>
+            <button class="sigcol" data-color="#8b0000" style="background:#8b0000" onclick="setSigColor(this)" aria-label="Vinho"></button>
+          </div>
+        </div>
+        <div class="ui-sig-canvas"><canvas id="sigCanvas" width="380" height="160"></canvas></div>
+        <p class="ui-hint ui-center">Desenhe com o dedo ou mouse. O traço é suavizado.</p>
       </div>
-      <div style="border-radius:12px;overflow:hidden;background:#fff;border:1px solid #ddd">
-        <canvas id="sigCanvas" width="380" height="160" style="width:100%;touch-action:none;display:block;cursor:crosshair"></canvas>
-      </div>
-      <p style="font-size:11px;color:var(--mt);margin-top:6px">Desenhe com o dedo ou mouse — o traço é suavizado.</p>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <button onclick="closeSig()" style="padding:12px 20px;border-radius:999px;border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:var(--sf)">Cancelar</button>
-      <button onclick="useSig()" style="padding:12px 24px;border-radius:999px;border:none;background:var(--g1);color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:var(--sh-btn)">✓ Usar assinatura</button>
-    </div>
+    <footer class="ui-modal-foot">
+      <button class="ui-btn ui-btn-ghost" onclick="closeSig()">Cancelar</button>
+      <button class="ui-btn ui-btn-primary" onclick="useSig()">Usar assinatura</button>
+    </footer>
   </div>
 </div>
 
@@ -4797,58 +4804,30 @@ function _dlHistPdf(id){
 </script>
 
 <!-- ══ HISTORY SCREEN ══ -->
-<div id="histScreen" style="display:none;min-height:100vh;background:#0d1a0f;color:#fff;flex-direction:column;font-family:Inter,sans-serif;letter-spacing:-.01em">
-  <!-- Topbar -->
-  <div style="background:#0a1409;padding:env(safe-area-inset-top,0px) 0 0;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.07)">
-    <div style="display:flex;align-items:center;gap:10px;padding:14px 18px">
-      <button onclick="showHome()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .18s cubic-bezier(.4,0,.2,1)" onmousedown="this.style.background='rgba(255,255,255,.18)'" onmouseup="this.style.background='rgba(255,255,255,.1)'">←</button>
-      <div style="flex:1">
-        <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.08em">MEU HISTÓRICO</div>
-        <div style="font-size:19px;font-weight:800;line-height:1.2;letter-spacing:-.02em">Documentos gerados</div>
-      </div>
-      <button onclick="logoutApp()" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);color:#f87171;padding:8px 14px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .18s cubic-bezier(.4,0,.2,1)">Sair</button>
+<div id="histScreen" class="ui-page" style="display:none">
+  <header class="ui-subbar">
+    <button class="ui-icon-btn" onclick="showHome()" aria-label="Voltar">←</button>
+    <div class="ui-subbar-title"><small>Meu histórico</small><b>Documentos gerados</b></div>
+    <button class="ui-btn-sm is-danger" onclick="logoutApp()">Sair</button>
+  </header>
+  <main class="ui-wrap">
+    <p class="ui-lead-c">Baixe o PDF, veja as páginas e recupere os dados de acesso digital.</p>
+    <div class="ui-stats">
+      <div class="ui-stat"><b id="histStatFinal">0</b><small>finais</small></div>
+      <div class="ui-stat"><b id="histStatPrevia">0</b><small>prévias</small></div>
+      <div class="ui-stat"><b id="histStatCred">0</b><small>créditos</small></div>
     </div>
-  </div>
-
-  <!-- Stats + search -->
-  <div style="padding:16px 18px 0">
-    <p style="font-size:13px;color:#9ca3af;margin-bottom:14px">Baixe o PDF, veja as páginas e recupere os dados de acesso digital.</p>
-
-    <!-- Stats row — compacta, papel secundário -->
-    <div style="display:flex;gap:8px;margin-bottom:18px">
-      <div style="background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.07);flex:1;display:flex;align-items:baseline;gap:6px;justify-content:center">
-        <span id="histStatFinal" style="font-size:16px;font-weight:800;letter-spacing:-.02em">0</span>
-        <span style="font-size:9.5px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.05em">finais</span>
+    <section class="ui-panel">
+      <div class="ui-search"><span aria-hidden="true">🔍</span>
+        <input id="histSearch" type="text" placeholder="Buscar por nome, CPF ou módulo..." oninput="renderHistList()"></div>
+      <div class="ui-tabs">
+        <button id="htAll" class="ui-pill is-on" onclick="histTab('ALL')">Tudo</button>
+        <button id="htFinal" class="ui-pill" onclick="histTab('FINAL')">Finais</button>
+        <button id="htPrevia" class="ui-pill" onclick="histTab('PREVIA')">Prévias</button>
       </div>
-      <div style="background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.07);flex:1;display:flex;align-items:baseline;gap:6px;justify-content:center">
-        <span id="histStatPrevia" style="font-size:16px;font-weight:800;letter-spacing:-.02em">0</span>
-        <span style="font-size:9.5px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.05em">prévias</span>
-      </div>
-      <div style="background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.07);flex:1;display:flex;align-items:baseline;gap:6px;justify-content:center">
-        <span id="histStatCred" style="font-size:16px;font-weight:800;letter-spacing:-.02em">0</span>
-        <span style="font-size:9.5px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.05em">créditos</span>
-      </div>
-    </div>
-
-    <!-- Painel de busca + filtro unificado -->
-    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:14px;margin-bottom:12px">
-      <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:12px 15px;display:flex;align-items:center;gap:9px;margin-bottom:12px;border:1px solid rgba(255,255,255,.05);transition:border-color .18s cubic-bezier(.4,0,.2,1)">
-        <span style="font-size:15px;opacity:.45">🔍</span>
-        <input id="histSearch" type="text" placeholder="Buscar por nome, CPF ou módulo..." oninput="renderHistList()"
-          style="background:none;border:none;outline:none;color:#fff;font-size:13px;width:100%;font-family:Inter,sans-serif">
-      </div>
-
-      <!-- Filter tabs -->
-      <div style="display:flex;gap:7px">
-        <button id="htAll" onclick="histTab('ALL')" style="flex:1;padding:9px 12px;border-radius:999px;border:none;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:#22c55e;color:#fff;box-shadow:0 2px 8px rgba(34,197,94,.3);transition:all .18s cubic-bezier(.4,0,.2,1)">TUDO</button>
-        <button id="htFinal" onclick="histTab('FINAL')" style="flex:1;padding:9px 12px;border-radius:999px;border:none;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.08);color:#9ca3af;transition:all .18s cubic-bezier(.4,0,.2,1)">FINAIS</button>
-        <button id="htPrevia" onclick="histTab('PREVIA')" style="flex:1;padding:9px 12px;border-radius:999px;border:none;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.08);color:#9ca3af;transition:all .18s cubic-bezier(.4,0,.2,1)">PRÉVIAS</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- List -->
-  <div id="histList" style="padding:12px 18px 100px;flex:1"></div>
+    </section>
+    <div id="histList"></div>
+  </main>
 </div>
 
 <!-- ══ BOTTOM NAV ══ -->
@@ -5005,12 +4984,10 @@ function histTab(tab){
     const btn = document.getElementById('ht'+t.charAt(0)+t.slice(1).toLowerCase().replace('ia','ia'));
     if(!btn) return;
   });
-  document.getElementById('htAll').style.background   = tab==='ALL'    ? '#22c55e' : 'rgba(255,255,255,.08)';
-  document.getElementById('htAll').style.color        = tab==='ALL'    ? '#fff' : '#9ca3af';
-  document.getElementById('htFinal').style.background = tab==='FINAL'  ? '#22c55e' : 'rgba(255,255,255,.08)';
-  document.getElementById('htFinal').style.color      = tab==='FINAL'  ? '#fff' : '#9ca3af';
-  document.getElementById('htPrevia').style.background= tab==='PREVIA' ? '#22c55e' : 'rgba(255,255,255,.08)';
-  document.getElementById('htPrevia').style.color     = tab==='PREVIA' ? '#fff' : '#9ca3af';
+  ['htAll','htFinal','htPrevia'].forEach((id,i)=>{
+    const t=['ALL','FINAL','PREVIA'][i];
+    document.getElementById(id).classList.toggle('is-on', tab===t);
+  });
   renderHistList();
 }
 
@@ -5121,7 +5098,7 @@ function renderHistList(){
   document.getElementById('htPrevia').textContent= 'PRÉVIAS · ' + all.filter(h=>h.type==='PREVIA').length;
 
   if(!hist.length){
-    list.innerHTML = '<div style="text-align:center;padding:48px 20px;color:#6b7280"><div style="font-size:40px;margin-bottom:12px">📄</div><div style="font-size:14px;font-weight:600;margin-bottom:4px">Nenhum documento</div><div style="font-size:12px">Gere seu primeiro documento para vê-lo aqui.</div></div>';
+    list.innerHTML = '<div class="ui-empty"><div>📄</div><b>Nenhum documento</b><span>Os documentos que você gerar aparecem aqui.</span></div>';
     return;
   }
 
@@ -5136,7 +5113,7 @@ function renderHistList(){
 
   let html = '';
   groupOrder.forEach(lbl=>{
-    html += `<div style="display:flex;align-items:center;gap:10px;margin:16px 0 10px"><span style="font-size:14px">📅</span><span style="font-size:11px;font-weight:700;color:#4ade80;letter-spacing:.06em">${lbl}</span><div style="flex:1;height:1px;background:rgba(255,255,255,.08)"></div><span style="font-size:11px;color:#6b7280">${groups[lbl].length}</span></div>`;
+    html += `<div class="ui-day"><span>📅</span><b>${lbl}</b></div>`;
     groups[lbl].forEach(h=>{
       const time = new Date(h.createdAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
       const isFinal = h.type==='FINAL';
@@ -5160,64 +5137,59 @@ function renderHistList(){
           hasPdfInCache=true;
         }catch(_){}
       }
-      const dlColor = isFinal ? 'background:#1565c0;color:#fff;border:none' : 'background:rgba(234,179,8,.15);color:#fbbf24;border:1px solid rgba(234,179,8,.3)';
       const dlLabel = isFinal ? '⬇ PDF Final' : '⬇ PDF Prévia';
 
       html += `
-      <div style="background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;margin-bottom:11px;box-shadow:0 2px 12px rgba(0,0,0,.12);transition:border-color .2s cubic-bezier(.4,0,.2,1)">
-        <div style="display:flex;align-items:flex-start;gap:13px;margin-bottom:14px">
-          <div style="position:relative;flex-shrink:0">
-            <div style="width:58px;height:72px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;overflow:hidden">${photo}</div>
-            ${isFinal?'<div style="position:absolute;top:-4px;right:-4px;width:17px;height:17px;background:#22c55e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;border:2px solid #0d1a0f">✓</div>':''}
+      <article class="ui-doc${isFinal ? ' is-final' : ''}">
+        <div class="ui-doc-head">
+          <div class="ui-doc-thumb">${photo}${isFinal ? '<span class="ui-doc-check">✓</span>' : ''}</div>
+          <div class="ui-doc-info">
+            <div class="ui-doc-name">${nomeFmt}</div>
+            <div class="ui-doc-meta">CNH DIGITAL ${catFmt ? '(Cat. '+catFmt+')' : ''}</div>
+            <div class="ui-doc-meta">CPF ${cpfRaw}</div>
+            <div class="ui-doc-tags"><span class="ui-doc-time">${time}</span>${badge}${credBadge}</div>
           </div>
-          <div style="flex:1;min-width:0">
-            <div style="font-size:14.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em">${nomeFmt}</div>
-            <div style="font-size:11px;color:#9ca3af;margin-top:3px">CNH DIGITAL ${catFmt ? '(Cat. '+catFmt+')' : ''}</div>
-            <div style="font-size:11px;color:#6b7280;margin-top:2px">CPF ${cpfRaw}</div>
-            <div style="display:flex;align-items:center;gap:7px;margin-top:6px;flex-wrap:wrap">
-              <span style="font-size:11px;color:#9ca3af">${time}</span>
-              ${badge}
-              ${credBadge}
-            </div>
-          </div>
-        </div>
-        <div style="height:1px;background:rgba(255,255,255,.06);margin-bottom:12px"></div>
-        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:0 0 7px">Documento</div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px">
-          <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${hasPdfInCache ? dlLabel : (h.pdfB64 && h.pdfB64.length > 100 ? dlLabel : '⬇ PDF (sessão expirada)')}</button>
-          <button onclick="_editHistEntry('${h.id}')" style="padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fbbf24;transition:transform .15s cubic-bezier(.4,0,.2,1)">✏️ Editar dados</button>
-          <button onclick="_toggleHistDetail(this)" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af;transition:transform .15s cubic-bezier(.4,0,.2,1)">ℹ️ Ver detalhes</button>
         </div>
 
-        <div style="height:1px;background:rgba(255,255,255,.06);margin-bottom:12px"></div>
-        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:0 0 7px">Prontuário</div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;${isFinal && h.senha ? 'margin-bottom:14px' : ''}">
-          <button onclick="_histPronEmitir('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171;transition:transform .15s cubic-bezier(.4,0,.2,1)">📋 Gerar irregular</button>
-          <button onclick="_histPronEmitir('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80;transition:transform .15s cubic-bezier(.4,0,.2,1)">📋 Gerar regular</button>
-          ${h.pronIrregB64 ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171;transition:transform .15s cubic-bezier(.4,0,.2,1)">⬇ Baixar último irregular</button>` : ''}
-          ${h.pronRegB64 ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80;transition:transform .15s cubic-bezier(.4,0,.2,1)">⬇ Baixar último regular</button>` : ''}
+        <div class="ui-doc-sec">
+          <div class="ui-label">Documento</div>
+          <div class="ui-actions">
+            <button class="ui-btn-sm ${isFinal ? 'is-blue' : 'is-amber'}" onclick="_dlHistPdf('${h.id}')">${hasPdfInCache ? dlLabel : (h.pdfB64 && h.pdfB64.length > 100 ? dlLabel : '⬇ PDF (sessão expirada)')}</button>
+            <button class="ui-btn-sm is-amber" onclick="_editHistEntry('${h.id}')">✏️ Editar dados</button>
+            <button class="ui-btn-sm is-ghost" onclick="_toggleHistDetail(this)">ℹ️ Ver detalhes</button>
+          </div>
+        </div>
+
+        <div class="ui-doc-sec">
+          <div class="ui-label">Prontuário</div>
+          <div class="ui-actions">
+            <button class="ui-btn-sm is-danger" onclick="_histPronEmitir('${h.id}','irreg')">📋 Gerar irregular</button>
+            <button class="ui-btn-sm is-ok" onclick="_histPronEmitir('${h.id}','reg')">📋 Gerar regular</button>
+            ${h.pronIrregB64 ? `<button class="ui-btn-sm is-danger" onclick="_dlHistPron('${h.id}','irreg')">⬇ Baixar último irregular</button>` : ''}
+            ${h.pronRegB64 ? `<button class="ui-btn-sm is-ok" onclick="_dlHistPron('${h.id}','reg')">⬇ Baixar último regular</button>` : ''}
+          </div>
         </div>
 
         ${isFinal && h.senha ? `
-        <div style="height:1px;background:rgba(255,255,255,.06);margin-bottom:12px"></div>
-        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:0 0 7px">Acesso ao aplicativo</div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px">
-            <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff;transition:transform .15s cubic-bezier(.4,0,.2,1)">👤 Copiar CPF</button>
-            <button onclick="_copyHistSenha('${h.senha||''}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff;transition:transform .15s cubic-bezier(.4,0,.2,1)">🔑 Copiar senha</button>
-            <button onclick="_openHistCNH('${h.id}')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80;transition:transform .15s cubic-bezier(.4,0,.2,1)">↗ Abrir versão web</button>
-            <button onclick="_revalidarAcesso('${h.id}')" style="padding:7px 12px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#a5b4fc;transition:transform .15s cubic-bezier(.4,0,.2,1)">🔄 Revalidar acesso</button>
-            <button onclick="_alterarSenhaCNH('${h.id}')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#f87171;transition:transform .15s cubic-bezier(.4,0,.2,1)">🔑 Alterar senha</button>
+        <div class="ui-doc-sec">
+          <div class="ui-label">Acesso ao aplicativo</div>
+          <div class="ui-actions">
+            <button class="ui-btn-sm is-ghost" onclick="_copyHistCPF('${cpfRaw}')">👤 Copiar CPF</button>
+            <button class="ui-btn-sm is-ghost" onclick="_copyHistSenha('${h.senha||''}')">🔑 Copiar senha</button>
+            <button class="ui-btn-sm is-ok" onclick="_openHistCNH('${h.id}')">↗ Abrir versão web</button>
+            <button class="ui-btn-sm is-info" onclick="_revalidarAcesso('${h.id}')">🔄 Revalidar acesso</button>
+            <button class="ui-btn-sm is-danger" onclick="_alterarSenhaCNH('${h.id}')">🔑 Alterar senha</button>
+          </div>
+        </div>` : ''}
+
+        <div class="hist-detail ui-detail" style="display:none">
+          <div>Validade: <b>${h.dv||'—'}</b></div>
+          <div>1ª Hab.: <b>${h.dh||'—'}</b></div>
+          <div>Registro: <b>${h.reg||'—'}</b></div>
+          ${isFinal && h.senha ? '<div>Senha app: <b class="ui-ok-txt">'+h.senha+'</b></div>' : ''}
+          ${h.linkAcesso ? '<div class="ui-linkbox"><div class="ui-label">🔗 Link de acesso</div><div class="ui-linkval">'+h.linkAcesso+'</div></div>' : ''}
         </div>
-        ` : ''}
-        </div>
-        <div class="hist-detail" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;color:#9ca3af;line-height:1.9">
-          <div>Validade: <span style="color:#fff">${h.dv||'—'}</span></div>
-          <div>1ª Hab.: <span style="color:#fff">${h.dh||'—'}</span></div>
-          <div>Registro: <span style="color:#fff">${h.reg||'—'}</span></div>
-          ${isFinal && h.senha ? '<div>Senha app: <span style="color:#4ade80;font-weight:700">'+h.senha+'</span></div>' : ''}
-          ${h.linkAcesso ? '<div style="margin-top:7px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px">🔗 Link de acesso</div><div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:7px;padding:7px 10px;word-break:break-all;font-family:monospace;font-size:10px;color:#4ade80;line-height:1.5;cursor:text;user-select:all">'+h.linkAcesso+'</div></div>' : ''}
-        </div>
-      </div>`;
+      </article>`;
     });
   });
 
@@ -5225,97 +5197,149 @@ function renderHistList(){
 }
 </script>
 
-<!-- ══ TOOLS MENU DRAWER ══ -->
-<div id="toolsMenuOverlay" onclick="closeToolsMenu()" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.5);backdrop-filter:blur(3px)"></div>
-<div id="toolsMenuDrawer" style="display:none;position:fixed;top:0;left:0;bottom:0;width:290px;z-index:9001;background:#0d1a0f;border-right:1px solid rgba(255,255,255,.1);flex-direction:column;font-family:Inter,sans-serif;transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1)">
-  <div style="padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between">
-    <div>
-      <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.06em">Menu</div>
-      <div id="tmUserName" style="font-size:16px;font-weight:800;color:#fff;margin-top:1px">—</div>
+<!-- ══ PRONTUÁRIO SCREEN ══ -->
+<div id="pronCard" class="ui-page" style="display:none">
+  <header class="ui-subbar">
+    <button class="ui-icon-btn" onclick="pronFechar()" aria-label="Voltar">←</button>
+    <div class="ui-subbar-title"><small>Documento de situação</small><b>Prontuário</b></div>
+  </header>
+  <main class="ui-wrap">
+    <p class="ui-lead-c">Escolha o tipo, confira os dados do condutor e emita o PDF. Os campos abaixo já vêm preenchidos a partir do formulário da CNH.</p>
+
+    <section class="ui-panel">
+      <h3 class="ui-panel-title">1. Tipo de prontuário</h3>
+      <div class="pron-types">
+        <button id="pron-tipo-irreg" class="pron-type" onclick="pronSetTipo('irreg')"><span aria-hidden="true">🚫</span><b>Irregular</b><small>Pendência financeira: retém o documento</small></button>
+        <button id="pron-tipo-reg" class="pron-type" onclick="pronSetTipo('reg')"><span aria-hidden="true">✅</span><b>Regular</b><small>Habilitação em dia: libera o documento</small></button>
+      </div>
+      <div id="pron-desc-irreg" class="ui-notice ui-notice-err" style="display:none">Use quando há pendência. Preencha valor, prazo e situação do documento na seção 4.</div>
+      <div id="pron-desc-reg" class="ui-notice ui-notice-info" style="display:none">O documento sai como regular, sem campos de pendência.</div>
+    </section>
+
+    <div id="pronFormArea" style="display:none">
+      <section class="ui-panel">
+        <h3 class="ui-panel-title">2. Dados do condutor</h3>
+        <div class="ui-grid2">
+          <div class="ui-field"><label for="pron-nome">Nome completo</label><input id="pron-nome" type="text" placeholder="Ex: JOÃO SILVA SOUZA"></div>
+          <div class="ui-field"><label for="pron-cpf">CPF</label><input id="pron-cpf" type="text" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" oninput="pronFmtCpf(this)"></div>
+          <div class="ui-field"><label for="pron-rg">Doc. identidade / órgão / UF</label><input id="pron-rg" type="text"></div>
+          <div class="ui-field"><label for="pron-nac">Nacionalidade</label><input id="pron-nac" type="text"></div>
+          <div class="ui-field"><label for="pron-nasc">Data, local e UF de nascimento</label><input id="pron-nasc" type="text"></div>
+          <div class="ui-field"><label for="pron-mun">Município (cidade, UF)</label><input id="pron-mun" type="text"></div>
+          <div class="ui-field"><label for="pron-pai">Nome do pai</label><input id="pron-pai" type="text"></div>
+          <div class="ui-field"><label for="pron-mae">Nome da mãe</label><input id="pron-mae" type="text"></div>
+        </div>
+      </section>
+
+      <section class="ui-panel">
+        <h3 class="ui-panel-title">3. Habilitação</h3>
+        <div class="ui-grid2">
+          <div class="ui-field"><label for="pron-cat">Categoria</label><input id="pron-cat" type="text"></div>
+          <div class="ui-field"><label for="pron-cnh-cat">Categoria CNH</label><input id="pron-cnh-cat" type="text"></div>
+          <div class="ui-field"><label for="pron-hab1">1ª habilitação</label><input id="pron-hab1" type="text" placeholder="DD/MM/AAAA" oninput="pronFmtData(this)"></div>
+          <div class="ui-field"><label for="pron-emissao">Data de emissão</label><input id="pron-emissao" type="text" placeholder="DD/MM/AAAA" oninput="pronFmtData(this)"></div>
+          <div class="ui-field"><label for="pron-valid">Validade</label><input id="pron-valid" type="text" placeholder="DD/MM/AAAA" oninput="pronFmtData(this)"></div>
+          <div class="ui-field"><label for="pron-cnh-valid">Validade CNH</label><input id="pron-cnh-valid" type="text" placeholder="DD/MM/AAAA" oninput="pronFmtData(this)"></div>
+          <div class="ui-field"><label for="pron-nreg">Nº de registro</label><input id="pron-nreg" type="text"></div>
+          <div class="ui-field"><label for="pron-cnh-nreg">Nº de registro CNH</label><input id="pron-cnh-nreg" type="text"></div>
+          <div class="ui-field"><label for="pron-renach">Nº RENACH</label><input id="pron-renach" type="text"></div>
+          <div class="ui-field"><label for="pron-espelho">Nº do espelho</label><input id="pron-espelho" type="text"></div>
+        </div>
+      </section>
+
+      <section class="ui-panel" id="pron-taxa-wrap" style="display:none">
+        <h3 class="ui-panel-title">4. Pendência</h3>
+        <div class="ui-grid2">
+          <div class="ui-field"><label for="pron-valor">Valor para regularizar (R$)</label><input id="pron-valor" type="number" placeholder="Ex.: 350" min="1"></div>
+          <div class="ui-field"><label for="pron-prazo">Prazo para pagamento (horas)</label><input id="pron-prazo" type="number" value="48" min="1" max="720"></div>
+          <div class="ui-field"><label for="pron-sit-doc">Situação do documento</label><input id="pron-sit-doc" type="text" placeholder="RETIDO POR PENDÊNCIA"></div>
+          <div class="ui-field"><label for="pron-obs">Observação (campo de obs. da CNH)</label><input id="pron-obs" type="text" placeholder="EAR, MOPP"></div>
+        </div>
+          <div class="ui-field"><label for="pron-obs-cliente">Observação para o cliente <span class="ui-muted">(opcional)</span></label><textarea id="pron-obs-cliente" rows="3" placeholder="Vazio = texto padrão institucional"></textarea></div>
+      </section>
+
+      <section class="ui-panel">
+        <h3 class="ui-panel-title">Foto 3×4</h3>
+        <div class="pron-photo">
+          <div id="pron-foto-preview" class="pron-photo-box">📷</div>
+          <label class="ui-btn-sm is-ghost" for="pron-foto-input">Trocar foto</label>
+          <input id="pron-foto-input" type="file" accept="image/*" style="display:none" onchange="pronLoadFoto(this)">
+        </div>
+      </section>
+
+      <button id="pron-btn-emitir" class="ui-btn ui-btn-primary" onclick="pronEmitir()">⬇ Emitir prontuário</button>
     </div>
-    <button onclick="closeToolsMenu()" style="background:rgba(255,255,255,.08);border:none;color:#9ca3af;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center">×</button>
-  </div>
-  <div style="flex:1;overflow-y:auto;padding:16px 14px">
-
-    <button onclick="closeToolsMenu();openProfile()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-align:left;transition:all .18s cubic-bezier(.4,0,.2,1)">
-      <div style="width:40px;height:40px;background:rgba(74,222,128,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">👤</div>
-      <div><div style="font-size:13px;font-weight:700;color:#fff">Meu perfil</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Ver e editar dados da conta</div></div>
-    </button>
-
-    <button onclick="closeToolsMenu();showHist()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-align:left;transition:all .18s cubic-bezier(.4,0,.2,1)">
-      <div style="width:40px;height:40px;background:rgba(99,102,241,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📋</div>
-      <div><div style="font-size:13px;font-weight:700;color:#fff">Histórico completo</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Todos os documentos gerados</div></div>
-    </button>
-
-    <a href="https://chat.whatsapp.com/IPo0YfJ9Vh2GEiBXQh1PmF?s=cl&p=i&iam=2" target="_blank" rel="noopener" onclick="closeToolsMenu()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(.4,0,.2,1)">
-      <div style="width:40px;height:40px;background:rgba(37,211,102,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">👥</div>
-      <div><div style="font-size:13px;font-weight:700;color:#fff">Grupo de membros</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Avisos, novidades e atualizações</div></div>
-    </a>
-
-    <a href="https://wa.me/message/36F7R6TKDW3DH1" target="_blank" rel="noopener" onclick="closeToolsMenu()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;margin-bottom:9px;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(.4,0,.2,1)">
-      <div style="width:40px;height:40px;background:linear-gradient(135deg,#25d366,#128c7e);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">💬</div>
-      <div><div style="font-size:13px;font-weight:700;color:#fff">Suporte WhatsApp</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Fale com nossa equipe</div></div>
-    </a>
-
-    <div style="height:1px;background:rgba(255,255,255,.08);margin:6px 0 14px"></div>
-
-    <button onclick="closeToolsMenu();logoutApp()" style="width:100%;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);border-radius:var(--rs);padding:14px 15px;cursor:pointer;display:flex;align-items:center;gap:13px;text-align:left;transition:all .18s cubic-bezier(.4,0,.2,1)">
-      <div style="width:40px;height:40px;background:rgba(239,68,68,.12);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🚪</div>
-      <div><div style="font-size:13px;font-weight:700;color:#f87171">Sair da conta</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">Encerrar sessão</div></div>
-    </button>
-
-  </div>
+  </main>
 </div>
 
+<!-- ══ TOOLS MENU DRAWER ══ -->
+<div id="toolsMenuOverlay" class="ui-overlay" onclick="closeToolsMenu()" style="display:none"></div>
+<aside id="toolsMenuDrawer" class="ui-drawer" style="display:none;transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1)" aria-label="Menu">
+  <header class="ui-drawer-head">
+    <div><small>Menu</small><b id="tmUserName">—</b></div>
+    <button class="ui-icon-btn" onclick="closeToolsMenu()" aria-label="Fechar">×</button>
+  </header>
+  <nav class="ui-drawer-body">
+    <button class="ui-menu-item" onclick="closeToolsMenu();openProfile()"><span class="ui-menu-ic" aria-hidden="true">👤</span><span><b>Meu perfil</b><small>Ver e editar dados da conta</small></span></button>
+    <button class="ui-menu-item" onclick="closeToolsMenu();showHist()"><span class="ui-menu-ic" aria-hidden="true">📋</span><span><b>Histórico completo</b><small>Todos os documentos gerados</small></span></button>
+    <a class="ui-menu-item" href="https://chat.whatsapp.com/IPo0YfJ9Vh2GEiBXQh1PmF?s=cl&p=i&iam=2" target="_blank" rel="noopener" onclick="closeToolsMenu()"><span class="ui-menu-ic" aria-hidden="true">👥</span><span><b>Grupo de membros</b><small>Avisos, novidades e atualizações</small></span></a>
+    <a class="ui-menu-item" href="https://wa.me/message/36F7R6TKDW3DH1" target="_blank" rel="noopener" onclick="closeToolsMenu()"><span class="ui-menu-ic" aria-hidden="true">💬</span><span><b>Suporte WhatsApp</b><small>Fale com nossa equipe</small></span></a>
+    <div class="ui-menu-sep"></div>
+    <button class="ui-menu-item is-danger" onclick="closeToolsMenu();logoutApp()"><span class="ui-menu-ic" aria-hidden="true">🚪</span><span><b>Sair da conta</b><small>Encerrar sessão</small></span></button>
+  </nav>
+</aside>
+
 <!-- ══ PROFILE SCREEN ══ -->
-<div id="profileScreen" style="display:none;min-height:100vh;background:#0d1a0f;color:#fff;flex-direction:column;font-family:Inter,sans-serif">
-  <div style="background:#0a1409;padding:env(safe-area-inset-top,0px) 0 0;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.07)">
-    <div style="display:flex;align-items:center;gap:10px;padding:14px 18px">
-      <button onclick="closeProfile()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .18s cubic-bezier(.4,0,.2,1)">←</button>
-      <div style="flex:1"><div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.08em">CONTA</div><div style="font-size:19px;font-weight:800;letter-spacing:-.02em">Meu perfil</div></div>
+<div id="profileScreen" class="ui-page" style="display:none">
+  <header class="ui-subbar">
+    <button class="ui-icon-btn" onclick="closeProfile()" aria-label="Voltar">←</button>
+    <div class="ui-subbar-title"><small>Conta</small><b>Meu perfil</b></div>
+  </header>
+  <main class="ui-wrap">
+    <div class="ui-avatar-block">
+      <div class="ui-avatar" aria-hidden="true">👤</div>
+      <div id="profName" class="ui-person">—</div>
+      <div id="profEmail" class="ui-muted">—</div>
     </div>
-  </div>
-  <div style="padding:20px 18px 100px">
-    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:28px">
-      <div style="width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#14532d,#1f8a4c);display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:14px;border:3px solid rgba(74,222,128,.3);box-shadow:0 6px 20px rgba(0,0,0,.25)">👤</div>
-      <div id="profName" style="font-size:20px;font-weight:800;color:#fff;letter-spacing:-.01em">—</div>
-      <div id="profEmail" style="font-size:13px;color:#9ca3af;margin-top:3px">—</div>
-    </div>
+
     <div id="profViewMode">
-      <div style="background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:19px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.12)">
-        <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:15px">Dados cadastrais</div>
-        <div style="margin-bottom:13px"><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Nome</div><div id="profNameView" style="font-size:14px;color:#fff;font-weight:600;margin-top:4px">—</div></div>
-        <div style="margin-bottom:13px"><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">E-mail</div><div id="profEmailView" style="font-size:14px;color:#fff;font-weight:600;margin-top:4px">—</div></div>
-        <div><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Telefone</div><div id="profTelView" style="font-size:14px;color:#fff;font-weight:600;margin-top:4px">—</div></div>
-      </div>
-      <button onclick="openEditProfile()" style="width:100%;padding:15px;background:linear-gradient(135deg,#14532d,#1f8a4c);color:#fff;border:none;border-radius:var(--rs);font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 16px rgba(20,83,45,.35);transition:filter .18s cubic-bezier(.4,0,.2,1)">✏️ Editar perfil</button>
+      <section class="ui-panel">
+        <h3 class="ui-panel-title">Dados cadastrais</h3>
+        <dl class="ui-dl">
+          <div><dt>Nome</dt><dd id="profNameView">—</dd></div>
+          <div><dt>E-mail</dt><dd id="profEmailView">—</dd></div>
+          <div><dt>Telefone</dt><dd id="profTelView">—</dd></div>
+        </dl>
+      </section>
+      <button class="ui-btn ui-btn-primary" onclick="openEditProfile()">Editar dados</button>
     </div>
+
     <div id="profEditMode" style="display:none">
-      <div style="background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:19px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.12)">
-        <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:17px">Editar dados</div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nome completo</label>
-          <input id="profEditNome" type="text" placeholder="Seu nome" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box;text-transform:none" onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
+      <section class="ui-panel">
+        <h3 class="ui-panel-title">Editar dados</h3>
+        <div class="ui-field">
+          <label for="profEditNome">Nome completo</label>
+          <input id="profEditNome" type="text" placeholder="Seu nome">
         </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Telefone</label>
-          <input id="profEditTel" type="tel" inputmode="tel" maxlength="15" oninput="maskTel(this)" placeholder="(00) 90000-0000" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
+        <div class="ui-field">
+          <label for="profEditTel">Telefone</label>
+          <input id="profEditTel" type="tel" inputmode="tel" maxlength="15" oninput="maskTel(this)" placeholder="(00) 90000-0000">
         </div>
-        <div style="margin-bottom:4px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nova senha <span style="color:#6b7280;font-size:10px;text-transform:none">(em branco = manter atual)</span></label>
-          <div style="position:relative">
-            <input id="profEditSenha" type="password" placeholder="Nova senha (mín. 6 caracteres)" style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-            <button type="button" onclick="togglePw('profEditSenha')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px;color:#9ca3af">👁</button>
+        <div class="ui-field">
+          <label for="profEditSenha">Nova senha <span class="ui-muted">(em branco = manter atual)</span></label>
+          <div class="ui-pw">
+            <input id="profEditSenha" type="password" placeholder="Mínimo 6 caracteres">
+            <button type="button" class="ui-eye" onclick="togglePw('profEditSenha')" aria-label="Mostrar senha">👁</button>
           </div>
         </div>
-        <div id="profEditErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-top:14px"></div>
-      </div>
-      <div style="display:flex;gap:10px">
-        <button onclick="cancelEditProfile()" style="flex:1;padding:15px;background:rgba(255,255,255,.07);color:#9ca3af;border:1px solid rgba(255,255,255,.12);border-radius:var(--rs);font-family:Inter,sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .18s cubic-bezier(.4,0,.2,1)">Cancelar</button>
-        <button onclick="saveProfile()" style="flex:2;padding:15px;background:linear-gradient(135deg,#14532d,#1f8a4c);color:#fff;border:none;border-radius:var(--rs);font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 16px rgba(20,83,45,.35);transition:filter .18s cubic-bezier(.4,0,.2,1)">✓ Salvar</button>
+        <div id="profEditErr" class="ui-notice ui-notice-err" style="display:none"></div>
+      </section>
+      <div class="ui-actions-row">
+        <button class="ui-btn ui-btn-ghost" onclick="cancelEditProfile()">Cancelar</button>
+        <button class="ui-btn ui-btn-primary" onclick="saveProfile()">Salvar alterações</button>
       </div>
     </div>
-  </div>
+  </main>
 </div>
 
 <!-- ══ TOOLS & PROFILE JS ══ -->
@@ -7130,62 +7154,57 @@ window.pronDlNovamente = function(url, nome) {
 </body>
 </html>
 
+<script>
+window.openPronScreen=function(){
+  ['authScreen','homeScreen','histScreen','profileScreen','pixDepScreen','cnh-topbar','cnh-wrap'].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display='none';});
+  var p=document.getElementById('pronCard'); if(p) p.style.display='flex';
+  window.scrollTo(0,0);
+};
+window.pronFechar=function(){
+  var p=document.getElementById('pronCard'); if(p) p.style.display='none';
+  if(typeof showHome==='function') showHome(); else { var h=document.getElementById('homeScreen'); if(h) h.style.display='flex'; }
+};
+</script>
 </body></html>
 
-<!-- ══ PRONTUÁRIO HISTÓRICO: MODAL + FUNÇÕES ══ -->
-<div id="histPronModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;font-family:Inter,sans-serif;padding:16px;box-sizing:border-box;animation:pronModalFade .2s cubic-bezier(.4,0,.2,1)">
-  <style>
-    @keyframes pronModalFade{from{opacity:0}to{opacity:1}}
-    @keyframes pronModalPop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
-    #histPronModal input:focus,#histPronModal textarea:focus{border-color:var(--bf)!important;box-shadow:0 0 0 4px rgba(31,138,76,.12)}
-    #histPronModal button:hover{filter:brightness(1.06)}
-  </style>
-  <div style="background:var(--cd);border:1px solid var(--bd);border-radius:22px;padding:0;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:var(--sh-lg);text-align:center;animation:pronModalPop .22s cubic-bezier(.4,0,.2,1)">
+<!-- ══ PRONTUÁRIO HISTÓRICO: MODAL ══ -->
+<div id="histPronModal" class="ui-modal-bg" style="display:none">
+  <div class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="hpTitle">
+    <header class="ui-modal-head">
+      <div class="ui-modal-ic" aria-hidden="true">📋</div>
+      <h3 id="hpTitle">Prontuário Irregular</h3>
+      <p class="ui-muted">Preencha apenas os dados da pendência financeira</p>
+    </header>
+    <div class="ui-modal-body">
+      <div class="ui-notice ui-notice-info">Os dados do condutor já foram preenchidos automaticamente a partir do histórico. Informe abaixo apenas o <strong>valor</strong> e as <strong>condições de regularização</strong>.</div>
 
-    <div style="padding:28px 24px 20px;border-bottom:1px solid var(--bd)">
-      <div style="width:56px;height:56px;margin:0 auto 14px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:26px">📋</div>
-      <div style="font-size:18.5px;font-weight:800;color:var(--tx);letter-spacing:-.015em">Prontuário Irregular</div>
-      <div style="font-size:12.5px;color:var(--mt);margin-top:4px;line-height:1.5">Preencha apenas os dados da pendência financeira</div>
-    </div>
-
-    <div style="padding:22px 24px">
-      <div style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.18);border-radius:12px;padding:13px 15px;margin-bottom:22px;font-size:12px;color:var(--tx);line-height:1.6;text-align:left;display:flex;gap:10px">
-        <span style="font-size:15px;flex-shrink:0">ℹ️</span>
-        <span>Os dados do condutor já foram preenchidos automaticamente a partir do histórico. Informe abaixo apenas o <strong>valor</strong> e as <strong>condições de regularização</strong>.</span>
+      <div class="ui-field">
+        <label for="hpValor">Valor para regularizar (R$) <span class="ui-req">*</span></label>
+        <input id="hpValor" type="number" placeholder="Ex.: 350" min="1">
+        <div class="ui-hint">Valor exigido para liberação do documento.</div>
       </div>
-
-      <div style="text-align:left;margin-bottom:18px">
-        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Valor para regularizar (R$) <span style="color:#e53e3e">*</span></label>
-        <input type="number" id="hpValor" placeholder="Ex.: 350" min="1" style="width:100%;padding:14px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:16px;font-weight:700;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)">
-        <div style="font-size:11px;color:var(--mt);margin-top:5px">Valor exigido para liberação do documento.</div>
+      <div class="ui-field">
+        <label for="hpPrazo">Prazo para pagamento (horas)</label>
+        <input id="hpPrazo" type="number" value="48" min="1" max="720">
+        <div class="ui-hint">Janela até o vencimento, contada a partir da emissão.</div>
       </div>
-
-      <div style="text-align:left;margin-bottom:18px">
-        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Prazo para pagamento (horas)</label>
-        <input type="number" id="hpPrazo" value="48" min="1" max="720" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)">
-        <div style="font-size:11px;color:var(--mt);margin-top:5px">Janela até o vencimento, contada a partir da emissão.</div>
+      <div class="ui-field">
+        <label for="hpSitDoc">Situação do documento</label>
+        <input id="hpSitDoc" type="text" placeholder="RETIDO POR PENDÊNCIA">
+        <div class="ui-hint">Texto exibido no campo de status do prontuário.</div>
       </div>
-
-      <div style="text-align:left;margin-bottom:18px">
-        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Situação do documento</label>
-        <input type="text" id="hpSitDoc" placeholder="RETIDO POR PENDÊNCIA" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-transform:uppercase;text-align:center;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)" oninput="this.value=this.value.toUpperCase()">
-        <div style="font-size:11px;color:var(--mt);margin-top:5px">Texto exibido no campo de status do prontuário.</div>
-      </div>
-
-      <div style="text-align:left;margin-bottom:6px">
-        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Observação para o cliente <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
-        <textarea id="hpObsCliente" rows="3" placeholder="Deixe em branco para usar o texto padrão institucional..." style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"></textarea>
-        <div style="font-size:11px;color:var(--mt);margin-top:5px">Se vazio, o PDF usa a justificativa padrão de retenção por pendência.</div>
+      <div class="ui-field">
+        <label for="hpObsCliente">Observação para o cliente <span class="ui-muted">(opcional)</span></label>
+        <textarea id="hpObsCliente" rows="3" placeholder="Deixe em branco para usar o texto padrão institucional..."></textarea>
+        <div class="ui-hint">Se vazio, o PDF usa a justificativa padrão de retenção por pendência.</div>
       </div>
     </div>
-
-    <div style="padding:18px 24px 24px;display:flex;gap:10px">
-      <button onclick="document.getElementById('histPronModal').style.display='none'" style="flex:1;padding:14px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .18s cubic-bezier(.4,0,.2,1)">Cancelar</button>
-      <button id="hpBtnGerar" onclick="_histPronConfirmar()" style="flex:2;padding:14px;background:#c0392b;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(192,57,43,.3);transition:all .18s cubic-bezier(.4,0,.2,1)">⬇ Gerar PDF irregular</button>
-    </div>
+    <footer class="ui-modal-foot">
+      <button class="ui-btn ui-btn-ghost" onclick="document.getElementById('histPronModal').style.display='none'">Cancelar</button>
+      <button id="hpBtnGerar" class="ui-btn ui-btn-danger" onclick="_histPronConfirmar()">⬇ Gerar PDF irregular</button>
+    </footer>
   </div>
 </div>
-
 <script>
 (function(){
   var _hpCurrentId = null;

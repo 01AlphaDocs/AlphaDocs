@@ -10,74 +10,54 @@
 <style>
 /* ── TEMA CLARO ── */
 :root{
-  --g1:#14532d;--g2:#1f8a4c;--g3:#2fa968;--gbtn:#1a6b3a;--gl:#edf9f2;--gc:#c3ecd5;
-  --tx:#0f1a14;--sf:#50645a;--mt:#86988d;--bd:#dde8e1;--bf:#1f8a4c;
-  --bg:#f6f9f7;--cd:#fff;
-  --sh:0 1px 2px rgba(16,40,28,.04),0 4px 16px rgba(16,40,28,.06);
-  --sh-lg:0 8px 24px rgba(16,40,28,.08),0 2px 8px rgba(16,40,28,.05);
-  --sh-btn:0 2px 8px rgba(20,83,45,.18);
-  --rad:18px;--rs:12px;--rs-sm:9px;
-  --ease:cubic-bezier(.4,0,.2,1);
+  --g1:#1a5c3a;--g2:#2a7a52;--gbtn:#236644;--gl:#e6f7ee;--gc:#c3ecd5;
+  --tx:#111a14;--sf:#4a5e53;--mt:#7a9080;--bd:#ccddd4;--bf:#2a7a52;
+  --bg:#f2f7f4;--cd:#fff;--sh:0 2px 14px rgba(0,0,0,.06);--rad:16px;--rs:10px;
   color-scheme:light
 }
 /* ── TEMA ESCURO (sistema) ── */
 @media(prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --g1:#3ecf72;--g2:#2ab85e;--g3:#4fe08a;--gbtn:#1f9e50;--gl:#0d2518;--gc:#103420;
-    --tx:#eaf6ef;--sf:#93ab9d;--mt:#5c7568;--bd:#1d2e25;--bf:#2ab85e;
-    --bg:#0a1510;--cd:#101d16;
-    --sh:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.35);
-    --sh-lg:0 8px 28px rgba(0,0,0,.45),0 2px 10px rgba(0,0,0,.3);
-    --sh-btn:0 2px 10px rgba(62,207,114,.22);
-    color-scheme:dark
+    --g1:#3ecf72;--g2:#2ab85e;--gbtn:#1f9e50;--gl:#0a2416;--gc:#103420;
+    --tx:#e8f5ed;--sf:#90a89a;--mt:#5a7265;--bd:#213328;--bf:#2ab85e;
+    --bg:#0b1811;--cd:#0e2018;color-scheme:dark
   }
 }
 /* ── TEMA ESCURO (manual) ── */
 :root[data-theme="dark"]{
-  --g1:#3ecf72;--g2:#2ab85e;--g3:#4fe08a;--gbtn:#1f9e50;--gl:#0d2518;--gc:#103420;
-  --tx:#eaf6ef;--sf:#93ab9d;--mt:#5c7568;--bd:#1d2e25;--bf:#2ab85e;
-  --bg:#0a1510;--cd:#101d16;
-  --sh:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.35);
-  --sh-lg:0 8px 28px rgba(0,0,0,.45),0 2px 10px rgba(0,0,0,.3);
-  --sh-btn:0 2px 10px rgba(62,207,114,.22);
-  color-scheme:dark
+  --g1:#3ecf72;--g2:#2ab85e;--gbtn:#1f9e50;--gl:#0a2416;--gc:#103420;
+  --tx:#e8f5ed;--sf:#90a89a;--mt:#5a7265;--bd:#213328;--bf:#2ab85e;
+  --bg:#0b1811;--cd:#0e2018;color-scheme:dark
 }
 /* ── TEMA CLARO (manual) ── */
 :root[data-theme="light"]{
-  --g1:#14532d;--g2:#1f8a4c;--g3:#2fa968;--gbtn:#1a6b3a;--gl:#edf9f2;--gc:#c3ecd5;
-  --tx:#0f1a14;--sf:#50645a;--mt:#86988d;--bd:#dde8e1;--bf:#1f8a4c;
-  --bg:#f6f9f7;--cd:#fff;
-  --sh:0 1px 2px rgba(16,40,28,.04),0 4px 16px rgba(16,40,28,.06);
-  --sh-lg:0 8px 24px rgba(16,40,28,.08),0 2px 8px rgba(16,40,28,.05);
-  --sh-btn:0 2px 8px rgba(20,83,45,.18);
-  color-scheme:light
+  --g1:#1a5c3a;--g2:#2a7a52;--gbtn:#236644;--gl:#e6f7ee;--gc:#c3ecd5;
+  --tx:#111a14;--sf:#4a5e53;--mt:#7a9080;--bd:#ccddd4;--bf:#2a7a52;
+  --bg:#f2f7f4;--cd:#fff;color-scheme:light
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:60px;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-.topbar{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.2)}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:60px}
+.topbar{background:var(--g1);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 .wrap{max-width:510px;margin:0 auto;padding:22px 16px}
 .pb{height:5px;background:var(--bd);border-radius:3px;margin-bottom:22px;overflow:hidden}
-.pf{height:100%;background:linear-gradient(90deg,var(--g2),var(--g3));border-radius:3px;transition:width .45s var(--ease)}
+.pf{height:100%;background:linear-gradient(90deg,var(--g2),var(--g1));border-radius:3px;transition:width .4s}
 .steps{display:flex;gap:7px;margin-bottom:22px;overflow-x:auto;padding-bottom:3px}
-.step{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--bd);background:var(--cd);font-size:12px;font-weight:600;color:var(--mt);white-space:nowrap;cursor:default;flex-shrink:0;transition:all .25s var(--ease)}
-.step.active{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:var(--g1);color:#fff;box-shadow:var(--sh-btn)}
+.step{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--bd);background:var(--cd);font-size:12px;font-weight:600;color:var(--mt);white-space:nowrap;cursor:default;flex-shrink:0;transition:all .2s}
+.step.active{background:var(--g1);border-color:var(--g1);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .step.done{background:var(--gl);border-color:var(--g2);color:var(--g1)}
 .step .dot{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
-.card{background:var(--cd);border-radius:var(--rad);box-shadow:var(--sh);padding:22px;margin-bottom:14px;border:1px solid var(--bd);transition:box-shadow .2s var(--ease)}
-.ct{font-size:14.5px;font-weight:700;margin-bottom:14px;letter-spacing:-.01em}
+.card{background:var(--cd);border-radius:var(--rad);box-shadow:var(--sh);padding:20px;margin-bottom:14px;border:1px solid var(--bd)}
+.ct{font-size:14px;font-weight:600;margin-bottom:14px}
 .field{margin-bottom:16px}
-.field label{display:block;font-size:12px;font-weight:600;color:var(--sf);margin-bottom:6px;letter-spacing:-.005em}
-.req{color:#dc3545;margin-left:2px}
-.hint{font-size:11px;color:var(--mt);margin-top:4px}
-.ab{display:inline-block;font-size:10px;font-weight:700;background:var(--gc);color:var(--g1);padding:2px 8px;border-radius:999px;margin-left:5px}
-input[type=text],select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:13.5px;color:var(--tx);background:var(--bg);outline:none;transition:border-color .18s var(--ease),box-shadow .18s var(--ease);-webkit-appearance:none}
-input:focus,select:focus,textarea:focus{border-color:var(--bf);box-shadow:0 0 0 4px rgba(31,138,76,.12)}
-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;cursor:pointer}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--sf);margin-bottom:5px}
+.req{color:#e53e3e;margin-left:2px}
+.hint{font-size:11px;color:var(--mt);margin-top:3px}
+.ab{display:inline-block;font-size:10px;font-weight:600;background:var(--gc);color:var(--g1);padding:1px 7px;border-radius:999px;margin-left:5px}
+input[type=text],select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;transition:border-color .15s;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--bf);box-shadow:0 0 0 3px rgba(45,106,79,.12)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:34px;cursor:pointer}
 .ir{display:flex;gap:7px;align-items:flex-start}
 .ir input{flex:1}
-button{transition:transform .12s var(--ease),box-shadow .18s var(--ease),filter .18s var(--ease)}
-button:active{transform:scale(.97)}
-@media(max-width:360px){.field-grid-2{grid-template-columns:1fr!important}}
 .to{border:1.5px solid var(--bd);border-radius:var(--rs);padding:12px 14px;cursor:pointer;margin-bottom:9px;transition:all .15s}
 .to.sel{border-color:var(--g1);background:var(--gl)}
 .to h3{font-size:13px;font-weight:600}
@@ -122,10 +102,9 @@ button:active{transform:scale(.97)}
 .ldot.done{background:var(--g2);color:#fff}
 .ldot.act{background:var(--g1);color:#fff;animation:pulse .8s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-.bdl{width:100%;padding:14px;background:#1565c0;color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s var(--ease);margin-top:10px;box-shadow:0 2px 10px rgba(21,101,192,.2)}
-.bdl:hover{filter:brightness(1.08);box-shadow:0 4px 14px rgba(21,101,192,.3);transform:translateY(-1px)}
-.bdl:active{transform:translateY(0) scale(.98)}
-.bdl:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
+.bdl{width:100%;padding:13px;background:#1565c0;color:#fff;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;margin-top:10px}
+.bdl:hover{background:#0d47a1}
+.bdl:disabled{opacity:.6;cursor:wait}
 #pdfViewer{display:none}
 #pdfCanvas{width:100%;border-radius:var(--rs);display:block}
 .prev-info{padding:14px 18px;font-size:12px;color:var(--sf);border-top:1px solid var(--bd);line-height:1.6}
@@ -810,28 +789,51 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
         <button onclick="openModule('pix')" style="font-size:11px;color:#00b4d8;background:rgba(0,180,216,.12);padding:4px 10px;border-radius:999px;border:1px solid rgba(0,180,216,.2);cursor:pointer;font-family:Inter,sans-serif;font-weight:600">💳 Depósito</button>
       </div>
     </div>
-    <h1 style="font-size:26px;font-weight:800;line-height:1.2;margin-bottom:8px;color:var(--tx);letter-spacing:-.02em">O que você quer<br>criar hoje?</h1>
-    <p style="font-size:13px;color:var(--sf);margin-bottom:18px">Escolha um módulo, preencha passo a passo<br>e veja a prévia grátis antes de gerar.</p>
+    <h1 style="font-size:26px;font-weight:800;line-height:1.2;margin-bottom:8px;color:var(--tx)">O que você quer<br>criar hoje?</h1>
+    <p style="font-size:13px;color:var(--sf);margin-bottom:20px">Escolha um módulo, preencha passo a passo<br>e veja a prévia grátis antes de gerar.</p>
     <!-- Search -->
-    <div style="background:var(--cd);border:1.5px solid var(--bd);border-radius:var(--rs);padding:13px 16px;display:flex;align-items:center;gap:10px;margin-bottom:20px;box-shadow:var(--sh);transition:border-color .18s var(--ease)">
+    <div style="background:var(--cd);border:1.5px solid var(--bd);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:24px">
       <span style="font-size:16px;opacity:.5">🔍</span>
       <input id="moduleSearch" type="text" placeholder="Buscar módulo pelo nome..." style="background:none;border:none;outline:none;color:var(--tx);font-size:14px;width:100%;font-family:Inter,sans-serif" oninput="filterModules(this.value)">
     </div>
+    <!-- Stats cards -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px">
+      <div style="background:var(--cd);border-radius:14px;padding:14px 12px;border:1px solid var(--bd)">
+        <div style="font-size:18px;margin-bottom:4px">🔗</div>
+        <div style="font-size:11px;color:var(--mt)">Créditos</div>
+        <div style="font-size:14px;font-weight:700;color:var(--g1)">∞ Livre</div>
+      </div>
+      <div style="background:var(--cd);border-radius:14px;padding:14px 12px;border:1px solid var(--bd)">
+        <div style="font-size:18px;margin-bottom:4px">📋</div>
+        <div style="font-size:11px;color:var(--mt)">Módulos</div>
+        <div style="font-size:14px;font-weight:700;color:var(--tx)">1</div>
+      </div>
+      <div style="background:var(--cd);border-radius:14px;padding:14px 12px;border:1px solid var(--bd)">
+        <div style="font-size:18px;margin-bottom:4px">⚡</div>
+        <div style="font-size:11px;color:var(--mt)">Sistema</div>
+        <div style="font-size:14px;font-weight:700;color:var(--g1)">Online</div>
+      </div>
+    </div>
+    <!-- Banner -->
+    <div style="background:linear-gradient(135deg,#064e1a,#065f46);border-radius:14px;padding:14px 16px;margin-bottom:24px;border:1px solid rgba(74,222,128,.2)">
+      <div style="font-size:13px;font-weight:600;color:#4ade80;margin-bottom:3px">∞ Prévias ilimitadas ativas</div>
+      <div style="font-size:12px;color:#a7f3d0">Preencha e visualize antes de baixar.</div>
+    </div>
   </div>
-  <!-- Modules section — prioridade de navegação: ação principal logo após a busca -->
-  <div style="padding:0 18px 24px">
-    <div style="font-size:11px;color:var(--sf);margin-bottom:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em">Módulos disponíveis</div>
+  <!-- Modules section -->
+  <div style="padding:0 18px 80px">
+    <div style="font-size:11px;color:var(--sf);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Módulos disponíveis</div>
     <div id="moduleList">
       <!-- CNH MODULE CARD -->
-      <div class="module-card" onclick="openModule('cnh')" style="background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s var(--ease);box-shadow:var(--sh)">
+      <div class="module-card" onclick="openModule('cnh')" style="background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;active-transform:scale(.98)">
         <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
           <div style="width:48px;height:48px;background:rgba(74,222,128,.12);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🪪</div>
           <div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-              <span style="background:rgba(239,68,68,.15);color:#f87171;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid rgba(239,68,68,.2);letter-spacing:.01em">🔥 Mais gerado</span>
-              <span style="background:rgba(74,222,128,.1);color:#4ade80;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid rgba(74,222,128,.2);letter-spacing:.01em">QR Code</span>
+              <span style="background:rgba(239,68,68,.15);color:#f87171;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(239,68,68,.2)">🔥 Mais gerado</span>
+              <span style="background:rgba(74,222,128,.1);color:#4ade80;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(74,222,128,.2)">QR Code</span>
             </div>
-            <div style="font-size:15.5px;font-weight:700;color:var(--tx);line-height:1.3;letter-spacing:-.01em">CNH DIGITAL</div>
+            <div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">CNH DIGITAL</div>
             <div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">Carteira Nacional de Habilitação digital com foto 3×4, assinatura e QR Code.</div>
           </div>
         </div>
@@ -841,31 +843,6 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
         </div>
       </div>
 
-    </div>
-
-    <!-- Banner — informativo, abaixo da ação principal -->
-    <div style="background:linear-gradient(135deg,#064e1a,#065f46);border-radius:var(--rs);padding:14px 16px;margin-bottom:16px;border:1px solid rgba(74,222,128,.2);box-shadow:var(--sh)">
-      <div style="font-size:13px;font-weight:700;color:#4ade80;margin-bottom:3px">∞ Prévias ilimitadas ativas</div>
-      <div style="font-size:12px;color:#a7f3d0">Preencha e visualize antes de baixar.</div>
-    </div>
-
-    <!-- Stats cards — resumo do sistema, rodapé informativo -->
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:8px">
-      <div style="background:var(--cd);border-radius:var(--rs);padding:14px 12px;border:1px solid var(--bd);box-shadow:var(--sh)">
-        <div style="font-size:18px;margin-bottom:4px">🔗</div>
-        <div style="font-size:11px;color:var(--mt)">Créditos</div>
-        <div style="font-size:14px;font-weight:700;color:var(--g1)">∞ Livre</div>
-      </div>
-      <div style="background:var(--cd);border-radius:var(--rs);padding:14px 12px;border:1px solid var(--bd);box-shadow:var(--sh)">
-        <div style="font-size:18px;margin-bottom:4px">📋</div>
-        <div style="font-size:11px;color:var(--mt)">Módulos</div>
-        <div style="font-size:14px;font-weight:700;color:var(--tx)">1</div>
-      </div>
-      <div style="background:var(--cd);border-radius:var(--rs);padding:14px 12px;border:1px solid var(--bd);box-shadow:var(--sh)">
-        <div style="font-size:18px;margin-bottom:4px">⚡</div>
-        <div style="font-size:11px;color:var(--mt)">Sistema</div>
-        <div style="font-size:14px;font-weight:700;color:var(--g1)">Online</div>
-      </div>
     </div>
   </div>
 </div>
@@ -885,10 +862,10 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 <div class="wrap" id="cnh-wrap" style="display:none">
   <div class="pb"><div class="pf" id="pf" style="width:25%"></div></div>
   <div class="steps">
-    <div class="step active" id="tab1" onclick="go(1)" style="cursor:pointer"><div class="dot">1</div> Categoria e datas</div>
-    <div class="step" id="tab2" onclick="go(2)" style="cursor:pointer"><div class="dot">2</div> Dados pessoais</div>
-    <div class="step" id="tab3" onclick="go(3)" style="cursor:pointer"><div class="dot">3</div> Documento e emissor</div>
-    <div class="step" id="tab4" onclick="go(4)" style="cursor:pointer"><div class="dot">4</div> Foto, assinatura e acesso</div>
+    <div class="step active" id="tab1"><div class="dot">1</div> Categoria e datas</div>
+    <div class="step" id="tab2"><div class="dot">2</div> Dados pessoais</div>
+    <div class="step" id="tab3"><div class="dot">3</div> Documento e emissor</div>
+    <div class="step" id="tab4"><div class="dot">4</div> Foto, assinatura e acesso</div>
   </div>
 
   <!-- PANEL 1 -->
@@ -897,38 +874,31 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
       <div class="ct" style="margin-bottom:14px">Tipo de CNH</div>
       <div class="to sel" id="td" onclick="st('def')"><h3>Definitiva</h3><p>Emissão 1 ano após a 1ª habilitação · todas as categorias</p></div>
       <div class="to" id="tp" onclick="st('ppd')"><h3>Provisória (PPD)</h3><p>Emissão igual à 1ª habilitação · categorias A, B e AB</p></div>
-
-      <div style="height:1px;background:var(--bd);margin:18px 0 16px"></div>
-
-      <div class="ct" style="margin-bottom:12px">Sexo do condutor <span style="color:var(--g2);font-size:11px;font-weight:400">(enviado ao aplicativo)</span></div>
+    </div>
+    <div class="card">
+      <div class="ct">Sexo do condutor <span style="color:var(--g2);font-size:11px;font-weight:400">(enviado ao aplicativo)</span></div>
       <div class="gr">
         <div class="gbt sel" id="gm" onclick="sg('m')">Masculino</div>
         <div class="gbt" id="gf" onclick="sg('f')">Feminino</div>
       </div>
     </div>
     <div class="card">
-      <div class="ct" style="margin-bottom:12px">Categoria e primeira habilitação</div>
       <div class="field"><label>Categoria da CNH <span class="req">*</span></label>
         <select id="cat"><option value="" disabled selected>Selecione a categoria</option><option value="A">A</option><option value="B">B</option><option value="AB">AB</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></div>
       <div class="field"><label>Data da 1ª Habilitação <span class="req">*</span></label>
         <input type="text" id="dh" placeholder="DD/MM/AAAA" value="" oninput="calcD()"><div class="hint">Exemplo: 21/05/2009</div></div>
-
-      <div style="background:var(--gl);border-left:3px solid var(--g2);border-radius:var(--rs-sm);padding:11px 13px;margin:18px 0 16px;font-size:11px;color:var(--g1);line-height:1.6">
+      <div style="background:var(--gl);border-left:3px solid var(--g2);border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:var(--g1);line-height:1.6">
         ℹ️ <strong>Validade e datas são calculadas automaticamente.</strong> Podem ser editadas manualmente abaixo.<br>
         <span style="color:#b45309">⚠️ Editar manualmente pode comprometer a originalidade.</span>
       </div>
-
-      <div class="ct" style="margin-bottom:12px;display:flex;align-items:center;gap:7px">Datas calculadas <span class="ab" style="margin-left:0">automático</span></div>
-      <div class="field-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
-        <div class="field"><label>Validade</label>
-          <input type="text" id="dv" value=""></div>
-        <div class="field"><label>Data de emissão</label>
-          <input type="text" id="de" value=""></div>
-        <div class="field"><label>Validade categoria A</label>
-          <input type="text" id="dva" value=""></div>
-        <div class="field"><label>Validade categoria B</label>
-          <input type="text" id="dvb" value=""></div>
-      </div>
+      <div class="field"><label>Validade <span class="ab">automático</span></label>
+        <input type="text" id="dv" value=""></div>
+      <div class="field"><label>Data de emissão <span class="ab">automático</span></label>
+        <input type="text" id="de" value=""></div>
+      <div class="field"><label>Validade categoria A <span class="ab">automático</span></label>
+        <input type="text" id="dva" value=""></div>
+      <div class="field"><label>Validade categoria B <span class="ab">automático</span></label>
+        <input type="text" id="dvb" value=""></div>
       <div class="br"><button class="btn bp" onclick="if(validate(1))go(2)">Continuar →</button></div>
     </div>
 
@@ -937,24 +907,15 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   <!-- PANEL 2 -->
   <div class="panel" id="panel2">
     <div class="card">
-      <div class="ct" style="margin-bottom:12px">Identificação</div>
       <div class="field"><label>Nacionalidade <span class="req">*</span></label><input type="text" id="nac" placeholder="Ex: BRASILEIRO(A)" value=""></div>
       <div class="field"><label>Nome completo do habilitado <span class="req">*</span></label><input type="text" id="nome" placeholder="Ex: JOÃO SILVA SOUZA" value="" oninput="gMRZ();_syncPdfName()"></div>
       <div class="field"><label>Data, local e UF de nascimento <span class="req">*</span></label><input type="text" id="nasc" placeholder="Ex: 28/07/1990, SÃO PAULO, SP" oninput="gMRZ()" value=""></div>
-
-      <div style="height:1px;background:var(--bd);margin:18px 0 16px"></div>
-
-      <div class="ct" style="margin-bottom:12px">Documentos</div>
       <div class="field"><label>Doc. identidade / Órgão emissor / UF <span class="req">*</span></label><input type="text" id="rg" placeholder="Ex: 48707146 SSP SP" value=""></div>
       <div class="field"><label>Nº de registro (11 dígitos) <span class="req">*</span></label>
         <div class="ir"><input type="text" id="reg" placeholder="Ex: 04649674202" value="" maxlength="11" oninput="gMRZ()"><button class="bgg" onclick="greg()">✦ Gerar</button></div></div>
       <div class="field"><label>CPF <span class="req">*</span></label><input type="text" id="cpf" placeholder="Ex: 000.000.000-00" value=""></div>
-
-      <div style="height:1px;background:var(--bd);margin:18px 0 16px"></div>
-
-      <div class="ct" style="margin-bottom:12px">Filiação <span style="color:var(--mt);font-size:11px;font-weight:400">(opcional)</span></div>
-      <div class="field"><label>Nome do pai</label><input type="text" id="pai" placeholder="Ex: ANTONIO SILVA" value=""></div>
-      <div class="field"><label>Nome da mãe</label><input type="text" id="mae" placeholder="Ex: MARIA SILVA" value=""></div>
+      <div class="field"><label>Nome do pai (filiação)</label><input type="text" id="pai" placeholder="Ex: ANTONIO SILVA" value=""></div>
+      <div class="field"><label>Nome da mãe (filiação)</label><input type="text" id="mae" placeholder="Ex: MARIA SILVA" value=""></div>
     </div>
     <div class="card">
       <div class="ct">Observações</div>
@@ -981,25 +942,18 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   <!-- PANEL 3 — Documento e emissor -->
   <div class="panel" id="panel3">
     <div class="card">
-      <div class="ct" style="margin-bottom:12px;display:flex;align-items:center;gap:7px">Código MRZ <span class="ab" style="margin-left:0">automático</span></div>
       <!-- MRZ — no topo, preenchido automaticamente -->
       <div class="field">
+        <label>Código MRZ <span class="ab">automático</span></label>
         <textarea id="mrz" rows="3" style="font-family:'Courier New',monospace;font-size:11px;background:var(--bg);resize:none;color:#333;width:100%;border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px" readonly></textarea>
         <div class="hint">Gerado a partir dos seus dados — conferido automaticamente.</div>
       </div>
 
-      <div style="height:1px;background:var(--bd);margin:18px 0 16px"></div>
-
-      <div class="ct" style="margin-bottom:12px">Número do documento</div>
       <div class="field"><label>Nº do espelho (10 dígitos) <span class="req">*</span></label>
         <div class="ir"><input type="text" id="esp" placeholder="Ex: 2925052626" maxlength="10"><button class="bgg" onclick="gesp()">✦ Gerar</button></div></div>
       <div class="field"><label>Nº do formulário RENACH <span class="req">*</span></label>
         <div class="ir"><input type="text" id="ren" placeholder="Ex: SP027756931"><button class="bgg" onclick="gren()">✦ Gerar</button></div>
         <div class="hint">Selecione o estado para gerar automaticamente.</div></div>
-
-      <div style="height:1px;background:var(--bd);margin:18px 0 16px"></div>
-
-      <div class="ct" style="margin-bottom:12px">Órgão emissor</div>
       <div class="field"><label>Estado por extenso <span class="req">*</span></label>
         <select id="est" onchange="syncEst()">
           <option value="" disabled selected>Selecione o estado</option>
@@ -1026,7 +980,6 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
   <!-- PANEL 4 — Foto, assinatura e acesso -->
   <div class="panel" id="panel4">
     <div class="card">
-      <div class="ct" style="margin-bottom:12px">Foto do condutor</div>
       <!-- FOTO -->
       <div class="field"><label>Foto 3×4 do condutor <span class="req">*</span></label>
         <div class="pr">
@@ -1040,9 +993,6 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
           </div>
         </div></div>
 
-      <div style="height:1px;background:var(--bd);margin:18px 0 16px"></div>
-
-      <div class="ct" style="margin-bottom:12px">Assinatura</div>
       <!-- ASSINATURA -->
       <div class="field"><label>Assinatura do portador <span class="req">*</span></label>
         <div style="display:flex;gap:8px;align-items:center">
@@ -1057,6 +1007,8 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
           </div>
         </div></div>
 
+
+
       <div class="br"><button class="btn bs" onclick="go(3)">← Voltar</button></div>
     </div>
 
@@ -1070,13 +1022,13 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
         <div class="field">
           <label style="text-align:left">Criar senha <span class="req">*</span></label>
           <input type="password" id="appSenha" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
-            style="padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.14em;text-align:center;color:var(--tx);background:var(--bg);width:100%;box-sizing:border-box;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)">
+            style="padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.14em;text-align:center;color:var(--tx);background:var(--bg);width:100%;box-sizing:border-box;outline:none;transition:border-color .15s">
           <div class="hint" style="text-align:left">Use letras e números. Mínimo 6 caracteres.</div>
         </div>
         <div class="field">
           <label style="text-align:left">Confirmar senha <span class="req">*</span></label>
           <input type="password" id="appSenhaConf" placeholder="Repita a senha" autocomplete="new-password"
-            style="padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.14em;text-align:center;color:var(--tx);background:var(--bg);width:100%;box-sizing:border-box;outline:none;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)">
+            style="padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.14em;text-align:center;color:var(--tx);background:var(--bg);width:100%;box-sizing:border-box;outline:none;transition:border-color .15s">
         </div>
         <div id="senhaShowRow" style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;">
           <input type="checkbox" id="showAppPw" onchange="document.querySelectorAll('#appSenha,#appSenhaConf').forEach(e=>e.type=this.checked?'text':'password')" style="width:16px;height:16px;accent-color:var(--g1);">
@@ -1128,12 +1080,9 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
         </div>
         <button onclick="dlPDFPrevia()" style="width:100%;padding:13px;background:var(--cd);color:var(--g1);border:1.5px solid var(--g2);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">⬇️ Baixar prévia (com marca d'água)</button>
         <button class="bdl" id="dlBtn" onclick="downloadFinal()" style="background:#1b5e20">🪪 Gerar documento final (sem marca d'água)</button>
-        <div id="pronCNHCardWrap" style="display:none">
-          <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:10px 0 6px">Prontuário</div>
-          <div style="display:flex;gap:7px">
-            <button onclick="_pronFromCNHCard('irreg')" style="flex:1;padding:11px 8px;background:rgba(192,57,43,.15);border:1.5px solid rgba(192,57,43,.35);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#c0392b;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Irregular</button>
-            <button onclick="_pronFromCNHCard('reg')" style="flex:1;padding:11px 8px;background:rgba(74,222,128,.1);border:1.5px solid rgba(74,222,128,.25);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#4ade80;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Regular</button>
-          </div>
+        <div style="display:flex;gap:7px;margin-top:2px">
+          <button onclick="_pronFromCNHCard('irreg')" style="flex:1;padding:11px 8px;background:rgba(192,57,43,.15);border:1.5px solid rgba(192,57,43,.35);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#c0392b;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Irregular</button>
+          <button onclick="_pronFromCNHCard('reg')" style="flex:1;padding:11px 8px;background:rgba(74,222,128,.1);border:1.5px solid rgba(74,222,128,.25);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#4ade80;display:flex;align-items:center;justify-content:center;gap:5px">📋 Pron. Regular</button>
         </div>
       </div>
     </div>
@@ -3004,12 +2953,6 @@ async function downloadFinal(){
     _markCurrentAsUsed();
     _checkDuplicateState();
 
-    // Revela os botões de prontuário só depois do documento final ser gerado
-    try {
-      var _pcw = document.getElementById('pronCNHCardWrap');
-      if (_pcw) _pcw.style.display = 'block';
-    } catch(_) {}
-
     // ── Atualiza o viewer de prévia para mostrar o documento final (sem marca d'água) ──
     (async function _updateViewerToFinal(){
       try{
@@ -3577,21 +3520,15 @@ gMRZ();
 
 
 <!-- ══ PHOTO CROPPER MODAL ══ -->
-<div id="cropModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;animation:cropModalFade .2s cubic-bezier(.4,0,.2,1)">
-  <style>
-    @keyframes cropModalFade{from{opacity:0}to{opacity:1}}
-    @keyframes cropModalPop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
-    #cropModal button{transition:all .18s cubic-bezier(.4,0,.2,1)}
-    #cropModal button:hover{filter:brightness(1.08)}
-  </style>
-  <div style="background:#0d1a12;border-radius:22px;width:100%;max-width:420px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(74,222,128,.15);animation:cropModalPop .22s cubic-bezier(.4,0,.2,1)">
+<div id="cropModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px">
+  <div style="background:#0d1a12;border-radius:20px;width:100%;max-width:420px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(74,222,128,.15)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <h2 style="font-size:17px;font-weight:700;color:#fff;letter-spacing:-.01em">Ajustar foto 3x4</h2>
+      <h2 style="font-size:17px;font-weight:700;color:#fff">Ajustar foto 3x4</h2>
       <button onclick="closeCropper()" style="background:none;border:none;font-size:20px;color:#aaa;cursor:pointer;line-height:1">×</button>
     </div>
     <!-- crop area -->
     <div style="display:flex;justify-content:center;margin-bottom:16px">
-      <div style="position:relative;width:240px;height:300px;border-radius:14px;border:2.5px solid var(--g2);overflow:hidden;background:#111;cursor:grab;touch-action:none;box-shadow:0 4px 20px rgba(0,0,0,.3)" id="cropArea">
+      <div style="position:relative;width:240px;height:300px;border-radius:12px;border:2.5px solid var(--g2);overflow:hidden;background:#111;cursor:grab;touch-action:none" id="cropArea">
         <canvas id="cropCanvas" width="240" height="300"></canvas>
       </div>
     </div>
@@ -3600,12 +3537,11 @@ gMRZ();
       <span style="font-size:16px;color:#4ade80">⊕</span>
       <input type="range" id="zoomSlider" min="0.5" max="4" step="0.01" value="1" style="flex:1;accent-color:var(--g2)">
     </div>
-    <p style="font-size:12px;color:#9ca3af;text-align:center;margin-bottom:18px">Arraste a foto para posicionar o rosto.</p>
-    <!-- Ação principal em destaque, secundárias discretas abaixo -->
-    <button onclick="useCrop()" style="width:100%;padding:14px;border-radius:999px;border:none;background:#22c55e;color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(34,197,94,.3);margin-bottom:10px">✓ Usar foto</button>
-    <div style="display:flex;justify-content:center;gap:18px">
-      <button onclick="resetCrop()" style="background:none;border:none;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;color:#9ca3af;display:flex;align-items:center;gap:5px">↺ Resetar</button>
-      <button onclick="closeCropper()" style="background:none;border:none;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;color:#9ca3af">Pular ajuste</button>
+    <p style="font-size:12px;color:#9ca3af;text-align:center;margin-bottom:16px">Arraste a foto para posicionar o rosto.</p>
+    <div style="display:flex;justify-content:space-between;gap:8px">
+      <button onclick="resetCrop()" style="padding:12px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;color:#fff">↺ Resetar</button>
+      <button onclick="closeCropper()" style="padding:12px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;color:#ccc">Pular ajuste</button>
+      <button onclick="useCrop()" style="padding:12px 20px;border-radius:999px;border:none;background:#22c55e;color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px">✓ Usar foto</button>
     </div>
   </div>
 </div>
@@ -4849,53 +4785,51 @@ function _dlHistPdf(id){
 </script>
 
 <!-- ══ HISTORY SCREEN ══ -->
-<div id="histScreen" style="display:none;min-height:100vh;background:#0d1a0f;color:#fff;flex-direction:column;font-family:Inter,sans-serif;letter-spacing:-.01em">
+<div id="histScreen" style="display:none;min-height:100vh;background:#0d1a0f;color:#fff;flex-direction:column;font-family:Inter,sans-serif">
   <!-- Topbar -->
   <div style="background:#0a1409;padding:env(safe-area-inset-top,0px) 0 0;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.07)">
     <div style="display:flex;align-items:center;gap:10px;padding:14px 18px">
-      <button onclick="showHome()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .18s cubic-bezier(.4,0,.2,1)" onmousedown="this.style.background='rgba(255,255,255,.18)'" onmouseup="this.style.background='rgba(255,255,255,.1)'">←</button>
+      <button onclick="showHome()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>
       <div style="flex:1">
-        <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.08em">MEU HISTÓRICO</div>
-        <div style="font-size:19px;font-weight:800;line-height:1.2;letter-spacing:-.02em">Documentos gerados</div>
+        <div style="font-size:11px;color:#4ade80;font-weight:600;text-transform:uppercase;letter-spacing:.06em">MEU HISTÓRICO</div>
+        <div style="font-size:18px;font-weight:800;line-height:1.2">Documentos gerados</div>
       </div>
-      <button onclick="logoutApp()" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);color:#f87171;padding:8px 14px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .18s cubic-bezier(.4,0,.2,1)">Sair</button>
+      <button onclick="logoutApp()" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);color:#f87171;padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer">Sair</button>
     </div>
   </div>
 
   <!-- Stats + search -->
   <div style="padding:16px 18px 0">
-    <p style="font-size:13px;color:#9ca3af;margin-bottom:14px">Baixe o PDF, veja as páginas e recupere os dados de acesso digital.</p>
+    <p style="font-size:13px;color:#9ca3af;margin-bottom:16px">Baixe o PDF, veja as páginas e recupere os dados de acesso digital.</p>
 
-    <!-- Stats row — compacta, papel secundário -->
-    <div style="display:flex;gap:8px;margin-bottom:18px">
-      <div style="background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.07);flex:1;display:flex;align-items:baseline;gap:6px;justify-content:center">
-        <span id="histStatFinal" style="font-size:16px;font-weight:800;letter-spacing:-.02em">0</span>
-        <span style="font-size:9.5px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.05em">finais</span>
+    <!-- Stats row -->
+    <div style="display:flex;gap:9px;margin-bottom:16px">
+      <div style="background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);flex:1;text-align:center">
+        <div id="histStatFinal" style="font-size:20px;font-weight:800">0</div>
+        <div style="font-size:10px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:2px">Finais</div>
       </div>
-      <div style="background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.07);flex:1;display:flex;align-items:baseline;gap:6px;justify-content:center">
-        <span id="histStatPrevia" style="font-size:16px;font-weight:800;letter-spacing:-.02em">0</span>
-        <span style="font-size:9.5px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.05em">prévias</span>
+      <div style="background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);flex:1;text-align:center">
+        <div id="histStatPrevia" style="font-size:20px;font-weight:800">0</div>
+        <div style="font-size:10px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:2px">Prévias</div>
       </div>
-      <div style="background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.07);flex:1;display:flex;align-items:baseline;gap:6px;justify-content:center">
-        <span id="histStatCred" style="font-size:16px;font-weight:800;letter-spacing:-.02em">0</span>
-        <span style="font-size:9.5px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.05em">créditos</span>
+      <div style="background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);flex:1;text-align:center">
+        <div id="histStatCred" style="font-size:20px;font-weight:800">0</div>
+        <div style="font-size:10px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:2px">Créditos</div>
       </div>
     </div>
 
-    <!-- Painel de busca + filtro unificado -->
-    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:14px;margin-bottom:12px">
-      <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:12px 15px;display:flex;align-items:center;gap:9px;margin-bottom:12px;border:1px solid rgba(255,255,255,.05);transition:border-color .18s cubic-bezier(.4,0,.2,1)">
-        <span style="font-size:15px;opacity:.45">🔍</span>
-        <input id="histSearch" type="text" placeholder="Buscar por nome, CPF ou módulo..." oninput="renderHistList()"
-          style="background:none;border:none;outline:none;color:#fff;font-size:13px;width:100%;font-family:Inter,sans-serif">
-      </div>
+    <!-- Search -->
+    <div style="background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:9px;margin-bottom:12px">
+      <span style="font-size:15px;opacity:.45">🔍</span>
+      <input id="histSearch" type="text" placeholder="Buscar por nome, CPF ou módulo..." oninput="renderHistList()"
+        style="background:none;border:none;outline:none;color:#fff;font-size:13px;width:100%;font-family:Inter,sans-serif">
+    </div>
 
-      <!-- Filter tabs -->
-      <div style="display:flex;gap:7px">
-        <button id="htAll" onclick="histTab('ALL')" style="flex:1;padding:9px 12px;border-radius:999px;border:none;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:#22c55e;color:#fff;box-shadow:0 2px 8px rgba(34,197,94,.3);transition:all .18s cubic-bezier(.4,0,.2,1)">TUDO</button>
-        <button id="htFinal" onclick="histTab('FINAL')" style="flex:1;padding:9px 12px;border-radius:999px;border:none;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.08);color:#9ca3af;transition:all .18s cubic-bezier(.4,0,.2,1)">FINAIS</button>
-        <button id="htPrevia" onclick="histTab('PREVIA')" style="flex:1;padding:9px 12px;border-radius:999px;border:none;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.08);color:#9ca3af;transition:all .18s cubic-bezier(.4,0,.2,1)">PRÉVIAS</button>
-      </div>
+    <!-- Filter tabs -->
+    <div style="display:flex;gap:8px;margin-bottom:4px">
+      <button id="htAll" onclick="histTab('ALL')" style="padding:8px 16px;border-radius:999px;border:none;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:#22c55e;color:#fff">TUDO</button>
+      <button id="htFinal" onclick="histTab('FINAL')" style="padding:8px 16px;border-radius:999px;border:none;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.08);color:#9ca3af">FINAIS</button>
+      <button id="htPrevia" onclick="histTab('PREVIA')" style="padding:8px 16px;border-radius:999px;border:none;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.08);color:#9ca3af">PRÉVIAS</button>
     </div>
   </div>
 
@@ -5193,8 +5127,8 @@ function renderHistList(){
       const time = new Date(h.createdAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
       const isFinal = h.type==='FINAL';
       const badge = isFinal
-        ? '<span style="background:#1b4332;color:#4ade80;font-size:9px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid rgba(74,222,128,.3);letter-spacing:.02em">DOCUMENTO FINAL</span>'
-        : '<span style="background:rgba(234,179,8,.1);color:#ca8a04;font-size:9px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid rgba(234,179,8,.2);letter-spacing:.02em">PRÉVIA</span>';
+        ? '<span style="background:#1b4332;color:#4ade80;font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(74,222,128,.3)">DOCUMENTO FINAL</span>'
+        : '<span style="background:rgba(234,179,8,.1);color:#ca8a04;font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(234,179,8,.2)">PRÉVIA</span>';
       const credBadge = isFinal ? '<span style="font-size:11px;color:#9ca3af">🔗 0,5</span>' : '';
       const photo = h.photoUrl ? `<img src="${h.photoUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'font-size:22px\\'>👤</span>'">` : '<span style="font-size:22px">👤</span>';
       const cpfRaw = (h.cpf||'').replace(/[\.\-]/g,'');
@@ -5216,49 +5150,46 @@ function renderHistList(){
       const dlLabel = isFinal ? '⬇ PDF Final' : '⬇ PDF Prévia';
 
       html += `
-      <div style="background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;margin-bottom:11px;box-shadow:0 2px 12px rgba(0,0,0,.12);transition:border-color .2s cubic-bezier(.4,0,.2,1)">
-        <div style="display:flex;align-items:flex-start;gap:13px;margin-bottom:14px">
+      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;margin-bottom:10px">
+        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
           <div style="position:relative;flex-shrink:0">
-            <div style="width:58px;height:72px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;overflow:hidden">${photo}</div>
-            ${isFinal?'<div style="position:absolute;top:-4px;right:-4px;width:17px;height:17px;background:#22c55e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;border:2px solid #0d1a0f">✓</div>':''}
+            <div style="width:52px;height:65px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;overflow:hidden">${photo}</div>
+            ${isFinal?'<div style="position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:#22c55e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;border:2px solid #0d1a0f">✓</div>':''}
           </div>
           <div style="flex:1;min-width:0">
-            <div style="font-size:14.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em">${nomeFmt}</div>
-            <div style="font-size:11px;color:#9ca3af;margin-top:3px">CNH DIGITAL ${catFmt ? '(Cat. '+catFmt+')' : ''}</div>
+            <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nomeFmt}</div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:2px">CNH DIGITAL ${catFmt ? '(Cat. '+catFmt+')' : ''}</div>
             <div style="font-size:11px;color:#6b7280;margin-top:2px">CPF ${cpfRaw}</div>
-            <div style="display:flex;align-items:center;gap:7px;margin-top:6px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:7px;margin-top:5px;flex-wrap:wrap">
               <span style="font-size:11px;color:#9ca3af">${time}</span>
               ${badge}
               ${credBadge}
             </div>
           </div>
         </div>
-        <div style="height:1px;background:rgba(255,255,255,.06);margin-bottom:12px"></div>
-        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:0 0 7px">Documento</div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px">
+        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Documento</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
           <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${hasPdfInCache ? dlLabel : (h.pdfB64 && h.pdfB64.length > 100 ? dlLabel : '⬇ PDF (sessão expirada)')}</button>
-          <button onclick="_editHistEntry('${h.id}')" style="padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fbbf24;transition:transform .15s cubic-bezier(.4,0,.2,1)">✏️ Editar dados</button>
-          <button onclick="_toggleHistDetail(this)" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af;transition:transform .15s cubic-bezier(.4,0,.2,1)">ℹ️ Ver detalhes</button>
+          <button onclick="_editHistEntry('${h.id}')" style="padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fbbf24">✏️ Editar dados</button>
+          <button onclick="_toggleHistDetail(this)" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Ver detalhes</button>
         </div>
 
-        <div style="height:1px;background:rgba(255,255,255,.06);margin-bottom:12px"></div>
-        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:0 0 7px">Prontuário</div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;${isFinal && h.senha ? 'margin-bottom:14px' : ''}">
-          <button onclick="_histPronEmitir('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171;transition:transform .15s cubic-bezier(.4,0,.2,1)">📋 Gerar irregular</button>
-          <button onclick="_histPronEmitir('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80;transition:transform .15s cubic-bezier(.4,0,.2,1)">📋 Gerar regular</button>
-          ${h.pronIrregB64 ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171;transition:transform .15s cubic-bezier(.4,0,.2,1)">⬇ Baixar último irregular</button>` : ''}
-          ${h.pronRegB64 ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80;transition:transform .15s cubic-bezier(.4,0,.2,1)">⬇ Baixar último regular</button>` : ''}
+        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Prontuário</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;${isFinal && h.senha ? 'margin-bottom:10px' : ''}">
+          <button onclick="_histPronEmitir('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">📋 Gerar irregular</button>
+          <button onclick="_histPronEmitir('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">📋 Gerar regular</button>
+          ${h.pronIrregB64 ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">⬇ Baixar último irregular</button>` : ''}
+          ${h.pronRegB64 ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">⬇ Baixar último regular</button>` : ''}
         </div>
 
         ${isFinal && h.senha ? `
-        <div style="height:1px;background:rgba(255,255,255,.06);margin-bottom:12px"></div>
-        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:0 0 7px">Acesso ao aplicativo</div>
+        <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Acesso ao aplicativo</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
-            <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff;transition:transform .15s cubic-bezier(.4,0,.2,1)">👤 Copiar CPF</button>
-            <button onclick="_copyHistSenha('${h.senha||''}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff;transition:transform .15s cubic-bezier(.4,0,.2,1)">🔑 Copiar senha</button>
-            <button onclick="_openHistCNH('${h.id}')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80;transition:transform .15s cubic-bezier(.4,0,.2,1)">↗ Abrir versão web</button>
-            <button onclick="_revalidarAcesso('${h.id}')" style="padding:7px 12px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#a5b4fc;transition:transform .15s cubic-bezier(.4,0,.2,1)">🔄 Revalidar acesso</button>
-            <button onclick="_alterarSenhaCNH('${h.id}')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#f87171;transition:transform .15s cubic-bezier(.4,0,.2,1)">🔑 Alterar senha</button>
+            <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">👤 Copiar CPF</button>
+            <button onclick="_copyHistSenha('${h.senha||''}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">🔑 Copiar senha</button>
+            <button onclick="_openHistCNH('${h.id}')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80">↗ Abrir versão web</button>
+            <button onclick="_revalidarAcesso('${h.id}')" style="padding:7px 12px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#a5b4fc">🔄 Revalidar acesso</button>
+            <button onclick="_alterarSenhaCNH('${h.id}')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#f87171">🔑 Alterar senha</button>
         </div>
         ` : ''}
         </div>
@@ -6808,17 +6739,11 @@ window._pronFromCNHCard = async function(tipo) {
   // Modal de valor para irregular
   if (tipo === 'irreg') {
     // Mostra modal inline igual ao histPronModal
-    var _fotoAtual = '';
-    try {
-      var _piCard = document.getElementById('pi_');
-      if (_piCard && _piCard.src && _piCard.src.indexOf('data:image/') === 0) _fotoAtual = _piCard.src;
-      else if (window.photoUrl) _fotoAtual = window.photoUrl;
-    } catch(_) {}
     window._hpCurrentH = {
       nome: nome, cpf: cpf, reg: reg, rg: rg, nac: nac,
       pai: pai, mae: mae, nasc: nasc, loc: loc, est: est,
       cat: cat, dh: dh, dv: dv, de: de, dva: dva||dv,
-      ren: ren, esp: esp, obs: obs, photoUrl: _fotoAtual
+      ren: ren, esp: esp, obs: obs, photoUrl: window.pronFotoDataUrl||''
     };
     document.getElementById('hpValor').value = '';
     document.getElementById('hpPrazo').value = '48';
@@ -6885,14 +6810,7 @@ window._pronFromCNHCard = async function(tipo) {
       'pron-obs': obs,
       'pron-valor': '',
       'pron-sit-doc': 'DOCUMENTO REGULAR',
-      '__foto': (function(){
-        try {
-          var _pi = document.getElementById('pi_');
-          if (_pi && _pi.src && _pi.src.indexOf('data:image/') === 0) return _pi.src;
-          if (window.photoUrl) return window.photoUrl;
-        } catch(_) {}
-        return '';
-      })()
+      '__foto': window.pronFotoDataUrl||''
     };
     try {
       var pdfBytes = await window.pronGerarPDF(d);
@@ -6968,7 +6886,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     's50': gv('pron-emissao'),
     's51': gv('pron-cnh-valid'),
     's54': gv('pron-obs'),
-    's55': window.pronTipo==='irreg' ? (gv('pron-sit-doc')||'RETIDO POR PENDÊNCIA') : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
+    's55': window.pronTipo==='irreg' ? 'RETIDO POR PENDÊNCIA' : (gv('pron-sit-doc')||'DOCUMENTO REGULAR'),
     's85': window.pronTipo==='irreg' ? (gv('pron-obs-cliente') || 'Processo de habilitação concluído em todas as etapas obrigatórias (aulas e exames). O documento permanece retido exclusivamente') : '',
     's74': pronFooter,
     // ── página 2 ──
@@ -7074,12 +6992,11 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       // sobre uma faixa colorida do template (cabeçalho verde, etc.) e um erase branco
       // ali apagaria a cor de fundo por engano — por isso a lista é restrita, não universal.
       if (c.id==='s85') {
-        // s85 é a linha 1 e s86 é a linha 2 do mesmo parágrafo (y 215.3 e 226.8, 11.5pt
-        // de distância). quando o texto do cliente é longo, cada uma pode quebrar em 2
-        // linhas próprias. a limpeza cobre da linha 1 até logo antes do bloco de
-        // autenticação (s88, y=265) — nunca ultrapassa isso, pra não tocar no cinza.
-        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:33 });
-      } else if (c.id==='s81' || c.id==='s55') {
+        // s85 pode quebrar em 2-3 linhas quando o texto do cliente é longo (o box original
+        // só previa 1 linha); a limpeza cobre até a altura de s86 logo abaixo, pra nenhuma
+        // linha extra ficar sobre texto de fundo não apagado
+        drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:(c.h*2)+2 });
+      } else if (c.id==='s86' || c.id==='s81' || c.id==='s55') {
         drawErase(pg, { x:c.x-1, y:c.y-1, w:c.w+2, h:c.h+2 });
       }
       drawT(pg, c, val, font, color);
@@ -7198,18 +7115,12 @@ window.pronDlNovamente = function(url, nome) {
 </body></html>
 
 <!-- ══ PRONTUÁRIO HISTÓRICO: MODAL + FUNÇÕES ══ -->
-<div id="histPronModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;font-family:Inter,sans-serif;padding:16px;box-sizing:border-box;animation:pronModalFade .2s cubic-bezier(.4,0,.2,1)">
-  <style>
-    @keyframes pronModalFade{from{opacity:0}to{opacity:1}}
-    @keyframes pronModalPop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
-    #histPronModal input:focus,#histPronModal textarea:focus{border-color:var(--bf)!important;box-shadow:0 0 0 4px rgba(31,138,76,.12)}
-    #histPronModal button:hover{filter:brightness(1.06)}
-  </style>
-  <div style="background:var(--cd);border:1px solid var(--bd);border-radius:22px;padding:0;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:var(--sh-lg);text-align:center;animation:pronModalPop .22s cubic-bezier(.4,0,.2,1)">
+<div id="histPronModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);align-items:center;justify-content:center;font-family:Inter,sans-serif;padding:16px;box-sizing:border-box">
+  <div style="background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:0;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,.4);text-align:center">
 
     <div style="padding:28px 24px 20px;border-bottom:1px solid var(--bd)">
-      <div style="width:56px;height:56px;margin:0 auto 14px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:26px">📋</div>
-      <div style="font-size:18.5px;font-weight:800;color:var(--tx);letter-spacing:-.015em">Prontuário Irregular</div>
+      <div style="width:56px;height:56px;margin:0 auto 14px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px">📋</div>
+      <div style="font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.01em">Prontuário Irregular</div>
       <div style="font-size:12.5px;color:var(--mt);margin-top:4px;line-height:1.5">Preencha apenas os dados da pendência financeira</div>
     </div>
 
@@ -7221,32 +7132,32 @@ window.pronDlNovamente = function(url, nome) {
 
       <div style="text-align:left;margin-bottom:18px">
         <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Valor para regularizar (R$) <span style="color:#e53e3e">*</span></label>
-        <input type="number" id="hpValor" placeholder="Ex.: 350" min="1" style="width:100%;padding:14px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:16px;font-weight:700;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)">
+        <input type="number" id="hpValor" placeholder="Ex.: 350" min="1" style="width:100%;padding:14px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:16px;font-weight:700;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center">
         <div style="font-size:11px;color:var(--mt);margin-top:5px">Valor exigido para liberação do documento.</div>
       </div>
 
       <div style="text-align:left;margin-bottom:18px">
         <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Prazo para pagamento (horas)</label>
-        <input type="number" id="hpPrazo" value="48" min="1" max="720" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)">
+        <input type="number" id="hpPrazo" value="48" min="1" max="720" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center">
         <div style="font-size:11px;color:var(--mt);margin-top:5px">Janela até o vencimento, contada a partir da emissão.</div>
       </div>
 
       <div style="text-align:left;margin-bottom:18px">
         <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Situação do documento</label>
-        <input type="text" id="hpSitDoc" placeholder="RETIDO POR PENDÊNCIA" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-transform:uppercase;text-align:center;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)" oninput="this.value=this.value.toUpperCase()">
+        <input type="text" id="hpSitDoc" placeholder="RETIDO POR PENDÊNCIA" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-transform:uppercase;text-align:center" oninput="this.value=this.value.toUpperCase()">
         <div style="font-size:11px;color:var(--mt);margin-top:5px">Texto exibido no campo de status do prontuário.</div>
       </div>
 
       <div style="text-align:left;margin-bottom:6px">
         <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Observação para o cliente <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
-        <textarea id="hpObsCliente" rows="3" placeholder="Deixe em branco para usar o texto padrão institucional..." style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5;transition:border-color .18s cubic-bezier(.4,0,.2,1),box-shadow .18s cubic-bezier(.4,0,.2,1)"></textarea>
+        <textarea id="hpObsCliente" rows="3" placeholder="Deixe em branco para usar o texto padrão institucional..." style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5"></textarea>
         <div style="font-size:11px;color:var(--mt);margin-top:5px">Se vazio, o PDF usa a justificativa padrão de retenção por pendência.</div>
       </div>
     </div>
 
     <div style="padding:18px 24px 24px;display:flex;gap:10px">
-      <button onclick="document.getElementById('histPronModal').style.display='none'" style="flex:1;padding:14px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .18s cubic-bezier(.4,0,.2,1)">Cancelar</button>
-      <button id="hpBtnGerar" onclick="_histPronConfirmar()" style="flex:2;padding:14px;background:#c0392b;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(192,57,43,.3);transition:all .18s cubic-bezier(.4,0,.2,1)">⬇ Gerar PDF irregular</button>
+      <button onclick="document.getElementById('histPronModal').style.display='none'" style="flex:1;padding:14px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer">Cancelar</button>
+      <button id="hpBtnGerar" onclick="_histPronConfirmar()" style="flex:2;padding:14px;background:#c0392b;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(192,57,43,.3)">⬇ Gerar PDF irregular</button>
     </div>
   </div>
 </div>

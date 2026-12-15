@@ -947,7 +947,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       const {data,error}=await _supa.auth.signUp({email,password:senha,options:{data:{nome,tel,cpf:cpf||''}}});
       if(error){
         const jaExiste=/already|registered/i.test(error.message||'');
-        showErr('cadErr', jaExiste ? 'E-mail ja cadastrado. Faca login.' : 'Erro ao cadastrar. Tente novamente.');
+        showErr('cadErr', jaExiste ? 'E-mail já cadastrado. Faça login.' : 'Erro ao cadastrar: ' + (error.message || 'desconhecido'));
         return;
       }
       if(!data.session){ showErr('cadErr','Enviamos um e-mail de confirmacao. Confirme e depois faca login.'); return; }
@@ -957,7 +957,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       _adBroadcast('userRegister',{label:'Cadastro: '+nome});
       enterApp(nome);
     }catch(e){
-      showErr('cadErr','Erro de conex\u00e3o. Tente novamente.');
+      showErr('cadErr','Erro no cadastro: ' + (e && e.message ? e.message : e));
       console.error(e);
     }finally{
       if(btn){ btn.disabled=false; btn.textContent='Criar conta \u2192'; }

@@ -584,6 +584,70 @@ window.showToast = function(msg, type){
 const SUPA_URL = 'https://bfxyoqvgdufhalvsdepn.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmeHlvcXZnZHVmaGFsdnNkZXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTk2OTYsImV4cCI6MjExMTI5NTY5Nn0.l0nWj6JZIKshRXCpk_qYyByndH2bB8asFYWJKDm3iQ8';
 const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// ── Armazenamento do AlphaDocs: cache local + espelho no Supabase (tabela app_kv, uma linha por chave e por cliente) ──
+// Só as chaves do cliente são espelhadas (histórico, CNH e Pix). Sessão, tema e saldo continuam locais ou no servidor.
+const _AD_SYNC_RE = /^(ad_hist_|cnhv2_|adhist_pix_|ad_pix_hist_|alphadocs_used_v1$)/;
+const _adStore = {
+  userId: null,
+  pending: new Map(),
+  timer: null,
+  get(k){ return localStorage.getItem(k); },
+  set(k, v){
+    try{ localStorage.setItem(k, v); }catch(e){ console.warn('[armazenamento]', e); }
+    if(_AD_SYNC_RE.test(k)) this._queue(k, String(v));
+  },
+  remove(k){
+    try{ localStorage.removeItem(k); }catch(e){}
+    if(_AD_SYNC_RE.test(k)) this._queue(k, null);
+  },
+  _queue(k, v){
+    this.pending.set(k, v);
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.flush(), 400);
+  },
+  async flush(){
+    if(!this.userId || this.pending.size === 0) return;
+    clearTimeout(this.timer);
+    const items = [...this.pending.entries()];
+    this.pending.clear();
+    const up = items.filter(([, v]) => v !== null)
+      .map(([key, value]) => ({ user_id: this.userId, key, value, updated_at: new Date().toISOString() }));
+    const del = items.filter(([, v]) => v === null).map(([key]) => key);
+    try{
+      if(up.length){
+        const { error } = await _supa.from('app_kv').upsert(up, { onConflict: 'user_id,key' });
+        if(error) throw error;
+      }
+      if(del.length){
+        const { error } = await _supa.from('app_kv').delete().eq('user_id', this.userId).in('key', del);
+        if(error) throw error;
+      }
+    }catch(e){
+      console.warn('[sincronização]', e.message || e);
+      items.forEach(([k, v]) => { if(!this.pending.has(k)) this.pending.set(k, v); });
+      this.timer = setTimeout(() => this.flush(), 10000);
+    }
+  },
+  // Ao entrar: baixa do servidor o que o cliente já tem lá (sem apagar o que ainda não foi enviado)
+  async load(userId){
+    this.userId = userId;
+    const { data, error } = await _supa.from('app_kv').select('key,value').eq('user_id', userId).limit(5000);
+    if(error){ console.warn('[sincronização]', error.message); return false; }
+    (data || []).forEach(r => {
+      if(this.pending.has(r.key)) return;
+      try{ localStorage.setItem(r.key, r.value); }catch(e){}
+    });
+    return true;
+  },
+  // Ao sair: envia o que falta e limpa o cache local do cliente
+  async clearLocal(){
+    await this.flush();
+    Object.keys(localStorage).filter(k => _AD_SYNC_RE.test(k)).forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+    this.userId = null;
+  },
+};
+window.addEventListener('pagehide', () => _adStore.flush());
 </script>
 <script>
 // ── CONSOLE VISUAL (iOS debug) ──
@@ -727,7 +791,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     const old = document.getElementById('_grpBanner');
     if(old) return;
     if(fromAutoLogin) return;
-    if(localStorage.getItem('ad_grpSeen')) return;
+    if(_adStore.get('ad_grpSeen')) return;
     const banner = document.createElement('div');
     banner.id = '_grpBanner';
     banner.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0 0 env(safe-area-inset-bottom,0px);font-family:Inter,sans-serif';
@@ -742,10 +806,10 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
           </div>
         </div>
         <p style="font-size:13px;color:#d1d5db;line-height:1.65;margin-bottom:20px">Entre no nosso grupo de membros para receber avisos de melhorias, atualizações e novidades do AlphaDocs.</p>
-        <a href="https://chat.whatsapp.com/IPo0YfJ9Vh2GEiBXQh1PmF?s=cl&p=i&iam=2" target="_blank" rel="noopener" onclick="localStorage.setItem('ad_grpSeen','1');document.getElementById('_grpBanner').remove()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;margin-bottom:10px;box-sizing:border-box">
+        <a href="https://chat.whatsapp.com/IPo0YfJ9Vh2GEiBXQh1PmF?s=cl&p=i&iam=2" target="_blank" rel="noopener" onclick="_adStore.set('ad_grpSeen','1');document.getElementById('_grpBanner').remove()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;margin-bottom:10px;box-sizing:border-box">
           <span style="font-size:18px">\U0001f4f2</span> Entrar no grupo
         </a>
-        <button onclick="localStorage.setItem('ad_grpSeen','1');document.getElementById('_grpBanner').remove()" style="width:100%;padding:12px;background:transparent;color:#6b7280;border:1px solid rgba(255,255,255,.1);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Agora n\u00e3o</button>
+        <button onclick="_adStore.set('ad_grpSeen','1');document.getElementById('_grpBanner').remove()" style="width:100%;padding:12px;background:transparent;color:#6b7280;border:1px solid rgba(255,255,255,.1);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Agora n\u00e3o</button>
       </div>
     `;
     document.body.appendChild(banner);
@@ -764,30 +828,24 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     },400);
   }
 
-  // Auto-login: sess\u00e3o permanente em localStorage — revalida ban/pause no Supabase
+  // Auto-login: sessao do Supabase Auth. Ban/pausa sao revalidados no servidor a cada abertura.
   (async function checkSession(){
     try{
-      const sess=JSON.parse(localStorage.getItem('ad_sess')||'null');
-      if(!sess || !sess.email || !sess.nome) return;
-      // Revalida contra Supabase para garantir que ban/pause aplicado pelo admin funciona imediatamente
-      try{
-        const {data:user}=await _supa.from('users').select('banned_at,paused_at,nome').eq('email',sess.email).maybeSingle();
-        if(user){
-          if(user.banned_at){
-            localStorage.removeItem('ad_sess');
-            showErr('loginErr','\u274c Sua conta foi suspensa. Entre em contato com o suporte.');
-            return;
-          }
-          if(user.paused_at){
-            localStorage.removeItem('ad_sess');
-            showErr('loginErr','\u23f8 Seu cadastro est\u00e1 pausado. Voc\u00ea n\u00e3o pode acessar o sistema no momento.');
-            return;
-          }
-        }
-      }catch(_){
-        // sem rede: deixa entrar pelo localStorage (melhor do que bloquear)
+      const {data:{session}}=await _supa.auth.getSession();
+      if(!session){ _adStore.remove('ad_sess'); return; }
+      const {data:user,error}=await _supa.from('users').select('nome,email,banned_at,paused_at').eq('user_id',session.user.id).maybeSingle();
+      if(!error) await _adStore.load(session.user.id); else _adStore.userId = session.user.id;
+      if(error){
+        // sem rede: entra com os dados guardados da ultima sessao confirmada
+        const sess=JSON.parse(_adStore.get('ad_sess')||'null');
+        if(sess && sess.nome) enterApp(sess.nome, true);
+        return;
       }
-      enterApp(sess.nome, true);
+      if(!user){ return; }
+      if(user.banned_at){ await _supa.auth.signOut(); _adStore.remove('ad_sess'); showErr('loginErr','\u274c Sua conta foi suspensa. Entre em contato com o suporte.'); return; }
+      if(user.paused_at){ await _supa.auth.signOut(); _adStore.remove('ad_sess'); showErr('loginErr','\u23f8 Seu cadastro esta pausado. Voce nao pode acessar o sistema no momento.'); return; }
+      _adStore.set('ad_sess',JSON.stringify({email:user.email,nome:user.nome}));
+      enterApp(user.nome, true);
     }catch(e){}
   })();
 
@@ -823,33 +881,36 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     }catch(_){}
   }
 
-  // Login — autentica contra Supabase
+  // Login: Supabase Auth. A senha e verificada pelo servidor, nunca pelo navegador
   async function doLogin(){
     document.getElementById('loginErr').style.display='none';
     const email=document.getElementById('loginEmail').value.trim().toLowerCase();
     const senha=document.getElementById('loginSenha').value;
-    if(!validEmail(email)){ showErr('loginErr','Informe um e-mail v\u00e1lido.'); return; }
+    if(!validEmail(email)){ showErr('loginErr','Informe um e-mail valido.'); return; }
     if(!senha){ showErr('loginErr','Informe a senha.'); return; }
     const btn=document.querySelector('#loginPanel .bp');
-    if(btn){ btn.disabled=true; btn.textContent='Entrando\u2026'; }
+    if(btn){ btn.disabled=true; btn.textContent='Entrando...'; }
     try{
-      const {data:user}=await _supa.from('users').select('*').eq('email',email).maybeSingle();
-      if(!user){ showErr('loginErr','E-mail n\u00e3o cadastrado.'); return; }
-      if(user.senha!==senha){ showErr('loginErr','Senha incorreta.'); return; }
-      if(user.banned_at){ showErr('loginErr','\u274c Sua conta foi suspensa. Entre em contato com o suporte.'); return; }
-      if(user.paused_at){ showErr('loginErr','\u23f8 Seu cadastro est\u00e1 pausado. Voc\u00ea n\u00e3o pode acessar o sistema no momento. Entre em contato com o suporte.'); return; }
-      localStorage.setItem('ad_sess',JSON.stringify({email,nome:user.nome}));
+      const {data,error}=await _supa.auth.signInWithPassword({email,password:senha});
+      if(error||!data.session){ showErr('loginErr','E-mail ou senha incorretos.'); return; }
+      await _adStore.load(data.user.id);
+      const {data:user,error:uErr}=await _supa.from('users').select('nome,banned_at,paused_at').eq('user_id',data.user.id).maybeSingle();
+      if(uErr||!user){ await _supa.auth.signOut(); showErr('loginErr','Nao foi possivel carregar sua conta. Tente novamente.'); return; }
+      if(user.banned_at){ await _supa.auth.signOut(); showErr('loginErr','\u274c Sua conta foi suspensa. Entre em contato com o suporte.'); return; }
+      if(user.paused_at){ await _supa.auth.signOut(); showErr('loginErr','\u23f8 Seu cadastro esta pausado. Entre em contato com o suporte.'); return; }
+      _adStore.set('ad_sess',JSON.stringify({email,nome:user.nome}));
       _adFetchAndStoreIP(email);
       _adBroadcast('userLogin',{label:'Login: '+user.nome});
       enterApp(user.nome);
     }catch(e){
-      showErr('loginErr','Erro de conex\u00e3o. Tente novamente.');
+      showErr('loginErr','Erro de conexao. Tente novamente.');
       console.error(e);
     }finally{
       if(btn){ btn.disabled=false; btn.textContent='Entrar \u2192'; }
     }
   }
   window.doLogin=doLogin;
+
 
   function pwStrength(pw){
     if(pw.length<4) return {w:'10%',c:'#ef4444',l:'Muito fraca'};
@@ -883,16 +944,15 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     const btn=document.querySelector('#cadPanel .bp');
     if(btn){ btn.disabled=true; btn.textContent='Cadastrando\u2026'; }
     try{
-      const {data:existing}=await _supa.from('users').select('id').eq('email',email).maybeSingle();
-      if(existing){ showErr('cadErr','E-mail j\u00e1 cadastrado. Fa\u00e7a login.'); return; }
-      const {error}=await _supa.from('users').insert({
-        email, nome, tel, senha,
-        cpf: cpf || '',
-        registered_at: new Date().toISOString(),
-        credits: 0
-      });
-      if(error){ showErr('cadErr','Erro ao cadastrar. Tente novamente.'); console.error(error); return; }
-      localStorage.setItem('ad_sess',JSON.stringify({email,nome}));
+      const {data,error}=await _supa.auth.signUp({email,password:senha,options:{data:{nome,tel,cpf:cpf||''}}});
+      if(error){
+        const jaExiste=/already|registered/i.test(error.message||'');
+        showErr('cadErr', jaExiste ? 'E-mail ja cadastrado. Faca login.' : 'Erro ao cadastrar. Tente novamente.');
+        return;
+      }
+      if(!data.session){ showErr('cadErr','Enviamos um e-mail de confirmacao. Confirme e depois faca login.'); return; }
+      _adStore.userId = data.user.id;
+      _adStore.set('ad_sess',JSON.stringify({email,nome}));
       _adFetchAndStoreIP(email);
       _adBroadcast('userRegister',{label:'Cadastro: '+nome});
       enterApp(nome);
@@ -1350,22 +1410,34 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 // ═══════════════════════════════════════
 //  PIX DEPOSIT MODULE
 // ═══════════════════════════════════════
-const ATENAS_BASE    = 'https://nexuspag.com';
-const PIX_API_KEY    = '';   // ← insira a API Key aqui
+// Pix e créditos passam pela Edge Function 'credits'. A chave do provedor fica no servidor.
+const CREDITS_FN_URL = SUPA_URL + '/functions/v1/credits';
 const PD_CREDIT_VAL  = 1;    // R$ por crédito
 const PD_EXPIRY_SEC  = 900;  // 15 min
 
 // helpers de storage (usa sessão do alphaDocs)
-function pdGetSession(){ try{ return JSON.parse(localStorage.getItem('ad_sess')||'null'); }catch(e){return null;} }
+function pdGetSession(){ try{ return JSON.parse(_adStore.get('ad_sess')||'null'); }catch(e){return null;} }
 function pdGetUserKey(){ const s=pdGetSession(); return s?(s.cpf||s.email||'guest'):'guest'; }
-function pdGetCredKey(){ return 'adcred_'+pdGetUserKey(); }
 function pdGetHistKey(){ return 'adhist_pix_'+pdGetUserKey(); }
 
-function pdGetBalance(){ try{ return parseInt(localStorage.getItem(pdGetCredKey())||'0',10)||0; }catch(e){return 0;} }
-function pdAddCredits(n){ const c=pdGetBalance(); localStorage.setItem(pdGetCredKey(),String(c+n)); pdUpdateBalanceUI(); _updateHomeCredPill(); }
-function pdGetHistory(){ try{ return JSON.parse(localStorage.getItem(pdGetHistKey())||'[]'); }catch(e){return [];} }
-function pdSaveHistEntry(e){ const h=pdGetHistory(); h.unshift(e); localStorage.setItem(pdGetHistKey(),JSON.stringify(h.slice(0,100))); }
-function pdUpdateHistEntry(id,status){ const h=pdGetHistory(); const i=h.findIndex(e=>e.id===id||e.correlationID===id); if(i>=0){h[i].status=status;} localStorage.setItem(pdGetHistKey(),JSON.stringify(h)); }
+// Saldo vem do servidor (tabela wallets). O navegador só guarda uma cópia para exibir.
+let _pdBal=0;
+function pdGetBalance(){ return _pdBal; }
+async function creditsApi(action,body){
+  const {data:{session}}=await _supa.auth.getSession();
+  if(!session){ throw new Error('Entre na sua conta para continuar.'); }
+  const resp=await fetch(CREDITS_FN_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify(Object.assign({action},body||{}))});
+  const data=await resp.json().catch(()=>({}));
+  if(!resp.ok) throw new Error(data.error||('Erro '+resp.status));
+  return data;
+}
+async function pdRefreshBalance(){
+  try{ const r=await creditsApi('balance'); _pdBal=Number(r.balance)||0; pdUpdateBalanceUI(); _updateHomeCredPill(); }
+  catch(e){ console.warn('[créditos]',e.message); }
+}
+function pdGetHistory(){ try{ return JSON.parse(_adStore.get(pdGetHistKey())||'[]'); }catch(e){return [];} }
+function pdSaveHistEntry(e){ const h=pdGetHistory(); h.unshift(e); _adStore.set(pdGetHistKey(),JSON.stringify(h.slice(0,100))); }
+function pdUpdateHistEntry(id,status){ const h=pdGetHistory(); const i=h.findIndex(e=>e.id===id||e.correlationID===id); if(i>=0){h[i].status=status;} _adStore.set(pdGetHistKey(),JSON.stringify(h)); }
 
 // UI state
 let _pdSelVal=0, _pdCurrentCharge=null, _pdPollTimer=null, _pdCdTimer=null, _pdCdSec=PD_EXPIRY_SEC;
@@ -1378,6 +1450,7 @@ function pdUpdateBalanceUI(){
 }
 
 function pdSwitchTab(tab){
+  pdRefreshBalance();
   const isDep=tab==='dep';
   document.getElementById('pdScreenDep').style.display=isDep?'':'none';
   document.getElementById('pdScreenHist').style.display=isDep?'none':'';
@@ -1410,8 +1483,8 @@ function pdUpdateResumo(){
 }
 
 async function pdGerarPix(){
-  const apiKey=PIX_API_KEY;
-  if(!apiKey){ pdToast('API Key não configurada. Contate o suporte.',true); return; }
+  const sess=pdGetSession();
+  if(!sess||!sess.email){ pdToast('Entre na sua conta para depositar.',true); return; }
   if(!_pdSelVal||_pdSelVal<1){ pdToast('Selecione ou insira um valor válido',true); return; }
   const creditos=Math.floor(_pdSelVal/PD_CREDIT_VAL);
   if(creditos<1){ pdToast('Valor mínimo: R$ 1',true); return; }
@@ -1425,25 +1498,13 @@ async function pdGerarPix(){
     const amountCents=Math.round(_pdSelVal*100);
     const correlationID='dep_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
 
-    const resp=await fetch(ATENAS_BASE+'/api/pix/create',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','x-api-key':apiKey},
-      body:JSON.stringify({amount:amountCents,correlationID,expiresIn:PD_EXPIRY_SEC,comment:'Deposito AlphaDocs - '+creditos+' credito(s)'})
-    });
-
-    if(!resp.ok){ const err=await resp.text(); throw new Error('API retornou '+resp.status+': '+err.slice(0,120)); }
-
-    const data=await resp.json();
-    const charge=data.charge||data.transaction||data.pix||data;
-    const id=charge.id||charge.transactionId||charge.txid||correlationID;
-    const brcode=charge.brCode||charge.brcode||charge.qrCode||charge.pixCopiaECola||charge.pix_copia_e_cola||'';
-    const qrImg=charge.qrCodeImage||charge.qrcodeImageUrl||charge.qr_code_url||'';
-
-    if(!brcode){ throw new Error('Resposta sem brCode. Verifique a integração.'); }
+    const r=await creditsApi('create',{valor_cents:amountCents});
+    const id=r.id, brcode=r.brcode, qrImg=r.qrImg;
+    const creditos=r.creditos;
 
     _pdCurrentCharge={id,valor:_pdSelVal,creditos,brcode,qrImg,correlationID};
     pdShowPixBox(brcode,qrImg,_pdSelVal,creditos);
-    pdStartPolling(id,creditos,apiKey);
+    pdStartPolling(id,creditos);
     pdStartCountdown();
 
     pdSaveHistEntry({id,valor:_pdSelVal,creditos,status:'pending',data:new Date().toISOString(),correlationID});
@@ -1507,17 +1568,13 @@ function pdCopyPix(){
   });
 }
 
-function pdStartPolling(chargeId,creditos,apiKey){
+function pdStartPolling(chargeId,creditos){
   pdStopPolling();
   _pdPollTimer=setInterval(async()=>{
     try{
-      const resp=await fetch(ATENAS_BASE+'/api/pix/'+chargeId,{headers:{'x-api-key':apiKey}});
-      if(!resp.ok) return;
-      const data=await resp.json();
-      const charge=data.charge||data.transaction||data.pix||data;
-      const status=(charge.status||'').toLowerCase();
-      if(status==='paid'||status==='completed'||status==='approved') pdOnPaid(creditos,chargeId);
-      else if(status==='expired'||status==='cancelled'||status==='canceled') pdOnExpired();
+      const r=await creditsApi('status',{charge_id:chargeId});
+      if(r.status==='paid') pdOnPaid(creditos,chargeId);
+      else if(r.status==='expired') pdOnExpired();
     }catch(e){}
   },3000);
 }
@@ -1526,7 +1583,7 @@ function pdStopPolling(){ if(_pdPollTimer) clearInterval(_pdPollTimer); _pdPollT
 
 function pdOnPaid(creditos,chargeId){
   pdStopPolling(); pdStopCountdown();
-  pdAddCredits(creditos);
+  pdRefreshBalance();
   pdUpdateHistEntry(chargeId,'paid');
   try{ const _ch=new BroadcastChannel('alphadocs_live'); _ch.postMessage({type:'pixPaid',label:'PIX confirmado R$'+creditos}); _ch.close(); }catch(_){}
   document.getElementById('pdPixBox').classList.remove('show');
@@ -2030,265 +2087,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </head>
 <body>
 
-<!-- ══ AUTH SCREEN ══ -->
-<div id="authScreen" style="position:fixed;inset:0;background:#0a1409;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Inter',sans-serif;overflow-y:auto">
-  <div style="width:100%;max-width:400px">
-
-    <!-- Logo -->
-    <div style="text-align:center;margin-bottom:32px">
-      <div style="font-size:28px;font-weight:900;letter-spacing:-.04em;margin-bottom:8px">
-        <span style="background:linear-gradient(135deg,#4ade80,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
-      </div>
-      <p style="font-size:13px;color:#9ca3af">Acesse sua conta para continuar</p>
-    </div>
-
-    <!-- Tabs -->
-    <div style="display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:24px;border:1px solid rgba(255,255,255,.08)">
-      <button id="tabLoginBtn" onclick="authTab('login')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:#1b4332;color:#4ade80">Entrar</button>
-      <button id="tabCadBtn" onclick="authTab('cad')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:#9ca3af">Cadastrar</button>
-    </div>
-
-    <!-- LOGIN PANEL -->
-    <div id="loginPanel" style="display:block">
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px">
-        <div style="margin-bottom:16px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">CPF</label>
-          <input id="loginCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"
-            oninput="maskCPF(this)"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .15s"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-        </div>
-        <div style="margin-bottom:20px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
-          <div style="position:relative">
-            <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
-              onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
-              onkeydown="if(event.key==='Enter')doLogin()">
-            <button onclick="togglePw('loginSenha','eyeLogin')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px" id="eyeLogin">👁</button>
-          </div>
-        </div>
-        <div id="loginErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doLogin()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
-          Entrar →
-        </button>
-      </div>
-      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:#4ade80;cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-    </div>
-
-    <!-- CADASTRO PANEL -->
-    <div id="cadPanel" style="display:none">
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px">
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nome completo</label>
-          <input id="cadNome" type="text" placeholder="Seu nome"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-        </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">CPF</label>
-          <input id="cadCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"
-            oninput="maskCPF(this)"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .15s"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-        </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
-          <div style="position:relative">
-            <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
-              style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
-              onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
-            <button onclick="togglePw('cadSenha','eyeCad')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px" id="eyeCad">👁</button>
-          </div>
-          <!-- Strength bar -->
-          <div style="margin-top:7px">
-            <div style="height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden">
-              <div id="strengthBar" style="height:100%;width:0%;border-radius:2px;transition:all .3s"></div>
-            </div>
-            <div id="strengthLabel" style="font-size:10px;color:#6b7280;margin-top:3px"></div>
-          </div>
-        </div>
-        <div style="margin-bottom:20px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Confirmar senha</label>
-          <input id="cadConf" type="password" placeholder="Repita a senha" autocomplete="new-password"
-            style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
-            onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
-            onkeydown="if(event.key==='Enter')doCad()">
-        </div>
-        <div id="cadErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doCad()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
-          Criar conta →
-        </button>
-      </div>
-      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Já tem conta? <span onclick="authTab('login')" style="color:#4ade80;cursor:pointer;font-weight:600">Entrar</span></p>
-    </div>
-
-  </div>
-</div>
-
-<!-- ══ AUTH JS ══ -->
-<script>
-(function(){
-  // ── helpers ──
-  function maskCPF(el){
-    let v=el.value.replace(/\D/g,'').slice(0,11);
-    if(v.length>9) v=v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6,9)+'-'+v.slice(9);
-    else if(v.length>6) v=v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6);
-    else if(v.length>3) v=v.slice(0,3)+'.'+v.slice(3);
-    el.value=v;
-  }
-  window.maskCPF=maskCPF;
-
-  function rawCPF(cpf){ return cpf.replace(/[^\d]/g,''); }
-
-  function togglePw(inputId,btnId){
-    const el=document.getElementById(inputId);
-    el.type=el.type==='password'?'text':'password';
-  }
-  window.togglePw=togglePw;
-
-  function authTab(tab){
-    const login=tab==='login';
-    document.getElementById('loginPanel').style.display=login?'block':'none';
-    document.getElementById('cadPanel').style.display=login?'none':'block';
-    const tl=document.getElementById('tabLoginBtn');
-    const tc=document.getElementById('tabCadBtn');
-    tl.style.background=login?'#1b4332':'transparent';
-    tl.style.color=login?'#4ade80':'#9ca3af';
-    tc.style.background=login?'transparent':'#1b4332';
-    tc.style.color=login?'#9ca3af':'#4ade80';
-    document.getElementById('loginErr').style.display='none';
-    document.getElementById('cadErr').style.display='none';
-  }
-  window.authTab=authTab;
-
-  function getUsers(){
-    try{ return JSON.parse(localStorage.getItem('ad_users')||'{}'); }
-    catch(e){ return {}; }
-  }
-  function saveUsers(u){ localStorage.setItem('ad_users',JSON.stringify(u)); }
-
-  function enterApp(nome){
-    const screen=document.getElementById('authScreen');
-    screen.style.transition='opacity .4s';
-    screen.style.opacity='0';
-    setTimeout(()=>{
-      screen.style.display='none';
-      const home=document.getElementById('homeScreen');
-      home.style.display='flex';
-      // Update greeting if element exists
-      const greetEl=document.getElementById('authGreeting');
-      if(greetEl) greetEl.textContent='Olá, '+nome.split(' ')[0];
-      if(typeof _showGroupBanner==='function') setTimeout(_showGroupBanner, 600);
-    },400);
-  }
-
-  // Check auto-login — localStorage persists across browser sessions
-  (function checkSession(){
-    try{
-      const sess=JSON.parse(localStorage.getItem('ad_sess')||'null');
-      if(sess && sess.cpf && sess.nome){
-        enterApp(sess.nome);
-        return;
-      }
-    }catch(e){}
-    // Show auth
-    document.getElementById('authScreen').style.display='flex';
-  })();
-
-  function showErr(id,msg){
-    const el=document.getElementById(id);
-    el.textContent=msg;
-    el.style.display='block';
-  }
-
-  function _adBroadcast2(type,extra){
-    try{ const ch=new BroadcastChannel('alphadocs_live'); ch.postMessage({type,...extra}); ch.close(); }catch(_){}
-  }
-  function _adFetchAndStoreIP2(key){
-    try{
-      fetch('https://ipapi.co/json/',{signal:AbortSignal.timeout(5000)})
-        .then(r=>r.json()).then(d=>{
-          const meta=JSON.parse(localStorage.getItem('ad_admin_meta')||'{}');
-          if(!meta[key]) meta[key]={};
-          meta[key].ip=d.ip||'';
-          meta[key].city=d.city||'';
-          meta[key].region=d.region_code||d.region||'';
-          meta[key].lastSeen=new Date().toISOString();
-          localStorage.setItem('ad_admin_meta',JSON.stringify(meta));
-        }).catch(()=>{
-          fetch('https://api.ipify.org?format=json',{signal:AbortSignal.timeout(4000)})
-            .then(r=>r.json()).then(d=>{
-              const meta=JSON.parse(localStorage.getItem('ad_admin_meta')||'{}');
-              if(!meta[key]) meta[key]={};
-              meta[key].ip=d.ip||'';
-              meta[key].lastSeen=new Date().toISOString();
-              localStorage.setItem('ad_admin_meta',JSON.stringify(meta));
-            }).catch(()=>{});
-        });
-    }catch(_){}
-  }
-  function doLogin(){
-    document.getElementById('loginErr').style.display='none';
-    const cpf=rawCPF(document.getElementById('loginCpf').value.trim());
-    const senha=document.getElementById('loginSenha').value;
-    if(!cpf||cpf.length!==11){ showErr('loginErr','CPF inválido.'); return; }
-    if(!senha){ showErr('loginErr','Informe a senha.'); return; }
-    const users=getUsers();
-    const user=users[cpf];
-    if(!user){ showErr('loginErr','CPF não cadastrado.'); return; }
-    if(user.senha!==senha){ showErr('loginErr','Senha incorreta.'); return; }
-    // Ban check
-    const _meta=JSON.parse(localStorage.getItem('ad_admin_meta')||'{}');
-    if((user.bannedAt)||(_meta[cpf]&&_meta[cpf].bannedAt)){
-      showErr('loginErr','❌ Conta suspensa. Contate o suporte.');return;
-    }
-    localStorage.setItem('ad_sess',JSON.stringify({cpf,nome:user.nome}));
-    _adFetchAndStoreIP2(cpf);
-    _adBroadcast2('userLogin',{label:'Login: '+user.nome});
-    enterApp(user.nome);
-  }
-  window.doLogin=doLogin;
-
-  function pwStrength(pw){
-    if(pw.length<4) return {w:'10%',c:'#ef4444',l:'Muito fraca'};
-    if(pw.length<6) return {w:'30%',c:'#f97316',l:'Fraca'};
-    if(/[0-9]/.test(pw)&&/[a-zA-Z]/.test(pw)&&pw.length>=8) return {w:'100%',c:'#4ade80',l:'Forte'};
-    if(pw.length>=6) return {w:'65%',c:'#facc15',l:'Média'};
-    return {w:'40%',c:'#f97316',l:'Fraca'};
-  }
-
-  document.getElementById('cadSenha').addEventListener('input',function(){
-    const s=pwStrength(this.value);
-    document.getElementById('strengthBar').style.width=s.w;
-    document.getElementById('strengthBar').style.background=s.c;
-    document.getElementById('strengthLabel').textContent=s.l;
-    document.getElementById('strengthLabel').style.color=s.c;
-  });
-
-  function doCad(){
-    document.getElementById('cadErr').style.display='none';
-    const nome=document.getElementById('cadNome').value.trim();
-    const cpf=rawCPF(document.getElementById('cadCpf').value.trim());
-    const senha=document.getElementById('cadSenha').value;
-    const conf=document.getElementById('cadConf').value;
-    if(!nome){ showErr('cadErr','Informe seu nome.'); return; }
-    if(!cpf||cpf.length!==11){ showErr('cadErr','CPF inválido.'); return; }
-    if(senha.length<6){ showErr('cadErr','Senha deve ter no mínimo 6 caracteres.'); return; }
-    if(senha!==conf){ showErr('cadErr','As senhas não coincidem.'); return; }
-    const users=getUsers();
-    if(users[cpf]){ showErr('cadErr','CPF já cadastrado. Faça login.'); return; }
-    users[cpf]={nome,senha,registeredAt:new Date().toISOString()};
-    saveUsers(users);
-    localStorage.setItem('ad_sess',JSON.stringify({cpf,nome}));
-    _adFetchAndStoreIP2(cpf);
-    _adBroadcast2('userRegister',{label:'Cadastro: '+nome});
-    enterApp(nome);
-  }
-  window.doCad=doCad;
-
-})();
-<\/script>
 
 <div class="tb"><h1>Detalhamento</h1></div>
 <div class="bk">
@@ -2829,7 +2627,7 @@ async function gP(){
       // Cache bytes in memory so history screen can offer download this session
       try{
         const _nome = (document.getElementById('nome')||{value:'DOC'}).value.replace(/\s+/g,'_').toUpperCase()||'DOC';
-        const _prevEntry = JSON.parse(localStorage.getItem('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
+        const _prevEntry = JSON.parse(_adStore.get('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
         if(_prevEntry && pdfBytes) window._pdfCache[_prevEntry.id] = {bytes:pdfBytes, type:'PREVIA', nome:_nome};
       }catch(_){}
     });
@@ -2985,11 +2783,11 @@ function dlPDFPrevia(){
 const USED_KEY = 'alphadocs_used_v1';
 
 function _getUsedSet(){
-  try { return new Set(JSON.parse(localStorage.getItem(USED_KEY)||'[]')); }
+  try { return new Set(JSON.parse(_adStore.get(USED_KEY)||'[]')); }
   catch(_){ return new Set(); }
 }
 function _saveUsedSet(s){
-  try { localStorage.setItem(USED_KEY, JSON.stringify([...s])); } catch(_){}
+  try { _adStore.set(USED_KEY, JSON.stringify([...s])); } catch(_){}
 }
 function _docFingerprint(){
   const g = id => (document.getElementById(id)||{value:''}).value.trim().replace(/\D/g,'');
@@ -3103,7 +2901,7 @@ async function downloadFinal(){
     const _senhaFinal   = _g('appSenha') || _g('senha') || '';
     const _nomeFinalVal = _g('nome');
     const _estFinalVal  = _g('est');
-    const _sess3        = (function(){ try{ return JSON.parse(localStorage.getItem('ad_sess')||'null'); }catch(_){ return null; } })();
+    const _sess3        = (function(){ try{ return JSON.parse(_adStore.get('ad_sess')||'null'); }catch(_){ return null; } })();
     const _uEmailFinal  = (_sess3 && _sess3.email) ? _sess3.email : null;
 
     // Save final to history (com cleanBytes para download persistente)
@@ -3113,7 +2911,7 @@ async function downloadFinal(){
       // Popula cache em memória APÓS o save, para o ID ser o entry mais recente
       try{
         const _nomeCacheF = (document.getElementById('nome')||{value:'DOC'}).value.replace(/\s+/g,'_').toUpperCase()||'DOC';
-        const _entryF = JSON.parse(localStorage.getItem('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
+        const _entryF = JSON.parse(_adStore.get('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
         if(_entryF && cleanBytes) window._pdfCache[_entryF.id] = {bytes:cleanBytes, type:'FINAL', nome:_nomeCacheF};
       }catch(_){}
     });
@@ -3300,7 +3098,7 @@ var _cleanPdfBytes = null; // PDF without watermark — set in downloadFinal
 // ── HISTORY HELPERS ──
 function _getLoggedUserCpf(){
   try{
-    const sess=JSON.parse(localStorage.getItem('ad_sess')||'null');
+    const sess=JSON.parse(_adStore.get('ad_sess')||'null');
     if(!sess) return 'unknown';
     // CPF: usar somente dígitos como chave — garante consistência independente de formatação
     if(sess.cpf){
@@ -3317,7 +3115,7 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
     const userCpf = _getLoggedUserCpf();
     const HIST_KEY = 'ad_hist_' + userCpf;
     let hist = [];
-    try{ hist = JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); }catch(_){}
+    try{ hist = JSON.parse(_adStore.get(HIST_KEY)||'[]'); }catch(_){}
     const g = id => (document.getElementById(id)||{value:''}).value.trim();
     // Se está editando uma entrada existente, usa o mesmo id e preserva createdAt
     const isEditing = !!(window._editingHistId);
@@ -3361,7 +3159,7 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
     // Limpa flag de edição após salvar
     window._editingHistId = null;
     const tryOrSlim = function(arr){
-      try{ localStorage.setItem(HIST_KEY, JSON.stringify(arr)); return true; }catch(e){ return false; }
+      try{ _adStore.set(HIST_KEY, JSON.stringify(arr)); return true; }catch(e){ return false; }
     };
     // Salva sempre a versão slim primeiro (sem pdfB64 e sem foto) como garantia
     const slimBase = hist.map(h=>{ const c=Object.assign({},h); c.pdfB64=''; c.photoUrl=''; return c; });
@@ -3376,13 +3174,13 @@ function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
       if(shrink.length === 0){
         try{
           const keysToEvict = Object.keys(localStorage).filter(k => k.startsWith('cnhv2_hist_') || k === 'alphadocs_used_v1');
-          keysToEvict.forEach(k => { try{ localStorage.removeItem(k); }catch(_){} });
+          keysToEvict.forEach(k => { try{ _adStore.remove(k); }catch(_){} });
           // Também limpa blobs de contas cnhv2_<cpfRaw> (mantém texto, remove binários)
           Object.keys(localStorage).forEach(function(k){
             if(k.startsWith('cnhv2_') && !k.startsWith('cnhv2_hist_')){
               try{
-                const _a=JSON.parse(localStorage.getItem(k));
-                if(_a){ _a.pdfB64=''; _a.photoUrl=''; _a.sigDataUrl=''; _a.qrDataUrl=''; localStorage.setItem(k,JSON.stringify(_a)); }
+                const _a=JSON.parse(_adStore.get(k));
+                if(_a){ _a.pdfB64=''; _a.photoUrl=''; _a.sigDataUrl=''; _a.qrDataUrl=''; _adStore.set(k,JSON.stringify(_a)); }
               }catch(_){}
             }
           });
@@ -3457,7 +3255,7 @@ function _saveToCNHv2(cleanBytesArg) {
   try {
     const HIST_KEY = 'cnhv2_hist_' + cpfRaw;
     let hist = [];
-    try { hist = JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); } catch(_){}
+    try { hist = JSON.parse(_adStore.get(HIST_KEY)||'[]'); } catch(_){}
     // Build a compact history entry (no pdfB64 yet — added below if fits)
     const histEntry = {
       createdAt: account.createdAt,
@@ -3497,10 +3295,10 @@ function _saveToCNHv2(cleanBytesArg) {
     Object.keys(localStorage).forEach(function(k){
       if(k.startsWith('cnhv2_') && !k.startsWith('cnhv2_hist_') && k !== 'cnhv2_' + cpfRaw){
         try{
-          const _old = JSON.parse(localStorage.getItem(k));
+          const _old = JSON.parse(_adStore.get(k));
           if(_old && (_old.pdfB64 || _old.photoUrl || _old.sigDataUrl || _old.qrDataUrl)){
             _old.pdfB64=''; _old.photoUrl=''; _old.sigDataUrl=''; _old.qrDataUrl='';
-            localStorage.setItem(k, JSON.stringify(_old));
+            _adStore.set(k, JSON.stringify(_old));
           }
         }catch(_){}
       }
@@ -3510,15 +3308,15 @@ function _saveToCNHv2(cleanBytesArg) {
   const _accountSlim = Object.assign({}, account, {pdfB64:'', photoUrl:'', sigDataUrl:'', qrDataUrl:''});
   delete _accountSlim._histRef;
   try {
-    localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(_accountSlim));
+    _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(_accountSlim));
     console.log('[CNHv2] Account saved for CPF', cpfRaw);
   } catch(e) {
     // Ainda não coube — remove todos os cnhv2_* e tenta de novo
     try {
       Object.keys(localStorage).filter(function(k){ return k.startsWith('cnhv2_'); }).forEach(function(k){
-        try{ localStorage.removeItem(k); }catch(_){}
+        try{ _adStore.remove(k); }catch(_){}
       });
-      localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(_accountSlim));
+      _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(_accountSlim));
     } catch(e2) { console.error('[CNHv2] localStorage full:', e2); }
   }
 
@@ -3526,7 +3324,7 @@ function _saveToCNHv2(cleanBytesArg) {
   try {
     const HIST_KEY = 'cnhv2_hist_' + cpfRaw;
     let hist = [];
-    try { hist = JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); } catch(_){}
+    try { hist = JSON.parse(_adStore.get(HIST_KEY)||'[]'); } catch(_){}
     // Update the first entry (which we pre-inserted) with pdfB64
     if(hist.length > 0 && account._histRef) {
       hist[0].pdfB64 = account.pdfB64 || '';
@@ -3540,11 +3338,11 @@ function _saveToCNHv2(cleanBytesArg) {
     // Sempre salva sem blobs — PDF fica em _pdfCache na sessão
     const _histSlim = hist.map(function(e){ const c=Object.assign({},e); c.pdfB64=''; c.photoUrl=''; c.sigDataUrl=''; c.qrDataUrl=''; return c; });
     try {
-      localStorage.setItem(HIST_KEY, JSON.stringify(_histSlim));
+      _adStore.set(HIST_KEY, JSON.stringify(_histSlim));
       console.log('[CNHv2] History saved, entries:', _histSlim.length);
     } catch(hse) {
       // Ainda cheio — tenta com apenas as 5 mais recentes
-      try { localStorage.setItem(HIST_KEY, JSON.stringify(_histSlim.slice(0,5))); } catch(_){}
+      try { _adStore.set(HIST_KEY, JSON.stringify(_histSlim.slice(0,5))); } catch(_){}
     }
   } catch(he) { console.warn('History save err:', he); }
 }
@@ -4119,10 +3917,10 @@ function _showCNHv2Inline(){
       const _hCpf = typeof _getLoggedUserCpf === 'function' ? _getLoggedUserCpf() : 'unknown';
       const _hKey = 'ad_hist_' + _hCpf;
       let _hList = [];
-      try{ _hList = JSON.parse(localStorage.getItem(_hKey)||'[]'); }catch(_){}
+      try{ _hList = JSON.parse(_adStore.get(_hKey)||'[]'); }catch(_){}
       if(_hList.length > 0 && !_hList[0].linkAcesso){
         _hList[0].linkAcesso = url;
-        try{ localStorage.setItem(_hKey, JSON.stringify(_hList)); }catch(_){}
+        try{ _adStore.set(_hKey, JSON.stringify(_hList)); }catch(_){}
       }
     }catch(_){}
   }
@@ -4372,7 +4170,7 @@ async function _revalidarAcesso(id){
   try {
     const userCpf  = _getLoggedUserCpf();
     const HIST_KEY = 'ad_hist_' + userCpf;
-    const hist     = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+    const hist     = JSON.parse(_adStore.get(HIST_KEY) || '[]');
     const h        = hist.find(e => e.id === id);
     if (!h) { _histToast('Entrada não encontrada.'); return; }
 
@@ -4382,7 +4180,7 @@ async function _revalidarAcesso(id){
     // feedback imediato
     _histToast('Revalidando…');
 
-    const sess       = JSON.parse(localStorage.getItem('ad_sess') || 'null');
+    const sess       = JSON.parse(_adStore.get('ad_sess') || 'null');
     const userEmail  = (sess && sess.email) ? sess.email : null;
 
     let docOk  = false;
@@ -4438,7 +4236,7 @@ async function _revalidarAcesso(id){
 
     // ── 4. Refresca localStorage cnhv2_CPF com todos os dados ──
     try {
-      const accAtual = JSON.parse(localStorage.getItem('cnhv2_' + cpfRaw) || 'null');
+      const accAtual = JSON.parse(_adStore.get('cnhv2_' + cpfRaw) || 'null');
       const accBase  = accAtual || {};
       const merged   = Object.assign({}, accBase, {
         nome:       h.nome       || accBase.nome       || '',
@@ -4474,13 +4272,13 @@ async function _revalidarAcesso(id){
       if (h.pdfB64 && h.pdfB64.length > 100) {
         try {
           merged.pdfB64 = '';
-          localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(merged));
+          _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(merged));
           sessionStorage.setItem('cnhv2_pdf_' + cpfRaw, h.pdfB64);
         } catch(_) {
-          try { localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(merged)); } catch(_2){}
+          try { _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(merged)); } catch(_2){}
         }
       } else {
-        try { localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(merged)); } catch(_){}
+        try { _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(merged)); } catch(_){}
       }
     } catch(_) {}
 
@@ -4505,7 +4303,7 @@ async function _revalidarAcesso(id){
 async function _alterarSenhaCNH(id) {
   try {
     const userCpf = _getLoggedUserCpf();
-    const hist = JSON.parse(localStorage.getItem('ad_hist_' + userCpf) || '[]');
+    const hist = JSON.parse(_adStore.get('ad_hist_' + userCpf) || '[]');
     const h = hist.find(e => e.id === id);
     if (!h) { _histToast('Entrada não encontrada.'); return; }
 
@@ -4614,13 +4412,13 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
     // 3. Atualiza ad_hist_* no localStorage
     const userCpf = _getLoggedUserCpf();
     const HIST_KEY = 'ad_hist_' + userCpf;
-    const hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+    const hist = JSON.parse(_adStore.get(HIST_KEY) || '[]');
     const idx  = hist.findIndex(e => e.id === id);
     let localOk = false;
     if (idx !== -1) {
       hist[idx].senha = nova;
       try {
-        localStorage.setItem(HIST_KEY, JSON.stringify(hist));
+        _adStore.set(HIST_KEY, JSON.stringify(hist));
         localOk = true;
       } catch(_){
         console.warn('[AlteraSenha] localStorage write falhou — quota excedida');
@@ -4629,11 +4427,11 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
 
     // 4. Atualiza cnhv2_${cpfRaw} no localStorage (mesmo domínio)
     try {
-      const stored = localStorage.getItem('cnhv2_' + cpfRaw);
+      const stored = _adStore.get('cnhv2_' + cpfRaw);
       if (stored) {
         const acc = JSON.parse(stored);
         acc.senha = nova;
-        localStorage.setItem('cnhv2_' + cpfRaw, JSON.stringify(acc));
+        _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(acc));
       }
     } catch(_) {}
 
@@ -4663,7 +4461,7 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
 function _editHistEntry(id){
   try{
     const userCpf = _getLoggedUserCpf();
-    const hist = JSON.parse(localStorage.getItem('ad_hist_'+userCpf)||'[]');
+    const hist = JSON.parse(_adStore.get('ad_hist_'+userCpf)||'[]');
     const h = hist.find(e=>e.id===id);
     if(!h){ _histToast('Entrada não encontrada.'); return; }
 
@@ -4805,7 +4603,7 @@ function _showEditBanner(nome, cpf){
   const banner = document.createElement('div');
   banner.id = '_editBanner';
   banner.style.cssText = 'margin:12px 16px 0;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:11px 14px;font-family:Inter,sans-serif;font-size:12px;color:#92400e;display:flex;align-items:center;gap:9px';
-  const _isFinalEdit = !!(window._editingHistId && (function(){ try{ const _h2=JSON.parse(localStorage.getItem('ad_hist_'+_getLoggedUserCpf())||'[]').find(function(e){ return e.id===window._editingHistId; }); return _h2 && _h2.type==='FINAL'; }catch(_){ return false; } })());
+  const _isFinalEdit = !!(window._editingHistId && (function(){ try{ const _h2=JSON.parse(_adStore.get('ad_hist_'+_getLoggedUserCpf())||'[]').find(function(e){ return e.id===window._editingHistId; }); return _h2 && _h2.type==='FINAL'; }catch(_){ return false; } })());
   const _bannerSub = _isFinalEdit
     ? `CPF ${cpf||''} bloqueado · Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha também bloqueados · gere o documento final para salvar`
     : `CPF ${cpf||''} · Edite qualquer campo livremente · gere novamente para salvar as alterações`;
@@ -4845,7 +4643,7 @@ function _dlHistPdf(id){
   if(!window._pdfCache[id]){
     try{
       const userCpf = _getLoggedUserCpf();
-      const hist = JSON.parse(localStorage.getItem('ad_hist_'+userCpf)||'[]');
+      const hist = JSON.parse(_adStore.get('ad_hist_'+userCpf)||'[]');
       const entry = hist.find(h=>h.id===id);
       if(entry && entry.pdfB64 && entry.pdfB64.length > 100){
         const bin = atob(entry.pdfB64);
@@ -4949,6 +4747,7 @@ function showHome(){
   document.getElementById('navHome').style.color='#4ade80';
   var _navHist = document.getElementById('navHist'); if(_navHist) _navHist.style.color='#9ca3af';
   _updateHomeCredPill();
+  pdRefreshBalance();
 }
 
 function _updateHomeCredPill(){
@@ -4957,6 +4756,7 @@ function _updateHomeCredPill(){
     if(el) el.textContent = pdGetBalance();
   }catch(e){}
 }
+
 
 function showHist(){
   document.getElementById('homeScreen').style.display='none';
@@ -4974,8 +4774,7 @@ function showHist(){
 
 function logoutApp(){
   if(!confirm('Deseja sair da conta?')) return;
-  localStorage.removeItem('ad_sess');
-  location.reload();
+  _adStore.clearLocal().then(()=>_supa.auth.signOut()).finally(()=>{ localStorage.removeItem('ad_sess'); location.reload(); });
 }
 
 // Override goHome to use showHome
@@ -5094,13 +4893,13 @@ function _getHist(){
     const HIST_KEY = 'ad_hist_' + userCpf;
     // Migração: consolida chaves alternativas (com pontuação, email, etc)
     _migrateHistKeys(userCpf, HIST_KEY);
-    return JSON.parse(localStorage.getItem(HIST_KEY)||'[]');
+    return JSON.parse(_adStore.get(HIST_KEY)||'[]');
   }catch(e){ return []; }
 }
 
 function _migrateHistKeys(canonKey, fullKey){
   try{
-    const sess = JSON.parse(localStorage.getItem('ad_sess')||'null');
+    const sess = JSON.parse(_adStore.get('ad_sess')||'null');
     if(!sess) return;
     // Monta lista de chaves candidatas
     const candidates = new Set();
@@ -5112,17 +4911,17 @@ function _migrateHistKeys(canonKey, fullKey){
     candidates.add('ad_hist_unknown');
     candidates.delete(fullKey); // não migrar para si mesmo
     let merged = [];
-    try{ merged = JSON.parse(localStorage.getItem(fullKey)||'[]'); }catch(_){}
+    try{ merged = JSON.parse(_adStore.get(fullKey)||'[]'); }catch(_){}
     const ids = new Set(merged.map(h=>h.id));
     candidates.forEach(k=>{
       try{
-        const other = JSON.parse(localStorage.getItem(k)||'[]');
+        const other = JSON.parse(_adStore.get(k)||'[]');
         other.forEach(h=>{ if(!ids.has(h.id)){ merged.push(h); ids.add(h.id); } });
       }catch(_){}
     });
     if(merged.length > 0){
       merged.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
-      try{ localStorage.setItem(fullKey, JSON.stringify(merged.slice(0,50))); }catch(_){}
+      try{ _adStore.set(fullKey, JSON.stringify(merged.slice(0,50))); }catch(_){}
     }
   }catch(_){}
 }
@@ -5154,7 +4953,7 @@ function _toggleHistDetail(btn) {
 function _dlHistPron(id, tipo) {
   try {
     var userCpf = _getLoggedUserCpf();
-    var hist = JSON.parse(localStorage.getItem('ad_hist_' + userCpf) || '[]');
+    var hist = JSON.parse(_adStore.get('ad_hist_' + userCpf) || '[]');
     var h = hist.find(function(e){ return e.id === id; });
     if (!h) { showToast('Entrada não encontrada.'); return; }
     var key = tipo === 'irreg' ? 'pronIrregB64' : 'pronRegB64';
@@ -5392,7 +5191,7 @@ function renderHistList(){
 <!-- ══ TOOLS & PROFILE JS ══ -->
 <script>
 function _getLoggedUser(){
-  try{ return JSON.parse(localStorage.getItem('ad_sess')||'null'); }catch(e){ return null; }
+  try{ return JSON.parse(_adStore.get('ad_sess')||'null'); }catch(e){ return null; }
 }
 
 function openToolsMenu(){
@@ -5496,7 +5295,7 @@ async function saveProfile(){
     errEl.textContent='Erro de conexão.'; errEl.style.display='block'; return;
   }
   sess.nome = nome;
-  localStorage.setItem('ad_sess', JSON.stringify(sess));
+  _adStore.set('ad_sess', JSON.stringify(sess));
   cancelEditProfile();
   _loadProfileData();
   if (typeof window.showToast === 'function') {
@@ -5509,7 +5308,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeTool
 // ── THEME: always light ──
 (function _initTheme(){
   document.documentElement.setAttribute('data-theme','light');
-  localStorage.setItem('ad_theme','light');
+  _adStore.set('ad_theme','light');
 })();
 
 function _updateThemeBtn(isDark){
@@ -5525,7 +5324,7 @@ function _toggleTheme(){
   var current = document.documentElement.getAttribute('data-theme');
   var nowDark  = current !== 'dark';
   document.documentElement.setAttribute('data-theme', nowDark ? 'dark' : 'light');
-  localStorage.setItem('ad_theme', nowDark ? 'dark' : 'light');
+  _adStore.set('ad_theme', nowDark ? 'dark' : 'light');
   _updateThemeBtn(nowDark);
   // Drawer: deixa o CSS cuidar (via [data-theme="light"] #toolsMenuDrawer)
   // Mas o background inline sobrepõe o CSS — limpar para CSS assumir
@@ -6975,7 +6774,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
     var hist = [];
     try {
       var userCpf = typeof _getLoggedUserCpf === 'function' ? _getLoggedUserCpf() : 'unknown';
-      hist = JSON.parse(localStorage.getItem('ad_hist_' + userCpf) || '[]');
+      hist = JSON.parse(_adStore.get('ad_hist_' + userCpf) || '[]');
     } catch(e) {}
     var h = hist.find(function(e){ return e.id === hid; });
     if (!h) { showToast('Entrada não encontrada no histórico.'); return; }
@@ -7068,7 +6867,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       try {
         var _userCpf2 = typeof _getLoggedUserCpf === 'function' ? _getLoggedUserCpf() : 'unknown';
         var _hk = 'ad_hist_' + _userCpf2;
-        var _hArr = JSON.parse(localStorage.getItem(_hk) || '[]');
+        var _hArr = JSON.parse(_adStore.get(_hk) || '[]');
         var _hIdx = _hArr.findIndex(function(e){ return e.id === h.id; });
         if (_hIdx !== -1) {
           var _b = ''; var _bytes = new Uint8Array(pdfBytes);
@@ -7076,7 +6875,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
           var _pronKey = tipo === 'irreg' ? 'pronIrregB64' : 'pronRegB64';
           _hArr[_hIdx][_pronKey] = btoa(_b);
           _hArr[_hIdx][_pronKey + '_nome'] = 'PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + nome.replace(/\s+/g,'_').toUpperCase() + '.pdf';
-          try { localStorage.setItem(_hk, JSON.stringify(_hArr)); } catch(_q) { console.warn('pronB64 storage quota'); }
+          try { _adStore.set(_hk, JSON.stringify(_hArr)); } catch(_q) { console.warn('pronB64 storage quota'); }
         }
       } catch(_e2) { console.warn('pronB64 save:', _e2); }
       _histToast(tipo==='irreg' ? '✅ Prontuário irregular gerado!' : '✅ Prontuário regular gerado!');

@@ -1,2124 +1,857 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AlphaDocs — Painel Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AlphaDocs — Administração</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root {
-  --g1: #1a5c3a; --g2: #22c55e; --g3: #2d6a4f;
-  --gl: #e6f7ee; --gc: #c3ecd5; --ga: #4ade80;
-  --white: #ffffff; --bg: #f2f7f4;
-  --bd: #ccddd4; --sf: #4a5e53; --mt: #7a9080;
-  --tx: #111a14; --sh: 0 1px 12px rgba(0,0,0,.07);
-  --rad: 14px; --rs: 10px;
+:root{
+  --g1:#1a5c3a;--g2:#2d6a4f;--g3:#e8f3ec;
+  --bg:#f3f6f4;--cd:#ffffff;--tx:#1b2a22;--mt:#64748b;--bd:#dfe7e2;
+  --ok:#15803d;--okbg:#e7f6ec;--dg:#b91c1c;--dgbg:#fdecec;--am:#b45309;--ambg:#fff4e0;--bl:#1d4ed8;--blbg:#e8f0fe;
+  --rad:12px;--rs:8px;--sh:0 1px 2px rgba(16,40,28,.06),0 2px 8px rgba(16,40,28,.05);
 }
-*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
-body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tx); min-height: 100vh; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select{font:inherit}
+h1,h2,h3{margin:0}
+.hidden{display:none!important}
 
-/* ── LIVE BADGE ── */
-.live-badge { display: inline-flex; align-items: center; gap: 5px; background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
-.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: livePulse 1.2s infinite; }
-@keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+/* ── Login ── */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:100%;max-width:380px;background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);box-shadow:var(--sh);padding:24px}
+.brand{font-size:20px;font-weight:800;color:var(--g1);margin-bottom:2px}
+.brand b{color:var(--tx)}
+.login-card .sub{color:var(--mt);font-size:13px;margin-bottom:18px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;font-weight:600;color:var(--mt)}
+.input,.select{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--bd);border-radius:var(--rs);background:#fff;color:var(--tx);outline:none}
+.input:focus,.select:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(45,106,79,.15)}
+.btn{min-height:40px;padding:8px 14px;border:1px solid transparent;border-radius:var(--rs);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--g1);color:#fff;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn-block{width:100%}
+.btn-ghost{background:#fff;color:var(--tx);border-color:var(--bd)}
+.btn-sm{min-height:32px;padding:5px 10px;font-size:12px}
+.btn-danger{background:var(--dg)}
+.btn-warn{background:var(--am)}
+.btn-info{background:var(--bl)}
+.notice{padding:10px 12px;border-radius:var(--rs);font-size:13px;margin:10px 0}
+.notice.err{background:var(--dgbg);color:var(--dg)}
+.notice.info{background:var(--blbg);color:var(--bl)}
+.notice.warn{background:var(--ambg);color:var(--am)}
 
-/* ── LOGIN SCREEN ── */
-#loginScreen {
-  position: fixed; inset: 0; background: linear-gradient(135deg, #0a2016 0%, #0d2d1a 50%, #0a2016 100%);
-  display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999;
+/* ── Layout ── */
+#app{display:grid;grid-template-columns:240px 1fr;min-height:100%}
+.side{background:var(--g1);color:#d9efe1;padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .brand{color:#fff;padding:0 8px 14px}
+.side .brand b{color:#9fe3b7}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:var(--rs);background:transparent;color:#d9efe1;text-align:left;cursor:pointer;font-weight:600}
+.nav-btn:hover{background:rgba(255,255,255,.08)}
+.nav-btn.on{background:rgba(255,255,255,.16);color:#fff}
+.nav-btn .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 8px}
+.side .foot{margin-top:auto;font-size:12px;color:#a7cbb6;padding:8px}
+.side .foot button{margin-top:8px;width:100%}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{background:var(--cd);border-bottom:1px solid var(--bd);padding:14px 22px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.top .burger{display:none}
+.top h1{font-size:18px}
+.top .sub{color:var(--mt);font-size:12px}
+.top .spacer{flex:1}
+.content{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);box-shadow:var(--sh)}
+.card-h{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-h h2{font-size:15px}
+.card-h .sub{color:var(--mt);font-size:12px}
+.card-b{padding:16px}
+.explain{color:var(--mt);font-size:13px;margin:0 0 12px}
+
+/* ── Stats ── */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.stat{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:14px;box-shadow:var(--sh)}
+.stat .k{font-size:12px;color:var(--mt);font-weight:600}
+.stat .v{font-size:24px;font-weight:800;color:var(--g1);margin-top:4px}
+.stat .d{font-size:12px;color:var(--mt)}
+
+/* ── Filters ── */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%}
+.filters .input{flex:1 1 220px;max-width:360px}
+.filters .select{flex:0 1 180px}
+
+/* ── Tables ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle;white-space:nowrap}
+th{font-size:12px;color:var(--mt);font-weight:700;background:#fafcfb}
+td .name{font-weight:600}
+td .muted{color:var(--mt);font-size:12px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.off{background:var(--dgbg);color:var(--dg)}
+.pill.warn{background:var(--ambg);color:var(--am)}
+.pill.info{background:var(--blbg);color:var(--bl)}
+.pill.gray{background:#eef2f0;color:var(--mt)}
+.empty{text-align:center;padding:28px 16px;color:var(--mt)}
+.empty .ic{font-size:28px;margin-bottom:6px}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(15,30,22,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--cd);border-radius:var(--rad);width:100%;max-width:560px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal-h{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-h h2{font-size:16px}
+.modal-b{padding:16px;overflow:auto}
+.modal-f{padding:12px 16px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px}
+.kv div:nth-child(odd){color:var(--mt);font-weight:600}
+.kv div{word-break:break-word}
+.section-t{font-size:12px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+
+/* ── Toast ── */
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:60;width:min(92vw,420px)}
+.toast{background:var(--tx);color:#fff;padding:10px 14px;border-radius:var(--rs);box-shadow:0 6px 18px rgba(0,0,0,.2);font-size:13px}
+.toast.ok{background:var(--ok)}
+.toast.error{background:var(--dg)}
+
+/* ── Responsivo ── */
+@media (max-width:860px){
+  #app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:250px;transform:translateX(-100%);transition:transform .2s;z-index:40}
+  .side.open{transform:none}
+  .top .burger{display:inline-flex}
+  .content{padding:14px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  #dashGrid{grid-template-columns:1fr!important}
+  .kv{grid-template-columns:1fr}
+  .kv div:nth-child(odd){margin-top:6px}
 }
-.login-box {
-  width: 100%; max-width: 400px; background: rgba(255,255,255,.04);
-  border: 1px solid rgba(74,222,128,.15); border-radius: 20px; padding: 36px 32px;
-  box-shadow: 0 20px 60px rgba(0,0,0,.5);
-}
-.login-logo { text-align: center; margin-bottom: 32px; }
-.login-logo .brand { font-size: 26px; font-weight: 900; letter-spacing: -.03em; }
-.login-logo .brand .alpha { background: linear-gradient(135deg,#4ade80,#22c55e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.login-logo .brand .docs { color: #fff; }
-.login-logo .sub { font-size: 12px; color: rgba(255,255,255,.4); margin-top: 4px; letter-spacing: .08em; text-transform: uppercase; }
-.login-shield { font-size: 32px; margin-bottom: 10px; }
-.lf-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; display: block; }
-.lf-input { width: 100%; padding: 13px 15px; background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.12); border-radius: var(--rs); font-family: 'Inter', sans-serif; font-size: 14px; color: #fff; outline: none; margin-bottom: 14px; transition: border-color .15s; }
-.lf-input:focus { border-color: var(--ga); }
-.lf-input::placeholder { color: rgba(255,255,255,.25); }
-.lf-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #1b4332, #2d6a4f); color: #fff; border: none; border-radius: 999px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .15s; margin-top: 4px; }
-.lf-btn:hover { opacity: .88; }
-.lf-err { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.2); border-radius: 8px; padding: 10px 13px; font-size: 12px; color: #f87171; margin-bottom: 14px; display: none; }
-.lf-attempts { text-align: center; font-size: 11px; color: rgba(255,255,255,.3); margin-top: 14px; }
-
-/* ── ADMIN APP ── */
-#adminApp { display: none; }
-
-/* SIDEBAR */
-.sidebar {
-  position: fixed; left: 0; top: 0; bottom: 0; width: 240px;
-  background: var(--white); border-right: 1px solid var(--bd);
-  display: flex; flex-direction: column; z-index: 100;
-  box-shadow: 2px 0 20px rgba(0,0,0,.04);
-  transition: transform .22s cubic-bezier(.4,0,.2,1);
-}
-.sidebar.collapsed { transform: translateX(-244px); }
-.sb-overlay { display: none; position: fixed; inset: 0; z-index: 99; background: rgba(0,0,0,.18); backdrop-filter: blur(1px); }
-.sb-overlay.active { display: block; }
-.sb-logo { padding: 24px 20px 20px; border-bottom: 1px solid var(--bd); }
-.sb-logo .brand { font-size: 20px; font-weight: 900; letter-spacing: -.02em; }
-.sb-logo .brand .alpha { background: linear-gradient(135deg,#1a5c3a,#22c55e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.sb-logo .brand .docs { color: var(--tx); }
-.sb-logo .sub { font-size: 10px; color: var(--mt); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
-.sb-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
-.sb-section { font-size: 10px; font-weight: 700; color: var(--mt); letter-spacing: .08em; text-transform: uppercase; padding: 8px 10px 4px; }
-.sb-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--rs); font-size: 13px; font-weight: 500; color: var(--sf); cursor: pointer; transition: all .15s; margin-bottom: 2px; }
-.sb-link:hover { background: var(--gl); color: var(--g1); }
-.sb-link.active { background: var(--g1); color: #fff; font-weight: 600; }
-.sb-link .ic { width: 20px; text-align: center; font-size: 15px; }
-.sb-bottom { padding: 12px 10px; border-top: 1px solid var(--bd); }
-.sb-logout { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--rs); font-size: 13px; font-weight: 600; color: #ef4444; cursor: pointer; transition: all .15s; }
-.sb-logout:hover { background: #fff0f0; }
-.sb-wa-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--rs); font-size: 12px; font-weight: 700; color: #15803d; text-decoration: none; background: #dcfce7; border: 1px solid #bbf7d0; margin-bottom: 8px; transition: all .15s; }
-.sb-wa-btn:hover { background: #bbf7d0; }
-.sb-status { padding: 8px 12px; }
-.sb-status .dot { width: 7px; height: 7px; background: var(--g2); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; margin-right: 6px; }
-@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
-.sb-status span { font-size: 11px; color: var(--mt); font-weight: 500; }
-
-/* MAIN */
-.main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; transition: margin-left .22s cubic-bezier(.4,0,.2,1); }
-.main.sb-collapsed { margin-left: 0; }
-.topbar { background: var(--white); border-bottom: 1px solid var(--bd); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; box-shadow: var(--sh); gap: 16px; }
-.topbar h1 { font-size: 17px; font-weight: 800; color: var(--tx); }
-.topbar .sub { font-size: 11px; color: var(--mt); margin-top: 2px; }
-.tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.tb-reload { background: var(--g1); color: #fff; border: none; border-radius: 999px; padding: 9px 18px; font-family: 'Inter',sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .15s; box-shadow: 0 2px 8px rgba(26,92,58,.25); }
-.tb-reload:hover { background: #0f4428; box-shadow: 0 4px 12px rgba(26,92,58,.35); }
-.tb-reload:disabled { cursor: default; }
-.tb-toggle { background: none; border: 1.5px solid var(--bd); border-radius: 8px; width: 36px; height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; padding: 0; transition: all .15s; flex-shrink: 0; }
-.tb-toggle:hover { border-color: var(--g1); background: var(--gl); }
-.tb-toggle span { display: block; width: 16px; height: 2px; background: var(--sf); border-radius: 2px; transition: all .2s; }
-.tb-toggle.active span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-.tb-toggle.active span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-.tb-toggle.active span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-
-/* DOC DETAIL MODAL */
-.doc-modal { background: var(--white); border-radius: 20px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
-.doc-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.doc-field { background: var(--bg); border: 1px solid var(--bd); border-radius: 10px; padding: 11px 14px; }
-.doc-field .lbl { font-size: 10px; font-weight: 700; color: var(--mt); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
-.doc-field .val { font-size: 13px; font-weight: 600; color: var(--tx); word-break: break-all; }
-.doc-field.full { grid-column: 1 / -1; }
-.doc-field .val.mono { font-family: monospace; font-size: 12px; }
-.doc-field .val.green { color: var(--g1); }
-.doc-field .val.amber { color: #b45309; }
-.hist-row-click { cursor: pointer; }
-.hist-row-click:hover td { background: #edf8f2 !important; }
-.content { padding: 24px 28px; flex: 1; }
-
-/* STAT CARDS */
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
-.stat-card { background: var(--white); border: 1px solid var(--bd); border-radius: var(--rad); padding: 18px; box-shadow: var(--sh); }
-.stat-card .ic { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px; }
-.stat-card .ic.green { background: var(--gl); }
-.stat-card .ic.blue { background: #eff6ff; }
-.stat-card .ic.amber { background: #fffbeb; }
-.stat-card .ic.red { background: #fff0f0; }
-.stat-card .num { font-size: 26px; font-weight: 800; color: var(--tx); line-height: 1; }
-.stat-card .label { font-size: 11px; color: var(--mt); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
-
-/* FILTER BAR */
-.filter-bar { background: var(--white); border: 1px solid var(--bd); border-radius: var(--rad); padding: 14px 18px; margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; box-shadow: var(--sh); }
-.search-wrap { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1.5px solid var(--bd); border-radius: var(--rs); padding: 9px 13px; }
-.search-wrap input { background: none; border: none; outline: none; font-family: 'Inter',sans-serif; font-size: 13px; color: var(--tx); width: 100%; }
-.search-wrap input::placeholder { color: var(--mt); }
-.filter-select { padding: 9px 13px; border: 1.5px solid var(--bd); border-radius: var(--rs); background: var(--bg); font-family: 'Inter',sans-serif; font-size: 13px; color: var(--tx); outline: none; cursor: pointer; }
-.filter-select:focus { border-color: var(--g1); }
-
-/* USER TABLE — 14 cols */
-.table-wrap { background: var(--white); border: 1px solid var(--bd); border-radius: var(--rad); overflow: hidden; box-shadow: var(--sh); }
-.table-head { display: grid; grid-template-columns: 40px 1.5fr 1.1fr .85fr .85fr .8fr .6fr .6fr .6fr .6fr 1fr 1.1fr 1.1fr 100px; gap: 0; background: var(--gl); border-bottom: 1.5px solid var(--bd); }
-.th { padding: 10px 9px; font-size: 10px; font-weight: 700; color: var(--g1); text-transform: uppercase; letter-spacing: .06em; border-right: 1px solid var(--gc); }
-.th:last-child { border-right: none; }
-.user-row { display: grid; grid-template-columns: 40px 1.5fr 1.1fr .85fr .85fr .8fr .6fr .6fr .6fr .6fr 1fr 1.1fr 1.1fr 100px; gap: 0; border-bottom: 1px solid var(--bd); transition: background .12s; cursor: pointer; }
-.user-row:last-child { border-bottom: none; }
-.user-row:hover { background: #f8fdfb; }
-.user-row.banned { background: #fff5f5; }
-.user-row.banned:hover { background: #ffecec; }
-.user-row.paused { background: #fefce8; }
-.user-row.paused:hover { background: #fef9c3; }
-/* credential cells */
-.cred-cell { display:flex;flex-direction:column;gap:2px;overflow:hidden; }
-.cred-label { font-size:9px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.05em; }
-.cred-val { font-family:monospace;font-size:11px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%; }
-.cred-val.highlight { color:var(--g1); }
-.cred-none { font-size:10px;color:var(--mt); }
-.td { padding: 10px 9px; font-size: 12px; color: var(--tx); display: flex; align-items: center; border-right: 1px solid var(--bd); overflow: hidden; }
-.td:last-child { border-right: none; }
-.td .text-sm { font-size: 10px; color: var(--mt); display: block; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-
-/* WhatsApp mini button */
-.wa-mini { display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#22c55e;color:#fff;font-size:10px;text-decoration:none;margin-left:5px;flex-shrink:0;transition:all .15s;vertical-align:middle; }
-.wa-mini:hover { background:#15803d;transform:scale(1.15); }
-
-/* AVATAR */
-.avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
-
-/* STATUS BADGES */
-.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; }
-.badge.online { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-.badge.offline { background: #f4f4f5; color: #71717a; border: 1px solid #e4e4e7; }
-.badge.active { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-.badge.banned { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
-.badge.paused { background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; }
-.badge.final-badge { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; font-size: 11px; padding: 4px 10px; }
-.badge.previa-badge { background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; font-size: 11px; padding: 4px 10px; }
-.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-
-/* ACTION BUTTONS */
-.btn-ban { padding: 5px 10px; border-radius: 6px; font-family: 'Inter',sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; white-space: nowrap; }
-.btn-ban.do-ban { background: #fee2e2; color: #dc2626; }
-.btn-ban.do-ban:hover { background: #fecaca; }
-.btn-ban.do-unban { background: var(--gl); color: var(--g1); }
-.btn-ban.do-unban:hover { background: var(--gc); }
-.btn-detail { padding: 5px 9px; border-radius: 6px; font-family: 'Inter',sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid var(--bd); background: var(--white); color: var(--sf); transition: all .15s; }
-.btn-detail:hover { border-color: var(--g1); color: var(--g1); }
-
-/* MODAL */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); z-index: 500; display: none; align-items: center; justify-content: center; padding: 20px; }
-.modal-overlay.open { display: flex; }
-.modal { background: var(--white); border-radius: 20px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
-.modal-header { padding: 20px 24px; border-bottom: 1px solid var(--bd); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--white); border-radius: 20px 20px 0 0; }
-.modal-header h2 { font-size: 16px; font-weight: 700; }
-.modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--mt); padding: 4px 8px; border-radius: 6px; transition: background .15s; }
-.modal-close:hover { background: var(--bg); color: var(--tx); }
-.modal-body { padding: 20px 24px 24px; }
-.modal-section { margin-bottom: 20px; }
-.modal-section h3 { font-size: 11px; font-weight: 700; color: var(--g1); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
-.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.info-row { background: var(--bg); border: 1px solid var(--bd); border-radius: var(--rs); padding: 10px 12px; }
-.info-row .label { font-size: 10px; font-weight: 600; color: var(--mt); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
-.info-row .value { font-size: 13px; font-weight: 600; color: var(--tx); word-break: break-all; }
-.info-row.full { grid-column: 1/-1; }
-.modal-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-.modal-actions .btn-primary { flex: 1; min-width: 120px; padding: 12px; background: var(--g1); color: #fff; border: none; border-radius: 999px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
-.modal-actions .btn-primary:hover { opacity: .88; }
-.modal-actions .btn-danger { flex: 1; min-width: 120px; padding: 12px; background: #dc2626; color: #fff; border: none; border-radius: 999px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
-.modal-actions .btn-danger:hover { opacity: .88; }
-.modal-actions .btn-warn { flex: 1; min-width: 120px; padding: 12px; background: #d97706; color: #fff; border: none; border-radius: 999px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
-.modal-actions .btn-warn:hover { opacity: .88; }
-.modal-actions .btn-secondary { flex: 1; min-width: 100px; padding: 12px; background: var(--bg); color: var(--sf); border: 1.5px solid var(--bd); border-radius: 999px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
-.modal-actions .btn-secondary:hover { border-color: var(--g1); color: var(--g1); }
-
-/* HIST TABLE in modal */
-.hist-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.hist-table th { background: var(--gl); padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 700; color: var(--g1); text-transform: uppercase; letter-spacing: .05em; }
-.hist-table td { padding: 8px 10px; border-bottom: 1px solid var(--bd); }
-.hist-table tr:last-child td { border-bottom: none; }
-.hist-table tr:hover td { background: #f8fdfb; }
-/* Clickable doc rows in user detail */
-.modal-doc-row { cursor: pointer; }
-.modal-doc-row:hover td { background: #edf8f2 !important; }
-
-/* Doc image */
-.doc-img-wrap { border-radius: 14px; overflow: hidden; border: 2px solid var(--bd); background: #111; margin-bottom: 20px; text-align: center; position: relative; }
-.doc-img-wrap img { max-width: 100%; display: block; margin: 0 auto; }
-.doc-img-wrap iframe { width: 100%; height: 420px; border: none; display: block; }
-.doc-img-wrap .doc-img-label { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.7); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-
-/* TOAST */
-.toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
-.toast { background: var(--tx); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; box-shadow: 0 4px 20px rgba(0,0,0,.2); animation: slideIn .3s ease; opacity: 1; transition: opacity .3s; }
-.toast.success { background: var(--g1); }
-.toast.error { background: #dc2626; }
-.toast.info { background: #1d4ed8; }
-@keyframes slideIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-
-/* EMPTY STATE */
-.empty { text-align: center; padding: 48px 20px; color: var(--mt); }
-.empty .icon { font-size: 40px; margin-bottom: 10px; }
-.empty p { font-size: 13px; }
-
-/* CONFIRM MODAL */
-.confirm-modal { background: var(--white); border-radius: 16px; width: 100%; max-width: 380px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
-.confirm-modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-.confirm-modal p { font-size: 13px; color: var(--sf); line-height: 1.6; margin-bottom: 20px; }
-
-/* Docs page — type column highlight */
-.docs-final-row td:first-child { border-left: 3px solid #22c55e; }
-.docs-previa-row td:first-child { border-left: 3px solid #f59e0b; }
-
-/* SCROLLBAR */
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--bd); border-radius: 3px; }
-
-@media (max-width: 1200px) {
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 900px) {
-  .main { margin-left: 0; }
-  .sidebar { width: 200px; }
-}
-@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
 </style>
 </head>
 <body>
 
-<!-- ═══ LOGIN ═══ -->
-<div id="loginScreen">
-  <div class="login-box">
-    <div class="login-logo">
-      <div class="login-shield">🛡️</div>
-      <div class="brand"><span class="alpha">Alpha</span><span class="docs">Docs</span></div>
-      <div class="sub">Painel Administrativo</div>
-    </div>
-    <div id="loginErr" class="lf-err"></div>
-    <label class="lf-label">E-mail</label>
-    <input id="loginEmail" class="lf-input" type="email" placeholder="admin@email.com" autocomplete="email">
-    <label class="lf-label">Senha</label>
-    <div style="position:relative; margin-bottom:4px">
-      <input id="loginPass" class="lf-input" type="password" placeholder="••••••••••" autocomplete="current-password" style="margin-bottom:0; padding-right:42px" onkeydown="if(event.key==='Enter')doAdminLogin()">
-      <button onclick="togglePwVis()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px;color:rgba(255,255,255,.4)">👁</button>
-    </div>
-    <div id="blockMsg" style="display:none;font-size:11px;color:#fbbf24;text-align:center;margin:10px 0;padding:8px 12px;background:rgba(251,191,36,.1);border-radius:8px;border:1px solid rgba(251,191,36,.2)"></div>
-    <button class="lf-btn" onclick="doAdminLogin()">Entrar no painel →</button>
-    <div class="lf-attempts" id="attemptsMsg"></div>
+<!-- ══ LOGIN ══ -->
+<div id="login" class="hidden">
+  <div class="login-card">
+    <div class="brand">Alpha<b>Docs</b> · Admin</div>
+    <p class="sub">Entre com a conta de administrador para acessar o painel.</p>
+    <form id="loginForm" autocomplete="on">
+      <div class="field"><label for="lEmail">E-mail</label><input class="input" id="lEmail" type="email" required autocomplete="username"></div>
+      <div class="field"><label for="lPass">Senha</label><input class="input" id="lPass" type="password" required autocomplete="current-password"></div>
+      <div id="lErr" class="notice err hidden"></div>
+      <button class="btn btn-block" id="lBtn" type="submit">Entrar</button>
+    </form>
+    <p class="sub" style="margin:14px 0 0;font-size:12px">Só contas cadastradas na tabela de administradores conseguem entrar.</p>
   </div>
 </div>
 
-<!-- ═══ ADMIN APP ═══ -->
-<div id="adminApp">
-
-  <!-- SIDEBAR OVERLAY (mobile / collapsed) -->
-  <div class="sb-overlay" id="sbOverlay" onclick="toggleSidebar()"></div>
-
-  <!-- SIDEBAR -->
-  <nav class="sidebar" id="sidebar">
-    <div class="sb-logo">
-      <div class="brand"><span class="alpha">Alpha</span><span class="docs">Docs</span></div>
-      <div class="sub">Admin Panel</div>
+<!-- ══ APP ══ -->
+<div id="app" class="hidden">
+  <aside class="side" id="side">
+    <div class="brand">Alpha<b>Docs</b></div>
+    <button class="nav-btn on" data-view="dashboard">📊 Painel</button>
+    <button class="nav-btn" data-view="users">👥 Usuários <span class="cnt" id="cUsers">0</span></button>
+    <button class="nav-btn" data-view="docs">📄 Documentos <span class="cnt" id="cDocs">0</span></button>
+    <button class="nav-btn" data-view="credits">🪙 Créditos <span class="cnt" id="cWallets">0</span></button>
+    <button class="nav-btn" data-view="deposits">💳 Depósitos Pix <span class="cnt" id="cPix">0</span></button>
+    <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
+    <div class="foot">
+      <div id="adminMail"></div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
     </div>
-    <div class="sb-nav">
-      <div class="sb-section">Principal</div>
-      <div class="sb-link active" onclick="showView('dashboard')"><span class="ic">📊</span> Dashboard</div>
-      <div class="sb-link" onclick="showView('users')"><span class="ic">👥</span> Usuários</div>
-      <div class="sb-section" style="margin-top:8px">Dados</div>
-      <div class="sb-link" onclick="showView('deposits')"><span class="ic">💳</span> Depósitos</div>
-      <div class="sb-link" onclick="showView('docs')"><span class="ic">📄</span> Documentos</div>
-      <div class="sb-link" onclick="showView('banned')"><span class="ic">🚫</span> Banidos</div>
-    </div>
-    <div class="sb-bottom">
-      <div class="sb-status"><span class="dot"></span><span>Sistema online</span></div>
-      <div id="sbStorageInfo" style="padding:4px 12px 8px;font-size:10px;color:var(--mt);line-height:1.6"></div>
-      <a href="https://wa.me/message/36F7R6TKDW3DH1" target="_blank" class="sb-wa-btn">
-        <span style="font-size:16px">💬</span>
-        <div>
-          <div style="font-size:11px;font-weight:800">Consultor Diogo</div>
-          <div style="font-size:9px;opacity:.7">Suporte via WhatsApp</div>
-        </div>
-      </a>
-      <div class="sb-logout" onclick="adminLogout()"><span style="font-size:16px">🚪</span> Sair do painel</div>
-    </div>
-  </nav>
+  </aside>
 
-  <!-- MAIN -->
-  <div class="main" id="mainArea">
-    <div class="topbar">
-      <div style="display:flex;align-items:center;gap:14px">
-        <button class="tb-toggle" id="sbToggleBtn" onclick="toggleSidebar()" title="Fechar/abrir menu">
-          <span></span><span></span><span></span>
-        </button>
-        <div>
-          <h1 id="viewTitle">Dashboard</h1>
-          <div class="sub" id="viewSub">Visão geral do sistema AlphaDocs</div>
-        </div>
+  <div class="main">
+    <header class="top">
+      <button class="btn btn-ghost btn-sm burger" id="burger" aria-label="Abrir menu">☰</button>
+      <div>
+        <h1 id="vTitle">Painel</h1>
+        <div class="sub" id="vSub">Visão geral do AlphaDocs</div>
       </div>
-      <div class="tb-right">
-        <span class="live-badge"><span class="live-dot"></span>AO VIVO</span>
-        <button class="tb-reload" onclick="loadAll(true)">↻ Atualizar</button>
-      </div>
-    </div>
+      <div class="spacer"></div>
+      <span class="sub" id="lastSync"></span>
+      <button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Atualizar</button>
+    </header>
 
-    <div class="content">
+    <main class="content">
 
-      <!-- DASHBOARD VIEW -->
-      <div id="view-dashboard">
-        <div class="stats-grid" id="statsGrid"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-          <div class="table-wrap" style="max-height:340px;overflow:auto">
-            <div style="padding:14px 16px;border-bottom:1px solid var(--bd);font-size:13px;font-weight:700">👤 Últimos cadastros</div>
-            <table class="hist-table" id="latestUsers" style="width:100%"></table>
+      <!-- Painel -->
+      <section id="v-dashboard" class="content" style="padding:0;gap:16px">
+        <div class="stats" id="stats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="dashGrid">
+          <div class="card">
+            <div class="card-h"><h2>Últimos cadastros</h2><span class="sub">10 mais recentes</span></div>
+            <div class="tbl-wrap"><table><tbody id="dashUsers"></tbody></table></div>
           </div>
-          <div class="table-wrap" style="max-height:340px;overflow:auto">
-            <div style="padding:14px 16px;border-bottom:1px solid var(--bd);font-size:13px;font-weight:700">📄 Últimos documentos</div>
-            <table class="hist-table" id="latestDocs" style="width:100%"></table>
+          <div class="card">
+            <div class="card-h"><h2>Últimos documentos</h2><span class="sub">10 mais recentes</span></div>
+            <div class="tbl-wrap"><table><tbody id="dashDocs"></tbody></table></div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- USERS VIEW -->
-      <div id="view-users" style="display:none">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
-          <span class="live-badge"><span class="live-dot"></span>Atualização manual — clique em Atualizar</span>
-          <span id="usersLiveCount" style="font-size:12px;color:var(--mt);font-weight:600"></span>
-        </div>
-        <div class="filter-bar">
-          <div class="search-wrap"><span>🔍</span><input id="searchUsers" type="text" placeholder="Buscar por nome, e-mail, CPF..." oninput="renderUsers()"></div>
-          <select class="filter-select" id="filterStatus" onchange="renderUsers()">
-            <option value="">Todos os status</option>
-            <option value="active">Ativos</option>
-            <option value="banned">Banidos</option>
-            <option value="paused">Pausados</option>
-          </select>
-          <select class="filter-select" id="filterOnline" onchange="renderUsers()">
-            <option value="">Online / Offline</option>
-            <option value="online">Online agora</option>
-            <option value="offline">Offline</option>
-          </select>
-        </div>
-        <div class="table-wrap" style="overflow-x:auto">
-          <div class="table-head">
-            <div class="th">#</div>
-            <div class="th">Nome / Conta</div>
-            <div class="th">Telefone</div>
-            <div class="th">Situação</div>
-            <div class="th">Cadastro</div>
-            <div class="th">Última vez online</div>
-            <div class="th" title="Docs finais">Docs</div>
-            <div class="th" title="Prévias">Prév.</div>
-            <div class="th" title="Créditos">Créd.</div>
-            <div class="th" title="Total depositado">Dep.</div>
-            <div class="th">IP / Cidade / Estado</div>
-            <div class="th">🔑 Senha Site</div>
-            <div class="th">🪪 Login CNH</div>
-            <div class="th" style="justify-content:center">Ações</div>
+      <!-- Usuários -->
+      <section id="v-users" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b">
+            <p class="explain">Use a busca para achar por nome, e-mail ou telefone. Em cada usuário, <b>Detalhes</b> mostra a ficha completa; <b>Pausar</b> impede o acesso temporariamente; <b>Banir</b> bloqueia a conta até você desbanir.</p>
+            <div class="filters">
+              <input class="input" id="fUserSearch" placeholder="Buscar por nome, e-mail ou telefone">
+              <select class="select" id="fUserStatus">
+                <option value="">Todos os status</option>
+                <option value="active">Ativos</option>
+                <option value="paused">Pausados</option>
+                <option value="banned">Banidos</option>
+              </select>
+              <select class="select" id="fUserOnline">
+                <option value="">Online e offline</option>
+                <option value="on">Somente online (últimos 5 min)</option>
+              </select>
+            </div>
           </div>
-          <div id="usersTable"></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Usuário</th><th>Cidade / UF</th><th>Último acesso</th><th>Documentos</th><th>Status</th><th></th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table></div>
         </div>
-        <div style="margin-top:10px;font-size:11px;color:var(--mt);text-align:right" id="userCount"></div>
-      </div>
+        <div class="muted-note" id="usersCount" style="color:var(--mt);font-size:12px;text-align:right"></div>
+      </section>
 
-      <!-- DEPOSITS VIEW -->
-      <div id="view-deposits" style="display:none">
-        <div class="table-wrap">
-          <div style="padding:14px 16px;border-bottom:1px solid var(--bd);font-size:13px;font-weight:700">💳 Histórico de Depósitos PIX</div>
-          <table class="hist-table" style="width:100%" id="allDepositsTable">
-            <thead><tr><th>Usuário</th><th>Valor</th><th>Créditos</th><th>Status</th><th>Data</th></tr></thead>
-            <tbody id="allDepositsTbody"></tbody>
-          </table>
+      <!-- Documentos -->
+      <section id="v-docs" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b">
+            <p class="explain">Todos os documentos gerados pelos clientes. <b>Detalhes</b> mostra os dados do documento. <b>PDF</b> abre o arquivo guardado. O PDF guardado é o último gerado para cada CPF.</p>
+            <div class="filters">
+              <input class="input" id="fDocSearch" placeholder="Buscar por nome, CPF ou e-mail">
+              <select class="select" id="fDocType">
+                <option value="">Finais e prévias</option>
+                <option value="FINAL">Somente finais</option>
+                <option value="PREVIA">Somente prévias</option>
+              </select>
+            </div>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Data</th><th>Titular</th><th>CPF</th><th>Tipo</th><th>Usuário</th><th></th></tr></thead>
+            <tbody id="docsBody"></tbody>
+          </table></div>
         </div>
-      </div>
+        <div style="color:var(--mt);font-size:12px;text-align:right" id="docsCount"></div>
+      </section>
 
-      <!-- DOCS VIEW -->
-      <div id="view-docs" style="display:none">
-        <div class="filter-bar">
-          <div class="search-wrap"><span>🔍</span><input id="searchDocs" type="text" placeholder="Buscar por nome, titular ou conta..." oninput="renderDocs()"></div>
-          <select class="filter-select" id="filterDocType" onchange="renderDocs()">
-            <option value="">Todos os tipos</option>
-            <option value="FINAL">Documentos finais</option>
-            <option value="PREVIA">Prévias</option>
-          </select>
-          <select class="filter-select" id="filterDocOwner" onchange="renderDocs()">
-            <option value="">Todos os usuários</option>
-            <option value="registered">Usuários cadastrados</option>
-            <option value="cnh">Cnh Digital!</option>
-          </select>
+      <!-- Depósitos -->
+      <section id="v-deposits" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b">
+            <p class="explain">Todas as cobranças Pix geradas pelos clientes. <b>Pago</b> significa que o saldo já foi creditado. <b>Pendente</b> aguarda o pagamento; cobranças expiram em 15 minutos.</p>
+            <div class="filters">
+              <input class="input" id="fDepSearch" placeholder="Buscar por e-mail ou código da cobrança">
+              <select class="select" id="fDepStatus">
+                <option value="">Todos os status</option>
+                <option value="paid">Pagos</option>
+                <option value="pending">Pendentes</option>
+                <option value="expired">Expirados</option>
+              </select>
+            </div>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Criado em</th><th>Usuário</th><th>Valor</th><th>Créditos</th><th>Status</th><th>Pago em</th></tr></thead>
+            <tbody id="depBody"></tbody>
+          </table></div>
         </div>
-        <div class="table-wrap">
-          <div id="docsUserRanking" style="display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--bd);font-size:11px"></div>
-          <table class="hist-table" style="width:100%" id="allDocsTable">
-            <thead>
-              <tr>
-                <th>Tipo</th>
-                <th>Gerado por (conta)</th>
-                <th>Nome titular</th>
-                <th>CPF titular</th>
-                <th>Categoria</th>
-                <th>Estado</th>
-                <th>Data</th>
-              </tr>
-            </thead>
-            <tbody id="allDocsTbody"></tbody>
-          </table>
+        <div style="color:var(--mt);font-size:12px;text-align:right" id="depCount"></div>
+      </section>
+
+      <!-- Créditos -->
+      <section id="v-credits" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-h"><h2>Saldo dos clientes</h2><span class="sub">Ajustes ficam registrados no histórico abaixo</span></div>
+          <div class="card-b" style="padding-bottom:0">
+            <p class="explain">Adicione ou remova créditos de um cliente. Sempre informe o motivo: ele aparece no histórico e não pode ser apagado.</p>
+            <div class="filters"><input class="input" id="fCredSearch" placeholder="Buscar por e-mail"></div>
+          </div>
+          <div class="tbl-wrap" style="margin-top:12px"><table>
+            <thead><tr><th>Usuário</th><th>Saldo</th><th>Equivale a</th><th></th></tr></thead>
+            <tbody id="credBody"></tbody>
+          </table></div>
         </div>
-      </div>
-
-      <!-- BANNED VIEW -->
-      <div id="view-banned" style="display:none">
-        <div class="table-wrap">
-          <div style="padding:14px 16px;border-bottom:1px solid var(--bd);font-size:13px;font-weight:700">🚫 Usuários Banidos</div>
-          <div id="bannedList"></div>
+        <div class="card">
+          <div class="card-h"><h2>Histórico de movimentações</h2><span class="sub">Últimas 200</span></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Data</th><th>Usuário</th><th>Variação</th><th>Motivo</th><th>Feito por</th></tr></thead>
+            <tbody id="ledgerBody"></tbody>
+          </table></div>
         </div>
-      </div>
+      </section>
 
-    </div><!-- /content -->
-  </div><!-- /main -->
-</div><!-- /adminApp -->
+      <!-- Bloqueados -->
+      <section id="v-banned" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b">
+            <p class="explain">Contas banidas ou pausadas. Ao desbanir ou reativar, o cliente volta a entrar no app normalmente.</p>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Usuário</th><th>Situação</th><th>Desde</th><th></th></tr></thead>
+            <tbody id="bannedBody"></tbody>
+          </table></div>
+        </div>
+      </section>
 
-<!-- ═══ USER DETAIL MODAL ═══ -->
-<div class="modal-overlay" id="detailModal">
+    </main>
+  </div>
+</div>
+
+<!-- Modais -->
+<div class="overlay hidden" id="mUser">
   <div class="modal">
-    <div class="modal-header">
-      <h2 id="modalTitle">Detalhe do usuário</h2>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-h"><h2 id="mUserTitle">Usuário</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" id="mUserBody"></div>
+    <div class="modal-f" id="mUserFoot"></div>
   </div>
 </div>
-
-<!-- ═══ CONFIRM MODAL ═══ -->
-<div class="modal-overlay" id="confirmModal">
-  <div class="confirm-modal">
-    <h2 id="confirmTitle">Confirmar ação</h2>
-    <p id="confirmMsg"></p>
-    <div style="display:flex;gap:10px">
-      <button class="btn-secondary" style="flex:1;padding:12px;border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--sf)" onclick="closeConfirm()">Cancelar</button>
-      <button id="confirmBtn" style="flex:1;padding:12px;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:#fff">Confirmar</button>
+<div class="overlay hidden" id="mDoc">
+  <div class="modal">
+    <div class="modal-h"><h2>Detalhes do documento</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" id="mDocBody"></div>
+    <div class="modal-f" id="mDocFoot"></div>
+  </div>
+</div>
+<div class="overlay hidden" id="mAdj">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-h"><h2>Ajustar créditos</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b">
+      <p id="adjUser" style="margin:0 0 4px;font-weight:600"></p>
+      <p id="adjBal" class="muted" style="margin:0 0 14px;color:var(--mt)"></p>
+      <div class="field"><label for="adjDelta">Quantidade (use – para remover)</label><input class="input" id="adjDelta" type="number" step="1" placeholder="Ex.: 5 ou -2"></div>
+      <div class="field"><label for="adjReason">Motivo (obrigatório)</label><input class="input" id="adjReason" maxlength="120" placeholder="Ex.: compensação de pagamento duplicado"></div>
+      <div id="adjErr" class="notice err hidden"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn" id="adjOk">Aplicar</button>
     </div>
   </div>
 </div>
-
-<!-- ═══ DOC DETAIL MODAL ═══ -->
-<div class="modal-overlay" id="docDetailModal">
-  <div class="doc-modal">
-    <div class="modal-header">
-      <h2 id="docModalTitle">📄 Detalhe do Documento</h2>
-      <button class="modal-close" onclick="closeDocDetail()">✕</button>
+<div class="overlay hidden" id="mConfirm">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-h"><h2 id="cTitle">Confirmar</h2></div>
+    <div class="modal-b"><p id="cMsg" style="margin:0"></p></div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn" id="cOk">Confirmar</button>
     </div>
-    <div class="modal-body" id="docModalBody"></div>
   </div>
 </div>
-
-<!-- ═══ TOAST ═══ -->
-<div class="toast-wrap" id="toastWrap"></div>
+<div class="toasts" id="toasts"></div>
 
 <script>
-// ════════════════════════════════════════════════════════
-//  ADMIN AUTH
-// ════════════════════════════════════════════════════════
-const ADMIN_EMAIL    = '01alphadocs@gmail.com';
-const ADMIN_PASS     = 'alphadocs018';
-const MAX_ATTEMPTS   = 5;
-const LOCKOUT_MS     = 15 * 60 * 1000;
-const ADMIN_SESS_KEY = 'ad_admin_sess_v1';
-
-// ── SUPABASE CONFIG ──
+// ════════════════════════════════════════════════════════════════
+//  CONFIG — mesmo projeto do app AlphaDocs.
+//  A chave é a anon (pública por natureza). A segurança vem do RLS
+//  e da tabela admins, configurados em supabase_admin_setup.sql.
+// ════════════════════════════════════════════════════════════════
 const SUPA_URL = 'https://bfxyoqvgdufhalvsdepn.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmeHlvcXZnZHVmaGFsdnNkZXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTk2OTYsImV4cCI6MjExMTI5NTY5Nn0.l0nWj6JZIKshRXCpk_qYyByndH2bB8asFYWJKDm3iQ8';
-const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+const REFRESH_MS = 60000;
+const ONLINE_MS = 5 * 60 * 1000;
+const SENSITIVE_KEYS = ['senha','pdfB64','photoUrl','sigDataUrl','password','pass'];
 
-async function sha256(msg) {
-  const enc = new TextEncoder().encode(msg);
-  const hash = await crypto.subtle.digest('SHA-256', enc);
-  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
+
+// ── Utilidades ──
+const $ = id => document.getElementById(id);
+function esc(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDT(iso){ if(!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function fmtD(iso){ if(!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('pt-BR'); }
+function fmtCpf(c){ const d = String(c||'').replace(/\D/g,''); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4') : (c || '—'); }
+function ts(x){ const t = new Date(x || 0).getTime(); return isNaN(t) ? 0 : t; }
+function isOnline(u){ return !!u.last_seen && (Date.now() - ts(u.last_seen)) < ONLINE_MS; }
+function statusOf(u){ if(u.banned_at) return 'banned'; if(u.paused_at) return 'paused'; return 'active'; }
+function statusPill(u){
+  const s = statusOf(u);
+  if(s === 'banned') return '<span class="pill off">Banido</span>';
+  if(s === 'paused') return '<span class="pill warn">Pausado</span>';
+  return '<span class="pill ok">Ativo</span>';
 }
-
-let _adminExpectedHash = null;
-(async () => { _adminExpectedHash = await sha256(ADMIN_EMAIL + '|' + ADMIN_PASS); })();
-
-function togglePwVis() {
-  const f = document.getElementById('loginPass');
-  f.type = f.type === 'password' ? 'text' : 'password';
-}
-
-async function doAdminLogin() {
-  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-  const pass  = document.getElementById('loginPass').value;
-  const errEl = document.getElementById('loginErr');
-  const blkEl = document.getElementById('blockMsg');
-  const atmEl = document.getElementById('attemptsMsg');
-  errEl.style.display = 'none';
-  blkEl.style.display = 'none';
-
-  const lockData = JSON.parse(localStorage.getItem('ad_admin_lock') || '{}');
-  if (lockData.lockedUntil && Date.now() < lockData.lockedUntil) {
-    const left = Math.ceil((lockData.lockedUntil - Date.now()) / 60000);
-    blkEl.textContent = `🔒 Muitas tentativas. Aguarde ${left} min.`;
-    blkEl.style.display = 'block';
-    return;
-  }
-
-  if (!email || !pass) { showLoginErr('Preencha e-mail e senha.'); return; }
-  const inputHash = await sha256(email + '|' + pass);
-  if (!_adminExpectedHash) { showLoginErr('Sistema inicializando. Tente novamente.'); return; }
-
-  if (inputHash !== _adminExpectedHash) {
-    const attempts = (lockData.attempts || 0) + 1;
-    const remaining = MAX_ATTEMPTS - attempts;
-    if (attempts >= MAX_ATTEMPTS) {
-      localStorage.setItem('ad_admin_lock', JSON.stringify({ attempts, lockedUntil: Date.now() + LOCKOUT_MS }));
-      showLoginErr(`🔒 Conta bloqueada por 15 minutos.`);
-    } else {
-      localStorage.setItem('ad_admin_lock', JSON.stringify({ attempts }));
-      showLoginErr(`E-mail ou senha incorretos. ${remaining} tentativa${remaining !== 1 ? 's' : ''} restante${remaining !== 1 ? 's' : ''}.`);
-      if (remaining <= 2) atmEl.textContent = `⚠️ ${remaining} tentativas antes do bloqueio.`;
-    }
-    document.querySelector('.login-box').style.animation = 'shake .4s ease';
-    setTimeout(() => document.querySelector('.login-box').style.animation = '', 500);
-    return;
-  }
-
-  localStorage.removeItem('ad_admin_lock');
-  localStorage.setItem(ADMIN_SESS_KEY, JSON.stringify({ loggedIn: true, loginAt: new Date().toISOString() }));
-  showApp();
-}
-
-function showLoginErr(msg) {
-  const el = document.getElementById('loginErr');
+function toast(msg, type=''){
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
   el.textContent = msg;
-  el.style.display = 'block';
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
 }
-
-function checkAdminSession() {
-  try {
-    const sess = JSON.parse(localStorage.getItem(ADMIN_SESS_KEY) || 'null');
-    if (sess && sess.loggedIn) { showApp(); return; }
-  } catch(_) {}
-}
-
-function adminLogout() {
-  localStorage.removeItem(ADMIN_SESS_KEY);
-  document.getElementById('adminApp').style.display = 'none';
-  document.getElementById('loginScreen').style.display = 'flex';
-}
-
-function showApp() {
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('adminApp').style.display = 'block';
-  _initSidebar();
-  loadAll();
-  initLiveChannel();
-}
-
-// ════════════════════════════════════════════════════════
-//  LIVE CHANNEL
-// ════════════════════════════════════════════════════════
-let _liveChannel = null;
-function initLiveChannel() {
-  try {
-    _liveChannel = new BroadcastChannel('alphadocs_live');
-    _liveChannel.onmessage = (e) => {
-      const { type, label } = e.data || {};
-      if (!type) return;
-      const labels = {
-        userLogin: '👤 Usuário entrou',
-        userRegister: '🆕 Novo cadastro',
-        docGenerated: '📄 Documento gerado',
-        pixCreated: '💳 PIX iniciado',
-        pixPaid: '✅ PIX confirmado',
-        userLogout: '🚪 Usuário saiu',
-      };
-      showToast(labels[type] || `🔔 ${label || type}`, type === 'userRegister' ? 'success' : 'info');
-      // No auto-reload — admin clicks Atualizar when needed
-    };
-  } catch(_) {}
-
-  // Supabase Realtime — toasts only, no auto-reload
-  try {
-    _supa.channel('admin-watch')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'users' }, payload => {
-        showToast(`🆕 Novo cadastro: ${payload.new.nome || payload.new.email}`, 'success');
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'users' }, payload => {
-        showToast('🔄 Usuário atualizado', 'info');
-      })
-      .subscribe();
-  } catch(e) {
-    console.warn('Supabase Realtime:', e);
-  }
-}
-
-// ════════════════════════════════════════════════════════
-//  DATA LAYER
-// ════════════════════════════════════════════════════════
-let _supaUsersCache = {};
-let _cnhAccountsCache = {}; // keyed by cpf (11 digits)
-
-async function fetchCnhAccounts() {
-  try {
-    const { data, error } = await _supa.from('cnh_accounts').select('*');
-    if (error || !data) { console.warn('Supabase cnh_accounts:', error); return {}; }
-    const obj = {};
-    data.forEach(r => {
-      const cpf = (r.cpf || '').replace(/\D/g, '');
-      if (!cpf) return;
-      obj[cpf] = {
-        nome:        r.nome || '',
-        senha:       r.senha || '',
-        pdfB64:      r.pdf_b64 || '',
-        lastLogin:   r.last_login || r.last_seen || r.login_at || r.last_access || r.updated_at || null,
-        revokedAt:   r.revoked_at || null,
-        revokedBy:   r.revoked_by || '',
-        createdAt:   r.created_at || null,
-      };
-    });
-    return obj;
-  } catch(e) {
-    console.warn('fetchCnhAccounts:', e);
-    return {};
-  }
-}
-
-async function fetchUsersFromSupabase() {
-  try {
-    const { data, error } = await _supa.from('users').select('*');
-    if (error || !data) { console.error('Supabase users:', error); return {}; }
-    const obj = {};
-    data.forEach(u => {
-      obj[u.email] = {
-        nome:         u.nome || '—',
-        email:        u.email,
-        tel:          u.tel || '',
-        senha:        u.senha || '',
-        registeredAt: u.registered_at || null,
-        bannedAt:     u.banned_at || null,
-        bannedReason: u.banned_reason || '',
-        pausedAt:     u.paused_at || null,
-        ip:           u.ip || '',
-        city:         u.city || '',
-        region:       u.region || '',
-        lastSeen:     u.last_seen || u.last_login || u.login_at || null,
-        cnhLastLogin: u.cnh_last_login || u.cnh_last_seen || u.cnh_login_at || null,
-        credits:      u.credits || 0,
-        cpf:          u.cpf || '',
-      };
-    });
-    return obj;
-  } catch(e) {
-    console.error('fetchUsersFromSupabase:', e);
-    return {};
-  }
-}
-
-function getAllUsers() { return _supaUsersCache; }
-
-function getAdminMeta() {
-  const meta = {};
-  Object.entries(_supaUsersCache).forEach(([email, u]) => {
-    meta[email] = {
-      ip:           u.ip || '',
-      city:         u.city || '',
-      region:       u.region || '',
-      lastSeen:     u.lastSeen || null,
-      bannedAt:     u.bannedAt || null,
-      bannedReason: u.bannedReason || '',
-      pausedAt:     u.pausedAt || null,
-    };
-  });
-  return meta;
-}
-
-function saveAdminMeta(m) { /* persisted in Supabase */ }
-
-function getCurrentSession() {
-  try { return JSON.parse(localStorage.getItem('ad_sess') || 'null'); } catch(_) { return null; }
-}
-
-function normalizeKey(k) {
-  if (!k) return '';
-  if (k.includes('@')) return k.toLowerCase();
-  return k.replace(/\D/g,'');
-}
-
-function isEmailKey(k) { return String(k||'').includes('@'); }
-
-let _lsCache = {};
-function _buildLsCache() {
-  _lsCache = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k) _lsCache[k] = localStorage.getItem(k);
-  }
-}
-
-function _getAllHistKeys() {
-  return Object.keys(_lsCache).filter(k =>
-    k.startsWith('ad_hist_') || k.startsWith('cnhv2_hist_') || k.startsWith('cnhv2_')
-  );
-}
-function _getAllPixKeys() {
-  return Object.keys(_lsCache).filter(k =>
-    k.startsWith('adhist_pix_') || k.startsWith('ad_pix_hist_')
-  );
-}
-function _getAllCredKeys() {
-  return Object.keys(_lsCache).filter(k => k.startsWith('adcred_'));
-}
-
-function getUserHist(userKey) {
-  const digits = userKey.replace(/\D/g,'');
-  const isEmail = userKey.includes('@');
-  const suffixes = isEmail ? [userKey, userKey.toLowerCase()] : [digits, userKey];
-
-  const seen = new Set();
-  const merged = [];
-
-  for (const suffix of suffixes) {
-    for (const prefix of ['ad_hist_']) {
-      const raw = _lsCache[prefix + suffix];
-      if (raw) {
-        try {
-          JSON.parse(raw).forEach(h => {
-            const id = h.id || (h.createdAt + h.cpf);
-            if (!seen.has(id)) { seen.add(id); merged.push(h); }
-          });
-        } catch(_) {}
-      }
-    }
-    for (const prefix of ['cnhv2_hist_', 'cnhv2_']) {
-      const raw = _lsCache[prefix + suffix];
-      if (raw) {
-        try {
-          const entries = JSON.parse(raw);
-          entries.forEach(h => {
-            const normalized = {
-              id: h.id || (h.createdAt + h.cpf + 'cnhv2'),
-              type: h.type || (h.isFinal ? 'FINAL' : 'PREVIA'),
-              cat: h.cat || 'CNH',
-              nome: h.nome || h.nomeTitular || '—',
-              cpf: h.cpf || h.cpfTitular || '',
-              est: h.est || h.estado || '',
-              createdAt: h.createdAt || h.data || '',
-              updatedAt: h.updatedAt || null,
-              linkAcesso: h.linkAcesso || '',
-              pdfB64: h.pdfB64 || '',
-              senha: h.senha || '',
-              lastCnhLogin: h.lastCnhLogin || h.lastLogin || '',
-              _revoked: h._revoked || false,
-              _revokedAt: h._revokedAt || null,
-              _source: 'cnhv2',
-            };
-            if (!seen.has(normalized.id)) { seen.add(normalized.id); merged.push(normalized); }
-          });
-        } catch(_) {}
-      }
-    }
-  }
-
-  merged.sort((a,b) => new Date(b.createdAt||0) - new Date(a.createdAt||0));
-  return merged;
-}
-
-function getUserCredits(userKey) {
-  const digits = userKey.replace(/\D/g,'');
-  const candidates = new Set([
-    `adcred_${userKey}`,
-    `adcred_${digits}`,
-    userKey.includes('@') ? `adcred_${userKey.toLowerCase()}` : null,
-  ].filter(Boolean));
-
-  for (const k of _getAllCredKeys()) {
-    const suffix = k.replace('adcred_','');
-    if (normalizeKey(suffix) === normalizeKey(userKey)) candidates.add(k);
-  }
-
-  let best = 0;
-  for (const k of candidates) {
-    const raw = _lsCache[k];
-    if (!raw) continue;
-    const v = parseInt(raw, 10);
-    if (!isNaN(v) && v > best) best = v;
-  }
-  return best;
-}
-
-function getUserPixHist(userKey) {
-  const digits = userKey.replace(/\D/g,'');
-  const isEmail = userKey.includes('@');
-  const suffixes = isEmail ? [userKey, userKey.toLowerCase()] : [digits, userKey];
-
-  const seen = new Set();
-  const merged = [];
-
-  for (const suffix of suffixes) {
-    for (const prefix of ['adhist_pix_', 'ad_pix_hist_']) {
-      const raw = _lsCache[prefix + suffix];
-      if (!raw) continue;
-      try {
-        JSON.parse(raw).forEach(h => {
-          const id = h.id || h.correlationID || (h.data + h.valor);
-          if (!seen.has(id)) { seen.add(id); merged.push(h); }
-        });
-      } catch(_) {}
-    }
-  }
-
-  for (const k of _getAllPixKeys()) {
-    const suffix = k.replace('adhist_pix_','').replace('ad_pix_hist_','');
-    if (normalizeKey(suffix) !== normalizeKey(userKey)) continue;
-    const raw = _lsCache[k];
-    if (!raw) continue;
-    try {
-      JSON.parse(raw).forEach(h => {
-        const id = h.id || h.correlationID || (h.data + h.valor);
-        if (!seen.has(id)) { seen.add(id); merged.push(h); }
-      });
-    } catch(_) {}
-  }
-
-  merged.sort((a,b) => new Date(b.data||0) - new Date(a.data||0));
-  return merged;
-}
-
-function getAllPixKeys() { return _getAllPixKeys(); }
-
-function buildOrphanUsers(adUsers) {
-  const registeredKeys = new Set(Object.keys(adUsers).map(k => normalizeKey(k)));
-  const orphans = {};
-
-  const histKeys = _getAllHistKeys();
-  for (const k of histKeys) {
-    let suffix = k;
-    for (const p of ['ad_hist_','cnhv2_hist_','cnhv2_']) {
-      if (k.startsWith(p)) { suffix = k.slice(p.length); break; }
-    }
-    if (!suffix || suffix === 'unknown') continue;
-    const nk = normalizeKey(suffix);
-    if (!nk || registeredKeys.has(nk)) continue;
-
-    let nome = suffix;
-    try {
-      const entries = JSON.parse(_lsCache[k] || '[]');
-      if (entries.length && entries[0].nome) nome = entries[0].nome + ' (titular)';
-    } catch(_) {}
-
-    if (!orphans[nk]) {
-      orphans[nk] = { nome: `[Órfão] ${suffix}`, senha: '', registeredAt: null, _orphan: true, _origKey: suffix };
-    }
-  }
-
-  for (const k of _getAllPixKeys()) {
-    const suffix = k.replace('adhist_pix_','').replace('ad_pix_hist_','');
-    if (!suffix || suffix === 'unknown') continue;
-    const nk = normalizeKey(suffix);
-    if (!nk || registeredKeys.has(nk) || orphans[nk]) continue;
-    orphans[nk] = { nome: `[Órfão] ${suffix}`, senha: '', registeredAt: null, _orphan: true, _origKey: suffix };
-  }
-
-  const merged = { ...adUsers };
-  for (const [nk, data] of Object.entries(orphans)) {
-    merged[data._origKey] = data;
-  }
-  return merged;
-}
-
-function buildUserList() {
-  _buildLsCache();
-  const usersBase = getAllUsers();
-  const users  = buildOrphanUsers(usersBase);
-  const meta    = getAdminMeta();
-  const sess    = getCurrentSession();
-  const onlineKey = sess ? (sess.cpf ? sess.cpf.replace(/\D/g,'') : (sess.email || '').toLowerCase()) : null;
-
-  const list = Object.entries(users).map(([rawKey, data]) => {
-    const isEmail = isEmailKey(rawKey);
-    const userKey = normalizeKey(rawKey);
-
-    const email    = isEmail ? rawKey : (data.email || '');
-    const cpfRaw   = isEmail ? (data.cpf || '') : rawKey;
-    const cpfDigits = cpfRaw.replace(/\D/g,'');
-    const tel      = data.tel || data.telefone || '';
-
-    const hist    = getUserHist(userKey);
-    const finals  = hist.filter(h => h.type === 'FINAL').length;
-    const previas = hist.filter(h => h.type === 'PREVIA').length;
-    const credits = getUserCredits(userKey);
-    const pixHist = getUserPixHist(userKey);
-    const totalDep = pixHist.filter(p => p.status === 'paid').reduce((a,p) => a + (p.valor || 0), 0);
-
-    const m = meta[userKey] || meta[cpfDigits] || meta[email] || {};
-
-    const isOnline = onlineKey
-      ? (onlineKey === userKey || onlineKey === cpfDigits || onlineKey === email)
-      : false;
-
-    let registeredAt = m.registeredAt || data.registeredAt || null;
-    if (!registeredAt && hist.length) {
-      const sorted = [...hist].sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
-      registeredAt = sorted[0].createdAt;
-    }
-
-    const siteSenha = data.senha || '';
-
-    // CNH credentials — prefer Supabase cnh_accounts, fallback to localStorage
-    let cnhSenha = '', cnhCpfLogin = '', lastCnhLogin = '', cnhRevokedAt = null;
-    if (cpfDigits) {
-      // 1. Supabase cnh_accounts (source of truth)
-      const cnhSupaRec = _cnhAccountsCache[cpfDigits];
-      if (cnhSupaRec) {
-        cnhSenha     = cnhSupaRec.senha     || '';
-        cnhCpfLogin  = cpfDigits;
-        lastCnhLogin = cnhSupaRec.lastLogin || '';
-        cnhRevokedAt = cnhSupaRec.revokedAt || null;
-      }
-      // 2. localStorage fallback (same-browser sessions)
-      if (!cnhSenha) {
-        try {
-          const cnhRaw = _lsCache['cnhv2_' + cpfDigits];
-          if (cnhRaw) {
-            const cnhAcc = JSON.parse(cnhRaw);
-            cnhSenha     = cnhAcc.senha     || '';
-            cnhCpfLogin  = cnhAcc.cpf       || cnhAcc.cpfRaw || cpfDigits;
-            lastCnhLogin = lastCnhLogin || cnhAcc.lastLogin || cnhAcc.lastSeen || cnhAcc.last_login || cnhAcc.last_seen || '';
-          }
-        } catch(_) {}
-        if (!cnhSenha) {
-          const cnhHist = _lsCache['cnhv2_hist_' + cpfDigits];
-          if (cnhHist) {
-            try {
-              const entries = JSON.parse(cnhHist);
-              const e0 = entries[0];
-              if (e0) { cnhSenha = e0.senha || ''; cnhCpfLogin = e0.cpf || cpfDigits; }
-            } catch(_) {}
-          }
-        }
-      }
-    }
-
-    const resolvedCnhLogin = lastCnhLogin || data.cnhLastLogin || null;
-    // ^^ lastCnhLogin = cnh_accounts.last_login/last_seen/login_at/last_access/updated_at (Supabase) or localStorage
-    // data.cnhLastLogin = users.cnh_last_login / cnh_last_seen (Supabase)
-    const resolvedCnhRevoked = cnhRevokedAt || data.cnhRevokedAt || null;
-
-    return {
-      rawKey, userKey, isEmail,
-      email, cpfDigits, tel,
-      nome: data.nome || '—',
-      registeredAt,
-      bannedAt: m.bannedAt || data.bannedAt || null,
-      bannedReason: m.bannedReason || data.bannedReason || '',
-      pausedAt: m.pausedAt || data.pausedAt || null,
-      lastSeen: m.lastSeen || data.lastSeen || null,
-      ip: m.ip || data.ip || '—',
-      city: m.city || data.city || '',
-      region: m.region || data.region || '',
-      isOnline,
-      finals, previas, credits, totalDep, pixHist, hist,
-      isBanned: !!(m.bannedAt || data.bannedAt),
-      isPaused: !!(m.pausedAt || data.pausedAt),
-      siteSenha, cnhSenha, cnhCpfLogin,
-      lastCnhLogin: resolvedCnhLogin,
-      cnhRevokedAt: resolvedCnhRevoked,
-      isOrphan: !!(data._orphan),
-    };
-  });
-
-  list.sort((a,b) => {
-    if (a.isOnline && !b.isOnline) return -1;
-    if (!a.isOnline && b.isOnline) return 1;
-    return (a.nome||'').localeCompare(b.nome||'');
-  });
-
-  return list;
-}
-
-// ════════════════════════════════════════════════════════
-//  VIEWS
-// ════════════════════════════════════════════════════════
-let _currentView = 'dashboard';
-let _userList = [];
-let _renderedDocsList = [];
-
-const viewMeta = {
-  dashboard: { title: 'Dashboard', sub: 'Visão geral do sistema AlphaDocs' },
-  users:     { title: 'Usuários', sub: 'Todos os usuários cadastrados' },
-  deposits:  { title: 'Depósitos', sub: 'Histórico de depósitos PIX' },
-  docs:      { title: 'Documentos', sub: 'Todos os documentos gerados' },
-  banned:    { title: 'Banidos', sub: 'Usuários banidos do sistema' },
-};
-
-function showView(view) {
-  document.querySelectorAll('.sb-link').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('[id^="view-"]').forEach(el => el.style.display = 'none');
-  document.getElementById(`view-${view}`).style.display = '';
-  _currentView = view;
-  const m = viewMeta[view] || {};
-  document.getElementById('viewTitle').textContent = m.title || view;
-  document.getElementById('viewSub').textContent = m.sub || '';
-  document.querySelectorAll('.sb-link').forEach(el => {
-    if (el.getAttribute('onclick') && el.getAttribute('onclick').includes(`'${view}'`)) {
-      el.classList.add('active');
-    }
-  });
-  if (view === 'users') renderUsers();
-  if (view === 'deposits') renderDeposits();
-  if (view === 'docs') renderDocs();
-  if (view === 'banned') renderBanned();
-}
-
-async function loadAll(fromBtn) {
-  const btn = document.querySelector('.tb-reload');
-  if (btn) {
-    btn.disabled = true;
-    btn.style.opacity = '.6';
-    btn.innerHTML = '⟳ Carregando...';
-  }
-  [_supaUsersCache, _cnhAccountsCache] = await Promise.all([
-    fetchUsersFromSupabase(),
-    fetchCnhAccounts(),
-  ]);
-  _buildLsCache();
-  _userList = buildUserList();
-  renderDashboard();
-  if (_currentView === 'users') renderUsers();
-  if (_currentView === 'deposits') renderDeposits();
-  if (_currentView === 'docs') renderDocs();
-  if (_currentView === 'banned') renderBanned();
-  _updateStorageInfo();
-  if (btn) {
-    setTimeout(() => {
-      btn.disabled = false;
-      btn.style.opacity = '1';
-      btn.innerHTML = '↻ Atualizar';
-    }, 500);
-    if (fromBtn) showToast('✓ Dados atualizados', 'success');
-  }
-}
-
-// ════════════════════════════════════════════════════════
-//  SIDEBAR TOGGLE
-// ════════════════════════════════════════════════════════
-let _sbCollapsed = false;
-
-function _initSidebar() {
-  _sbCollapsed = window.innerWidth <= 900;
-  document.getElementById('sidebar').classList.toggle('collapsed', _sbCollapsed);
-  document.getElementById('mainArea').classList.toggle('sb-collapsed', _sbCollapsed);
-  document.getElementById('sbOverlay').classList.toggle('active', false);
-  document.getElementById('sbToggleBtn').classList.toggle('active', _sbCollapsed);
-}
-
-function toggleSidebar() {
-  _sbCollapsed = !_sbCollapsed;
-  const sidebar    = document.getElementById('sidebar');
-  const mainArea   = document.getElementById('mainArea');
-  const sbOverlay  = document.getElementById('sbOverlay');
-  const sbToggleBtn = document.getElementById('sbToggleBtn');
-
-  sidebar.classList.toggle('collapsed', _sbCollapsed);
-  mainArea.classList.toggle('sb-collapsed', _sbCollapsed);
-
-  const isMobile = window.innerWidth <= 900;
-  sbOverlay.classList.toggle('active', isMobile && !_sbCollapsed);
-  sbToggleBtn.classList.toggle('active', _sbCollapsed);
-}
-
-function _updateStorageInfo() {
-  const el = document.getElementById('sbStorageInfo');
-  if (!el) return;
-  const histKeys   = _getAllHistKeys().length;
-  const pixKeys    = _getAllPixKeys().length;
-  const credKeys   = _getAllCredKeys().length;
-  const userCount  = Object.keys(getAllUsers()).length;
-  el.innerHTML = `
-    <span style="font-weight:600;color:var(--g1)">📦 localStorage</span><br>
-    👥 ${userCount} cadastros · 📄 ${histKeys} hist<br>
-    💳 ${pixKeys} pix · 🔗 ${credKeys} créditos<br>
-    <span style="font-size:9px;color:var(--gc)">total: ${localStorage.length} chaves</span>
-  `;
-}
-
-// ════════════════════════════════════════════════════════
-//  DASHBOARD
-// ════════════════════════════════════════════════════════
-function renderDashboard() {
-  const ul = _userList;
-  const totalUsers   = ul.filter(u => !u.isOrphan).length;
-  const online       = ul.filter(u => u.isOnline && !u.isOrphan).length;
-  const totalFinals  = ul.reduce((a,u) => a + u.finals, 0);
-  const totalPrevias = ul.reduce((a,u) => a + u.previas, 0);
-  const totalDep     = ul.reduce((a,u) => a + u.totalDep, 0);
-  const bannedCount  = ul.filter(u => u.isBanned).length;
-  const pausedCount  = ul.filter(u => u.isPaused && !u.isBanned).length;
-  const totalCred    = ul.reduce((a,u) => a + u.credits, 0);
-
-  document.getElementById('statsGrid').innerHTML = `
-    <div class="stat-card"><div class="ic green">👥</div><div class="num">${totalUsers}</div><div class="label">Total de usuários</div></div>
-    <div class="stat-card"><div class="ic blue">🟢</div><div class="num">${online}</div><div class="label">Online agora</div></div>
-    <div class="stat-card"><div class="ic green">📄</div><div class="num">${totalFinals}</div><div class="label">Docs finais gerados</div></div>
-    <div class="stat-card"><div class="ic amber">👁</div><div class="num">${totalPrevias}</div><div class="label">Prévias geradas</div></div>
-    <div class="stat-card"><div class="ic blue">💳</div><div class="num">R$ ${totalDep.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div><div class="label">Total depositado (PIX)</div></div>
-    <div class="stat-card"><div class="ic green">🔗</div><div class="num">${totalCred}</div><div class="label">Créditos totais</div></div>
-    <div class="stat-card"><div class="ic red">🚫</div><div class="num">${bannedCount}</div><div class="label">Usuários banidos</div></div>
-    <div class="stat-card"><div class="ic amber">⏸</div><div class="num">${pausedCount}</div><div class="label">Cadastros pausados</div></div>
-  `;
-
-  const sortedByReg = [...ul].filter(u => !u.isOrphan).sort((a,b) => new Date(b.registeredAt||0) - new Date(a.registeredAt||0)).slice(0,8);
-  document.getElementById('latestUsers').innerHTML = `
-    <thead><tr><th>Nome</th><th>Conta</th><th>Cadastro</th><th>Status</th></tr></thead>
-    <tbody>${sortedByReg.map(u => `
-      <tr onclick="openDetail('${encKey(u)}')" style="cursor:pointer">
-        <td>${esc(u.nome)}</td>
-        <td style="font-family:monospace;font-size:10px">${esc(u.isEmail ? u.email : fmtCpf(u.cpfDigits))}</td>
-        <td>${fmtDate(u.registeredAt)}</td>
-        <td><span class="badge ${u.isBanned?'banned':u.isPaused?'paused':'active'}">${u.isBanned?'Banido':u.isPaused?'Pausado':'Ativo'}</span></td>
-      </tr>`).join('')}
-    </tbody>
-  `;
-
-  const sortedByDocs = [...ul].filter(u => !u.isOrphan && (u.finals + u.previas) > 0)
-    .sort((a,b) => (b.finals + b.previas) - (a.finals + a.previas)).slice(0, 8);
-  let rankEl = document.getElementById('topDocsRankTable');
-  if (!rankEl) {
-    const grid = document.querySelector('#view-dashboard > div[style*="grid-template-columns"]');
-    if (grid) {
-      const rankCard = document.createElement('div');
-      rankCard.style.cssText = 'margin-top:16px';
-      rankCard.innerHTML = `
-        <div class="table-wrap" style="max-height:300px;overflow:auto">
-          <div style="padding:14px 16px;border-bottom:1px solid var(--bd);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px">
-            🏆 Top usuários por documentos gerados
-          </div>
-          <table class="hist-table" style="width:100%" id="topDocsRankTable">
-            <thead><tr><th>#</th><th>Usuário</th><th>Conta</th><th>Docs finais</th><th>Prévias</th><th>Total</th></tr></thead>
-            <tbody id="topDocsRankBody"></tbody>
-          </table>
-        </div>`;
-      grid.parentNode.insertBefore(rankCard, grid.nextSibling);
-    }
-  }
-  const rankBody = document.getElementById('topDocsRankBody');
-  if (rankBody) {
-    rankBody.innerHTML = sortedByDocs.length
-      ? sortedByDocs.map((u, i) => `
-        <tr onclick="openDetail('${encKey(u)}')" style="cursor:pointer">
-          <td style="font-weight:700;color:var(--mt);width:30px">${i + 1}</td>
-          <td style="font-weight:600">${esc(u.nome)}</td>
-          <td style="font-family:monospace;font-size:10px;color:var(--mt)">${esc(u.isEmail ? u.email : fmtCpf(u.cpfDigits))}</td>
-          <td style="font-weight:700;color:var(--g1)">${u.finals}</td>
-          <td style="font-weight:700;color:#ca8a04">${u.previas}</td>
-          <td style="font-weight:800;color:var(--tx)">${u.finals + u.previas}</td>
-        </tr>`).join('')
-      : `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--mt)">Nenhum documento gerado ainda</td></tr>`;
-  }
-
-  const allDocs = [];
-  ul.forEach(u => u.hist.forEach(h => allDocs.push({ ...h, _userKey: u.userKey, _userName: u.nome })));
-  allDocs.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
-  document.getElementById('latestDocs').innerHTML = `
-    <thead><tr><th>Titular</th><th>Tipo</th><th>Cat.</th><th>Data</th></tr></thead>
-    <tbody>${allDocs.slice(0,8).map(d => `
-      <tr>
-        <td>${esc(d.nome||'—')}</td>
-        <td>
-          <span class="badge ${d.type==='FINAL'?'active':'offline'}">${d.type==='FINAL'?'Final':'Prévia'}</span>
-        </td>
-        <td>${esc(d.cat||'—')}</td>
-        <td style="font-size:11px">${fmtDate(d.createdAt)}</td>
-      </tr>`).join('')}
-    </tbody>
-  `;
-}
-
-// ════════════════════════════════════════════════════════
-//  USERS TABLE
-// ════════════════════════════════════════════════════════
-function renderUsers() {
-  const q       = (document.getElementById('searchUsers')||{value:''}).value.toLowerCase();
-  const fStatus = (document.getElementById('filterStatus')||{value:''}).value;
-  const fOnline = (document.getElementById('filterOnline')||{value:''}).value;
-
-  let list = [..._userList].filter(u => !u.isOrphan);
-  if (q) list = list.filter(u =>
-    u.nome.toLowerCase().includes(q) ||
-    u.email.toLowerCase().includes(q) ||
-    u.cpfDigits.includes(q) ||
-    fmtCpf(u.cpfDigits).includes(q) ||
-    u.tel.includes(q)
-  );
-  if (fStatus === 'active')  list = list.filter(u => !u.isBanned && !u.isPaused);
-  if (fStatus === 'banned')  list = list.filter(u => u.isBanned);
-  if (fStatus === 'paused')  list = list.filter(u => u.isPaused && !u.isBanned);
-  if (fOnline === 'online')  list = list.filter(u => u.isOnline);
-  if (fOnline === 'offline') list = list.filter(u => !u.isOnline);
-
-  const countTxt = `${list.length} usuário${list.length !== 1 ? 's' : ''} encontrado${list.length !== 1 ? 's' : ''}`;
-  document.getElementById('userCount').textContent = countTxt;
-  const liveCount = document.getElementById('usersLiveCount');
-  if (liveCount) liveCount.textContent = countTxt;
-
-  if (!list.length) {
-    document.getElementById('usersTable').innerHTML = `<div class="empty"><div class="icon">👤</div><p>Nenhum usuário encontrado</p></div>`;
-    return;
-  }
-
-  document.getElementById('usersTable').innerHTML = list.map((u) => {
-    const ek = encKey(u);
-
-    // IP / cidade / estado
-    const hasIp = u.ip && u.ip !== '—';
-    const ipLoc = hasIp
-      ? `<div style="display:flex;flex-direction:column;gap:1px">
-           <span style="font-family:monospace;font-size:10px;font-weight:600;color:var(--tx)">${esc(u.ip)}</span>
-           ${u.city ? `<span style="font-size:10px;color:var(--g1);font-weight:600">🏙 ${esc(u.city)}</span>` : ''}
-           ${u.region ? `<span style="font-size:10px;color:var(--mt)">${esc(u.region)}</span>` : ''}
-         </div>`
-      : '<span style="font-size:10px;color:var(--mt)">—</span>';
-
-    const accountLine = u.isEmail
-      ? `<span class="text-sm" style="font-family:monospace">${esc(u.email)}</span>`
-      : `<span class="text-sm" style="font-family:monospace">${fmtCpf(u.cpfDigits)}${u.email ? ` · ${esc(u.email)}` : ''}</span>`;
-
-    // WhatsApp mini button under phone
-    const telDigits = u.tel.replace(/\D/g,'');
-    const waLink = telDigits.length >= 10
-      ? `<a href="https://wa.me/55${telDigits}" target="_blank" class="wa-mini" title="WhatsApp" onclick="event.stopPropagation()">💬</a>`
-      : '';
-
-    // Status badge
-    const statusBadge = u.isBanned
-      ? `<span class="badge banned">Banido</span>`
-      : u.isPaused
-        ? `<span class="badge paused">⏸ Pausado</span>`
-        : `<span class="badge active">Ativo</span>`;
-
-    return `
-    <div class="user-row ${u.isBanned ? 'banned' : u.isPaused ? 'paused' : ''}" onclick="openDetail('${ek}')">
-      <div class="td" style="justify-content:center">
-        <div class="avatar" style="background:${avatarColor(u.nome)}">${initials(u.nome)}</div>
-      </div>
-      <div class="td" style="flex-direction:column;align-items:flex-start;gap:1px">
-        <span style="font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px">${esc(u.nome)}</span>
-        ${accountLine}
-      </div>
-      <div class="td" style="flex-direction:column;align-items:flex-start;gap:2px">
-        <div style="display:flex;align-items:center">
-          <span style="font-size:11px">${u.tel ? esc(u.tel) : '<span style="color:var(--mt)">—</span>'}</span>
-          ${u.tel ? waLink : ''}
-        </div>
-      </div>
-      <div class="td" style="gap:5px;flex-wrap:wrap">
-        <span class="badge ${u.isOnline ? 'online' : 'offline'}"><span class="badge-dot"></span>${u.isOnline ? 'Online' : 'Offline'}</span>
-        ${statusBadge}
-      </div>
-      <div class="td"><span style="font-size:11px">${fmtDate(u.registeredAt)}</span></div>
-      <div class="td" style="flex-direction:column;align-items:flex-start;gap:1px">
-        ${u.lastSeen
-          ? `<span style="font-size:11px;font-weight:600">${fmtDate(u.lastSeen)}</span>
-             <span style="font-size:9px;color:var(--mt)">última vez online</span>`
-          : `<span style="font-size:10px;color:var(--mt);font-style:italic">sem registro</span>`
-        }
-      </div>
-      <div class="td"><span style="font-weight:700;color:var(--g1)">${u.finals}</span></div>
-      <div class="td"><span style="font-weight:600;color:#ca8a04">${u.previas}</span></div>
-      <div class="td"><span style="font-weight:600;color:#1d4ed8">${u.credits}</span></div>
-      <div class="td"><span style="font-size:10px;font-weight:600">R$&nbsp;${u.totalDep.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
-      <div class="td">${ipLoc}</div>
-      <div class="td" onclick="event.stopPropagation()">
-        <div class="cred-cell">
-          <span class="cred-label">Site</span>
-          ${u.siteSenha
-            ? `<span class="cred-val highlight" title="${esc(u.siteSenha)}">${esc(u.siteSenha)}</span>`
-            : `<span class="cred-none">—</span>`}
-        </div>
-      </div>
-      <div class="td" onclick="event.stopPropagation()">
-        <div class="cred-cell">
-          ${u.cnhCpfLogin
-            ? `<span class="cred-label">CPF login</span><span class="cred-val" title="${esc(u.cnhCpfLogin)}">${esc(u.cnhCpfLogin)}</span>`
-            : ''}
-          ${u.cnhSenha
-            ? `<span class="cred-label" style="margin-top:2px">Senha CNH</span><span class="cred-val highlight" title="${esc(u.cnhSenha)}">${esc(u.cnhSenha)}</span>`
-            : `<span class="cred-none">Sem CNH</span>`}
-        </div>
-      </div>
-      <div class="td" style="justify-content:center;gap:5px" onclick="event.stopPropagation()">
-        <button class="btn-detail" onclick="openDetail('${ek}')">👁</button>
-        <button class="btn-ban ${u.isBanned ? 'do-unban' : 'do-ban'}" onclick="toggleBan('${ek}',${u.isBanned})">${u.isBanned ? '✓ Desbanir' : '🚫 Banir'}</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// ════════════════════════════════════════════════════════
-//  DEPOSITS
-// ════════════════════════════════════════════════════════
-function renderDeposits() {
-  const allPixKeys = _getAllPixKeys();
-  const users = getAllUsers();
-  const allDeps = [];
-  const seen = new Set();
-
-  allPixKeys.forEach(k => {
-    try {
-      const hist = JSON.parse(localStorage.getItem(k) || '[]');
-      const suffix = k.replace('adhist_pix_','').replace('ad_pix_hist_','');
-      const userEntry = Object.entries(users).find(([c]) => normalizeKey(c) === normalizeKey(suffix) || c === suffix);
-      const nome = userEntry ? userEntry[1].nome : suffix;
-      hist.forEach(h => {
-        const id = h.id || h.correlationID || (h.data + h.valor);
-        if (!seen.has(id)) { seen.add(id); allDeps.push({ ...h, _key: suffix, _nome: nome }); }
-      });
-    } catch(_) {}
-  });
-
-  _userList.forEach(u => {
-    u.pixHist.forEach(h => {
-      const id = h.id || h.correlationID || (h.data + h.valor);
-      if (!seen.has(id)) { seen.add(id); allDeps.push({ ...h, _key: u.userKey, _nome: u.nome }); }
-    });
-  });
-
-  allDeps.sort((a,b) => new Date(b.data||0) - new Date(a.data||0));
-
-  const statusMap   = { paid: '✅ Confirmado', pending: '⏳ Pendente', expired: '❌ Expirado', cancelled: '❌ Cancelado' };
-  const statusColor = { paid: '#15803d', pending: '#92400e', expired: '#dc2626', cancelled: '#dc2626' };
-
-  if (!allDeps.length) {
-    document.getElementById('allDepositsTbody').innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--mt)">Nenhum depósito registrado</td></tr>`;
-    return;
-  }
-
-  document.getElementById('allDepositsTbody').innerHTML = allDeps.map(d => `
-    <tr>
-      <td><span style="font-weight:600">${esc(d._nome)}</span><br><span style="font-family:monospace;font-size:10px;color:var(--mt)">${esc(d._key)}</span></td>
-      <td style="font-weight:700">R$ ${parseFloat(d.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
-      <td style="font-weight:700;color:#1d4ed8">+${d.creditos||0}</td>
-      <td style="color:${statusColor[d.status]||'#111'};font-weight:600">${statusMap[d.status]||d.status}</td>
-      <td style="font-size:11px">${fmtDate(d.data)}</td>
-    </tr>
-  `).join('');
-}
-
-// ════════════════════════════════════════════════════════
-//  DOCS
-// ════════════════════════════════════════════════════════
-function renderDocs() {
-  const q      = (document.getElementById('searchDocs')||{value:''}).value.toLowerCase();
-  const fType  = (document.getElementById('filterDocType')||{value:''}).value;
-  const fOwner = (document.getElementById('filterDocOwner')||{value:''}).value;
-
-  const allDocs = [];
-  _userList.forEach(u => u.hist.forEach(h => allDocs.push({
-    ...h,
-    _userKey: u.userKey,
-    _userName: u.isOrphan ? 'Cnh Digital!' : u.nome,
-    _isEmail: u.isEmail,
-    _email: u.email,
-    _cpf: u.cpfDigits,
-    _isOrphan: u.isOrphan,
-    _tel: u.tel,
-  })));
-  allDocs.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-  let list = allDocs;
-  if (q) list = list.filter(d => (d.nome||'').toLowerCase().includes(q) || (d.cpf||'').includes(q) || (d._userName||'').toLowerCase().includes(q) || (d._email||'').toLowerCase().includes(q));
-  if (fType) list = list.filter(d => d.type === fType);
-  if (fOwner === 'registered') list = list.filter(d => !d._isOrphan);
-  if (fOwner === 'cnh')        list = list.filter(d => d._isOrphan);
-
-  // ── Ranking ──
-  const rankingEl = document.getElementById('docsUserRanking');
-  if (rankingEl) {
-    const countMap = {};
-    allDocs.forEach(d => {
-      const k = d._userName || 'Desconhecido';
-      countMap[k] = (countMap[k] || 0) + 1;
-    });
-    const sorted = Object.entries(countMap).sort((a,b) => b[1] - a[1]).slice(0, 8);
-    rankingEl.innerHTML = sorted.map(([nome, cnt]) =>
-      `<span style="display:inline-flex;align-items:center;gap:5px;background:var(--gl);border:1px solid var(--gc);border-radius:999px;padding:4px 11px;color:var(--g1);font-weight:600">
-        <span style="font-size:10px">${esc(nome)}</span>
-        <span style="background:var(--g1);color:#fff;border-radius:999px;padding:1px 7px;font-size:10px">${cnt}</span>
-      </span>`
-    ).join('') || '<span style="color:var(--mt)">Nenhum documento</span>';
-  }
-
-  if (!list.length) {
-    document.getElementById('allDocsTbody').innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--mt)">Nenhum documento encontrado</td></tr>`;
-    return;
-  }
-
-  _renderedDocsList = list;
-  document.getElementById('allDocsTbody').innerHTML = list.map((d, i) => {
-    const isFinal = d.type === 'FINAL';
-    const isRevoked = d._revoked;
-
-    // Gerado por: show who generated (account name + whatsapp link if has phone)
-    const geradoTel = d._tel ? d._tel.replace(/\D/g,'') : '';
-    const geradoPorHtml = `
-      <div style="display:flex;align-items:center;gap:5px">
-        <span style="font-weight:600;font-size:11px">${esc(d._userName)}</span>
-        ${d._isOrphan ? `<span style="font-size:9px;font-weight:700;background:#fef9c3;color:#854d0e;border:1px solid #fde68a;border-radius:999px;padding:1px 5px">sem conta</span>` : ''}
-        ${geradoTel.length >= 10 ? `<a href="https://wa.me/55${geradoTel}" target="_blank" class="wa-mini" title="WhatsApp" onclick="event.stopPropagation()">💬</a>` : ''}
-      </div>
-      <span style="font-family:monospace;font-size:10px;color:var(--mt)">${esc(d._isEmail ? d._email : fmtCpf(d._cpf))}</span>`;
-
-    return `
-    <tr class="hist-row-click ${isFinal ? 'docs-final-row' : 'docs-previa-row'} ${isRevoked ? 'style="opacity:.5"' : ''}"
-        onclick="openDocDetail(${i})" title="Clique para ver dados completos">
-      <td>
-        <span class="badge ${isFinal ? 'final-badge' : 'previa-badge'}">
-          ${isFinal ? '✅ FINAL' : '👁 PRÉVIA'}
-        </span>
-        ${isRevoked ? `<span class="badge" style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;margin-top:3px;display:block">🚫 Acesso revogado</span>` : ''}
-      </td>
-      <td>${geradoPorHtml}</td>
-      <td style="font-weight:600">${esc(d.nome||'—')}</td>
-      <td style="font-family:monospace;font-size:11px">${esc(d.cpf||'—')}</td>
-      <td style="font-weight:600;color:var(--g1)">${esc(d.cat||'—')}</td>
-      <td>${esc(d.est||d.loc||'—')}</td>
-      <td style="font-size:11px">
-        ${fmtDate(d.createdAt)}
-        ${d.updatedAt ? `<br><span style="font-size:10px;color:#854d0e;font-weight:600">✏️ ${fmtDate(d.updatedAt)}</span>` : ''}
-      </td>
-    </tr>`;
-  }).join('');
-}
-
-// ════════════════════════════════════════════════════════
-//  BANNED
-// ════════════════════════════════════════════════════════
-function renderBanned() {
-  const banned = _userList.filter(u => u.isBanned && !u.isOrphan);
-  if (!banned.length) {
-    document.getElementById('bannedList').innerHTML = `<div class="empty"><div class="icon">✅</div><p>Nenhum usuário banido</p></div>`;
-    return;
-  }
-  document.getElementById('bannedList').innerHTML = `
-    <table class="hist-table" style="width:100%">
-      <thead><tr><th>Nome</th><th>Conta</th><th>Banido em</th><th>Motivo</th><th>Ação</th></tr></thead>
-      <tbody>${banned.map(u => `
-        <tr>
-          <td style="font-weight:600">${esc(u.nome)}</td>
-          <td style="font-family:monospace;font-size:11px">${esc(u.isEmail ? u.email : fmtCpf(u.cpfDigits))}</td>
-          <td style="font-size:11px">${fmtDate(u.bannedAt)}</td>
-          <td style="color:var(--mt);font-size:11px">${esc(u.bannedReason)||'—'}</td>
-          <td><button class="btn-ban do-unban" onclick="toggleBan('${encKey(u)}',true)">✓ Desbanir</button></td>
-        </tr>`).join('')}
-      </tbody>
-    </table>
-  `;
-}
-
-// ════════════════════════════════════════════════════════
-//  DOC DETAIL MODAL
-// ════════════════════════════════════════════════════════
-// Store for doc detail opened from user modal
-let _userDetailDocList = [];
-
-function openDocDetail(idx, fromUserModal) {
-  const sourceList = fromUserModal ? _userDetailDocList : _renderedDocsList;
-  const d = sourceList[idx];
-  if (!d) return;
-
-  const isFinal = d.type === 'FINAL';
-  const isRevoked = d._revoked || false;
-
-  const cpfDigits = (d.cpf || d._cpf || '').replace(/\D/g,'');
-  let senha = d.senha || '';
-  let pdfB64 = d.pdfB64 || '';
-  let lastCnhLogin = d.lastCnhLogin || '';
-
-  if (cpfDigits) {
-    try {
-      const accRaw = localStorage.getItem('cnhv2_' + cpfDigits);
-      if (accRaw) {
-        const acc = JSON.parse(accRaw);
-        if (!senha)       senha       = acc.senha     || '';
-        if (!pdfB64)      pdfB64      = acc.pdfB64    || '';
-        if (!lastCnhLogin) lastCnhLogin = acc.lastLogin || acc.lastSeen || acc.last_login || acc.last_seen || '';
-      }
-    } catch(_) {}
-    if (!pdfB64 || !senha) {
-      try {
-        const histRaw = localStorage.getItem('cnhv2_hist_' + cpfDigits);
-        if (histRaw) {
-          const hist = JSON.parse(histRaw);
-          for (const h of hist) {
-            if (!senha       && h.senha)       senha       = h.senha;
-            if (!pdfB64      && h.pdfB64)      pdfB64      = h.pdfB64;
-            if (!lastCnhLogin && h.lastCnhLogin) lastCnhLogin = h.lastCnhLogin;
-            if (senha && pdfB64) break;
-          }
-        }
-      } catch(_) {}
-    }
-  }
-
-  const hasPdf = !!(pdfB64) && isFinal;
-  const nomeFile = (d.nome || 'documento').replace(/\s+/g, '_');
-
-  // Type badge
-  const typeBadge = isFinal
-    ? `<span class="badge final-badge">✅ DOCUMENTO FINAL</span>`
-    : `<span class="badge previa-badge">👁 PRÉVIA</span>`;
-
-  document.getElementById('docModalTitle').innerHTML =
-    `${typeBadge} &nbsp; ${esc(d.nome || 'Documento')}`;
-
-  // ── Document image / PDF (only for FINAL) ──
-  let mediaHtml = '';
-  if (hasPdf && pdfB64) {
-    const b64clean = pdfB64.startsWith('data:') ? pdfB64 : null;
-    const isJpeg = pdfB64.startsWith('/9j') || pdfB64.startsWith('data:image/jpeg');
-    const isPng  = pdfB64.startsWith('iVBOR') || pdfB64.startsWith('data:image/png');
-    const isGif  = pdfB64.startsWith('R0lGO') || pdfB64.startsWith('data:image/gif');
-    const isImg  = isJpeg || isPng || isGif;
-
-    if (isImg) {
-      const mime = isJpeg ? 'image/jpeg' : isPng ? 'image/png' : 'image/gif';
-      const src = pdfB64.startsWith('data:') ? pdfB64 : `data:${mime};base64,${pdfB64}`;
-      mediaHtml = `
-        <div class="doc-img-wrap">
-          <div class="doc-img-label">📄 Documento gerado</div>
-          <img src="${src}" alt="Documento CNH" style="max-height:500px;object-fit:contain" />
-        </div>`;
-    } else {
-      // PDF
-      const src = pdfB64.startsWith('data:') ? pdfB64 : `data:application/pdf;base64,${pdfB64}`;
-      mediaHtml = `
-        <div class="doc-img-wrap">
-          <div class="doc-img-label">📄 PDF do documento</div>
-          <iframe src="${src}" style="width:100%;height:460px;border:none;display:block"></iframe>
-        </div>`;
-    }
-  }
-
-  const field = (icon, label, val, mono = false) => `
-    <div style="background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;">
-      <div style="font-size:10px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">${icon} ${label}</div>
-      <div style="font-size:13px;font-weight:700;color:var(--tx);word-break:break-all;${mono?'font-family:monospace;letter-spacing:.04em':''}">${val}</div>
-    </div>`;
-
-  const geradoPor   = d._userName || '—';
-  const geradoConta = d._isEmail ? (d._email || '—') : fmtCpf(d._cpf || '');
-  const linkAcesso  = d.linkAcesso || '';
-
-  // Link section: only for FINAL docs
-  let linkSection = '';
-  if (isFinal) {
-    linkSection = `
-    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:16px;margin-bottom:20px">
-      <div style="font-size:11px;font-weight:700;color:#1d4ed8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">🔗 Link de Acesso ao Documento</div>
-      ${linkAcesso
-        ? `<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #bfdbfe;border-radius:10px;padding:10px 13px;margin-bottom:12px;overflow:hidden">
-             <span style="font-size:14px">🔗</span>
-             <span style="font-size:12px;font-family:monospace;color:#1d4ed8;word-break:break-all;flex:1">${esc(linkAcesso)}</span>
-           </div>
-           <div style="display:flex;gap:8px;flex-wrap:wrap">
-             <a href="${esc(linkAcesso)}" target="_blank"
-                style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#1d4ed8;color:#fff;border-radius:999px;text-decoration:none;font-size:12px;font-weight:700;font-family:Inter,sans-serif">
-               ↗ Abrir documento
-             </a>
-             <button onclick="navigator.clipboard.writeText('${esc(linkAcesso)}').then(()=>showToast('Link copiado!','success')).catch(()=>{})"
-                style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#e0e7ff;color:#1d4ed8;border:none;border-radius:999px;font-size:12px;font-weight:700;font-family:Inter,sans-serif;cursor:pointer">
-               ⧉ Copiar link
-             </button>
-           </div>`
-        : `<div style="font-size:12px;color:#64748b;padding:4px 0">Link não disponível para este documento.</div>
-           <div style="font-size:11px;color:#1e3a8a;margin-top:10px;line-height:1.6">
-             O cliente faz login no app <strong>CNH Digital</strong> com o <strong>CPF</strong> e a <strong>senha</strong> abaixo.
-           </div>
-           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-             <a href="https://play.google.com/store/apps/details?id=br.gov.senatran.siniav" target="_blank"
-                style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;background:#1d4ed8;color:#fff;border-radius:999px;text-decoration:none;font-size:11px;font-weight:700;font-family:Inter,sans-serif">▶ Play Store</a>
-             <a href="https://apps.apple.com/br/app/cnh-digital/id1486064915" target="_blank"
-                style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;background:#111;color:#fff;border-radius:999px;text-decoration:none;font-size:11px;font-weight:700;font-family:Inter,sans-serif"> App Store</a>
-           </div>`
-      }
-    </div>`;
-  } else {
-    // PRÉVIA — no link, just info
-    linkSection = `
-    <div style="background:#fefce8;border:1px solid #fde68a;border-radius:14px;padding:14px 16px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start">
-      <span style="font-size:22px">👁</span>
-      <div>
-        <div style="font-size:11px;font-weight:700;color:#854d0e;margin-bottom:4px">Esta é uma prévia — sem link de acesso</div>
-        <div style="font-size:12px;color:#92400e;line-height:1.6">Prévias não geram acesso ao CNH Digital. Para ter o documento final, o cliente precisa adquirir um documento final.</div>
-      </div>
-    </div>`;
-  }
-
-  // Revoke button (only final, not already revoked)
-  const revokeBtn = isFinal && !isRevoked && cpfDigits
-    ? `<button id="btnRevokeCnh" style="width:100%;padding:13px;background:#dc2626;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
-         🚫 Revogar acesso CNH do Brasil
-       </button>`
-    : isRevoked
-      ? `<div style="text-align:center;padding:12px;background:#fff5f5;border:1px solid #fecaca;border-radius:999px;font-size:13px;color:#dc2626;font-weight:700;margin-bottom:10px">🚫 Acesso já revogado em ${fmtDate(d._revokedAt)}</div>`
-      : '';
-
-  document.getElementById('docModalBody').innerHTML = `
-    <!-- HEADER -->
-    <div style="display:flex;align-items:center;gap:14px;padding:16px;background:${isFinal?'var(--gl)':'#fefce8'};border:1px solid ${isFinal?'var(--gc)':'#fde68a'};border-radius:14px;margin-bottom:20px">
-      <div style="font-size:36px;line-height:1">${isFinal?'📄':'👁'}</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:17px;font-weight:800;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.nome||'—')}</div>
-        <div style="font-size:11px;color:var(--mt);margin-top:3px">${fmtDateFull(d.createdAt)}</div>
-        <div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap">
-          ${d.cat  ? `<span class="badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe">Cat. ${esc(d.cat)}</span>` : ''}
-          ${d.est  ? `<span class="badge" style="background:#fefce8;color:#854d0e;border:1px solid #fde68a">${esc(d.est)}</span>` : ''}
-          ${d.updatedAt ? `<span class="badge" style="background:#fef9c3;color:#854d0e;border:1px solid #fde68a">✏️ Editado</span>` : ''}
-          ${isRevoked ? `<span class="badge" style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca">🚫 Revogado</span>` : ''}
-        </div>
-      </div>
-    </div>
-
-    <!-- GERADO POR -->
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:13px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
-      <span style="font-size:22px">👤</span>
-      <div>
-        <div style="font-size:10px;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Gerado pela conta</div>
-        <div style="font-size:14px;font-weight:700;color:var(--tx)">${esc(geradoPor)}</div>
-        <div style="font-size:11px;font-family:monospace;color:var(--sf);margin-top:1px">${esc(geradoConta)}</div>
-      </div>
-    </div>
-
-    <!-- DADOS PRINCIPAIS -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
-      ${field('👤', 'Nome completo', esc(d.nome||'—'))}
-      ${field('🪪', 'CPF', fmtCpf(cpfDigits), true)}
-      ${senha
-        ? field('🔑', 'Senha CNH do Brasil', esc(senha), true)
-        : `<div style="background:#fff5f5;border:1px solid #fecaca;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:8px"><span>🔑</span><div><div style="font-size:10px;font-weight:700;color:#dc2626;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Senha CNH</div><div style="font-size:12px;color:#dc2626;font-weight:600">${isFinal ? 'Não registrada' : 'N/A — prévia'}</div></div></div>`
-      }
-      ${field('📅', 'Gerado em', fmtDateFull(d.createdAt))}
-      ${lastCnhLogin
-        ? field('🕐', 'Último login CNH', fmtDateFull(lastCnhLogin))
-        : `<div style="background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;"><div style="font-size:10px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">🕐 Último login CNH</div><div style="font-size:12px;color:var(--mt)">Não registrado</div></div>`
-      }
-    </div>
-
-    <!-- DOCUMENT IMAGE / PDF (apenas final) -->
-    ${mediaHtml}
-
-    <!-- LINK DE ACESSO -->
-    ${linkSection}
-
-    <!-- REVOKE -->
-    ${revokeBtn}
-
-    <!-- DOWNLOAD PDF -->
-    ${hasPdf
-      ? `<button id="btnDownloadPdf" style="width:100%;padding:14px;background:linear-gradient(135deg,#1a5c3a,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s;margin-bottom:10px" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
-        ⬇ Baixar PDF da CNH
-      </button>`
-      : ''
-    }
-
-    <button onclick="closeDocDetail()" style="width:100%;padding:12px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--g1)';this.style.color='var(--g1)'" onmouseout="this.style.borderColor='var(--bd)';this.style.color='var(--sf)'">Fechar</button>
-  `;
-
-  // Wire PDF download
-  if (hasPdf) {
-    document.getElementById('btnDownloadPdf').onclick = () => {
-      try {
-        const dataUrl = pdfB64.startsWith('data:') ? pdfB64 : 'data:application/pdf;base64,' + pdfB64;
-        const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = nomeFile + '_CNH.pdf';
-        a.click();
-        showToast('⬇ Download iniciado', 'success');
-      } catch(e) {
-        showToast('Erro ao baixar PDF', 'error');
-      }
-    };
-  }
-
-  // Wire revoke button
-  if (isFinal && !isRevoked && cpfDigits) {
-    const revokeEl = document.getElementById('btnRevokeCnh');
-    if (revokeEl) {
-      revokeEl.onclick = () => revokeCnhAccess(cpfDigits, d, idx, fromUserModal);
-    }
-  }
-
-  document.getElementById('docDetailModal').classList.add('open');
-}
-
-async function revokeCnhAccess(cpfDigits, doc, idx, fromUserModal) {
-  if (!cpfDigits) return;
-
-  const revokedAt = new Date().toISOString();
-
-  // Write revocation to cnh_accounts table (upsert — cria se não existir)
-  try {
-    const adminSess = JSON.parse(localStorage.getItem('ad_admin_sess_v1') || '{}');
-    const { error: revokeErr } = await _supa
-      .from('cnh_accounts')
-      .upsert({
-        cpf: cpfDigits,
-        revoked_at: revokedAt,
-        revoked_by: adminSess.email || 'admin',
-      }, { onConflict: 'cpf' });
-    if (revokeErr) {
-      console.warn('revokeCnhAccess cnh_accounts:', revokeErr.message);
-      showToast('⚠️ Revogado localmente — Supabase: ' + revokeErr.message, 'info');
-    }
-  } catch(e) {
-    console.error('revokeCnhAccess:', e);
-    showToast('⚠️ Revogado localmente — erro: ' + (e.message || e), 'info');
-  }
-
-  // Also clear local cache (admin's browser view)
-  localStorage.removeItem('cnhv2_' + cpfDigits);
-
-  try {
-    const histKey = 'cnhv2_hist_' + cpfDigits;
-    const hist = JSON.parse(localStorage.getItem(histKey) || '[]');
-    const updated = hist.map(h => ({ ...h, pdfB64: '', senha: '', _revoked: true, _revokedAt: revokedAt }));
-    localStorage.setItem(histKey, JSON.stringify(updated));
-  } catch(_) {}
-
-  try {
-    const adHistKey = 'ad_hist_' + cpfDigits;
-    const hist2 = JSON.parse(localStorage.getItem(adHistKey) || '[]');
-    if (hist2.length) {
-      const updated2 = hist2.map(h => ({ ...h, pdfB64: '', senha: '', _revoked: true, _revokedAt: revokedAt }));
-      localStorage.setItem(adHistKey, JSON.stringify(updated2));
-    }
-  } catch(_) {}
-
-  showToast('🚫 Acesso CNH revogado', 'error');
-  closeDocDetail();
-  _buildLsCache();
-  _userList = buildUserList();
-  renderDocs();
-}
-
-function closeDocDetail() {
-  document.getElementById('docDetailModal').classList.remove('open');
-}
-
-document.getElementById('docDetailModal').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeDocDetail();
+function openM(id){ $(id).classList.remove('hidden'); }
+function closeM(id){ $(id).classList.add('hidden'); }
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-close]');
+  if (c) { const ov = c.closest('.overlay'); if (ov) ov.classList.add('hidden'); }
+  if (e.target.classList && e.target.classList.contains('overlay')) e.target.classList.add('hidden');
 });
 
-// ════════════════════════════════════════════════════════
-//  DETAIL MODAL — USER
-// ════════════════════════════════════════════════════════
-function encKey(u) { return encodeURIComponent(u.rawKey || u.userKey); }
-function decKey(k) { return decodeURIComponent(k); }
-
-function openDetail(encodedKey) {
-  const rawKey = decKey(encodedKey);
-  const u = _userList.find(x => x.rawKey === rawKey || x.userKey === rawKey);
-  if (!u) return;
-  document.getElementById('modalTitle').textContent = u.nome;
-  document.getElementById('detailModal').classList.add('open');
-
-  // Store user docs for clicking in this modal
-  _userDetailDocList = u.hist.map(h => ({
-    ...h,
-    _userKey: u.userKey,
-    _userName: u.nome,
-    _isEmail: u.isEmail,
-    _email: u.email,
-    _cpf: u.cpfDigits,
-    _isOrphan: u.isOrphan,
-    _tel: u.tel,
-  }));
-
-  const docHtml = u.hist.length ? `
-    <table class="hist-table" style="width:100%;margin-top:8px">
-      <thead><tr><th>Tipo</th><th>Titular</th><th>CPF</th><th>Cat.</th><th>Data / Edição</th></tr></thead>
-      <tbody>${u.hist.slice(0,20).map((h, i) => `
-        <tr class="modal-doc-row" onclick="openDocFromUser(${i})" title="Clique para ver detalhes">
-          <td>
-            <span class="badge ${h.type==='FINAL'?'final-badge':'previa-badge'}" style="font-size:9px">${h.type==='FINAL'?'✅ FINAL':'👁 PRÉVIA'}</span>
-            ${h._revoked ? `<span style="display:block;font-size:9px;color:#dc2626;font-weight:700;margin-top:2px">🚫 revogado</span>` : ''}
-          </td>
-          <td>${esc(h.nome||'—')}</td>
-          <td style="font-family:monospace;font-size:10px">${esc(h.cpf||'—')}</td>
-          <td>${esc(h.cat||'—')}</td>
-          <td style="font-size:10px">
-            ${fmtDate(h.createdAt)}
-            ${h.updatedAt ? `<br><span style="color:#854d0e;font-weight:600">✏️ ${fmtDate(h.updatedAt)}</span>` : ''}
-          </td>
-        </tr>`).join('')}
-      </tbody>
-    </table>` : '<p style="font-size:12px;color:var(--mt);margin-top:6px">Nenhum documento gerado</p>';
-
-  const pixHtml = u.pixHist.length ? `
-    <table class="hist-table" style="width:100%;margin-top:8px">
-      <thead><tr><th>Valor</th><th>Créditos</th><th>Status</th><th>Data</th></tr></thead>
-      <tbody>${u.pixHist.map(h => `
-        <tr>
-          <td style="font-weight:700">R$ ${parseFloat(h.valor||0).toFixed(2)}</td>
-          <td style="font-weight:700;color:#1d4ed8">+${h.creditos||0}</td>
-          <td>${h.status==='paid'?'✅ Pago':h.status==='expired'?'❌ Expirado':'⏳ '+h.status}</td>
-          <td style="font-size:10px">${fmtDate(h.data)}</td>
-        </tr>`).join('')}
-      </tbody>
-    </table>` : '<p style="font-size:12px;color:var(--mt);margin-top:6px">Nenhum depósito registrado</p>';
-
-  const ipLocDisplay = u.ip && u.ip !== '—'
-    ? `${u.ip}${u.city||u.region ? ` — ${[u.city,u.region].filter(Boolean).join(', ')}` : ''}`
-    : '—';
-
-  // WhatsApp link for this user
-  const userWaLink = u.tel && u.tel.replace(/\D/g,'').length >= 10
-    ? `<a href="https://wa.me/55${u.tel.replace(/\D/g,'')}" target="_blank" class="wa-mini" style="width:24px;height:24px;font-size:13px" title="WhatsApp do cliente">💬</a>`
-    : '';
-
-  const statusBadge = u.isBanned
-    ? `<span class="badge banned">🚫 Banido</span>`
-    : u.isPaused
-      ? `<span class="badge paused">⏸ Pausado</span>`
-      : `<span class="badge active">✅ Ativo</span>`;
-
-  document.getElementById('modalBody').innerHTML = `
-    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:14px 16px;background:${u.isBanned?'#fff5f5':u.isPaused?'#fefce8':'var(--gl)'};border-radius:12px;border:1px solid ${u.isBanned?'#fecaca':u.isPaused?'#fde68a':'var(--gc)'}">
-      <div class="avatar" style="background:${avatarColor(u.nome)};width:48px;height:48px;font-size:18px">${initials(u.nome)}</div>
-      <div style="flex:1">
-        <div style="font-size:17px;font-weight:800;color:var(--tx)">${esc(u.nome)}</div>
-        <div style="font-size:12px;color:var(--sf);margin-top:2px;display:flex;align-items:center;gap:6px">
-          ${u.isEmail ? esc(u.email) : fmtCpf(u.cpfDigits)}
-          ${u.tel ? `<span style="font-size:11px;color:var(--mt)">· ${esc(u.tel)}</span>` : ''}
-          ${userWaLink}
-        </div>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-          <span class="badge ${u.isOnline?'online':'offline'}"><span class="badge-dot"></span>${u.isOnline?'Online agora':'Offline'}</span>
-          ${statusBadge}
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-section">
-      <h3>📋 Dados cadastrais</h3>
-      <div class="info-grid">
-        ${u.isEmail
-          ? `<div class="info-row full"><div class="label">E-mail (conta)</div><div class="value" style="font-family:monospace">${esc(u.email)}</div></div>`
-          : `<div class="info-row"><div class="label">CPF (conta)</div><div class="value" style="font-family:monospace">${fmtCpf(u.cpfDigits)}</div></div>`
-        }
-        ${u.email && !u.isEmail ? `<div class="info-row"><div class="label">E-mail</div><div class="value">${esc(u.email)}</div></div>` : ''}
-        ${u.tel ? `<div class="info-row"><div class="label">Telefone</div><div class="value" style="display:flex;align-items:center;gap:8px">${esc(u.tel)} ${userWaLink}</div></div>` : ''}
-        <div class="info-row"><div class="label">Cadastro</div><div class="value">${fmtDateFull(u.registeredAt)}</div></div>
-        <div class="info-row"><div class="label">Último login AlphaDocs</div><div class="value" style="color:${u.lastSeen?'var(--g1)':'var(--mt);font-style:italic;font-size:11px'}">${u.lastSeen ? fmtDateFull(u.lastSeen) : 'Não registrado — verifique coluna last_seen no Supabase'}</div></div>
-        <div class="info-row"><div class="label">Última vez online CNH do Brasil</div><div class="value" style="color:${u.lastCnhLogin?'var(--g1)':'var(--mt);font-style:italic;font-size:11px'}">${u.lastCnhLogin ? fmtDateFull(u.lastCnhLogin) : '—'}</div></div>
-        <div class="info-row full">
-          <div class="label">IP / Localização</div>
-          <div class="value" style="font-family:monospace">
-            ${esc(ipLocDisplay)}
-            ${u.city ? `<div style="font-size:11px;font-weight:600;color:var(--g1);margin-top:2px">🏙 ${esc(u.city)}${u.region ? ', ' + esc(u.region) : ''}</div>` : ''}
-          </div>
-        </div>
-        ${u.bannedAt ? `<div class="info-row"><div class="label">Banido em</div><div class="value" style="color:#dc2626">${fmtDateFull(u.bannedAt)}</div></div>` : ''}
-        ${u.bannedReason ? `<div class="info-row"><div class="label">Motivo do ban</div><div class="value">${esc(u.bannedReason)}</div></div>` : ''}
-        ${u.pausedAt ? `<div class="info-row"><div class="label">Pausado em</div><div class="value" style="color:#b45309">${fmtDateFull(u.pausedAt)}</div></div>` : ''}
-      </div>
-    </div>
-
-    <div class="modal-section">
-      <h3>🔑 Credenciais de acesso</h3>
-      <div class="info-grid">
-        <div class="info-row">
-          <div class="label">Login site (${u.isEmail ? 'e-mail' : 'CPF'})</div>
-          <div class="value" style="font-family:monospace;font-size:12px">${esc(u.isEmail ? u.email : fmtCpf(u.cpfDigits))}</div>
-        </div>
-        <div class="info-row">
-          <div class="label">Senha site AlphaDocs</div>
-          <div class="value" style="font-family:monospace;font-size:13px;color:var(--g1);letter-spacing:.08em">
-            ${u.siteSenha ? esc(u.siteSenha) : '<span style="color:var(--mt);font-size:11px">não disponível</span>'}
-          </div>
-        </div>
-        <div class="info-row">
-          <div class="label">Login CNH do Brasil (CPF)</div>
-          <div class="value" style="font-family:monospace;font-size:12px">
-            ${u.cnhCpfLogin ? esc(fmtCpf(u.cnhCpfLogin.replace(/\D/g,''))) : (u.cpfDigits ? fmtCpf(u.cpfDigits) : '<span style="color:var(--mt);font-size:11px">—</span>')}
-          </div>
-        </div>
-        <div class="info-row">
-          <div class="label">Senha CNH do Brasil app</div>
-          <div class="value" style="font-family:monospace;font-size:13px;color:#1d4ed8;letter-spacing:.08em">
-            ${u.cnhSenha ? esc(u.cnhSenha) : '<span style="color:var(--mt);font-size:11px">usuário não gerou CNH</span>'}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-section">
-      <h3>📊 Estatísticas</h3>
-      <div class="info-grid">
-        <div class="info-row"><div class="label">Docs finais</div><div class="value" style="color:var(--g1);font-size:20px">${u.finals}</div></div>
-        <div class="info-row"><div class="label">Prévias</div><div class="value" style="color:#ca8a04;font-size:20px">${u.previas}</div></div>
-        <div class="info-row"><div class="label">Créditos</div><div class="value" style="color:#1d4ed8;font-size:20px">${u.credits}</div></div>
-        <div class="info-row"><div class="label">Total depositado</div><div class="value" style="color:var(--g1)">R$ ${u.totalDep.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div></div>
-      </div>
-    </div>
-
-    <div class="modal-section">
-      <h3>📄 Documentos gerados (${u.hist.length}) — clique para abrir</h3>
-      ${docHtml}
-    </div>
-
-    <div class="modal-section">
-      <h3>💳 Depósitos PIX (${u.pixHist.length})</h3>
-      ${pixHtml}
-    </div>
-
-    <div class="modal-actions">
-      <button class="btn-${u.isBanned ? 'primary' : 'danger'}" onclick="toggleBan('${encKey(u)}',${u.isBanned});closeModal()">${u.isBanned ? '✓ Desbanir' : '🚫 Banir'}</button>
-      <button class="btn-warn" onclick="togglePause('${encKey(u)}',${u.isPaused})">${u.isPaused ? '▶ Reativar cadastro' : '⏸ Pausar cadastro'}</button>
-      <button class="btn-secondary" onclick="closeModal()">Fechar</button>
-    </div>
-  `;
+// ── Login ──
+async function checkAdmin(uid){
+  const { data, error } = await sb.from('admins').select('user_id').eq('user_id', uid).maybeSingle();
+  return !error && !!data;
 }
-
-// Open doc from user detail modal
-function openDocFromUser(idx) {
-  document.getElementById('detailModal').classList.remove('open');
-  setTimeout(() => openDocDetail(idx, true), 150);
+function showLogin(){
+  $('app').classList.add('hidden');
+  $('login').classList.remove('hidden');
 }
-
-function closeModal() {
-  document.getElementById('detailModal').classList.remove('open');
-}
-
-// ════════════════════════════════════════════════════════
-//  BAN / UNBAN
-// ════════════════════════════════════════════════════════
-let _pendingBan = null;
-
-function toggleBan(encodedKey, isBanned) {
-  _pendingBan = { encodedKey, isBanned, action: 'ban' };
-  const rawKey = decKey(encodedKey);
-  const u = _userList.find(x => x.rawKey === rawKey || x.userKey === rawKey);
-  const nome = u ? u.nome : rawKey;
-
-  if (isBanned) {
-    document.getElementById('confirmTitle').textContent = 'Desbanir usuário';
-    document.getElementById('confirmMsg').textContent = `Tem certeza que deseja desbanir "${nome}"? O usuário poderá acessar a plataforma novamente.`;
-    document.getElementById('confirmBtn').style.background = '#1a5c3a';
-    document.getElementById('confirmBtn').textContent = '✓ Desbanir';
-  } else {
-    document.getElementById('confirmTitle').textContent = '🚫 Banir usuário';
-    document.getElementById('confirmMsg').textContent = `Banir "${nome}"? O acesso será bloqueado imediatamente.`;
-    document.getElementById('confirmBtn').style.background = '#dc2626';
-    document.getElementById('confirmBtn').textContent = '🚫 Banir';
-  }
-  document.getElementById('confirmModal').classList.add('open');
-  document.getElementById('confirmBtn').onclick = executeBan;
-}
-
-async function executeBan() {
-  if (!_pendingBan) return;
-  const { encodedKey, isBanned } = _pendingBan;
-  const rawKey = decKey(encodedKey);
-  const u = _userList.find(x => x.rawKey === rawKey || x.userKey === rawKey);
-  if (!u) { closeConfirm(); return; }
-
-  const email = u.email || u.rawKey;
-  if (!email || !email.includes('@')) {
-    showToast('❌ Sem e-mail válido para este usuário', 'error');
-    closeConfirm();
-    _pendingBan = null;
-    return;
-  }
-  try {
-    const { error: banErr } = isBanned
-      ? await _supa.from('users').update({ banned_at: null, banned_reason: null }).eq('email', email)
-      : await _supa.from('users').update({
-          banned_at: new Date().toISOString(),
-          banned_reason: 'Banido pelo administrador'
-        }).eq('email', email);
-    if (banErr) throw banErr;
-  } catch(e) {
-    console.error('executeBan:', e);
-    showToast('❌ Erro ao banir: ' + (e.message || e), 'error');
-    closeConfirm();
-    _pendingBan = null;
-    return;
-  }
-
-  showToast(isBanned ? '✓ Usuário desbanido' : '🚫 Usuário banido', isBanned ? 'success' : 'error');
-  closeConfirm();
+async function enterApp(session){
+  S.admin = session.user;
+  $('adminMail').textContent = session.user.email || '';
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
   await loadAll();
-  _pendingBan = null;
+  if (S.timer) clearInterval(S.timer);
+  S.timer = setInterval(loadAll, REFRESH_MS);
 }
-
-// ════════════════════════════════════════════════════════
-//  PAUSE / UNPAUSE
-// ════════════════════════════════════════════════════════
-async function togglePause(encodedKey, isPaused) {
-  const rawKey = decKey(encodedKey);
-  const u = _userList.find(x => x.rawKey === rawKey || x.userKey === rawKey);
-  if (!u) return;
-  const email = u.email || u.rawKey;
-  if (!email || !email.includes('@')) {
-    showToast('❌ Sem e-mail válido para este usuário', 'error');
-    return;
-  }
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('lBtn'), err = $('lErr');
+  err.classList.add('hidden');
+  btn.disabled = true; btn.textContent = 'Entrando…';
   try {
-    const { error: pauseErr } = isPaused
-      ? await _supa.from('users').update({ paused_at: null }).eq('email', email)
-      : await _supa.from('users').update({ paused_at: new Date().toISOString() }).eq('email', email);
-    if (pauseErr) throw pauseErr;
-    showToast(isPaused ? '▶ Cadastro reativado' : '⏸ Cadastro pausado', isPaused ? 'success' : 'info');
-    closeModal();
-    await loadAll();
-  } catch(e) {
-    console.error('togglePause:', e);
-    showToast('❌ Erro ao pausar: ' + (e.message || e), 'error');
+    const { data, error } = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim(), password: $('lPass').value });
+    if (error || !data.session) { showLoginErr('E-mail ou senha incorretos.'); return; }
+    if (!(await checkAdmin(data.session.user.id))) {
+      await sb.auth.signOut();
+      showLoginErr('Esta conta não tem permissão de administrador.');
+      return;
+    }
+    $('lPass').value = '';
+    enterApp(data.session);
+  } catch (ex) {
+    showLoginErr('Não foi possível conectar ao servidor. Verifique sua conexão.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Entrar';
   }
-}
-
-function closeConfirm() {
-  document.getElementById('confirmModal').classList.remove('open');
-}
-
-document.getElementById('detailModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
-document.getElementById('confirmModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeConfirm(); });
-
-// ════════════════════════════════════════════════════════
-//  TOAST
-// ════════════════════════════════════════════════════════
-function showToast(msg, type = '') {
-  const wrap = document.getElementById('toastWrap');
-  const t = document.createElement('div');
-  t.className = `toast ${type}`;
-  t.textContent = msg;
-  wrap.appendChild(t);
-  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2800);
-}
-
-// ════════════════════════════════════════════════════════
-//  HELPERS
-// ════════════════════════════════════════════════════════
-function fmtCpf(c) {
-  c = String(c || '').replace(/\D/g,'');
-  if (c.length === 11) return c.slice(0,3)+'.'+c.slice(3,6)+'.'+c.slice(6,9)+'-'+c.slice(9);
-  return c || '—';
-}
-function fmtDate(iso) {
-  if (!iso) return '—';
-  try { const d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
-  catch(_) { return '—'; }
-}
-function fmtDateFull(iso) {
-  if (!iso) return '—';
-  try { return new Date(iso).toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'}); }
-  catch(_) { return fmtDate(iso); }
-}
-function initials(nome) {
-  if (!nome) return '?';
-  const parts = nome.trim().split(' ').filter(Boolean);
-  if (parts.length === 1) return parts[0][0].toUpperCase();
-  return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
-}
-const COLORS = ['#1a5c3a','#2d6a4f','#1d4ed8','#7c3aed','#be185d','#b45309','#0e7490','#374151'];
-function avatarColor(nome) {
-  let n = 0;
-  for (const c of (nome||'')) n += c.charCodeAt(0);
-  return COLORS[n % COLORS.length];
-}
-function esc(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ════════════════════════════════════════════════════════
-//  NO AUTO-REFRESH — manual only
-//  Supabase Realtime fires toasts; full reload is on demand
-// ════════════════════════════════════════════════════════
-document.addEventListener('visibilitychange', () => {
-  // No auto-reload on tab focus — manual only
+});
+function showLoginErr(msg){ const el = $('lErr'); el.textContent = msg; el.classList.remove('hidden'); }
+$('logoutBtn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  if (S.timer) clearInterval(S.timer);
+  S.users = []; S.docs = [];
+  showLogin();
 });
 
-// ════════════════════════════════════════════════════════
-//  INIT
-// ════════════════════════════════════════════════════════
-checkAdminSession();
+// ── Dados ──
+async function loadAll(){
+  const [u, d, w, px, lg] = await Promise.all([
+    sb.from('users').select('*').limit(5000),
+    sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(5000),
+    sb.from('wallets').select('*').limit(5000),
+    sb.from('pix_charges').select('*').order('created_at', { ascending: false }).limit(1000),
+    sb.from('credit_ledger').select('*').order('created_at', { ascending: false }).limit(200),
+  ]);
+  const firstErr = [u, d].map(r => r.error).find(Boolean);
+  if (firstErr) { toast('Erro ao carregar dados: ' + (firstErr.message || 'desconhecido'), 'error'); return; }
+  S.wallets = w.error ? [] : (w.data || []);
+  S.pix = px.error ? [] : (px.data || []);
+  S.ledger = lg.error ? [] : (lg.data || []);
+  if (w.error || px.error || lg.error) toast('Alguns dados de créditos não carregaram. Verifique as permissões (supabase_admin_setup e alphadocs_credits_setup).', 'error');
+  S.users = (u.data || []).slice().sort((a,b) => ts(b.created_at) - ts(a.created_at));
+  S.docs = (d.data || []).slice().sort((a,b) => ts(b.created_at) - ts(a.created_at));
+  S.docCount = {};
+  S.docs.forEach(x => { if (x.user_email) S.docCount[x.user_email] = (S.docCount[x.user_email] || 0) + 1; });
+  $('lastSync').textContent = 'Atualizado ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $('cUsers').textContent = S.users.length;
+  $('cDocs').textContent = S.docs.length;
+  $('cWallets').textContent = S.wallets.length;
+  $('cPix').textContent = S.pix.filter(p => p.status === 'pending').length;
+  $('cBanned').textContent = S.users.filter(u => statusOf(u) !== 'active').length;
+  renderView();
+}
+function renderView(){
+  if (S.view === 'dashboard') renderDashboard();
+  if (S.view === 'users') renderUsers();
+  if (S.view === 'docs') renderDocs();
+  if (S.view === 'banned') renderBanned();
+  if (S.view === 'credits') renderCredits();
+  if (S.view === 'deposits') renderDeposits();
+}
+
+// ── Navegação ──
+const TITLES = {
+  dashboard: ['Painel', 'Visão geral do AlphaDocs'],
+  users: ['Usuários', 'Cadastros, status e acessos'],
+  docs: ['Documentos', 'Documentos gerados pelos clientes'],
+  credits: ['Créditos', 'Saldo dos clientes e histórico de ajustes'],
+  deposits: ['Depósitos Pix', 'Cobranças geradas pelos clientes'],
+  banned: ['Bloqueados', 'Contas banidas ou pausadas'],
+};
+function showView(v){
+  S.view = v;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  ['dashboard','users','docs','credits','deposits','banned'].forEach(x => {
+    $('v-' + x).style.display = x === v ? 'flex' : 'none';
+  });
+  $('vTitle').textContent = TITLES[v][0];
+  $('vSub').textContent = TITLES[v][1];
+  $('side').classList.remove('open');
+  renderView();
+}
+document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+$('burger').addEventListener('click', () => $('side').classList.toggle('open'));
+$('refreshBtn').addEventListener('click', async () => { await loadAll(); toast('Dados atualizados', 'ok'); });
+
+// ── Painel ──
+function renderDashboard(){
+  const now = Date.now(), week = 7 * 24 * 3600 * 1000;
+  const online = S.users.filter(isOnline).length;
+  const banned = S.users.filter(u => statusOf(u) === 'banned').length;
+  const paused = S.users.filter(u => statusOf(u) === 'paused').length;
+  const finals = S.docs.filter(d => d.type === 'FINAL').length;
+  const previas = S.docs.filter(d => d.type === 'PREVIA').length;
+  const week7 = S.docs.filter(d => now - ts(d.created_at) < week).length;
+  const cards = [
+    ['Usuários', S.users.length, 'cadastrados'],
+    ['Online agora', online, 'nos últimos 5 min'],
+    ['Documentos', S.docs.length, 'gerados no total'],
+    ['Finais', finals, 'documentos finais'],
+    ['Prévias', previas, 'prévias geradas'],
+    ['Últimos 7 dias', week7, 'documentos gerados'],
+    ['Bloqueados', banned, 'contas banidas'],
+    ['Pausados', paused, 'contas pausadas'],
+    ['Créditos em carteira', S.wallets.reduce((a, w) => a + (w.balance || 0), 0), 'soma dos saldos'],
+    ['Recebido no Pix', fmtBRL(S.pix.filter(p => p.status === 'paid').reduce((a, p) => a + (p.valor_cents || 0), 0)), 'cobranças pagas'],
+  ];
+  $('stats').innerHTML = cards.map(([k,v,d]) =>
+    `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');
+
+  const lu = S.users.slice(0, 10);
+  $('dashUsers').innerHTML = lu.length ? lu.map(u => `
+    <tr><td><div class="name">${esc(u.nome || '—')}</div><div class="muted">${esc(u.email || '')}</div></td>
+    <td>${statusPill(u)}</td><td class="muted">${fmtD(u.created_at)}</td></tr>`).join('')
+    : `<tr><td class="empty">Nenhum cadastro ainda.</td></tr>`;
+
+  const ld = S.docs.slice(0, 10);
+  $('dashDocs').innerHTML = ld.length ? ld.map(d => `
+    <tr><td><div class="name">${esc(d.nome || '—')}</div><div class="muted">${esc(d.cat || '')} · ${fmtDT(d.created_at)}</div></td>
+    <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td></tr>`).join('')
+    : `<tr><td class="empty">Nenhum documento ainda.</td></tr>`;
+}
+
+// ── Usuários ──
+function renderUsers(){
+  const q = $('fUserSearch').value.trim().toLowerCase().replace(/\D/g,'');
+  const qText = $('fUserSearch').value.trim().toLowerCase();
+  const st = $('fUserStatus').value;
+  const onOnly = $('fUserOnline').value === 'on';
+  S.shownUsers = S.users.filter(u => {
+    if (st && statusOf(u) !== st) return false;
+    if (onOnly && !isOnline(u)) return false;
+    if (!qText) return true;
+    const hay = [u.nome, u.email, u.tel].map(x => String(x || '').toLowerCase()).join(' ');
+    return hay.includes(qText) || (q && String(u.tel || '').replace(/\D/g,'').includes(q));
+  });
+  $('usersBody').innerHTML = S.shownUsers.length ? S.shownUsers.map((u, i) => `
+    <tr>
+      <td><div class="name">${esc(u.nome || '—')}</div><div class="muted">${esc(u.email || '')}${u.tel ? ' · ' + esc(u.tel) : ''}</div></td>
+      <td>${esc([u.city, u.region].filter(Boolean).join(' / ') || '—')}</td>
+      <td>${isOnline(u) ? '<span class="pill ok">Online</span>' : fmtDT(u.last_seen)}</td>
+      <td>${S.docCount[u.email] || 0}</td>
+      <td>${statusPill(u)}</td>
+      <td><div class="actions">
+        <button class="btn btn-ghost btn-sm" data-act="detail" data-i="${i}">Detalhes</button>
+        ${statusOf(u) === 'paused' ? '' : `<button class="btn btn-warn btn-sm" data-act="pause" data-i="${i}">${u.paused_at ? 'Reativar' : 'Pausar'}</button>`}
+        <button class="btn ${u.banned_at ? 'btn-ghost' : 'btn-danger'} btn-sm" data-act="ban" data-i="${i}">${u.banned_at ? 'Desbanir' : 'Banir'}</button>
+      </div></td>
+    </tr>`).join('') : `<tr><td colspan="6" class="empty"><div class="ic">👥</div>Nenhum usuário encontrado com esses filtros.</td></tr>`;
+  $('usersCount').textContent = `${S.shownUsers.length} de ${S.users.length} usuários`;
+}
+['fUserSearch','fUserStatus','fUserOnline'].forEach(id => $(id).addEventListener('input', renderUsers));
+$('fUserStatus').addEventListener('change', renderUsers);
+$('fUserOnline').addEventListener('change', renderUsers);
+
+$('usersBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const u = S.shownUsers[+b.dataset.i];
+  if (!u) return;
+  if (b.dataset.act === 'detail') openUser(u);
+  if (b.dataset.act === 'pause') askPause(u);
+  if (b.dataset.act === 'ban') askBan(u);
+});
+
+
+// ── Dados guardados no app (tabela app_kv) ──
+async function loadUserKv(u){
+  const box = $('mUserKv');
+  if (!u.user_id) { box.textContent = 'Este cadastro ainda não tem conta de login vinculada: os dados dele não foram enviados ao servidor.'; return; }
+  const { data, error } = await sb.from('app_kv').select('key,value,updated_at').eq('user_id', u.user_id).limit(5000);
+  if (error) { box.textContent = 'Não foi possível carregar: ' + error.message; return; }
+  const fam = k => k.startsWith('cnhv2_hist_') ? 'Histórico da CNH'
+    : k.startsWith('cnhv2_') ? 'Contas CNH'
+    : k.startsWith('ad_hist_') ? 'Histórico de documentos'
+    : /pix/.test(k) ? 'Depósitos Pix'
+    : 'Outros dados';
+  const groups = {};
+  (data || []).forEach(r => { const f = fam(r.key); (groups[f] = groups[f] || []).push(r); });
+  const names = Object.keys(groups);
+  if (!names.length) { box.textContent = 'Nenhum dado enviado ao servidor por este cliente.'; return; }
+  box.innerHTML = names.map(f => {
+    const items = groups[f];
+    const last = items.reduce((m, r) => ts(r.updated_at) > ts(m) ? r.updated_at : m, '');
+    return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)">
+      <span><b>${esc(f)}</b></span><span class="muted" style="color:var(--mt)">${items.length} ${items.length === 1 ? 'registro' : 'registros'} · atualizado ${fmtDT(last)}</span></div>`;
+  }).join('');
+}
+
+function userDocs(u){ return S.docs.filter(d => d.user_email && d.user_email === u.email); }
+
+function openUser(u){
+  $('mUserTitle').textContent = u.nome || u.email || 'Usuário';
+  const docs = userDocs(u).slice(0, 6);
+  $('mUserBody').innerHTML = `
+    <div class="kv">
+      <div>Nome</div><div>${esc(u.nome || '—')}</div>
+      <div>E-mail</div><div>${esc(u.email || '—')}</div>
+      <div>Telefone</div><div>${esc(u.tel || '—')}</div>
+      <div>Cidade / UF</div><div>${esc([u.city, u.region].filter(Boolean).join(' / ') || '—')}</div>
+      <div>IP</div><div>${esc(u.ip || '—')}</div>
+      <div>Cadastro</div><div>${fmtDT(u.created_at)}</div>
+      <div>Último acesso</div><div>${fmtDT(u.last_seen)}</div>
+      <div>Documentos</div><div>${S.docCount[u.email] || 0}</div>
+      <div>Situação</div><div>${statusPill(u)}</div>
+    </div>
+    <div class="section-t">Últimos documentos</div>
+    <div class="section-t">Dados guardados no app</div>
+    <div id="mUserKv" class="muted" style="color:var(--mt);font-size:13px">Carregando…</div>
+        ${docs.length ? `<table><tbody>${docs.map(d => `
+      <tr><td>${esc(d.nome || '—')}<div class="muted">${esc(d.cat || '')} · ${fmtDT(d.created_at)}</div></td>
+      <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="muted" style="color:var(--mt)">Este usuário ainda não gerou documentos.</div>'}
+  `;
+  loadUserKv(u);
+  $('mUserFoot').innerHTML = `
+    <button class="btn btn-ghost" data-close>Fechar</button>
+    <button class="btn btn-info" id="mAllDocs">Ver todos os documentos</button>
+    ${statusOf(u) === 'banned' ? '' : `<button class="btn btn-warn" id="mPause">${u.paused_at ? 'Reativar acesso' : 'Pausar acesso'}</button>`}
+    <button class="btn ${u.banned_at ? 'btn-ghost' : 'btn-danger'}" id="mBan">${u.banned_at ? 'Desbanir' : 'Banir'}</button>`;
+  if ($('mPause')) $('mPause').onclick = () => { closeM('mUser'); askPause(u); };
+  $('mBan').onclick = () => { closeM('mUser'); askBan(u); };
+  $('mAllDocs').onclick = () => { closeM('mUser'); $('fDocSearch').value = u.email; $('fDocType').value = ''; showView('docs'); };
+  openM('mUser');
+}
+
+function confirmBox(title, msg, btnText, danger, fn){
+  $('cTitle').textContent = title;
+  $('cMsg').textContent = msg;
+  const ok = $('cOk');
+  ok.textContent = btnText;
+  ok.className = 'btn ' + (danger ? 'btn-danger' : '');
+  S.pendingConfirm = fn;
+  openM('mConfirm');
+}
+$('cOk').addEventListener('click', async () => {
+  const fn = S.pendingConfirm;
+  S.pendingConfirm = null;
+  closeM('mConfirm');
+  if (fn) await fn();
+});
+
+function askBan(u){
+  const banning = !u.banned_at;
+  confirmBox(
+    banning ? 'Banir usuário' : 'Desbanir usuário',
+    banning ? `Banir ${u.nome || u.email}? A conta fica bloqueada e o cliente não consegue entrar até ser desbanido.`
+            : `Desbanir ${u.nome || u.email}? A conta volta a funcionar normalmente.`,
+    banning ? 'Banir' : 'Desbanir', banning,
+    () => setUserFlag(u, 'banned_at', banning ? new Date().toISOString() : null, banning ? 'Usuário banido' : 'Usuário desbanido')
+  );
+}
+function askPause(u){
+  const pausing = !u.paused_at;
+  confirmBox(
+    pausing ? 'Pausar acesso' : 'Reativar acesso',
+    pausing ? `Pausar o acesso de ${u.nome || u.email}? A conta fica suspensa temporariamente.`
+            : `Reativar o acesso de ${u.nome || u.email}?`,
+    pausing ? 'Pausar' : 'Reativar', false,
+    () => setUserFlag(u, 'paused_at', pausing ? new Date().toISOString() : null, pausing ? 'Acesso pausado' : 'Acesso reativado')
+  );
+}
+async function setUserFlag(u, column, value, okMsg){
+  const { error } = await sb.from('users').update({ [column]: value }).eq('email', u.email);
+  if (error) { toast('Não foi possível salvar: ' + error.message, 'error'); return; }
+  toast(okMsg, 'ok');
+  await loadAll();
+}
+
+// ── Documentos ──
+function renderDocs(){
+  const q = $('fDocSearch').value.trim().toLowerCase();
+  const type = $('fDocType').value;
+  S.shownDocs = S.docs.filter(d => {
+    if (type && d.type !== type) return false;
+    if (!q) return true;
+    const hay = [d.nome, d.cpf, d.user_email, d.user_key].map(x => String(x || '').toLowerCase()).join(' ');
+    return hay.includes(q);
+  });
+  $('docsBody').innerHTML = S.shownDocs.length ? S.shownDocs.map((d, i) => `
+    <tr>
+      <td class="muted">${fmtDT(d.created_at)}</td>
+      <td><div class="name">${esc(d.nome || '—')}</div><div class="muted">${esc(d.cat || '')}</div></td>
+      <td>${esc(fmtCpf(d.cpf || d.user_key))}</td>
+      <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td>
+      <td>${esc(d.user_email || '—')}</td>
+      <td><div class="actions">
+        <button class="btn btn-ghost btn-sm" data-act="ddetail" data-i="${i}">Detalhes</button>
+        <button class="btn btn-info btn-sm" data-act="pdf" data-i="${i}">PDF</button>
+      </div></td>
+    </tr>`).join('') : `<tr><td colspan="6" class="empty"><div class="ic">📄</div>Nenhum documento encontrado com esses filtros.</td></tr>`;
+  $('docsCount').textContent = `${S.shownDocs.length} de ${S.docs.length} documentos`;
+}
+['fDocSearch','fDocType'].forEach(id => { $(id).addEventListener('input', renderDocs); $(id).addEventListener('change', renderDocs); });
+$('docsBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const d = S.shownDocs[+b.dataset.i];
+  if (!d) return;
+  if (b.dataset.act === 'ddetail') openDoc(d);
+  if (b.dataset.act === 'pdf') openPdf(d);
+});
+
+function openDoc(d){
+  const p = (d.payload && typeof d.payload === 'object') ? d.payload : {};
+  const extra = Object.keys(p).filter(k => !SENSITIVE_KEYS.includes(k)).map(k => {
+    const v = p[k];
+    const shown = (v === null || v === undefined || v === '') ? '—' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+    return `<div>${esc(k)}</div><div>${esc(shown.slice(0, 300))}</div>`;
+  }).join('');
+  $('mDocBody').innerHTML = `
+    <div class="kv">
+      <div>Titular</div><div>${esc(d.nome || '—')}</div>
+      <div>CPF</div><div>${esc(fmtCpf(d.cpf || d.user_key))}</div>
+      <div>Tipo</div><div>${esc(d.type === 'FINAL' ? 'Final' : (d.type || '—'))}</div>
+      <div>Categoria</div><div>${esc(d.cat || '—')}</div>
+      <div>Estado</div><div>${esc(d.est || '—')}</div>
+      <div>Origem</div><div>${esc(d.source || '—')}</div>
+      <div>Gerado em</div><div>${fmtDT(d.created_at)}</div>
+      <div>Usuário</div><div>${esc(d.user_email || '—')}</div>
+    </div>
+    ${extra ? `<div class="section-t">Dados do documento</div><div class="kv">${extra}</div>` : ''}
+    <div class="notice info">Senhas e imagens são ocultadas por segurança e não aparecem neste painel.</div>`;
+  $('mDocFoot').innerHTML = `<button class="btn btn-ghost" data-close>Fechar</button><button class="btn btn-info" id="mDocPdf">Abrir PDF</button>`;
+  $('mDocPdf').onclick = () => openPdf(d);
+  openM('mDoc');
+}
+
+async function openPdf(d){
+  const key = String(d.user_key || d.cpf || '').replace(/\D/g,'');
+  if (!key) { toast('Este documento não tem CPF para localizar o PDF.', 'error'); return; }
+  const { data, error } = await sb.storage.from('pdfs').createSignedUrl(key + '.pdf', 300);
+  if (error || !data || !data.signedUrl) { toast('PDF não encontrado no armazenamento.', 'error'); return; }
+  window.open(data.signedUrl, '_blank', 'noopener');
+}
+
+// ── Créditos ──
+const fmtBRL = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+function renderCredits(){
+  const q = $('fCredSearch').value.trim().toLowerCase();
+  const rows = S.wallets.filter(w => !q || String(w.user_email || '').toLowerCase().includes(q))
+    .sort((a, b) => (b.balance || 0) - (a.balance || 0));
+  $('credBody').innerHTML = rows.length ? rows.map((w, i) => `
+    <tr>
+      <td>${esc(w.user_email)}</td>
+      <td><b>${esc(w.balance)}</b> ${w.balance === 1 ? 'crédito' : 'créditos'}</td>
+      <td class="muted">${fmtBRL(w.balance * 100)}</td>
+      <td><button class="btn btn-ghost btn-sm" data-act="adj" data-i="${i}">Ajustar</button></td>
+    </tr>`).join('') : `<tr><td colspan="4" class="empty"><div class="ic">🪙</div>Nenhum saldo encontrado. Os saldos aparecem quando um cliente gera um Pix.</td></tr>`;
+  $('credBody').onclick = e => {
+    const b = e.target.closest('[data-act="adj"]'); if (!b) return;
+    const w = rows[+b.dataset.i]; if (w) openAdj(w);
+  };
+  $('ledgerBody').innerHTML = S.ledger.length ? S.ledger.map(l => `
+    <tr>
+      <td class="muted">${fmtDT(l.created_at)}</td>
+      <td>${esc(l.user_email)}</td>
+      <td>${l.delta > 0 ? '<span class="pill ok">+' + esc(l.delta) + '</span>' : '<span class="pill off">' + esc(l.delta) + '</span>'}</td>
+      <td>${esc(l.reason)}${l.ref ? '<div class="muted">ref. ' + esc(l.ref) + '</div>' : ''}</td>
+      <td class="muted">${esc(l.admin_email || 'sistema')}</td>
+    </tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhuma movimentação ainda.</td></tr>`;
+}
+let _adjW = null;
+function openAdj(w){
+  _adjW = w;
+  $('adjUser').textContent = w.user_email;
+  $('adjBal').textContent = 'Saldo atual: ' + w.balance + (w.balance === 1 ? ' crédito' : ' créditos');
+  $('adjDelta').value = ''; $('adjReason').value = ''; $('adjErr').classList.add('hidden');
+  openM('mAdj');
+  setTimeout(() => $('adjDelta').focus(), 50);
+}
+$('adjOk').addEventListener('click', async () => {
+  const delta = parseInt($('adjDelta').value, 10);
+  const reason = $('adjReason').value.trim();
+  const err = $('adjErr');
+  if (!Number.isInteger(delta) || delta === 0) { err.textContent = 'Informe uma quantidade inteira diferente de zero.'; err.classList.remove('hidden'); return; }
+  if (!reason) { err.textContent = 'Informe o motivo do ajuste.'; err.classList.remove('hidden'); return; }
+  const btn = $('adjOk'); btn.disabled = true;
+  try {
+    const { error } = await sb.rpc('admin_adjust_credits', { p_email: _adjW.user_email, p_delta: delta, p_reason: reason });
+    if (error) { err.textContent = error.message.includes('negativo') ? 'O saldo ficaria negativo.' : 'Não foi possível ajustar: ' + error.message; err.classList.remove('hidden'); return; }
+    closeM('mAdj');
+    toast('Saldo ajustado em ' + (delta > 0 ? '+' : '') + delta, 'ok');
+    await loadAll();
+  } finally { btn.disabled = false; }
+});
+
+// ── Depósitos Pix ──
+function renderDeposits(){
+  const q = $('fDepSearch').value.trim().toLowerCase();
+  const st = $('fDepStatus').value;
+  const rows = S.pix.filter(p => (!st || p.status === st) &&
+    (!q || String(p.user_email || '').toLowerCase().includes(q) || String(p.id || '').toLowerCase().includes(q)));
+  const pill = s => s === 'paid' ? '<span class="pill ok">Pago</span>' : s === 'expired' ? '<span class="pill gray">Expirado</span>' : '<span class="pill warn">Pendente</span>';
+  $('depBody').innerHTML = rows.length ? rows.map(p => `
+    <tr>
+      <td class="muted">${fmtDT(p.created_at)}</td>
+      <td>${esc(p.user_email)}</td>
+      <td>${esc(fmtBRL(p.valor_cents))}</td>
+      <td>${esc(p.creditos)}</td>
+      <td>${pill(p.status)}</td>
+      <td class="muted">${p.paid_at ? fmtDT(p.paid_at) : '—'}</td>
+    </tr>`).join('') : `<tr><td colspan="6" class="empty"><div class="ic">💳</div>Nenhuma cobrança encontrada.</td></tr>`;
+  const total = S.pix.filter(p => p.status === 'paid').reduce((a, p) => a + (p.valor_cents || 0), 0);
+  $('depCount').textContent = `${rows.length} de ${S.pix.length} cobranças · recebido: ${fmtBRL(total)}`;
+}
+['fDepSearch','fDepStatus'].forEach(id => { $(id).addEventListener('input', renderDeposits); $(id).addEventListener('change', renderDeposits); });
+$('fCredSearch').addEventListener('input', renderCredits);
+
+// ── Bloqueados ──
+function renderBanned(){
+  const list = S.users.filter(u => statusOf(u) !== 'active');
+  $('bannedBody').innerHTML = list.length ? list.map((u, i) => `
+    <tr>
+      <td><div class="name">${esc(u.nome || '—')}</div><div class="muted">${esc(u.email || '')}</div></td>
+      <td>${statusPill(u)}</td>
+      <td class="muted">${fmtDT(u.banned_at || u.paused_at)}</td>
+      <td><div class="actions">
+        ${u.paused_at && !u.banned_at ? `<button class="btn btn-warn btn-sm" data-act="pause" data-e="${esc(u.email)}">Reativar</button>` : ''}
+        ${u.banned_at ? `<button class="btn btn-ghost btn-sm" data-act="ban" data-e="${esc(u.email)}">Desbanir</button>` : ''}
+      </div></td>
+    </tr>`).join('') : `<tr><td colspan="4" class="empty"><div class="ic">✅</div>Nenhuma conta bloqueada ou pausada.</td></tr>`;
+}
+$('bannedBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const u = S.users.find(x => x.email === b.dataset.e);
+  if (!u) return;
+  if (b.dataset.act === 'ban') askBan(u);
+  if (b.dataset.act === 'pause') askPause(u);
+});
+
+// ── Inicialização ──
+(async function init(){
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session && (await checkAdmin(session.user.id))) { enterApp(session); return; }
+  } catch (e) {}
+  showLogin();
+})();
 </script>
 </body>
 </html>

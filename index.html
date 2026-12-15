@@ -944,7 +944,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
     const btn=document.querySelector('#cadPanel .bp');
     if(btn){ btn.disabled=true; btn.textContent='Cadastrando\u2026'; }
     try{
-      const {data,error}=await _supa.auth.signUp({email,password:senha,options:{data:{nome,tel,cpf:cpf||''}}});
+      const {data,error}=await _supa.auth.signUp({email,password:senha,options:{data:{nome,tel}}});
       if(error){
         const jaExiste=/already|registered/i.test(error.message||'');
         showErr('cadErr', jaExiste ? 'E-mail já cadastrado. Faça login.' : 'Erro ao cadastrar: ' + (error.message || 'desconhecido'));

@@ -167,6 +167,12 @@ tbody tr:hover{background:#f7fbf8}
 #login{background:radial-gradient(circle at 30% 20%,#e4f2e9 0%,#f4f8f5 55%)}
 .empty .ic{opacity:.8}
 @media (max-width:860px){.top{padding:12px 14px}.content{gap:14px}.stat .v{font-size:22px}}
+
+.nav-group{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#9fc7ae;margin:14px 12px 4px;opacity:.9}
+.nav-group:first-of-type{margin-top:0}
+.card-h .btn{margin-left:auto}
+.explain{line-height:1.55;max-width:880px}
+.stats{margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -190,12 +196,16 @@ tbody tr:hover{background:#f7fbf8}
 <div id="app" class="hidden">
   <aside class="side" id="side">
     <div class="brand">Alpha<b>Docs</b></div>
+    <div class="nav-group">Geral</div>
     <button class="nav-btn on" data-view="dashboard">📊 Painel</button>
+    <div class="nav-group">Clientes</div>
     <button class="nav-btn" data-view="users">👥 Usuários <span class="cnt" id="cUsers">0</span></button>
     <button class="nav-btn" data-view="docs">📄 Documentos <span class="cnt" id="cDocs">0</span></button>
+    <button class="nav-btn" data-view="cnh">🪪 CNH do Brasil <span class="cnt" id="cCnh">0</span></button>
+    <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
+    <div class="nav-group">Financeiro</div>
     <button class="nav-btn" data-view="credits">🪙 Créditos <span class="cnt" id="cWallets">0</span></button>
     <button class="nav-btn" data-view="deposits">💳 Depósitos Pix <span class="cnt" id="cPix">0</span></button>
-    <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
     <div class="foot">
       <div id="adminMail"></div>
       <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
@@ -218,14 +228,15 @@ tbody tr:hover{background:#f7fbf8}
 
       <!-- Painel -->
       <section id="v-dashboard" class="content" style="padding:0;gap:16px">
+        <p class="explain">Resumo do AlphaDocs. Os números se atualizam sozinhos a cada minuto; use <b>Atualizar</b> para ver na hora.</p>
         <div class="stats" id="stats"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="dashGrid">
           <div class="card">
-            <div class="card-h"><h2>Últimos cadastros</h2><span class="sub">10 mais recentes</span></div>
+            <div class="card-h"><h2>Últimos cadastros</h2><span class="sub">Os 10 mais recentes</span></div>
             <div class="tbl-wrap"><table><tbody id="dashUsers"></tbody></table></div>
           </div>
           <div class="card">
-            <div class="card-h"><h2>Últimos documentos</h2><span class="sub">10 mais recentes</span></div>
+            <div class="card-h"><h2>Últimos documentos</h2><span class="sub">Os 10 mais recentes</span></div>
             <div class="tbl-wrap"><table><tbody id="dashDocs"></tbody></table></div>
           </div>
         </div>
@@ -235,7 +246,7 @@ tbody tr:hover{background:#f7fbf8}
       <section id="v-users" style="display:none;flex-direction:column;gap:16px">
         <div class="card">
           <div class="card-b">
-            <p class="explain">Use a busca para achar por nome, e-mail ou telefone. Em cada usuário, <b>Detalhes</b> mostra a ficha completa; <b>Pausar</b> impede o acesso temporariamente; <b>Banir</b> bloqueia a conta até você desbanir.</p>
+            <p class="explain">Use a busca para achar por nome, e-mail ou telefone. <b>Detalhes</b> mostra a ficha completa e os documentos do cliente. <b>Pausar</b> suspende o acesso temporariamente. <b>Banir</b> bloqueia a conta até você desbanir.</p>
             <div class="filters">
               <input class="input" id="fUserSearch" placeholder="Buscar por nome, e-mail ou telefone">
               <select class="select" id="fUserStatus">
@@ -303,6 +314,23 @@ tbody tr:hover{background:#f7fbf8}
         <div style="color:var(--mt);font-size:12px;text-align:right" id="depCount"></div>
       </section>
 
+      <!-- CNH do Brasil -->
+      <section id="v-cnh" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b">
+            <p class="explain">Titulares com documento final emitido. Cada linha é uma CNH com a última versão do documento. <b>Ver documentos</b> mostra tudo desse titular; <b>PDF</b> baixa o último arquivo gerado. Clientes banidos ou pausados aparecem marcados.</p>
+            <div class="filters">
+              <input class="input" id="fCnhSearch" placeholder="Buscar por nome ou CPF">
+            </div>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Titular</th><th>CPF</th><th>Categoria</th><th>Estado</th><th>Documentos</th><th>Último</th><th>Acesso</th><th></th></tr></thead>
+            <tbody id="cnhBody"></tbody>
+          </table></div>
+        </div>
+        <div style="color:var(--mt);font-size:12px;text-align:right" id="cnhCount"></div>
+      </section>
+
       <!-- Créditos -->
       <section id="v-credits" style="display:none;flex-direction:column;gap:16px">
         <div class="card">
@@ -329,7 +357,7 @@ tbody tr:hover{background:#f7fbf8}
       <section id="v-banned" style="display:none;flex-direction:column;gap:16px">
         <div class="card">
           <div class="card-b">
-            <p class="explain">Contas banidas ou pausadas. Ao desbanir ou reativar, o cliente volta a entrar no app normalmente.</p>
+            <p class="explain">Contas banidas ou pausadas. Ao desbanir ou reativar, o cliente volta a entrar no app normalmente. Os bloqueios valem na hora: o cliente é desconectado em até 30 segundos.</p>
           </div>
           <div class="tbl-wrap"><table>
             <thead><tr><th>Usuário</th><th>Situação</th><th>Desde</th><th></th></tr></thead>
@@ -512,6 +540,7 @@ function renderView(){
   if (S.view === 'docs') renderDocs();
   if (S.view === 'banned') renderBanned();
   if (S.view === 'credits') renderCredits();
+  if (S.view === 'cnh') renderCnh();
   if (S.view === 'deposits') renderDeposits();
 }
 
@@ -520,6 +549,7 @@ const TITLES = {
   dashboard: ['Painel', 'Visão geral do AlphaDocs'],
   users: ['Usuários', 'Cadastros, status e acessos'],
   docs: ['Documentos', 'Documentos gerados pelos clientes'],
+  cnh: ['CNH do Brasil', 'Titulares com CNH final, para acompanhar e baixar o PDF'],
   credits: ['Créditos', 'Saldo dos clientes e histórico de ajustes'],
   deposits: ['Depósitos Pix', 'Cobranças geradas pelos clientes'],
   banned: ['Bloqueados', 'Contas banidas ou pausadas'],
@@ -527,7 +557,7 @@ const TITLES = {
 function showView(v){
   S.view = v;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['dashboard','users','docs','credits','deposits','banned'].forEach(x => {
+  ['dashboard','users','docs','cnh','credits','deposits','banned'].forEach(x => {
     $('v-' + x).style.display = x === v ? 'flex' : 'none';
   });
   $('vTitle').textContent = TITLES[v][0];
@@ -598,7 +628,7 @@ function renderUsers(){
       <td>${statusPill(u)}</td>
       <td><div class="actions">
         <button class="btn btn-ghost btn-sm" data-act="detail" data-i="${i}">Detalhes</button>
-        ${statusOf(u) === 'paused' ? '' : `<button class="btn btn-warn btn-sm" data-act="pause" data-i="${i}">${u.paused_at ? 'Reativar' : 'Pausar'}</button>`}
+        ${statusOf(u) === 'banned' ? '' : `<button class="btn btn-warn btn-sm" data-act="pause" data-i="${i}">${u.paused_at ? 'Reativar' : 'Pausar'}</button>`}
         <button class="btn ${u.banned_at ? 'btn-ghost' : 'btn-danger'} btn-sm" data-act="ban" data-i="${i}">${u.banned_at ? 'Desbanir' : 'Banir'}</button>
       </div></td>
     </tr>`).join('') : `<tr><td colspan="6" class="empty"><div class="ic">👥</div>Nenhum usuário encontrado com esses filtros.</td></tr>`;
@@ -792,6 +822,51 @@ async function openPdf(d){
   if (error || !data || !data.signedUrl) { toast('PDF não encontrado no armazenamento.', 'error'); return; }
   window.open(data.signedUrl, '_blank', 'noopener');
 }
+
+// ── CNH do Brasil (titulares com documento final) ──
+let _cnhRows = [];
+function renderCnh(){
+  const q = $('fCnhSearch').value.trim().toLowerCase();
+  const byCpf = {};
+  S.docs.filter(d => d.type === 'FINAL' && d.user_key).forEach(d => {
+    const k = String(d.user_key);
+    const g = byCpf[k] || (byCpf[k] = { cpf: k, nome: d.nome || '', cat: d.cat || '', est: d.est || '', email: d.user_email || '', count: 0, last: null });
+    g.count++;
+    if (!g.last) { g.last = d; }             // docs já vêm do mais novo para o mais antigo
+    if (!g.nome && d.nome) g.nome = d.nome;
+  });
+  _cnhRows = Object.values(byCpf)
+    .filter(g => !q || (g.nome || '').toLowerCase().includes(q) || g.cpf.includes(q.replace(/\D/g, '')))
+    .sort((a, b) => ts(b.last && b.last.created_at) - ts(a.last && a.last.created_at));
+  const access = email => {
+    const u = S.users.find(x => x.email === email);
+    if (!u) return '<span class="pill gray">Sem conta</span>';
+    return statusPill(u);
+  };
+  $('cnhBody').innerHTML = _cnhRows.length ? _cnhRows.map((g, i) => `
+    <tr>
+      <td><div class="name">${esc(g.nome || '—')}</div><div class="muted">${esc(g.email || '')}</div></td>
+      <td>${esc(fmtCpf(g.cpf))}</td>
+      <td>${esc(g.cat || '—')}</td>
+      <td>${esc(g.est || '—')}</td>
+      <td>${g.count}</td>
+      <td class="muted">${g.last ? fmtDT(g.last.created_at) : '—'}</td>
+      <td>${access(g.email)}</td>
+      <td><div class="actions">
+        <button class="btn btn-ghost btn-sm" data-act="cnhdocs" data-i="${i}">Ver documentos</button>
+        <button class="btn btn-info btn-sm" data-act="cnhpdf" data-i="${i}">PDF</button>
+      </div></td>
+    </tr>`).join('') : `<tr><td colspan="8" class="empty"><div class="ic">🪪</div>Nenhuma CNH emitida ainda.</td></tr>`;
+  $('cnhCount').textContent = `${_cnhRows.length} titulares`;
+  $('cCnh').textContent = Object.keys(byCpf).length;
+}
+$('fCnhSearch').addEventListener('input', renderCnh);
+$('cnhBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const g = _cnhRows[+b.dataset.i]; if (!g) return;
+  if (b.dataset.act === 'cnhdocs') { $('fDocSearch').value = g.cpf; $('fDocType').value = ''; showView('docs'); }
+  if (b.dataset.act === 'cnhpdf') { if (g.last) openPdf(g.last); }
+});
 
 // ── Créditos ──
 const fmtBRL = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

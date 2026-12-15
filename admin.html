@@ -127,6 +127,46 @@ td .muted{color:var(--mt);font-size:12px}
   .kv{grid-template-columns:1fr}
   .kv div:nth-child(odd){margin-top:6px}
 }
+
+/* ── Acabamento visual ── */
+:root{--sh-lg:0 8px 24px rgba(16,40,28,.08)}
+body{background:linear-gradient(180deg,#f4f8f5 0%,#eef4f0 100%);-webkit-font-smoothing:antialiased}
+.side{background:linear-gradient(180deg,#1a5c3a 0%,#143f29 100%);box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+.side .brand{font-size:21px;letter-spacing:-.01em}
+.nav-btn{font-weight:600;transition:background .15s,transform .15s}
+.nav-btn:hover{transform:translateX(2px)}
+.nav-btn.on{box-shadow:inset 3px 0 0 #9fe3b7}
+.top{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(8px);box-shadow:0 1px 0 var(--bd)}
+.top h1{font-size:19px;letter-spacing:-.01em}
+.card{border-radius:14px;box-shadow:var(--sh-lg);border-color:#e3ebe6}
+.card-h{background:#fff;border-bottom-color:#e8efea}
+.card-h h2{font-size:15px;letter-spacing:-.005em}
+.stat{border-radius:14px;box-shadow:var(--sh-lg);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#2d6a4f,#1a5c3a)}
+.stat .k{text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.stat .v{font-size:26px;letter-spacing:-.02em}
+th{background:#f6faf7;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#58707a;border-bottom:1px solid #e3ebe6}
+td{font-size:13.5px}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#f7fbf8}
+.btn{box-shadow:0 1px 2px rgba(16,40,28,.12);transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.98)}
+.btn-ghost{box-shadow:none}
+.btn-ghost:hover{background:#f6faf7}
+.input,.select{border-radius:10px;border-color:#d8e3dc;transition:border-color .15s,box-shadow .15s}
+.pill{letter-spacing:.01em;padding:3px 10px}
+.pill.ok{box-shadow:inset 0 0 0 1px rgba(21,128,61,.18)}
+.pill.off{box-shadow:inset 0 0 0 1px rgba(185,28,28,.18)}
+.pill.warn{box-shadow:inset 0 0 0 1px rgba(180,83,9,.18)}
+.overlay{backdrop-filter:blur(3px)}
+.modal{border-radius:16px}
+.modal-h h2{font-size:17px;letter-spacing:-.01em}
+.toast{border-radius:12px;font-weight:600}
+.login-card{border-radius:18px;box-shadow:0 16px 40px rgba(16,40,28,.10);border-color:#e3ebe6;padding:28px}
+.brand{font-size:22px}
+#login{background:radial-gradient(circle at 30% 20%,#e4f2e9 0%,#f4f8f5 55%)}
+.empty .ic{opacity:.8}
+@media (max-width:860px){.top{padding:12px 14px}.content{gap:14px}.stat .v{font-size:22px}}
 </style>
 </head>
 <body>
@@ -676,8 +716,12 @@ function askPause(u){
   );
 }
 async function setUserFlag(u, column, value, okMsg){
-  const { error } = await sb.from('users').update({ [column]: value }).eq('email', u.email);
-  if (error) { toast('Não foi possível salvar: ' + error.message, 'error'); return; }
+  const { data, error } = await sb.from('users').update({ [column]: value }).eq('email', u.email).select('email');
+  if (error) { toast('Erro: ' + error.message, 'error'); alert('Erro ao salvar: ' + error.message); return; }
+  if (!data || data.length === 0) {
+    const msg = 'Nenhuma conta foi alterada. Verifique se o cliente tem conta de login vinculada (coluna user_id) e as permissões da tabela users.';
+    toast(msg, 'error'); alert(msg); return;
+  }
   toast(okMsg, 'ok');
   await loadAll();
 }

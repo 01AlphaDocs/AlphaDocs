@@ -394,7 +394,9 @@ document.addEventListener('click', e => {
 // ── Login ──
 async function checkAdmin(uid){
   const { data, error } = await sb.from('admins').select('user_id').eq('user_id', uid).maybeSingle();
-  return !error && !!data;
+  if (error) { showLoginErr('Erro ao checar permissão: ' + error.message); return false; }
+  if (!data) { showLoginErr('Conta sem permissão de administrador. ID: ' + uid); return false; }
+  return true;
 }
 function showLogin(){
   $('app').classList.add('hidden');
@@ -419,7 +421,6 @@ $('loginForm').addEventListener('submit', async e => {
     if (error || !data.session) { showLoginErr('E-mail ou senha incorretos.'); return; }
     if (!(await checkAdmin(data.session.user.id))) {
       await sb.auth.signOut();
-      showLoginErr('Esta conta não tem permissão de administrador.');
       return;
     }
     $('lPass').value = '';

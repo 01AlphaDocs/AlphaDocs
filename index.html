@@ -849,6 +849,26 @@ window.addEventListener('pagehide', () => _adStore.flush());
     }catch(e){}
   })();
 
+  // Confere o status da conta no servidor: se o admin baniu ou pausou, o cliente sai na hora
+  async function _adCheckAccess(){
+    try{
+      const {data:{session}}=await _supa.auth.getSession();
+      if(!session) return;
+      const {data:user,error}=await _supa.from('users').select('banned_at,paused_at').eq('user_id',session.user.id).maybeSingle();
+      if(error||!user) return;
+      if(user.banned_at||user.paused_at){
+        const msg=user.banned_at ? 'Sua conta foi suspensa. Entre em contato com o suporte.' : 'Seu cadastro está pausado. Entre em contato com o suporte.';
+        try{ await _adStore.clearLocal(); }catch(e){}
+        await _supa.auth.signOut();
+        localStorage.removeItem('ad_sess');
+        alert(msg);
+        location.reload();
+      }
+    }catch(e){}
+  }
+  setInterval(_adCheckAccess, 30000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) _adCheckAccess(); });
+
   function showErr(id,msg){
     const el=document.getElementById(id);
     el.textContent=msg;

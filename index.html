@@ -480,7 +480,17 @@ window.showToast = function(msg, type){
 
 <!-- ══ AUTH SCREEN ══ -->
 <div id="authScreen" style="position:fixed;inset:0;background:#0a1409;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 20px 40px;font-family:'Inter',sans-serif;overflow-y:auto">
-  <div style="width:100%;max-width:400px">
+
+  <!-- Splash de checagem de sessão — evita "piscar" a tela de login antes do auto-login resolver -->
+  <div id="authSplash" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    <div style="font-size:28px;font-weight:900;letter-spacing:-.04em">
+      <span style="background:linear-gradient(135deg,#4ade80,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
+    </div>
+    <div style="width:28px;height:28px;border-radius:50%;border:3px solid rgba(74,222,128,.2);border-top-color:#4ade80;animation:authSpin .7s linear infinite"></div>
+  </div>
+  <style>@keyframes authSpin{to{transform:rotate(360deg)}}</style>
+
+  <div id="authFormWrap" style="width:100%;max-width:400px;display:none">
 
     <!-- Logo -->
     <div style="text-align:center;margin-bottom:32px">
@@ -832,26 +842,36 @@ window.addEventListener('pagehide', () => _adStore.flush());
     },400);
   }
 
+  // Revela o formulário de login só depois de confirmar que não há sessão válida —
+  // evita o "flash" da tela de login antes do auto-login resolver.
+  function _showAuthForm(){
+    const splash=document.getElementById('authSplash');
+    const form=document.getElementById('authFormWrap');
+    if(splash) splash.style.display='none';
+    if(form) form.style.display='block';
+  }
+
   // Auto-login: sessao do Supabase Auth. Ban/pausa sao revalidados no servidor a cada abertura.
   (async function checkSession(){
     try{
       const {data:{session}}=await _supa.auth.getSession();
-      if(!session){ _adStore.remove('ad_sess'); return; }
+      if(!session){ _adStore.remove('ad_sess'); _showAuthForm(); return; }
       const {data:user,error}=await _supa.from('users').select('nome,email,banned_at,paused_at').eq('user_id',session.user.id).maybeSingle();
       if(!error) await _adStore.load(session.user.id); else _adStore.userId = session.user.id;
       await _loadHistFromServer();
       if(error){
         // sem rede: entra com os dados guardados da ultima sessao confirmada
         const sess=JSON.parse(_adStore.get('ad_sess')||'null');
-        if(sess && sess.nome) enterApp(sess.nome, true);
+        if(sess && sess.nome){ enterApp(sess.nome, true); return; }
+        _showAuthForm();
         return;
       }
-      if(!user){ return; }
-      if(user.banned_at){ await _supa.auth.signOut(); _adStore.remove('ad_sess'); showErr('loginErr','\u274c Sua conta foi suspensa. Entre em contato com o suporte.'); return; }
-      if(user.paused_at){ await _supa.auth.signOut(); _adStore.remove('ad_sess'); showErr('loginErr','\u23f8 Seu cadastro esta pausado. Voce nao pode acessar o sistema no momento.'); return; }
+      if(!user){ _showAuthForm(); return; }
+      if(user.banned_at){ await _supa.auth.signOut(); _adStore.remove('ad_sess'); showErr('loginErr','\u274c Sua conta foi suspensa. Entre em contato com o suporte.'); _showAuthForm(); return; }
+      if(user.paused_at){ await _supa.auth.signOut(); _adStore.remove('ad_sess'); showErr('loginErr','\u23f8 Seu cadastro esta pausado. Voce nao pode acessar o sistema no momento.'); _showAuthForm(); return; }
       _adStore.set('ad_sess',JSON.stringify({email:user.email,nome:user.nome}));
       enterApp(user.nome, true);
-    }catch(e){}
+    }catch(e){ _showAuthForm(); }
   })();
 
   // Confere o status da conta no servidor: se o admin baniu ou pausou, o cliente sai na hora

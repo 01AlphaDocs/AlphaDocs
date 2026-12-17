@@ -7237,16 +7237,30 @@ window._atFinalBytes = null;
     }
   };
 
+  // Espera o navegador terminar o layout/pintura (necessário no Safari/iOS: alternar
+  // display:none→block e redimensionar o canvas no mesmo tick pode deixar a largura/altura
+  // "atrasadas" até o próximo repaint, cortando visualmente o PDF até algum toque forçar o reflow)
+  function _atNextFrame(){
+    return new Promise(function(res){
+      requestAnimationFrame(function(){ requestAnimationFrame(res); });
+    });
+  }
+  window._atNextFrame = _atNextFrame;
+
   var _origAtRender = atRenderPdfToCanvas;
   atRenderPdfToCanvas = window.atRenderPdfToCanvas = async function(bytes){
     pvScale=1; pvX=0; pvY=0;
     await _origAtRender(bytes);
+    await _atNextFrame();
     var cv=document.getElementById('atPdfCanvas');
     var wrap=document.getElementById('atPvWrap');
     if(cv && wrap){
+      void cv.offsetHeight; // força reflow antes de medir
       var cw=cv.offsetWidth||parseInt(cv.style.width)||0;
       pvX=Math.max(0,(wrap.offsetWidth-cw)/2);
       applyTransform();
+      await _atNextFrame();
+      applyTransform(); // segunda passada — garante que a altura do wrap reflita o canvas já pintado
     }
     var lbl=document.getElementById('atPvZoomLbl');
     if(lbl) lbl.textContent='100%';
@@ -7352,6 +7366,7 @@ window.atGerar = function(){
       lcard.classList.remove('active');
       lcard.style.display='none';
       pvsec.style.display='block';
+      if(window._atNextFrame) await window._atNextFrame();
       await atRenderPdfToCanvas(bytes);
       pvsec.scrollIntoView({behavior:'smooth'});
       var nomeInput = document.getElementById('atPdfNameInput');
@@ -7405,6 +7420,7 @@ window.atGerarFinal = async function(){
         if(pi) pi.textContent = '✅';
         var info = pvsec.querySelector('.prev-info');
         if(info) info.innerHTML = '✅ Documento final sem marca d\'água. Pronto para uso.';
+        if(window._atNextFrame) await window._atNextFrame();
         await atRenderPdfToCanvas(bytes);
         pvsec.scrollIntoView({behavior:'smooth', block:'nearest'});
       }

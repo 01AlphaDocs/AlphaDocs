@@ -7172,12 +7172,11 @@ async function atBuildPdf(watermark){
 
   if(watermark){
     var wmTxt = 'PRÉVIA';
-    var wmSize = 95;
+    var wmSize = 130;
     var wmW = fontB.widthOfTextAtSize(wmTxt, wmSize);
     var wmCx = (W - wmW) / 2;
-    var wmRows = 5;
-    var wmCount = 4;
-    var wmGap = H / wmRows;
+    var wmCount = 3;
+    var wmGap = H / wmCount;
     for(var i=0;i<wmCount;i++){
       page.drawText(wmTxt, {
         x: wmCx, y: H - wmGap*(i+0.65), size: wmSize, font: fontB,

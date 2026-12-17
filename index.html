@@ -1888,13 +1888,10 @@ async function renderPdfToCanvas(pdfBytesArr){
           <option value="Acompanhamento médico">Acompanhamento médico</option>
           <option value="Justificativa de comparecimento">Justificativa de comparecimento</option>
         </select></div>
-      <div class="field"><label style="display:flex;align-items:center;justify-content:space-between;gap:8px">Texto do laudo (gerado por IA e editável) <span class="req">*</span>
-          <button type="button" class="bgg" onclick="atGerarTextoIA()" style="font-size:11px">✨ Gerar automaticamente</button></label>
+      <div class="field"><label>Texto do laudo (gerado por IA e editável) <span class="req">*</span></label>
         <textarea id="atTexto" rows="4" placeholder="Selecione a doença primeiro para liberar este campo." style="width:100%;font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px"></textarea></div>
       <div class="field"><label>CID(s) <span class="req">*</span></label>
-        <input type="text" id="atCid" list="atCidList" placeholder="Busque por código ou nome, ex: M54.5" oninput="atPickCid(this)">
-        <datalist id="atCidList"></datalist>
-        <div class="hint">Pode somar mais de um CID separando por "+" (ex: M54.5 + M51.2).</div></div>
+        <select id="atCid"></select></div>
       <div class="field"><label>Sintomas principais (opcional)</label>
         <input type="text" id="atSintomas" placeholder="Ex: dor lombar, febre"></div>
       <div class="br">
@@ -6937,52 +6934,25 @@ var atDoencaDB = {
 
 (function populateLists(){
   var dl = document.getElementById('atDoencaList');
-  var cl = document.getElementById('atCidList');
+  var cs = document.getElementById('atCid'); // campo CID agora é uma lista (select)
+  if(cs){
+    var optBlank = document.createElement('option');
+    optBlank.value=''; optBlank.textContent='Selecione a doença primeiro para liberar este campo.';
+    cs.appendChild(optBlank);
+  }
   Object.keys(atDoencaDB).forEach(function(k){
     var hit = atDoencaDB[k];
     if(dl){ var o=document.createElement('option'); o.value=k; dl.appendChild(o); }
-    if(cl){ var oc=document.createElement('option'); oc.value=hit.cid+' — '+k; cl.appendChild(oc); }
+    if(cs){ var oc=document.createElement('option'); oc.value=hit.cid; oc.textContent=hit.cid+' — '+k; cs.appendChild(oc); }
   });
 })();
-
-// ---- Geração do texto do laudo: compõe frases variadas a partir da doença + dados do paciente ----
-var _atAberturas = [
-  'Atesto, para os devidos fins, que o(a) paciente',
-  'Declaro, para os devidos fins, que o(a) paciente',
-  'Certifico, para os devidos fins, que o(a) paciente'
-];
-var _atFechamentos = [
-  'devendo retornar às suas atividades somente após reavaliação médica.',
-  'conforme avaliação clínica realizada nesta data.',
-  'sendo este o parecer médico no momento da avaliação.'
-];
-window.atGerarTextoIA = function(){
-  var doencaVal = document.getElementById('atDoenca').value;
-  var hit = atDoencaDB[doencaVal];
-  var nome = (document.getElementById('atNome').value||'paciente').trim();
-  var sintomas = (document.getElementById('atSintomas').value||'').trim();
-  var base = hit ? hit.texto : 'em atendimento médico nesta data, com quadro clínico compatível com os achados do exame realizado, sendo necessário o afastamento das atividades habituais pelo período indicado';
-  var txt = atPick(_atAberturas)+' '+nome+', '+base;
-  if(sintomas) txt += ', apresentando ainda '+sintomas;
-  txt += '. '+atPick(_atFechamentos);
-  document.getElementById('atTexto').value = txt;
-  if(hit){
-    document.getElementById('atCid').value = hit.cid;
-    document.getElementById('atFinalidade').value = hit.fin;
-  }
-};
 
 window.atPickDoenca = function(val){
   var hit = atDoencaDB[val];
   if(!hit) return;
-  atGerarTextoIA();
-};
-
-// Permite escolher "CID — Descrição" direto na lista do campo CID e guardar só o código
-window.atPickCid = function(el){
-  var v = el.value;
-  var m = v.match(/^([A-Z][0-9A-Z.]+)\s*—/);
-  if(m) el.value = m[1];
+  document.getElementById('atCid').value = hit.cid;
+  document.getElementById('atFinalidade').value = hit.fin;
+  document.getElementById('atTexto').value = hit.texto;
 };
 
 // ---- Preencher exemplo (sempre sorteado — nunca repete o mesmo exemplo) ----

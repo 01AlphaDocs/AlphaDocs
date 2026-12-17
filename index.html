@@ -1932,9 +1932,13 @@ async function renderPdfToCanvas(pdfBytesArr){
         </select></div>
       <div class="field"><label>Texto do laudo (gerado por IA e editável) <span class="req">*</span></label>
         <textarea id="atTexto" rows="4" placeholder="Selecione a doença primeiro para liberar este campo." style="width:100%;font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px"></textarea></div>
-      <div class="field"><label>CID(s) <span class="req">*</span></label>
-        <input type="text" id="atCidBusca" placeholder="🔎 Buscar CID ou nome da doença..." oninput="atFiltraCid(this.value)" autocomplete="off" style="margin-bottom:6px">
-        <select id="atCid" onchange="atPickCid(this.value)" size="1"></select></div>
+      <div class="field" style="position:relative">
+        <label>CID(s) <span class="req">*</span></label>
+        <input type="text" id="atCidBusca" placeholder="🔎 Buscar CID ou nome da doença..." autocomplete="off"
+          oninput="atFiltraCid(this.value)" onfocus="atFiltraCid(this.value)">
+        <div id="atCidListBox" style="display:none;position:absolute;z-index:50;left:0;right:0;top:100%;margin-top:4px;max-height:260px;overflow-y:auto;background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--rs);box-shadow:0 8px 24px rgba(0,0,0,.15)"></div>
+        <select id="atCid" onchange="atPickCid(this.value)" style="display:none" aria-hidden="true"></select>
+      </div>
       <div class="field"><label>Sintomas principais (opcional)</label>
         <input type="text" id="atSintomas" placeholder="Ex: dor lombar, febre" autocomplete="off"></div>
       <div class="br">
@@ -4780,6 +4784,8 @@ function _clearAtForm(){
     var uf=document.getElementById('atUF'); if(uf) uf.selectedIndex=0;
     var fin=document.getElementById('atFinalidade'); if(fin) fin.selectedIndex=0;
     var cid=document.getElementById('atCid'); if(cid) cid.selectedIndex=0;
+    var cidBusca=document.getElementById('atCidBusca'); if(cidBusca) cidBusca.value='';
+    var cidBox=document.getElementById('atCidListBox'); if(cidBox){ cidBox.style.display='none'; cidBox.innerHTML=''; }
     // Volta o seletor de médico pro modo lista
     var manWrap=document.getElementById('atMedManualWrap'), selWrap=document.getElementById('atMedSelWrap'), manBtn=document.getElementById('atManualBtn');
     if(manWrap) manWrap.style.display='none';
@@ -6944,6 +6950,7 @@ window._atEditHistEntry = function(id){
       s('atEndereco', p.endereco); s('atCidade', p.cidade); s('atDataLaudo', p.dataLaudo); s('atHorario', p.horario);
       s('atNProntuario', p.nProntuario); s('atNAtendimento', p.nAtendimento);
       s('atDoenca', p.doenca); s('atCid', p.cid); s('atFinalidade', p.finalidade); s('atTexto', p.texto); s('atSintomas', p.sintomas);
+      if(typeof atSyncCidBusca==='function') atSyncCidBusca();
 
       var ufEl = document.getElementById('atUF');
       if(ufEl && p.est){
@@ -7124,18 +7131,73 @@ var atDoencaDB = {
   });
 })();
 
-// Busca ao vivo dentro da lista de CIDs: digita qualquer parte do código
-// ou do nome da doença e a lista (select) mostra só o que combina.
+// Busca ao vivo dentro da lista de CIDs. O <select id="atCid"> fica oculto e
+// guarda só o valor atual (compatibilidade com o resto do código); quem o
+// usuário vê e toca de fato é essa lista customizada em HTML — no iOS o
+// <select> nativo IGNORA option.style.display:none dentro do seletor de roda,
+// então filtrar o <select> direto nunca funcionava no iPhone.
+function atCidNomePorCodigo(cidVal){
+  var nomeAchado = null;
+  Object.keys(atDoencaDB).forEach(function(k){ if(atDoencaDB[k].cid === cidVal) nomeAchado = k; });
+  return nomeAchado;
+}
+
 window.atFiltraCid = function(q){
-  var sel = document.getElementById('atCid');
-  if(!sel) return;
+  var box = document.getElementById('atCidListBox');
+  if(!box) return;
   q = (q||'').toLowerCase().trim();
-  Array.prototype.forEach.call(sel.options, function(opt){
-    if(!opt.value){ opt.style.display=''; return; } // mantém sempre visível o placeholder
-    var txt = opt.textContent.toLowerCase();
-    opt.style.display = (!q || txt.indexOf(q) > -1) ? '' : 'none';
-  });
+  var matches = Object.keys(atDoencaDB).filter(function(k){
+    if(!q) return true;
+    var hit = atDoencaDB[k];
+    return k.toLowerCase().indexOf(q) > -1 || hit.cid.toLowerCase().indexOf(q) > -1;
+  }).slice(0, 80);
+  if(!matches.length){
+    box.innerHTML = '<div style="padding:12px;color:var(--mu);font-size:13px">Nenhum CID/doença encontrado.</div>';
+  } else {
+    box.innerHTML = matches.map(function(k){
+      var hit = atDoencaDB[k];
+      return '<div onclick="atEscolheCid(\''+k.replace(/'/g,"\\'")+'\')" '
+        + 'style="padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--bd);font-size:13px" '
+        + 'onmousedown="event.preventDefault()">'
+        + '<b>'+hit.cid+'</b> — '+k+'</div>';
+    }).join('');
+  }
+  box.style.display = 'block';
 };
+
+window.atEscolheCid = function(nomeDoenca){
+  var hit = atDoencaDB[nomeDoenca];
+  if(!hit) return;
+  document.getElementById('atDoenca').value = nomeDoenca;
+  document.getElementById('atCid').value = hit.cid;
+  document.getElementById('atFinalidade').value = hit.fin;
+  document.getElementById('atTexto').value = hit.texto;
+  document.getElementById('atCidBusca').value = hit.cid+' — '+nomeDoenca;
+  var box = document.getElementById('atCidListBox');
+  if(box){ box.style.display='none'; box.innerHTML=''; }
+};
+
+// Fecha a lista ao tocar fora dela
+document.addEventListener('click', function(e){
+  var box = document.getElementById('atCidListBox');
+  var busca = document.getElementById('atCidBusca');
+  if(!box || box.style.display==='none') return;
+  if(e.target===busca || box.contains(e.target)) return;
+  box.style.display='none';
+});
+
+// Mantém a caixa de busca sincronizada quando o CID é definido por outro
+// caminho (escolher a doença, editar pelo histórico, limpar formulário).
+function atSyncCidBusca(){
+  var cidEl = document.getElementById('atCid');
+  var buscaEl = document.getElementById('atCidBusca');
+  if(!cidEl || !buscaEl) return;
+  var val = cidEl.value;
+  if(!val){ buscaEl.value=''; return; }
+  var nome = atCidNomePorCodigo(val);
+  buscaEl.value = nome ? (val+' — '+nome) : val;
+}
+window.atSyncCidBusca = atSyncCidBusca;
 
 window.atPickDoenca = function(val){
   var hit = atDoencaDB[val];
@@ -7143,20 +7205,19 @@ window.atPickDoenca = function(val){
   document.getElementById('atCid').value = hit.cid;
   document.getElementById('atFinalidade').value = hit.fin;
   document.getElementById('atTexto').value = hit.texto;
+  atSyncCidBusca();
 };
 
-// Caminho inverso: ao escolher o CID direto na lista, preenche doença/finalidade/texto também
+// Caminho inverso: ao escolher o CID direto (programaticamente), preenche doença/finalidade/texto também
 window.atPickCid = function(cidVal){
   if(!cidVal) return;
-  var nomeAchado = null;
-  Object.keys(atDoencaDB).forEach(function(k){
-    if(atDoencaDB[k].cid === cidVal) nomeAchado = k;
-  });
+  var nomeAchado = atCidNomePorCodigo(cidVal);
   if(!nomeAchado) return;
   var hit = atDoencaDB[nomeAchado];
   document.getElementById('atDoenca').value = nomeAchado;
   document.getElementById('atFinalidade').value = hit.fin;
   document.getElementById('atTexto').value = hit.texto;
+  atSyncCidBusca();
 };
 
 // ---- Preencher exemplo (sempre sorteado — nunca repete o mesmo exemplo) ----

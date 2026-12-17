@@ -1815,14 +1815,14 @@ async function renderPdfToCanvas(pdfBytesArr){
       <div class="field"><label>Nome completo do paciente <span class="req">*</span></label>
         <input type="text" id="atNome" placeholder="Ex: KAUAN HENRIQUE RODRIGUES CHAVES"></div>
       <div class="field"><label>Data de nascimento <span class="req">*</span></label>
-        <input type="text" id="atNasc" placeholder="DD/MM/AAAA" oninput="atCalcAge()">
+        <input type="text" id="atNasc" placeholder="DD/MM/AAAA" maxlength="10" oninput="atMaskDate(this);atCalcAge()">
         <div class="hint">Exemplo: 03/11/2026</div></div>
       <div class="field"><label>Idade <span class="ab">automático</span></label>
         <input type="text" id="atIdade" value="" readonly></div>
       <div class="field"><label>Nome completo da mãe <span class="req">*</span></label>
         <input type="text" id="atMae" placeholder="Ex: ANGÉLICA APARECIDA DE SOUZA"></div>
       <div class="field"><label>CPF do paciente <span class="req">*</span></label>
-        <div class="ir"><input type="text" id="atCpf" placeholder="Ex: 123.456.789-09"><button class="bgg" onclick="atGerarCpf()">✦ Gerar</button></div></div>
+        <input type="text" id="atCpf" placeholder="Ex: 123.456.789-09" maxlength="14" oninput="atMaskCpf(this)"></div>
       <div class="br"><button class="btn bp" onclick="if(atValidate(1))atGo(2)">Continuar →</button></div>
     </div>
   </div>
@@ -1838,10 +1838,10 @@ async function renderPdfToCanvas(pdfBytesArr){
       <div class="field"><label>UF <span class="req">*</span></label>
         <select id="atUF"><option value="" disabled selected>Selecione...</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
       <div class="field"><label>Data do laudo <span class="req">*</span></label>
-        <input type="text" id="atDataLaudo" placeholder="DD/MM/AAAA">
+        <input type="text" id="atDataLaudo" placeholder="DD/MM/AAAA" maxlength="10" oninput="atMaskDate(this)">
         <div class="hint">Preenchido com a data/hora reais no momento em que o módulo é aberto.</div></div>
       <div class="field"><label>Horário <span class="req">*</span></label>
-        <input type="text" id="atHorario" placeholder="Ex: 10:31"></div>
+        <input type="text" id="atHorario" placeholder="Ex: 10:31" maxlength="5" oninput="atMaskHora(this)"></div>
       <div class="field"><label>Nº do prontuário <span class="req">*</span></label>
         <div class="ir"><input type="text" id="atNProntuario" placeholder="Ex: 005592173" maxlength="9"><button class="bgg" onclick="atGerarProntuario()">✦ Gerar</button></div></div>
       <div class="field"><label>Nº de atendimento <span class="req">*</span></label>
@@ -1904,9 +1904,10 @@ async function renderPdfToCanvas(pdfBytesArr){
           <button onclick="atPvZoom(-0.2)" style="width:30px;height:30px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx)">−</button>
           <span id="atPvZoomLbl" style="font-size:11px;font-weight:600;color:var(--sf);min-width:34px;text-align:center">100%</span>
           <button onclick="atPvZoom(0.2)" style="width:30px;height:30px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx)">+</button>
+          <button onclick="atPvZoomReset()" style="height:30px;padding:0 10px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:11px;font-weight:600;cursor:pointer;color:var(--sf)">↺</button>
         </div>
       </div>
-      <div id="atPvWrap" style="overflow:hidden;position:relative;background:var(--bg);border-bottom:1px solid var(--bd)">
+      <div id="atPvWrap" style="overflow:hidden;position:relative;touch-action:none;cursor:grab;background:var(--bg);border-bottom:1px solid var(--bd)">
         <iframe id="atPdfViewer" style="display:none" sandbox=""></iframe>
         <canvas id="atPdfCanvas" style="width:100%;border-radius:var(--rs);display:block;transform-origin:0 0;transition:transform .15s"></canvas>
       </div>
@@ -4883,6 +4884,34 @@ function renderHistList(){
       const dlColor = isFinal ? 'background:#1c8f54;color:#fff;border:none' : 'background:rgba(234,179,8,.15);color:#fbbf24;border:1px solid rgba(234,179,8,.3)';
       const dlLabel = isFinal ? '⬇ PDF Final' : '⬇ PDF Prévia';
 
+      if(catFmt === 'LAUDO_UNIMED'){
+        html += `
+        <div style="background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 18px rgba(0,0,0,.22)">
+          <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:10px">
+            <div style="width:52px;height:52px;border-radius:12px;background:rgba(74,222,128,.12);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🩺</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nomeFmt}</div>
+              <div style="font-size:11px;color:#9ca3af;margin-top:2px">LAUDO MÉDICO UNIMED</div>
+              <div style="font-size:11px;color:#6b7280;margin-top:2px">CPF ${cpfRaw}</div>
+              <div style="display:flex;align-items:center;gap:7px;margin-top:5px;flex-wrap:wrap">
+                <span style="font-size:11px;color:#9ca3af">${time}</span>${badge}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px">
+            <button onclick="atDlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${dlLabel}</button>
+            <button onclick="_toggleHistDetail(this)" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Ver detalhes</button>
+          </div>
+          <div class="hist-detail" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;color:#9ca3af;line-height:1.9">
+            <div>Médico: <span style="color:#fff">${h.medico||'—'}</span></div>
+            <div>Unidade/UF: <span style="color:#fff">${h.cidade||'—'} / ${h.est||'—'}</span></div>
+            <div>Data do laudo: <span style="color:#fff">${h.dataLaudo||'—'} ${h.horario||''}</span></div>
+            <div>CID: <span style="color:#fff">${h.cid||'—'}</span></div>
+          </div>
+        </div>`;
+        return;
+      }
+
       html += `
       <div style="background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 18px rgba(0,0,0,.22)">
         <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
@@ -6566,6 +6595,12 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
 
 
 
+
+
+
+
+
+
 <!-- ══ ATESTADO MÉDICO UNIMED — LÓGICA DO MÓDULO ══ -->
 <script>
 // ── BASE PDF REAL (template Unimed — laudo médico) ──
@@ -6574,8 +6609,8 @@ const LAUDO_B64 = "JVBERi0xLjYNJeLjz9MNCjE0IDAgb2JqDTw8L0FEQkVfRmlsbFNpZ25JbmZvP
 <script>
 (function(){
 
-function atToast(msg){
-  if(typeof showToast==='function') showToast(msg);
+function atToast(msg, type){
+  if(typeof showToast==='function') showToast(msg, type);
   else alert(msg);
 }
 
@@ -6624,7 +6659,7 @@ window.atValidate = function(step){
   var reqs = [];
   if(step===1){
     reqs = ['atNome','atNasc','atMae','atCpf'];
-    if(!atMedValue()){ atToast('Selecione ou informe o médico responsável.'); return false; }
+    if(!atMedValue()){ atToast('⚠️ Selecione ou informe o médico responsável.', 'error'); return false; }
   } else if(step===2){
     reqs = ['atEndereco','atCidade','atUF','atDataLaudo','atHorario'];
   } else if(step===3){
@@ -6633,7 +6668,7 @@ window.atValidate = function(step){
   for(var i=0;i<reqs.length;i++){
     var el = document.getElementById(reqs[i]);
     if(el && !String(el.value||'').trim()){
-      atToast('Preencha todos os campos obrigatórios (*) desta etapa.');
+      atToast('⚠️ Preencha todos os campos obrigatórios (*) desta etapa.', 'error');
       el.focus();
       return false;
     }
@@ -6675,10 +6710,29 @@ function atIdadeExtenso(nascStr, refStr){
 
 function atRnd(n){ var s=''; for(var i=0;i<n;i++) s+=Math.floor(Math.random()*10); return s; }
 
-window.atGerarCpf = function(){
-  var n = atRnd(11);
-  document.getElementById('atCpf').value = n.slice(0,3)+'.'+n.slice(3,6)+'.'+n.slice(6,9)+'-'+n.slice(9,11);
+// ---- Máscaras de digitação (efeito igual ao do módulo CNH) ----
+window.atMaskCpf = function(el){
+  var d = el.value.replace(/\D/g,'').slice(0,11);
+  var out = d;
+  if(d.length>9) out = d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9);
+  else if(d.length>6) out = d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6);
+  else if(d.length>3) out = d.slice(0,3)+'.'+d.slice(3);
+  el.value = out;
 };
+window.atMaskDate = function(el){
+  var d = el.value.replace(/\D/g,'').slice(0,8);
+  var out = d;
+  if(d.length>4) out = d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4);
+  else if(d.length>2) out = d.slice(0,2)+'/'+d.slice(2);
+  el.value = out;
+};
+window.atMaskHora = function(el){
+  var d = el.value.replace(/\D/g,'').slice(0,4);
+  var out = d;
+  if(d.length>2) out = d.slice(0,2)+':'+d.slice(2);
+  el.value = out;
+};
+
 window.atGerarProntuario = function(){ document.getElementById('atNProntuario').value = atRnd(9); };
 window.atGerarAtendimento = function(){ document.getElementById('atNAtendimento').value = atRnd(7); };
 
@@ -6706,6 +6760,64 @@ window.atFillNowDateTime = atFillNowDateTime;
     }
   };
 })();
+
+// ---- Histórico / Supabase (mesma tabela doc_history usada pela CNH, cat 'LAUDO_UNIMED') ----
+async function atSaveHistEntry(type, pdfBytes){
+  try{
+    if(typeof _supa === 'undefined') return null;
+    var sess = await _supa.auth.getSession();
+    var session = sess && sess.data ? sess.data.session : null;
+    if(!session) return null;
+    var nome = (document.getElementById('atNome').value||'').trim();
+    var cpf = (document.getElementById('atCpf').value||'').trim();
+    var cpfRaw = cpf.replace(/[.\-]/g,'');
+    var medico = atMedNomeECrm().nome;
+    var payload = {
+      nome: nome, cpf: cpf, cat:'LAUDO_UNIMED',
+      medico: medico,
+      cidade: document.getElementById('atCidade').value||'',
+      est: document.getElementById('atUF').value||'',
+      dataLaudo: document.getElementById('atDataLaudo').value||'',
+      horario: document.getElementById('atHorario').value||'',
+      cid: document.getElementById('atCid').value||'',
+      finalidade: document.getElementById('atFinalidade').value||'',
+      nProntuario: document.getElementById('atNProntuario').value||'',
+      nAtendimento: document.getElementById('atNAtendimento').value||''
+    };
+    var row = {
+      user_id: session.user.id,
+      user_email: session.user.email,
+      user_key: cpfRaw,
+      type: type, cat:'LAUDO_UNIMED',
+      nome: nome||null, cpf: cpf||null, est: payload.est||null,
+      source:'alphadocs', payload: payload
+    };
+    var res = await _supa.from('doc_history').insert(row).select().maybeSingle();
+    if(res.error){ console.warn('[Laudo Hist] save err:', res.error.message); return null; }
+    var savedId = res.data ? res.data.id : null;
+    if(pdfBytes && savedId){
+      if(!window._pdfCache) window._pdfCache={};
+      window._pdfCache[savedId] = {bytes: pdfBytes, type: type, nome: (nome||'LAUDO').replace(/\s+/g,'_').toUpperCase()};
+      try{
+        var path = 'laudo/'+cpfRaw+'_'+type+'_'+savedId+'.pdf';
+        await _supa.storage.from('pdfs').upload(path, new Uint8Array(pdfBytes), {contentType:'application/pdf', upsert:true});
+      }catch(_e){ console.warn('[Laudo Hist] upload err', _e); }
+    }
+    if(typeof _loadHistFromServer === 'function') await _loadHistFromServer();
+    if(typeof renderHistList === 'function'){ try{ renderHistList(); }catch(_){} }
+    return savedId;
+  }catch(e){ console.warn('atSaveHistEntry err:', e); return null; }
+}
+
+window.atDlHistPdf = function(id){
+  var c = window._pdfCache && window._pdfCache[id];
+  if(!c){ atToast('PDF não encontrado. Gere o laudo novamente.', 'error'); return; }
+  var blob = new Blob([new Uint8Array(c.bytes)], {type:'application/octet-stream'});
+  var url = URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download='LAUDO_'+c.nome+'_'+c.type+'.pdf';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){a.remove();URL.revokeObjectURL(url);},500);
+};
 
 // ---- Base de doenças (nome -> CID / texto / finalidade sugeridos) ----
 var atDoencaDB = {
@@ -6765,7 +6877,8 @@ window.atFillExample = function(){
   document.getElementById('atNasc').value = pac.nasc;
   atCalcAge();
   document.getElementById('atMae').value = pac.mae;
-  atGerarCpf();
+  var cpfEx = atRnd(11);
+  document.getElementById('atCpf').value = cpfEx.slice(0,3)+'.'+cpfEx.slice(3,6)+'.'+cpfEx.slice(6,9)+'-'+cpfEx.slice(9,11);
   var uni = atPick(atExemploUnidades);
   document.getElementById('atEndereco').value = uni.end;
   document.getElementById('atCidade').value = uni.cidade;
@@ -6778,6 +6891,7 @@ window.atFillExample = function(){
   atPickDoenca(doencaNome);
   document.getElementById('atSintomas').value = '';
   atGo(1);
+  atToast('✨ Exemplo preenchido — clique em Continuar para ver a prévia!', 'success');
 };
 
 function atB64ToBytes(b64){
@@ -6882,6 +6996,10 @@ async function atBuildPdf(watermark){
   erase(165,447,390,461);
   put(nome, 170, 459);
 
+  // ── Rodapé — "Impresso em" com data/hora reais do momento da geração ──
+  erase(84,1057,183,1071);
+  put(String(agora.getDate()).padStart(2,'0')+'/'+String(agora.getMonth()+1).padStart(2,'0')+'/'+agora.getFullYear()+' '+String(agora.getHours()).padStart(2,'0')+':'+String(agora.getMinutes()).padStart(2,'0'), 86, 1069, {size:9});
+
   // ── Rodapé — médico responsável ──
   erase(265,1059,460,1071);
   put(medico.nome, 267, 1070, {size:9});
@@ -6889,10 +7007,16 @@ async function atBuildPdf(watermark){
   put(medico.crm?medico.crm.replace(/^CRM\s*/i,':'):':—', 599, 1070, {size:9});
 
   if(watermark){
-    for(var i=0;i<4;i++){
-      page.drawText('PRÉVIA — ALPHADOCS', {
-        x: 60, y: 140 + i*230, size:34, font:fontB,
-        color: rgb(0.85,0.1,0.1), opacity:0.16, rotate: degrees(28)
+    var wmTxt = 'PRÉVIA';
+    var wmSize = 70;
+    var wmW = fontB.widthOfTextAtSize(wmTxt, wmSize);
+    var wmCx = (W - wmW) / 2;
+    var wmCount = 5;
+    var wmGap = H / wmCount;
+    for(var i=0;i<wmCount;i++){
+      page.drawText(wmTxt, {
+        x: wmCx, y: H - wmGap*(i+0.65), size: wmSize, font: fontB,
+        color: rgb(0.92,0.05,0.05), opacity: 0.22, rotate: degrees(-25)
       });
     }
   }
@@ -6928,54 +7052,183 @@ async function atRenderPdfToCanvas(pdfBytesArr){
 
 window._atPreviewBytes = null;
 window._atFinalBytes = null;
-window._atZoom = 1;
 
-window.atPvZoom = function(delta){
-  window._atZoom = Math.max(0.4, Math.min(2.5, window._atZoom + delta));
-  var canvas = document.getElementById('atPdfCanvas');
-  if(canvas) canvas.style.transform = 'scale('+window._atZoom+')';
-  document.getElementById('atPvZoomLbl').textContent = Math.round(window._atZoom*100)+'%';
-};
+// ── Preview zoom & pan (igual ao módulo CNH: arrastar, pinça e duplo-toque) ──
+(function(){
+  var pvScale=1, pvX=0, pvY=0;
+  var panStart=null;
+
+  function applyTransform(){
+    var cv=document.getElementById('atPdfCanvas');
+    if(!cv) return;
+    cv.style.transform='translate('+pvX+'px,'+pvY+'px) scale('+pvScale+')';
+    cv.style.transformOrigin='0 0';
+    var lbl=document.getElementById('atPvZoomLbl');
+    if(lbl) lbl.textContent=Math.round(pvScale*100)+'%';
+    var wrap=document.getElementById('atPvWrap');
+    if(wrap) wrap.style.height=Math.max(220, cv.offsetHeight*pvScale+Math.abs(pvY)+20)+'px';
+  }
+
+  window.atPvZoom=function(delta){
+    var cv=document.getElementById('atPdfCanvas');
+    if(!cv) return;
+    var wrap=document.getElementById('atPvWrap');
+    var ww=wrap ? wrap.offsetWidth : 360;
+    var wh=wrap ? wrap.offsetHeight : 500;
+    var prevScale=pvScale;
+    pvScale=Math.min(4, Math.max(0.3, pvScale+delta));
+    var ratio=pvScale/prevScale;
+    var cx=ww/2, cy=wh/2;
+    pvX=cx-(cx-pvX)*ratio;
+    pvY=cy-(cy-pvY)*ratio;
+    applyTransform();
+  };
+
+  window.atPvZoomReset=function(){
+    pvScale=1; pvX=0; pvY=0;
+    var cv=document.getElementById('atPdfCanvas');
+    if(cv){
+      var wrap=document.getElementById('atPvWrap');
+      if(wrap){
+        var cw=cv.offsetWidth||parseInt(cv.style.width)||0;
+        pvX=Math.max(0,(wrap.offsetWidth-cw)/2);
+      }
+      cv.style.transition='transform .2s';
+      applyTransform();
+      setTimeout(function(){cv.style.transition='transform .15s';},220);
+    }
+  };
+
+  var _origAtRender = atRenderPdfToCanvas;
+  atRenderPdfToCanvas = window.atRenderPdfToCanvas = async function(bytes){
+    pvScale=1; pvX=0; pvY=0;
+    await _origAtRender(bytes);
+    var cv=document.getElementById('atPdfCanvas');
+    var wrap=document.getElementById('atPvWrap');
+    if(cv && wrap){
+      var cw=cv.offsetWidth||parseInt(cv.style.width)||0;
+      pvX=Math.max(0,(wrap.offsetWidth-cw)/2);
+      applyTransform();
+    }
+    var lbl=document.getElementById('atPvZoomLbl');
+    if(lbl) lbl.textContent='100%';
+    bindAtPan();
+  };
+
+  function bindAtPan(){
+    var wrap=document.getElementById('atPvWrap');
+    if(!wrap || wrap._panBound) return;
+    wrap._panBound=true;
+    wrap.style.cursor='grab';
+
+    wrap.addEventListener('mousedown', function(e){
+      panStart={x:e.clientX-pvX, y:e.clientY-pvY};
+      wrap.style.cursor='grabbing';
+    });
+    window.addEventListener('mousemove', function(e){
+      if(!panStart) return;
+      pvX=e.clientX-panStart.x; pvY=e.clientY-panStart.y;
+      applyTransform();
+    });
+    window.addEventListener('mouseup', function(){ panStart=null; wrap.style.cursor='grab'; });
+
+    var lastTouchDist=null;
+    wrap.addEventListener('touchstart', function(e){
+      if(e.touches.length===1){
+        panStart={x:e.touches[0].clientX-pvX, y:e.touches[0].clientY-pvY};
+      } else if(e.touches.length===2){
+        panStart=null;
+        lastTouchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+      }
+    },{passive:true});
+    wrap.addEventListener('touchmove', function(e){
+      e.preventDefault();
+      if(e.touches.length===1 && panStart){
+        pvX=e.touches[0].clientX-panStart.x; pvY=e.touches[0].clientY-panStart.y;
+        applyTransform();
+      } else if(e.touches.length===2 && lastTouchDist){
+        var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+        var delta=(d-lastTouchDist)*0.01;
+        lastTouchDist=d;
+        pvScale=Math.min(4,Math.max(0.3,pvScale+delta));
+        applyTransform();
+      }
+    },{passive:false});
+    wrap.addEventListener('touchend', function(){ panStart=null; lastTouchDist=null; },{passive:true});
+
+    var lastTap=0;
+    wrap.addEventListener('touchend', function(){
+      var now=Date.now();
+      if(now-lastTap<300){ atPvZoomReset(); }
+      lastTap=now;
+    },{passive:true});
+  }
+})();
 
 window.atGerar = function(){
   if(!atValidate(3)) return;
   var lcard = document.getElementById('atLcard');
   var pvsec = document.getElementById('atPvsec');
   pvsec.style.display='none';
+  lcard.classList.add('active');
   lcard.style.display='block';
+  lcard.scrollIntoView({behavior:'smooth'});
   var lf = document.getElementById('atLf');
-  var i=0;
   lf.style.width='0%';
-  [1,2,3,4,5,6].forEach(function(n){ document.getElementById('atLs'+n).classList.remove('done'); });
+  var ss=['atLs1','atLs2','atLs3','atLs4','atLs5','atLs6'];
+  var pct=[15,30,50,70,85,100];
+  ss.forEach(function(id,n){
+    var el=document.getElementById(id);
+    el.classList.remove('done','act');
+    el.querySelector('.ldot').classList.remove('done','act');
+    el.querySelector('.ldot').textContent=(n+1);
+  });
+  var i=0;
 
   function step(){
-    i++;
-    lf.style.width = Math.round(i/6*100)+'%';
-    var el = document.getElementById('atLs'+i);
-    if(el) el.classList.add('done');
-    if(i<6){
-      setTimeout(step, 280);
-    } else {
-      setTimeout(async function(){
-        try{
-          var bytes = await atBuildPdf(true);
-          window._atPreviewBytes = bytes;
-          await atRenderPdfToCanvas(bytes);
-          lcard.style.display='none';
-          pvsec.style.display='block';
-          var nomeInput = document.getElementById('atPdfNameInput');
-          if(nomeInput && !nomeInput.value){
-            nomeInput.value = 'LAUDO_'+(document.getElementById('atNome').value||'PACIENTE').replace(/\s+/g,'_').toUpperCase();
-          }
-        }catch(e){
-          console.error(e);
-          atToast('Erro ao gerar a prévia. Tente novamente.');
-          lcard.style.display='none';
-        }
-      }, 320);
-    }
+    return new Promise(function(res){
+      if(i>0){
+        var p=document.getElementById(ss[i-1]);
+        p.classList.remove('act'); p.classList.add('done');
+        p.querySelector('.ldot').classList.remove('act');
+        p.querySelector('.ldot').classList.add('done');
+        p.querySelector('.ldot').textContent='✓';
+      }
+      if(i<ss.length){
+        var c=document.getElementById(ss[i]);
+        c.classList.add('act'); c.querySelector('.ldot').classList.add('act');
+        lf.style.width=pct[i]+'%';
+        i++;
+        setTimeout(res, 500+Math.random()*300);
+      } else {
+        res();
+      }
+    });
   }
-  step();
+
+  (async function(){
+    for(var n=0;n<=ss.length;n++){ await step(); }
+    try{
+      var bytes = await atBuildPdf(true);
+      window._atPreviewBytes = bytes;
+      await atRenderPdfToCanvas(bytes);
+      lcard.classList.remove('active');
+      lcard.style.display='none';
+      pvsec.style.display='block';
+      pvsec.scrollIntoView({behavior:'smooth'});
+      var nomeInput = document.getElementById('atPdfNameInput');
+      if(nomeInput && !nomeInput.value){
+        nomeInput.value = 'LAUDO_'+(document.getElementById('atNome').value||'PACIENTE').replace(/\s+/g,'_').toUpperCase();
+      }
+      atSaveHistEntry('PREVIA', bytes);
+      atToast('✅ Prévia gerada com sucesso!', 'success');
+    }catch(e){
+      console.error(e);
+      atToast('Erro ao gerar a prévia. Tente novamente.', 'error');
+      lcard.classList.remove('active');
+      lcard.style.display='none';
+    }
+  })();
 };
 
 function atDownloadBytes(bytes, filename){
@@ -6988,7 +7241,7 @@ function atDownloadBytes(bytes, filename){
 }
 
 window.atDlPrevia = function(){
-  if(!window._atPreviewBytes){ atToast('Gere a prévia primeiro.'); return; }
+  if(!window._atPreviewBytes){ atToast('Gere a prévia primeiro.', 'error'); return; }
   var nome = (document.getElementById('atPdfNameInput').value||'LAUDO_PREVIA').trim();
   atDownloadBytes(window._atPreviewBytes, nome.replace(/\.pdf$/i,'')+'_PREVIA.pdf');
 };
@@ -6999,10 +7252,11 @@ window.atGerarFinal = async function(){
     window._atFinalBytes = bytes;
     var nome = (document.getElementById('atPdfNameInput').value||'LAUDO_FINAL').trim();
     atDownloadBytes(bytes, nome.replace(/\.pdf$/i,'')+'.pdf');
-    atToast('✅ Documento final gerado com sucesso!');
+    atSaveHistEntry('FINAL', bytes);
+    atToast('✅ Documento final gerado com sucesso!', 'success');
   }catch(e){
     console.error(e);
-    atToast('Erro ao gerar o documento final.');
+    atToast('Erro ao gerar o documento final.', 'error');
   }
 };
 

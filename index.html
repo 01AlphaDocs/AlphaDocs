@@ -1312,7 +1312,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
             style="padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.14em;text-align:center;color:var(--tx);background:var(--bg);width:100%;box-sizing:border-box;outline:none;transition:border-color .15s">
         </div>
         <div id="senhaShowRow" style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;">
-          <input type="checkbox" id="showAppPw" onchange="document.querySelectorAll('#appSenha,#appSenhaConf').forEach(e= autocomplete="off">e.type=this.checked?'text':'password')" style="width:16px;height:16px;accent-color:var(--g1);">
+          <input type="checkbox" id="showAppPw" onchange="document.querySelectorAll('#appSenha,#appSenhaConf').forEach(e=>e.type=this.checked?'text':'password')" style="width:16px;height:16px;accent-color:var(--g1);">
           <label for="showAppPw" style="font-size:12px;color:var(--sf);cursor:pointer">Mostrar senha</label>
         </div>
       </div>
@@ -6420,6 +6420,10 @@ window._pronFromCNHCard = async function(tipo) {
   var dvb  = fv('dvb') || dv || '';
 
   if (!nome) { showToast('Nenhum nome encontrado no formulário.'); return; }
+
+  // A foto 3x4 recortada fica em window.photoUrl; sincroniza aqui pra quem gera
+  // o prontuário (mais abaixo) ler em window.pronFotoDataUrl.
+  if (window.photoUrl) window.pronFotoDataUrl = window.photoUrl;
 
   window.pronTipo = tipo;
 

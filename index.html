@@ -1822,7 +1822,7 @@ async function renderPdfToCanvas(pdfBytesArr){
       <div class="field"><label>Nome completo da mãe <span class="req">*</span></label>
         <input type="text" id="atMae" placeholder="Ex: ANGÉLICA APARECIDA DE SOUZA"></div>
       <div class="field"><label>CPF do paciente <span class="req">*</span></label>
-        <input type="text" id="atCpf" placeholder="Ex: 123.456.789-09"></div>
+        <div class="ir"><input type="text" id="atCpf" placeholder="Ex: 123.456.789-09"><button class="bgg" onclick="atGerarCpf()">✦ Gerar</button></div></div>
       <div class="br"><button class="btn bp" onclick="if(atValidate(1))atGo(2)">Continuar →</button></div>
     </div>
   </div>
@@ -1838,9 +1838,14 @@ async function renderPdfToCanvas(pdfBytesArr){
       <div class="field"><label>UF <span class="req">*</span></label>
         <select id="atUF"><option value="" disabled selected>Selecione...</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
       <div class="field"><label>Data do laudo <span class="req">*</span></label>
-        <input type="text" id="atDataLaudo" placeholder="DD/MM/AAAA"></div>
+        <input type="text" id="atDataLaudo" placeholder="DD/MM/AAAA">
+        <div class="hint">Preenchido com a data/hora reais no momento em que o módulo é aberto.</div></div>
       <div class="field"><label>Horário <span class="req">*</span></label>
         <input type="text" id="atHorario" placeholder="Ex: 10:31"></div>
+      <div class="field"><label>Nº do prontuário <span class="req">*</span></label>
+        <div class="ir"><input type="text" id="atNProntuario" placeholder="Ex: 005592173" maxlength="9"><button class="bgg" onclick="atGerarProntuario()">✦ Gerar</button></div></div>
+      <div class="field"><label>Nº de atendimento <span class="req">*</span></label>
+        <div class="ir"><input type="text" id="atNAtendimento" placeholder="Ex: 2290479" maxlength="7"><button class="bgg" onclick="atGerarAtendimento()">✦ Gerar</button></div></div>
       <div class="br">
         <button class="btn bs" onclick="atGo(1)">← Voltar</button>
         <button class="btn bp" onclick="if(atValidate(2))atGo(3)">Continuar →</button>
@@ -6560,6 +6565,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
 
 
 
+
 <!-- ══ ATESTADO MÉDICO UNIMED — LÓGICA DO MÓDULO ══ -->
 <script>
 // ── BASE PDF REAL (template Unimed — laudo médico) ──
@@ -6669,6 +6675,38 @@ function atIdadeExtenso(nascStr, refStr){
 
 function atRnd(n){ var s=''; for(var i=0;i<n;i++) s+=Math.floor(Math.random()*10); return s; }
 
+window.atGerarCpf = function(){
+  var n = atRnd(11);
+  document.getElementById('atCpf').value = n.slice(0,3)+'.'+n.slice(3,6)+'.'+n.slice(6,9)+'-'+n.slice(9,11);
+};
+window.atGerarProntuario = function(){ document.getElementById('atNProntuario').value = atRnd(9); };
+window.atGerarAtendimento = function(){ document.getElementById('atNAtendimento').value = atRnd(7); };
+
+// ---- Preenche Data/Horário do laudo sempre com o momento REAL atual ----
+function atFillNowDateTime(){
+  var now = new Date();
+  var dd=String(now.getDate()).padStart(2,'0'), mm=String(now.getMonth()+1).padStart(2,'0'), yy=now.getFullYear();
+  var dl = document.getElementById('atDataLaudo');
+  var hr = document.getElementById('atHorario');
+  if(dl) dl.value = dd+'/'+mm+'/'+yy;
+  if(hr) hr.value = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+}
+window.atFillNowDateTime = atFillNowDateTime;
+
+// Sempre que o módulo "atestado" for aberto, a data/hora do laudo é
+// atualizada para o momento real da abertura (nunca fica um valor parado).
+(function(){
+  var _origOpenModule = window.openModule;
+  window.openModule = function(id){
+    if(typeof _origOpenModule==='function') _origOpenModule(id);
+    if(id==='atestado'){
+      atFillNowDateTime();
+      if(!document.getElementById('atNProntuario').value) atGerarProntuario();
+      if(!document.getElementById('atNAtendimento').value) atGerarAtendimento();
+    }
+  };
+})();
+
 // ---- Base de doenças (nome -> CID / texto / finalidade sugeridos) ----
 var atDoencaDB = {
   'Gripe / resfriado comum': {cid:'J11', fin:'Afastamento do trabalho', texto:'apresentando quadro agudo de infecção de vias aéreas superiores, com congestão nasal, tosse e mal-estar geral, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
@@ -6699,24 +6737,46 @@ window.atPickDoenca = function(val){
   document.getElementById('atTexto').value = hit.texto;
 };
 
-// ---- Preencher exemplo ----
+// ---- Preencher exemplo (sempre sorteado — nunca repete o mesmo exemplo) ----
+var atExemploMedicos = [
+  'Dra. Calila Rocha Mendonça — CRM 269217/SP',
+  'Dr. Henrique Vilela Prado — CRM 184432/SP',
+  'Dra. Patrícia Nogueira Dias — CRM 221045/SP'
+];
+var atExemploPacientes = [
+  {nome:'KAUAN HENRIQUE RODRIGUES CHAVES', nasc:'03/11/1998', mae:'ANGÉLICA APARECIDA DE SOUZA'},
+  {nome:'BEATRIZ FERREIRA LIMA SANTOS', nasc:'17/02/1992', mae:'ROSANA FERREIRA LIMA'},
+  {nome:'GUSTAVO ALMEIDA TEIXEIRA', nasc:'29/09/2001', mae:'CLAUDIA ALMEIDA TEIXEIRA'},
+  {nome:'MARIANA SOUZA BARBOSA', nasc:'05/06/1987', mae:'ELIANE SOUZA BARBOSA'},
+  {nome:'PEDRO LUCAS CARDOSO MOREIRA', nasc:'21/12/1995', mae:'SIMONE CARDOSO MOREIRA'}
+];
+var atExemploUnidades = [
+  {end:'Av. Engenheiro Davi Monteiro Lino, 35', cidade:'Jacareí', uf:'SP'},
+  {end:'Av. Ayrton Senna, 2550, Barra da Tijuca', cidade:'Rio de Janeiro', uf:'RJ'},
+  {end:'Rua das Figueiras, 120', cidade:'Belo Horizonte', uf:'MG'},
+  {end:'Av. Brasil, 870', cidade:'Curitiba', uf:'PR'}
+];
+function atPick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
 window.atFillExample = function(){
-  document.getElementById('atMed').value = 'Dra. Calila Rocha Mendonça — CRM 269217/SP';
-  document.getElementById('atNome').value = 'KAUAN HENRIQUE RODRIGUES CHAVES';
-  document.getElementById('atNasc').value = '03/11/1998';
+  document.getElementById('atMed').value = atPick(atExemploMedicos);
+  var pac = atPick(atExemploPacientes);
+  document.getElementById('atNome').value = pac.nome;
+  document.getElementById('atNasc').value = pac.nasc;
   atCalcAge();
-  document.getElementById('atMae').value = 'ANGÉLICA APARECIDA DE SOUZA';
-  document.getElementById('atCpf').value = '123.456.789-09';
-  document.getElementById('atEndereco').value = 'Av. Engenheiro Davi Monteiro Lino, 35';
-  document.getElementById('atCidade').value = 'Jacareí';
-  document.getElementById('atUF').value = 'SP';
-  var now = new Date();
-  var dd=String(now.getDate()).padStart(2,'0'), mm=String(now.getMonth()+1).padStart(2,'0'), yy=now.getFullYear();
-  document.getElementById('atDataLaudo').value = dd+'/'+mm+'/'+yy;
-  document.getElementById('atHorario').value = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  document.getElementById('atDoenca').value = 'Lombalgia';
-  atPickDoenca('Lombalgia');
-  document.getElementById('atSintomas').value = 'Dor lombar, limitação de movimento';
+  document.getElementById('atMae').value = pac.mae;
+  atGerarCpf();
+  var uni = atPick(atExemploUnidades);
+  document.getElementById('atEndereco').value = uni.end;
+  document.getElementById('atCidade').value = uni.cidade;
+  document.getElementById('atUF').value = uni.uf;
+  atFillNowDateTime(); // data/hora SEMPRE o momento real atual, nunca fixo
+  atGerarProntuario();
+  atGerarAtendimento();
+  var doencaNome = atPick(Object.keys(atDoencaDB));
+  document.getElementById('atDoenca').value = doencaNome;
+  atPickDoenca(doencaNome);
+  document.getElementById('atSintomas').value = '';
   atGo(1);
 };
 
@@ -6776,21 +6836,35 @@ async function atBuildPdf(watermark){
   var textoLaudo = document.getElementById('atTexto').value||'';
   var doenca = document.getElementById('atDoenca').value||'';
   var medico = atMedNomeECrm();
+  var nProntuario = (document.getElementById('atNProntuario').value||'').trim() || atRnd(9);
+  var nAtendimento = (document.getElementById('atNAtendimento').value||'').trim() || atRnd(7);
+
+  // Carimbo de "criado em" = SEMPRE o momento real de agora (geração do documento)
+  var agora = new Date();
+  var assinaturaStr =
+    String(agora.getDate()).padStart(2,'0')+'/'+String(agora.getMonth()+1).padStart(2,'0')+'/'+agora.getFullYear()+' '+
+    String(agora.getHours()).padStart(2,'0')+':'+String(agora.getMinutes()).padStart(2,'0')+':'+String(agora.getSeconds()).padStart(2,'0');
 
   // ── Cabeçalho ──
   erase(132,49,418,63);  put(nome, 134, 61, {size:10.5});
-  erase(498,48,560,62);  put(atRnd(9), 500, 60.9);
-  erase(664,49,712,63);  put(atRnd(7), 666, 61);
+  erase(498,48,560,62);  put(nProntuario, 500, 60.9);
+  erase(664,49,712,63);  put(nAtendimento, 666, 61);
   erase(132,70,196,84);  put(nasc, 134, 82);
   erase(255,70,385,85);  put(atIdadeExtenso(nasc, dataLaudo), 257, 83);
   erase(498,68,560,82);  put('UNIMED'+(uf?(' '+uf):''), 500, 80);
   erase(132,89,321,103); put(mae, 134, 101);
   erase(132,109,327,123);put(medico.nome, 134, 121);
-  erase(506,105,621,122);put((dataLaudo||'')+' '+(horario||'')+':00', 508, 120);
+  erase(506,105,621,122);put(assinaturaStr, 508, 120);
 
-  // ── Título ──
-  erase(318,153,448,170);
-  put('LAUDO MÉDICO', 323, 167, {bold:true, size:13});
+  // ── Título (substitui "ATESTADO MÉDICO" por "LAUDO MÉDICO", centralizado) ──
+  erase(300,150,470,172);
+  (function(){
+    var txt = 'LAUDO MÉDICO';
+    var size = 14;
+    var w = fontB.widthOfTextAtSize(txt, size);
+    var cx = 384 - w/2; // centro aproximado do bloco original (323..443 => centro ~383)
+    page.drawText(txt, {x:cx, y:H-167, size:size, font:fontB, color:TXT});
+  })();
 
   // ── Corpo do laudo ──
   erase(50,180,712,332);

@@ -1888,10 +1888,13 @@ async function renderPdfToCanvas(pdfBytesArr){
           <option value="Acompanhamento médico">Acompanhamento médico</option>
           <option value="Justificativa de comparecimento">Justificativa de comparecimento</option>
         </select></div>
-      <div class="field"><label>Texto do laudo (gerado por IA e editável) <span class="req">*</span></label>
+      <div class="field"><label style="display:flex;align-items:center;justify-content:space-between;gap:8px">Texto do laudo (gerado por IA e editável) <span class="req">*</span>
+          <button type="button" class="bgg" onclick="atGerarTextoIA()" style="font-size:11px">✨ Gerar automaticamente</button></label>
         <textarea id="atTexto" rows="4" placeholder="Selecione a doença primeiro para liberar este campo." style="width:100%;font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px"></textarea></div>
       <div class="field"><label>CID(s) <span class="req">*</span></label>
-        <input type="text" id="atCid" placeholder="Ex: M54.5"></div>
+        <input type="text" id="atCid" list="atCidList" placeholder="Busque por código ou nome, ex: M54.5" oninput="atPickCid(this)">
+        <datalist id="atCidList"></datalist>
+        <div class="hint">Pode somar mais de um CID separando por "+" (ex: M54.5 + M51.2).</div></div>
       <div class="field"><label>Sintomas principais (opcional)</label>
         <input type="text" id="atSintomas" placeholder="Ex: dor lombar, febre"></div>
       <div class="br">
@@ -6904,23 +6907,82 @@ var atDoencaDB = {
   'Enxaqueca': {cid:'G43', fin:'Afastamento do trabalho', texto:'apresentando crise de enxaqueca, com cefaleia intensa e incapacitante, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
   'Hipertensão arterial': {cid:'I10', fin:'Acompanhamento médico', texto:'em acompanhamento médico por hipertensão arterial sistêmica, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
   'Dengue': {cid:'A90', fin:'Afastamento do trabalho', texto:'apresentando quadro de dengue, sendo recomendado repouso, hidratação e afastamento das atividades habituais pelo período indicado'},
-  'Consulta de rotina': {cid:'Z00.0', fin:'Justificativa de comparecimento', texto:'tendo comparecido à consulta médica de rotina na data e horário acima indicados, sendo fornecida a presente declaração para os devidos fins'}
+  'Consulta de rotina': {cid:'Z00.0', fin:'Justificativa de comparecimento', texto:'tendo comparecido à consulta médica de rotina na data e horário acima indicados, sendo fornecida a presente declaração para os devidos fins'},
+  'Covid-19': {cid:'U07.1', fin:'Afastamento do trabalho', texto:'apresentando quadro agudo de COVID-19, com sintomas respiratórios, sendo recomendado isolamento, repouso e afastamento das atividades habituais pelo período indicado'},
+  'Bronquite aguda': {cid:'J20', fin:'Afastamento do trabalho', texto:'apresentando quadro de bronquite aguda, com tosse produtiva e desconforto respiratório, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Sinusite aguda': {cid:'J01', fin:'Afastamento do trabalho', texto:'apresentando quadro agudo de sinusite, com dor facial e congestão nasal, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Faringoamigdalite': {cid:'J03', fin:'Afastamento do trabalho', texto:'apresentando quadro agudo de faringoamigdalite, com dor de garganta e febre, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Rinite alérgica': {cid:'J30.4', fin:'Afastamento do trabalho', texto:'apresentando crise de rinite alérgica, com congestão nasal e espirros intensos, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Conjuntivite': {cid:'H10', fin:'Afastamento do trabalho', texto:'apresentando quadro de conjuntivite, com hiperemia ocular e secreção, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Otite média aguda': {cid:'H66', fin:'Afastamento do trabalho', texto:'apresentando quadro de otite média aguda, com dor e desconforto auricular, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Cefaleia tensional': {cid:'G44.2', fin:'Afastamento do trabalho', texto:'apresentando crise de cefaleia tensional intensa, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Cervicalgia': {cid:'M54.2', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de cervicalgia aguda, limitando movimentos do pescoço e esforços físicos, pelo período indicado'},
+  'Tendinite': {cid:'M77', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de tendinite, com dor e limitação funcional, sendo indicado repouso relativo e restrição de esforços físicos pelo período indicado'},
+  'Fibromialgia': {cid:'M79.7', fin:'Acompanhamento médico', texto:'em acompanhamento por fibromialgia, com dor difusa e fadiga, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Diabetes mellitus tipo 2': {cid:'E11', fin:'Acompanhamento médico', texto:'em acompanhamento médico por diabetes mellitus tipo 2, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Gastrite': {cid:'K29', fin:'Afastamento do trabalho', texto:'apresentando quadro agudo de gastrite, com dor epigástrica e desconforto digestivo, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Refluxo gastroesofágico': {cid:'K21', fin:'Acompanhamento médico', texto:'em acompanhamento por doença do refluxo gastroesofágico, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Cólica renal': {cid:'N23', fin:'Afastamento do trabalho', texto:'apresentando quadro agudo de cólica renal, com dor intensa em flanco, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Infecção urinária': {cid:'N39.0', fin:'Afastamento do trabalho', texto:'apresentando quadro de infecção do trato urinário, sendo recomendado repouso, hidratação e afastamento das atividades habituais pelo período indicado'},
+  'Insônia': {cid:'G47.0', fin:'Acompanhamento médico', texto:'em acompanhamento médico por quadro de insônia, em ajuste terapêutico, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Transtorno do pânico': {cid:'F41.0', fin:'Acompanhamento médico', texto:'em acompanhamento psiquiátrico por transtorno do pânico, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Síndrome de burnout': {cid:'Z73.0', fin:'Acompanhamento médico', texto:'em acompanhamento por síndrome de esgotamento profissional (burnout), em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Recuperação pós-cirúrgica': {cid:'Z48.8', fin:'Dispensa de atividades físicas', texto:'em período de recuperação pós-cirúrgica, com indicação de repouso e restrição de esforços físicos pelo período indicado'},
+  'Acompanhamento pré-natal': {cid:'Z34', fin:'Justificativa de comparecimento', texto:'tendo comparecido à consulta de acompanhamento pré-natal na data e horário acima indicados, sendo fornecida a presente declaração para os devidos fins'},
+  'Vertigem / labirintite': {cid:'H81', fin:'Afastamento do trabalho', texto:'apresentando quadro de vertigem de origem labiríntica, com tontura e desequilíbrio, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Asma': {cid:'J45', fin:'Afastamento do trabalho', texto:'apresentando crise de asma, com desconforto respiratório, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Pneumonia': {cid:'J18', fin:'Afastamento do trabalho', texto:'apresentando quadro de pneumonia, em tratamento, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Lesão por esforço repetitivo (LER/DORT)': {cid:'M70', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de lesão por esforço repetitivo, com indicação de restrição de esforços físicos e repouso relativo pelo período indicado'}
 };
 
-(function populateList(){
+(function populateLists(){
   var dl = document.getElementById('atDoencaList');
-  if(!dl) return;
+  var cl = document.getElementById('atCidList');
   Object.keys(atDoencaDB).forEach(function(k){
-    var o=document.createElement('option'); o.value=k; dl.appendChild(o);
+    var hit = atDoencaDB[k];
+    if(dl){ var o=document.createElement('option'); o.value=k; dl.appendChild(o); }
+    if(cl){ var oc=document.createElement('option'); oc.value=hit.cid+' — '+k; cl.appendChild(oc); }
   });
 })();
+
+// ---- Geração do texto do laudo: compõe frases variadas a partir da doença + dados do paciente ----
+var _atAberturas = [
+  'Atesto, para os devidos fins, que o(a) paciente',
+  'Declaro, para os devidos fins, que o(a) paciente',
+  'Certifico, para os devidos fins, que o(a) paciente'
+];
+var _atFechamentos = [
+  'devendo retornar às suas atividades somente após reavaliação médica.',
+  'conforme avaliação clínica realizada nesta data.',
+  'sendo este o parecer médico no momento da avaliação.'
+];
+window.atGerarTextoIA = function(){
+  var doencaVal = document.getElementById('atDoenca').value;
+  var hit = atDoencaDB[doencaVal];
+  var nome = (document.getElementById('atNome').value||'paciente').trim();
+  var sintomas = (document.getElementById('atSintomas').value||'').trim();
+  var base = hit ? hit.texto : 'em atendimento médico nesta data, com quadro clínico compatível com os achados do exame realizado, sendo necessário o afastamento das atividades habituais pelo período indicado';
+  var txt = atPick(_atAberturas)+' '+nome+', '+base;
+  if(sintomas) txt += ', apresentando ainda '+sintomas;
+  txt += '. '+atPick(_atFechamentos);
+  document.getElementById('atTexto').value = txt;
+  if(hit){
+    document.getElementById('atCid').value = hit.cid;
+    document.getElementById('atFinalidade').value = hit.fin;
+  }
+};
 
 window.atPickDoenca = function(val){
   var hit = atDoencaDB[val];
   if(!hit) return;
-  document.getElementById('atCid').value = hit.cid;
-  document.getElementById('atFinalidade').value = hit.fin;
-  document.getElementById('atTexto').value = hit.texto;
+  atGerarTextoIA();
+};
+
+// Permite escolher "CID — Descrição" direto na lista do campo CID e guardar só o código
+window.atPickCid = function(el){
+  var v = el.value;
+  var m = v.match(/^([A-Z][0-9A-Z.]+)\s*—/);
+  if(m) el.value = m[1];
 };
 
 // ---- Preencher exemplo (sempre sorteado — nunca repete o mesmo exemplo) ----

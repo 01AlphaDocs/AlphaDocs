@@ -6601,6 +6601,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
 
 
 
+
 <!-- ══ ATESTADO MÉDICO UNIMED — LÓGICA DO MÓDULO ══ -->
 <script>
 // ── BASE PDF REAL (template Unimed — laudo médico) ──
@@ -6908,6 +6909,7 @@ async function atBuildPdf(watermark){
   var doc = await PDFLib.PDFDocument.load(baseBytes);
   var page = doc.getPage(0);
   var H = page.getHeight(); // 1087
+  var W = page.getWidth();  // 768
   var font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
   var fontB = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
   var { rgb, degrees } = PDFLib;

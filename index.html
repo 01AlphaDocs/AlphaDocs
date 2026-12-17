@@ -52,7 +52,7 @@ html{background:var(--bg);height:100%}
    "estica" a página e deixa sobras de espaço em branco até você dar zoom de volta.
    Forçamos 16px em todo campo editável pra esse zoom automático nunca acontecer. */
 input,select,textarea{font-size:16px!important}
-body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;min-height:100dvh;padding-bottom:60px}
+body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;min-height:calc(var(--vh,1vh) * 100);padding-bottom:60px}
 .topbar{background:var(--g1);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 .wrap{max-width:510px;margin:0 auto;padding:17px 14px}
 .pb{height:5px;background:var(--bd);border-radius:3px;margin-bottom:16px;overflow:hidden}
@@ -136,7 +136,7 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 #bottomNav { display:none!important; }
 
 /* ══ PIX DEP SCREEN ══ */
-#pixDepScreen { display:none; min-height:100vh; min-height:100dvh; background:var(--bg); color:var(--tx); }
+#pixDepScreen { display:none; min-height:100vh; min-height:calc(var(--vh,1vh) * 100); background:var(--bg); color:var(--tx); }
 .pd-saldo-hero{background:linear-gradient(135deg,#1b4332,#2d6a4f);border-radius:14px;padding:22px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
 .pd-saldo-hero::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07)}
 .pd-saldo-label{font-size:11px;font-weight:600;opacity:.75;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
@@ -413,6 +413,27 @@ input[type=number],input[type=date],input[type=search],select{
 </style>
 </head>
 <body>
+
+<script>
+// Altura real da tela via JS (--vh), atualizada sempre que a barra do Safari
+// aparece/esconde (focar campo, rolar, girar tela...). O 100dvh do CSS nem sempre
+// acompanha isso a tempo no Safari/iOS, deixando sobra de espaço em branco embaixo;
+// isso resolve de forma garantida, recalculando a qualquer mudança de tamanho.
+(function(){
+  function _setVH(){
+    document.documentElement.style.setProperty('--vh', (window.innerHeight*0.01)+'px');
+  }
+  _setVH();
+  window.addEventListener('resize', _setVH);
+  window.addEventListener('orientationchange', _setVH);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', _setVH);
+    window.visualViewport.addEventListener('scroll', _setVH);
+  }
+  document.addEventListener('focusin', function(){ setTimeout(_setVH, 50); setTimeout(_setVH, 400); });
+  document.addEventListener('focusout', function(){ setTimeout(_setVH, 50); setTimeout(_setVH, 400); });
+})();
+</script>
 
 <div id="toastStack"></div>
 <script>
@@ -1022,7 +1043,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
 
 
 <!-- ══ HOME SCREEN ══ -->
-<div id="homeScreen" style="min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--tx);display:none;flex-direction:column">
+<div id="homeScreen" style="min-height:100vh;min-height:calc(var(--vh,1vh) * 100);background:var(--bg);color:var(--tx);display:none;flex-direction:column">
   <!-- Home header -->
   <div style="padding:20px 18px 0;background:var(--bg)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
@@ -1846,7 +1867,7 @@ async function renderPdfToCanvas(pdfBytesArr){
         <input type="text" id="atNasc" placeholder="DD/MM/AAAA" maxlength="10" oninput="atMaskDate(this);atCalcAge()">
         <div class="hint">Exemplo: 03/11/2026</div></div>
       <div class="field"><label>Idade <span class="ab">automático</span></label>
-        <input type="text" id="atIdade" value="" readonly></div>
+        <input type="text" id="atIdade" value=""></div>
       <div class="field"><label>Nome completo da mãe <span class="req">*</span></label>
         <input type="text" id="atMae" placeholder="Ex: ANGÉLICA APARECIDA DE SOUZA"></div>
       <div class="field"><label>CPF do paciente <span class="req">*</span></label>
@@ -2297,7 +2318,7 @@ function buildViewerHTML(D, photoDataUrl){
 <title>CNH — ${esc(D.nome||'Detalhamento')}</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;min-height:100vh;min-height:100dvh;color:#111}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;min-height:100vh;min-height:calc(var(--vh,1vh) * 100);color:#111}
 .tb{background:#8abb6b;padding:env(safe-area-inset-top,0px) 0 0}
 .tb h1{font-size:22px;font-weight:600;color:#fff;padding:16px 20px 14px}
 .bk{background:#fff;margin-bottom:1px}
@@ -4573,7 +4594,7 @@ async function _dlHistPdf(id){
 </script>
 
 <!-- ══ HISTORY SCREEN ══ -->
-<div id="histScreen" style="display:none;min-height:100vh;min-height:100dvh;background:#0d1a0f;color:#fff;flex-direction:column;font-family:Inter,sans-serif">
+<div id="histScreen" style="display:none;min-height:100vh;min-height:calc(var(--vh,1vh) * 100);background:#0d1a0f;color:#fff;flex-direction:column;font-family:Inter,sans-serif">
   <!-- Topbar -->
   <div style="background:#0a1409;padding:env(safe-area-inset-top,0px) 0 0;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.07)">
     <div style="display:flex;align-items:center;gap:10px;padding:14px 18px">
@@ -5082,7 +5103,7 @@ function renderHistList(){
 </div>
 
 <!-- ══ PROFILE SCREEN ══ -->
-<div id="profileScreen" style="display:none;min-height:100vh;min-height:100dvh;background:#0d1a0f;color:#fff;flex-direction:column;font-family:Inter,sans-serif">
+<div id="profileScreen" style="display:none;min-height:100vh;min-height:calc(var(--vh,1vh) * 100);background:#0d1a0f;color:#fff;flex-direction:column;font-family:Inter,sans-serif">
   <div style="background:#0a1409;padding:env(safe-area-inset-top,0px) 0 0;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.07)">
     <div style="display:flex;align-items:center;gap:10px;padding:14px 18px">
       <button onclick="closeProfile()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>

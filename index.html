@@ -2057,7 +2057,20 @@ function validate(fromPanel){
   return true;
 }
 
+function _currentPanelN(){
+  for (var i=1; i<=4; i++){
+    var el = document.getElementById('panel'+i);
+    if (el && el.classList.contains('active')) return i;
+  }
+  return 1;
+}
 function go(n){
+  // Se o documento final já foi gerado e o usuário está voltando (ex: "← Voltar"),
+  // limpa o formulário inteiro em vez de só trocar de painel com os dados antigos.
+  if (window._finalDocGenerated && n < _currentPanelN() && typeof _clearCNHForm === 'function') {
+    _clearCNHForm();
+    return;
+  }
   ['panel1','panel2','panel3','panel4'].forEach((id,i)=>{
     const el=document.getElementById(id); if(el) el.classList.toggle('active',i+1===n);
   });
@@ -4767,9 +4780,10 @@ function _clearCNHForm(){
   // Restaura botão de gerar documento final
   var dlBtn=document.getElementById('dlBtn');
   if(dlBtn){ dlBtn.disabled=false; dlBtn.style.display=''; dlBtn.style.background='#1b5e20'; dlBtn.innerHTML='🪪 Gerar documento final (sem marca d\'água)'; }
-  // Volta ao step 1
-  if(typeof go==='function') go(1);
+  // Volta ao step 1 (marca como não-gerado ANTES de chamar go(1), senão a trava
+  // de "limpar ao voltar" do próprio go() entraria em loop chamando isso de novo)
   _finalDocGenerated=false;
+  if(typeof go==='function') go(1);
 }
 
 function _clearAtForm(){
@@ -6742,7 +6756,20 @@ window.atToggleDoctor = function(){
 };
 
 // ---- Navegação entre etapas ----
+function _atCurrentPanelN(){
+  for (var i=1; i<=3; i++){
+    var el = document.getElementById('atPanel'+i);
+    if (el && el.classList.contains('active')) return i;
+  }
+  return 1;
+}
 window.atGo = function(n){
+  // Mesma regra do módulo CNH: se o documento final já foi gerado e o usuário
+  // está voltando, limpa o formulário inteiro em vez de manter os dados antigos.
+  if (window._atFinalBytes && n < _atCurrentPanelN() && typeof _clearAtForm === 'function') {
+    _clearAtForm();
+    return;
+  }
   [1,2,3].forEach(function(i){
     document.getElementById('atPanel'+i).classList.toggle('active', i===n);
     document.getElementById('atTab'+i).classList.toggle('active', i===n);

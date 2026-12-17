@@ -4730,8 +4730,35 @@ function _clearCNHForm(){
   _finalDocGenerated=false;
 }
 
+function _clearAtForm(){
+  try{
+    window._atEditingHistId = null;
+    ['atMed','atMedManual','atNome','atNasc','atIdade','atMae','atCpf','atEndereco','atCidade',
+     'atDataLaudo','atHorario','atNProntuario','atNAtendimento','atDoenca','atTexto','atSintomas',
+     'atPdfNameInput'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) el.value='';
+    });
+    var uf=document.getElementById('atUF'); if(uf) uf.selectedIndex=0;
+    var fin=document.getElementById('atFinalidade'); if(fin) fin.selectedIndex=0;
+    var cid=document.getElementById('atCid'); if(cid) cid.selectedIndex=0;
+    // Volta o seletor de médico pro modo lista
+    var manWrap=document.getElementById('atMedManualWrap'), selWrap=document.getElementById('atMedSelWrap'), manBtn=document.getElementById('atManualBtn');
+    if(manWrap) manWrap.style.display='none';
+    if(selWrap) selWrap.style.display='';
+    if(manBtn) manBtn.textContent='USAR MÉDICO MANUAL';
+    // Esconde loading/prévia
+    var lcard=document.getElementById('atLcard'); if(lcard){ lcard.classList.remove('active'); lcard.style.display='none'; }
+    var pvsec=document.getElementById('atPvsec'); if(pvsec) pvsec.style.display='none';
+    window._atPreviewBytes = null;
+    window._atFinalBytes = null;
+    if(typeof atGo==='function') atGo(1);
+  }catch(e){ console.warn('_clearAtForm err:', e); }
+}
+
 function goHome(){
-  if(_finalDocGenerated || window._editingHistId) _clearCNHForm();
+  _clearCNHForm();
+  _clearAtForm();
   showHome();
 }
 

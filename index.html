@@ -4637,6 +4637,7 @@ function showHome(){
   document.getElementById('cnh-topbar').style.display='none';
   document.getElementById('cnh-wrap').style.display='none';
   document.getElementById('pixDepScreen').style.display='none';
+  var _profScreen0=document.getElementById('profileScreen'); if(_profScreen0) _profScreen0.style.display='none';
   var _atTop0=document.getElementById('atestado-topbar'); if(_atTop0) _atTop0.style.display='none';
   var _atWrap0=document.getElementById('atestado-wrap'); if(_atWrap0) _atWrap0.style.display='none';
   document.getElementById('bottomNav').style.display='block';
@@ -4659,6 +4660,9 @@ function showHist(){
   document.getElementById('cnh-topbar').style.display='none';
   document.getElementById('cnh-wrap').style.display='none';
   document.getElementById('pixDepScreen').style.display='none';
+  var _profScreenH=document.getElementById('profileScreen'); if(_profScreenH) _profScreenH.style.display='none';
+  var _atTopH=document.getElementById('atestado-topbar'); if(_atTopH) _atTopH.style.display='none';
+  var _atWrapH=document.getElementById('atestado-wrap'); if(_atWrapH) _atWrapH.style.display='none';
   document.getElementById('histScreen').style.display='flex';
   document.getElementById('bottomNav').style.display='block';
   const navHome = document.getElementById('navHome');
@@ -4770,6 +4774,7 @@ function openModule(id){
   document.getElementById('cnh-topbar').style.display='none';
   document.getElementById('cnh-wrap').style.display='none';
   document.getElementById('bottomNav').style.display='none';
+  var _profScreen=document.getElementById('profileScreen'); if(_profScreen) _profScreen.style.display='none';
   var _atTop=document.getElementById('atestado-topbar'); if(_atTop) _atTop.style.display='none';
   var _atWrap=document.getElementById('atestado-wrap'); if(_atWrap) _atWrap.style.display='none';
 
@@ -5150,6 +5155,11 @@ function openProfile(){
   _loadProfileData();
   document.getElementById('homeScreen').style.display = 'none';
   document.getElementById('histScreen').style.display = 'none';
+  var _pdPix=document.getElementById('pixDepScreen'); if(_pdPix) _pdPix.style.display='none';
+  var _pdCnhTop=document.getElementById('cnh-topbar'); if(_pdCnhTop) _pdCnhTop.style.display='none';
+  var _pdCnhWrap=document.getElementById('cnh-wrap'); if(_pdCnhWrap) _pdCnhWrap.style.display='none';
+  var _pdAtTop=document.getElementById('atestado-topbar'); if(_pdAtTop) _pdAtTop.style.display='none';
+  var _pdAtWrap=document.getElementById('atestado-wrap'); if(_pdAtWrap) _pdAtWrap.style.display='none';
   document.getElementById('profileScreen').style.display = 'flex';
   document.getElementById('bottomNav').style.display = 'none';
 }

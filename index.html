@@ -1919,11 +1919,22 @@ async function renderPdfToCanvas(pdfBytesArr){
           <option value="Internação hospitalar">Internação hospitalar</option>
           <option value="Alta médica">Alta médica</option>
           <option value="Isenção de atividade física escolar">Isenção de atividade física escolar</option>
+          <option value="Isolamento/quarentena">Isolamento/quarentena</option>
+          <option value="Transferência de setor/função">Transferência de setor/função</option>
+          <option value="Restrição de horas extras">Restrição de horas extras</option>
+          <option value="Dispensa de viagem a trabalho">Dispensa de viagem a trabalho</option>
+          <option value="Acompanhamento psicológico/psiquiátrico">Acompanhamento psicológico/psiquiátrico</option>
+          <option value="Licença para doação de órgão">Licença para doação de órgão</option>
+          <option value="Comparecimento a perícia/INSS">Comparecimento a perícia/INSS</option>
+          <option value="Justificativa de falta escolar">Justificativa de falta escolar</option>
+          <option value="Aptidão física/esportiva">Aptidão física/esportiva</option>
+          <option value="Uso contínuo de medicação">Uso contínuo de medicação</option>
         </select></div>
       <div class="field"><label>Texto do laudo (gerado por IA e editável) <span class="req">*</span></label>
         <textarea id="atTexto" rows="4" placeholder="Selecione a doença primeiro para liberar este campo." style="width:100%;font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px"></textarea></div>
       <div class="field"><label>CID(s) <span class="req">*</span></label>
-        <select id="atCid" onchange="atPickCid(this.value)"></select></div>
+        <input type="text" id="atCidBusca" placeholder="🔎 Buscar CID ou nome da doença..." oninput="atFiltraCid(this.value)" autocomplete="off" style="margin-bottom:6px">
+        <select id="atCid" onchange="atPickCid(this.value)" size="1"></select></div>
       <div class="field"><label>Sintomas principais (opcional)</label>
         <input type="text" id="atSintomas" placeholder="Ex: dor lombar, febre" autocomplete="off"></div>
       <div class="br">
@@ -7032,7 +7043,70 @@ var atDoencaDB = {
   'Internação hospitalar': {cid:'Z54.8', fin:'Internação hospitalar', texto:'tendo permanecido internado(a) para tratamento clínico, conforme registros do prontuário, pelo período indicado'},
   'Isenção de educação física escolar': {cid:'Z54.0', fin:'Isenção de atividade física escolar', texto:'encontrando-se temporariamente impossibilitado(a) de participar das atividades de educação física escolar, pelo período indicado'},
   'Solicitação de exames complementares': {cid:'Z01.9', fin:'Solicitação de exames complementares', texto:'necessitando a realização de exames complementares para elucidação diagnóstica e conduta terapêutica adequada'},
-  'Encaminhamento para especialista': {cid:'Z76.8', fin:'Encaminhamento para especialista', texto:'necessitando ser encaminhado(a) para avaliação com médico especialista para continuidade do tratamento'}
+  'Encaminhamento para especialista': {cid:'Z76.8', fin:'Encaminhamento para especialista', texto:'necessitando ser encaminhado(a) para avaliação com médico especialista para continuidade do tratamento'},
+  'Varicela (catapora)': {cid:'B01', fin:'Isolamento/quarentena', texto:'apresentando quadro de varicela, sendo recomendado isolamento domiciliar e afastamento das atividades habituais pelo período indicado'},
+  'Sarampo': {cid:'B05', fin:'Isolamento/quarentena', texto:'apresentando quadro de sarampo, sendo recomendado isolamento domiciliar e afastamento das atividades habituais pelo período indicado'},
+  'Caxumba': {cid:'B26', fin:'Isolamento/quarentena', texto:'apresentando quadro de caxumba (parotidite), sendo recomendado isolamento e afastamento das atividades habituais pelo período indicado'},
+  'Mononucleose infecciosa': {cid:'B27', fin:'Afastamento do trabalho', texto:'apresentando quadro de mononucleose infecciosa, com fadiga intensa e febre, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Hepatite viral': {cid:'B19', fin:'Acompanhamento médico', texto:'em acompanhamento médico por quadro de hepatite viral, em tratamento, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Candidíase': {cid:'B37', fin:'Afastamento do trabalho', texto:'apresentando quadro de candidíase, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Covid-19 — síndrome gripal': {cid:'J06.9', fin:'Afastamento do trabalho', texto:'apresentando quadro de síndrome gripal, sendo recomendado isolamento, repouso e afastamento das atividades habituais pelo período indicado'},
+  'Tendinopatia do manguito rotador': {cid:'M75.1', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de tendinopatia do manguito rotador, com dor e limitação funcional do ombro, sendo indicada restrição de esforços físicos pelo período indicado'},
+  'Dor ciática': {cid:'M54.3', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de dor ciática, com irradiação para membro inferior, sendo indicada restrição de esforços físicos e repouso relativo pelo período indicado'},
+  'Escoliose': {cid:'M41', fin:'Isenção de atividade física escolar', texto:'apresentando quadro de escoliose em acompanhamento, sendo recomendada restrição de atividades físicas de impacto pelo período indicado'},
+  'Fascite plantar': {cid:'M72.2', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de fascite plantar, com dor ao apoio do pé, sendo indicada restrição de esforços físicos pelo período indicado'},
+  'Condromalácia patelar': {cid:'M22.4', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de condromalácia patelar, com dor e limitação funcional do joelho, sendo indicada restrição de esforços físicos pelo período indicado'},
+  'Ruptura de ligamento (joelho)': {cid:'S83.5', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de lesão ligamentar de joelho, em tratamento, sendo indicada restrição total de esforços físicos pelo período indicado'},
+  'Luxação articular': {cid:'S93.3', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de luxação articular, em imobilização, sendo indicada restrição de esforços físicos pelo período indicado'},
+  'Queimadura': {cid:'T30', fin:'Afastamento do trabalho', texto:'apresentando quadro de queimadura, em tratamento e curativo, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Intoxicação alimentar': {cid:'A05', fin:'Afastamento do trabalho', texto:'apresentando quadro de intoxicação alimentar, com náuseas, vômitos e desconforto abdominal, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Verminose / parasitose intestinal': {cid:'B82', fin:'Afastamento do trabalho', texto:'apresentando quadro de parasitose intestinal, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Doença de Crohn': {cid:'K50', fin:'Acompanhamento médico', texto:'em acompanhamento gastroenterológico por doença de Crohn, em ajuste terapêutico, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Retocolite ulcerativa': {cid:'K51', fin:'Acompanhamento médico', texto:'em acompanhamento gastroenterológico por retocolite ulcerativa, em ajuste terapêutico, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Pancreatite': {cid:'K85', fin:'Afastamento do trabalho', texto:'apresentando quadro de pancreatite, em tratamento, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Úlcera péptica': {cid:'K27', fin:'Acompanhamento médico', texto:'em acompanhamento por quadro de úlcera péptica, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Psoríase': {cid:'L40', fin:'Acompanhamento médico', texto:'em acompanhamento dermatológico por psoríase, em tratamento, sendo recomendado controle clínico pelo período indicado'},
+  'Dermatite atópica': {cid:'L20', fin:'Acompanhamento médico', texto:'em acompanhamento dermatológico por dermatite atópica, em tratamento, sendo recomendado controle clínico pelo período indicado'},
+  'Celulite infecciosa (pele)': {cid:'L03', fin:'Afastamento do trabalho', texto:'apresentando quadro de celulite infecciosa de pele, em tratamento antibiótico, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Erisipela': {cid:'A46', fin:'Afastamento do trabalho', texto:'apresentando quadro de erisipela, em tratamento antibiótico, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Catarata': {cid:'H25', fin:'Acompanhamento médico', texto:'em acompanhamento oftalmológico por catarata, aguardando conduta cirúrgica, sendo recomendado controle clínico pelo período indicado'},
+  'Glaucoma': {cid:'H40', fin:'Acompanhamento médico', texto:'em acompanhamento oftalmológico por glaucoma, em tratamento, sendo recomendado controle clínico pelo período indicado'},
+  'Perda auditiva / labirintopatia': {cid:'H91', fin:'Acompanhamento médico', texto:'em acompanhamento otorrinolaringológico por perda auditiva, em investigação, sendo recomendado controle clínico pelo período indicado'},
+  'Rinossinusite crônica': {cid:'J32', fin:'Acompanhamento médico', texto:'em acompanhamento por rinossinusite crônica, em tratamento, sendo recomendado controle clínico pelo período indicado'},
+  'Doença pulmonar obstrutiva crônica (DPOC)': {cid:'J44', fin:'Acompanhamento médico', texto:'em acompanhamento pneumológico por doença pulmonar obstrutiva crônica, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Tuberculose': {cid:'A15', fin:'Isolamento/quarentena', texto:'apresentando quadro de tuberculose pulmonar, em tratamento, sendo recomendado isolamento e afastamento das atividades habituais pelo período indicado'},
+  'Infarto agudo do miocárdio': {cid:'I21', fin:'Acompanhamento médico', texto:'em acompanhamento cardiológico por infarto agudo do miocárdio, em recuperação, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Insuficiência cardíaca': {cid:'I50', fin:'Acompanhamento médico', texto:'em acompanhamento cardiológico por insuficiência cardíaca, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Acidente vascular cerebral (AVC)': {cid:'I64', fin:'Acompanhamento médico', texto:'em acompanhamento neurológico por acidente vascular cerebral, em reabilitação, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Varizes / insuficiência venosa': {cid:'I83', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de insuficiência venosa com varizes, sendo indicada restrição de esforços físicos que exijam ortostatismo prolongado pelo período indicado'},
+  'Litíase renal (pedra nos rins)': {cid:'N20', fin:'Afastamento do trabalho', texto:'apresentando quadro de litíase renal, com dor intensa, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Cistite': {cid:'N30', fin:'Afastamento do trabalho', texto:'apresentando quadro de cistite, em tratamento, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Endometriose': {cid:'N80', fin:'Acompanhamento médico', texto:'em acompanhamento ginecológico por endometriose, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Cólica menstrual intensa (dismenorreia)': {cid:'N94.4', fin:'Afastamento do trabalho', texto:'apresentando quadro de dismenorreia intensa, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Síndrome do ovário policístico': {cid:'E28.2', fin:'Acompanhamento médico', texto:'em acompanhamento ginecológico por síndrome do ovário policístico, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Aborto espontâneo': {cid:'O03', fin:'Afastamento do trabalho', texto:'tendo apresentado quadro de aborto espontâneo, sendo recomendado repouso físico e emocional pelo período indicado'},
+  'Gestação de risco': {cid:'O09', fin:'Acompanhamento médico', texto:'em acompanhamento obstétrico por gestação de risco, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Hiperêmese gravídica': {cid:'O21', fin:'Afastamento do trabalho', texto:'apresentando quadro de hiperêmese gravídica, com náuseas e vômitos intensos, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Prostatite': {cid:'N41', fin:'Afastamento do trabalho', texto:'apresentando quadro de prostatite, em tratamento, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Hiperplasia prostática benigna': {cid:'N40', fin:'Acompanhamento médico', texto:'em acompanhamento urológico por hiperplasia prostática benigna, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Transtorno do déficit de atenção (TDAH)': {cid:'F90', fin:'Acompanhamento médico', texto:'em acompanhamento médico por transtorno do déficit de atenção e hiperatividade, em ajuste terapêutico, sendo recomendado acompanhamento psicológico/psiquiátrico'},
+  'Transtorno do espectro autista': {cid:'F84', fin:'Acompanhamento psicológico/psiquiátrico', texto:'em acompanhamento multidisciplinar por transtorno do espectro autista, sendo recomendada continuidade do acompanhamento especializado'},
+  'Transtorno de estresse pós-traumático': {cid:'F43.1', fin:'Acompanhamento psicológico/psiquiátrico', texto:'em acompanhamento psicológico/psiquiátrico por transtorno de estresse pós-traumático, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Esquizofrenia': {cid:'F20', fin:'Acompanhamento psicológico/psiquiátrico', texto:'em acompanhamento psiquiátrico por esquizofrenia, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Dependência química / uso de substâncias': {cid:'F19', fin:'Acompanhamento psicológico/psiquiátrico', texto:'em acompanhamento multidisciplinar por transtorno relacionado ao uso de substâncias, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Obesidade': {cid:'E66', fin:'Acompanhamento médico', texto:'em acompanhamento médico por obesidade, em programa de reeducação alimentar e atividade física orientada, sendo recomendado controle clínico pelo período indicado'},
+  'Dislipidemia (colesterol alto)': {cid:'E78', fin:'Acompanhamento médico', texto:'em acompanhamento médico por dislipidemia, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Gota (ácido úrico elevado)': {cid:'M10', fin:'Afastamento do trabalho', texto:'apresentando crise de gota, com dor e inflamação articular, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Câncer — em tratamento oncológico': {cid:'Z51.1', fin:'Acompanhamento médico', texto:'em acompanhamento oncológico, em tratamento quimioterápico/radioterápico, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Doação de sangue': {cid:'Z76.8', fin:'Justificativa de comparecimento', texto:'tendo comparecido para doação de sangue na data e horário acima indicados, sendo fornecida a presente declaração para os devidos fins'},
+  'Doação de órgão': {cid:'Z52', fin:'Licença para doação de órgão', texto:'em período de recuperação por procedimento de doação de órgão, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Perícia médica / avaliação do INSS': {cid:'Z02.7', fin:'Comparecimento a perícia/INSS', texto:'tendo comparecido para avaliação pericial/médica na data e horário acima indicados, sendo fornecida a presente declaração para os devidos fins'},
+  'Avaliação admissional/demissional': {cid:'Z02.1', fin:'Justificativa de comparecimento', texto:'tendo comparecido à avaliação médica ocupacional na data e horário acima indicados, sendo fornecida a presente declaração para os devidos fins'},
+  'Vacinação': {cid:'Z23', fin:'Justificativa de comparecimento', texto:'tendo comparecido para imunização/vacinação na data e horário acima indicados, podendo apresentar reação local leve, sendo recomendado repouso pelo restante do dia'},
+  'Check-up / exames de rotina': {cid:'Z00.8', fin:'Justificativa de comparecimento', texto:'tendo comparecido para realização de exames de rotina/check-up na data e horário acima indicados, sendo fornecida a presente declaração para os devidos fins'},
+  'Apto para prática esportiva': {cid:'Z02.5', fin:'Aptidão física/esportiva', texto:'tendo sido avaliado(a) clinicamente e considerado(a) apto(a) para a prática de atividades físicas/esportivas'},
+  'Uso contínuo de medicação controlada': {cid:'Z79', fin:'Uso contínuo de medicação', texto:'encontrando-se em uso contínuo de medicação controlada, conforme prescrição médica, para tratamento de condição clínica em acompanhamento'},
+  'Restrição por doença crônica (geral)': {cid:'Z73.3', fin:'Restrição de horas extras', texto:'em acompanhamento por condição clínica crônica, sendo recomendada restrição de jornada extraordinária e sobrecarga de esforços pelo período indicado'}
 };
 
 (function populateLists(){
@@ -7049,6 +7123,19 @@ var atDoencaDB = {
     if(cs){ var oc=document.createElement('option'); oc.value=hit.cid; oc.textContent=hit.cid+' — '+k; cs.appendChild(oc); }
   });
 })();
+
+// Busca ao vivo dentro da lista de CIDs: digita qualquer parte do código
+// ou do nome da doença e a lista (select) mostra só o que combina.
+window.atFiltraCid = function(q){
+  var sel = document.getElementById('atCid');
+  if(!sel) return;
+  q = (q||'').toLowerCase().trim();
+  Array.prototype.forEach.call(sel.options, function(opt){
+    if(!opt.value){ opt.style.display=''; return; } // mantém sempre visível o placeholder
+    var txt = opt.textContent.toLowerCase();
+    opt.style.display = (!q || txt.indexOf(q) > -1) ? '' : 'none';
+  });
+};
 
 window.atPickDoenca = function(val){
   var hit = atDoencaDB[val];

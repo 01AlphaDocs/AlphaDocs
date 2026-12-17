@@ -385,7 +385,8 @@ input[type=number],input[type=date],input[type=search],select{
   min-height:48px!important;
   padding-top:13px!important;padding-bottom:13px!important;
   border-radius:var(--rs)!important;
-  font-size:14px!important;
+  /* 16px (nunca menos) — abaixo disso o iOS Safari dá zoom automático ao focar o campo */
+  font-size:16px!important;
   box-sizing:border-box!important
 }
 /* Textareas are all specialised (MRZ, read-only code/link displays, a comment

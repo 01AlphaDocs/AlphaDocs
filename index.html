@@ -44,6 +44,11 @@
   color-scheme:light
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* Evita o "flash" branco do fundo do <html> durante o efeito de quique (rubber-band)
+   do Safari/iOS ao rolar além do limite da página — sem isso, o quique revela o
+   branco padrão do navegador atrás do conteúdo, parecendo um retângulo vazio. */
+html{background:var(--bg);height:100%}
+html,body{overscroll-behavior-y:none}
 body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;min-height:100dvh;padding-bottom:60px}
 .topbar{background:var(--g1);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 .wrap{max-width:510px;margin:0 auto;padding:17px 14px}

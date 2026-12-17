@@ -1858,8 +1858,8 @@ async function renderPdfToCanvas(pdfBytesArr){
       <div class="field"><label>Data de nascimento <span class="req">*</span></label>
         <input type="text" id="atNasc" placeholder="DD/MM/AAAA" maxlength="10" oninput="atMaskDate(this);atCalcAge()">
         <div class="hint">Exemplo: 03/11/2026</div></div>
-      <div class="field"><label>Idade <span class="ab">automático</span></label>
-        <input type="text" id="atIdade" value=""></div>
+      <div class="field"><label>Idade <span class="ab">automático</span> <span class="ab" style="background:#1b4332;color:#4ade80">editável</span></label>
+        <input type="text" id="atIdade" value="" placeholder="Calculado automaticamente, mas pode editar"></div>
       <div class="field"><label>Nome completo da mãe <span class="req">*</span></label>
         <input type="text" id="atMae" placeholder="Ex: ANGÉLICA APARECIDA DE SOUZA"></div>
       <div class="field"><label>CPF do paciente <span class="req">*</span></label>

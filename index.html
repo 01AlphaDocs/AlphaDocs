@@ -7010,11 +7010,12 @@ async function atBuildPdf(watermark){
 
   if(watermark){
     var wmTxt = 'PRÉVIA';
-    var wmSize = 70;
+    var wmSize = 95;
     var wmW = fontB.widthOfTextAtSize(wmTxt, wmSize);
     var wmCx = (W - wmW) / 2;
-    var wmCount = 5;
-    var wmGap = H / wmCount;
+    var wmRows = 5;
+    var wmCount = 4;
+    var wmGap = H / wmRows;
     for(var i=0;i<wmCount;i++){
       page.drawText(wmTxt, {
         x: wmCx, y: H - wmGap*(i+0.65), size: wmSize, font: fontB,
@@ -7249,15 +7250,36 @@ window.atDlPrevia = function(){
 };
 
 window.atGerarFinal = async function(){
+  var btn = document.getElementById('atDlBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Gerando documento final…'; }
   try{
     var bytes = await atBuildPdf(false);
     window._atFinalBytes = bytes;
     var nome = (document.getElementById('atPdfNameInput').value||'LAUDO_FINAL').trim();
     atDownloadBytes(bytes, nome.replace(/\.pdf$/i,'')+'.pdf');
     atSaveHistEntry('FINAL', bytes);
+
+    // ── Atualiza o viewer para mostrar o documento final (sem marca d'água) ──
+    try{
+      var pvsec = document.getElementById('atPvsec');
+      if(pvsec){
+        pvsec.style.display = 'block';
+        var h2 = pvsec.querySelector('h2');
+        if(h2) h2.textContent = 'Documento Final';
+        var pi = pvsec.querySelector('.pi');
+        if(pi) pi.textContent = '✅';
+        var info = pvsec.querySelector('.prev-info');
+        if(info) info.innerHTML = '✅ Documento final sem marca d\'água. Pronto para uso.';
+        await atRenderPdfToCanvas(bytes);
+        pvsec.scrollIntoView({behavior:'smooth', block:'nearest'});
+      }
+    }catch(e){ console.warn('[Final viewer update]', e); }
+
+    if(btn){ btn.disabled = false; btn.innerHTML = '🩺 Gerar documento final (sem marca d\'água)'; }
     atToast('✅ Documento final gerado com sucesso!', 'success');
   }catch(e){
     console.error(e);
+    if(btn){ btn.disabled = false; btn.innerHTML = '🩺 Gerar documento final (sem marca d\'água)'; }
     atToast('Erro ao gerar o documento final.', 'error');
   }
 };

@@ -48,6 +48,10 @@
    do Safari/iOS ao rolar além do limite da página — sem isso, o quique revela o
    branco padrão do navegador atrás do conteúdo, parecendo um retângulo vazio. */
 html{background:var(--bg);height:100%}
+/* iOS Safari dá zoom automático ao focar um campo com fonte menor que 16px — isso
+   "estica" a página e deixa sobras de espaço em branco até você dar zoom de volta.
+   Forçamos 16px em todo campo editável pra esse zoom automático nunca acontecer. */
+input,select,textarea{font-size:16px!important}
 body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;min-height:100dvh;padding-bottom:60px}
 .topbar{background:var(--g1);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 .wrap{max-width:510px;margin:0 auto;padding:17px 14px}

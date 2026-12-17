@@ -585,21 +585,27 @@ const SUPA_URL = 'https://bfxyoqvgdufhalvsdepn.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmeHlvcXZnZHVmaGFsdnNkZXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTk2OTYsImV4cCI6MjExMTI5NTY5Nn0.l0nWj6JZIKshRXCpk_qYyByndH2bB8asFYWJKDm3iQ8';
 const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 
-// ── Armazenamento do AlphaDocs: cache local + espelho no Supabase (tabela app_kv, uma linha por chave e por cliente) ──
-// Só as chaves do cliente são espelhadas (histórico, CNH e Pix). Sessão, tema e saldo continuam locais ou no servidor.
-const _AD_SYNC_RE = /^(ad_hist_|cnhv2_|adhist_pix_|ad_pix_hist_|alphadocs_used_v1$)/;
+// ── Armazenamento do AlphaDocs: 100% Supabase (tabela app_kv), zero localStorage ──
+// Nada é gravado no disco do navegador. O único estado que sobrevive fora do Supabase
+// é um cache em memória (RAM da aba) que se perde ao fechar/recarregar a página —
+// exatamente como deve ser para dados sensíveis (sessão, histórico, conta CNH).
+// A API permanece síncrona em aparência (get/set/remove) para não exigir reescrever
+// as dezenas de chamadores espalhados pelo app, mas toda leitura é servida pelo cache
+// em memória (preenchido por _adStore.load() no login) e toda escrita sai direto pro
+// servidor — nunca passa por localStorage/sessionStorage.
 const _adStore = {
   userId: null,
+  mem: new Map(),      // cache em memória — nunca disco
   pending: new Map(),
   timer: null,
-  get(k){ return localStorage.getItem(k); },
+  get(k){ return this.mem.has(k) ? this.mem.get(k) : null; },
   set(k, v){
-    try{ localStorage.setItem(k, v); }catch(e){ console.warn('[armazenamento]', e); }
-    if(_AD_SYNC_RE.test(k)) this._queue(k, String(v));
+    this.mem.set(k, String(v));
+    this._queue(k, String(v));
   },
   remove(k){
-    try{ localStorage.removeItem(k); }catch(e){}
-    if(_AD_SYNC_RE.test(k)) this._queue(k, null);
+    this.mem.delete(k);
+    this._queue(k, null);
   },
   _queue(k, v){
     this.pending.set(k, v);
@@ -629,21 +635,19 @@ const _adStore = {
       this.timer = setTimeout(() => this.flush(), 10000);
     }
   },
-  // Ao entrar: baixa do servidor o que o cliente já tem lá (sem apagar o que ainda não foi enviado)
+  // Ao entrar: baixa do servidor pro cache em memória (nunca pro disco)
   async load(userId){
     this.userId = userId;
+    this.mem.clear();
     const { data, error } = await _supa.from('app_kv').select('key,value').eq('user_id', userId).limit(5000);
     if(error){ console.warn('[sincronização]', error.message); return false; }
-    (data || []).forEach(r => {
-      if(this.pending.has(r.key)) return;
-      try{ localStorage.setItem(r.key, r.value); }catch(e){}
-    });
+    (data || []).forEach(r => { this.mem.set(r.key, r.value); });
     return true;
   },
-  // Ao sair: envia o que falta e limpa o cache local do cliente
+  // Ao sair: envia o que falta e limpa o cache em memória — nada a limpar em disco
   async clearLocal(){
     await this.flush();
-    Object.keys(localStorage).filter(k => _AD_SYNC_RE.test(k)).forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+    this.mem.clear();
     this.userId = null;
   },
 };
@@ -835,6 +839,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(!session){ _adStore.remove('ad_sess'); return; }
       const {data:user,error}=await _supa.from('users').select('nome,email,banned_at,paused_at').eq('user_id',session.user.id).maybeSingle();
       if(!error) await _adStore.load(session.user.id); else _adStore.userId = session.user.id;
+      await _loadHistFromServer();
       if(error){
         // sem rede: entra com os dados guardados da ultima sessao confirmada
         const sess=JSON.parse(_adStore.get('ad_sess')||'null');
@@ -860,7 +865,6 @@ window.addEventListener('pagehide', () => _adStore.flush());
         const msg=user.banned_at ? 'Sua conta foi suspensa. Entre em contato com o suporte.' : 'Seu cadastro está pausado. Entre em contato com o suporte.';
         try{ await _adStore.clearLocal(); }catch(e){}
         await _supa.auth.signOut();
-        localStorage.removeItem('ad_sess');
         alert(msg);
         location.reload();
       }
@@ -1052,6 +1056,24 @@ window.addEventListener('pagehide', () => _adStore.flush());
             </div>
             <div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">CNH DIGITAL</div>
             <div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">Carteira Nacional de Habilitação digital com foto 3×4, assinatura e QR Code.</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="background:rgba(74,222,128,.1);color:#4ade80;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(74,222,128,.2)">🆓 Grátis</span>
+          <span style="color:#4ade80;font-size:13px;font-weight:600">Abrir →</span>
+        </div>
+      </div>
+
+      <!-- ATESTADO MÉDICO UNIMED MODULE CARD -->
+      <div class="module-card" onclick="openModule('atestado')" style="background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;active-transform:scale(.98)">
+        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
+          <div style="width:48px;height:48px;background:rgba(74,222,128,.12);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🩺</div>
+          <div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+              <span style="background:rgba(74,222,128,.1);color:#4ade80;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(74,222,128,.2)">✨ Novo</span>
+            </div>
+            <div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">ATESTADO MÉDICO UNIMED</div>
+            <div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">Laudo/atestado médico com doença, CID e texto gerado por IA.</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between">
@@ -1751,6 +1773,150 @@ async function renderPdfToCanvas(pdfBytesArr){
 </script>
 
 </div><!-- /cnh-wrap -->
+
+<!-- ══ ATESTADO MÉDICO UNIMED MODULE SCREEN ══ -->
+<div id="atestado-topbar" style="display:none">
+<div class="topbar">
+  <button onclick="goHome()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:7px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>
+  <div style="flex:1">
+    <div style="font-size:14px;font-weight:700">Atestado Médico Unimed</div>
+    <div style="font-size:11px;opacity:.65">Gerador — laudo/atestado com CID</div>
+  </div>
+  <button onclick="atFillExample()" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 12px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">✦ Exemplo</button>
+</div>
+</div>
+
+<div class="wrap" id="atestado-wrap" style="display:none">
+  <div class="pb"><div class="pf" id="atPf" style="width:33%"></div></div>
+  <div class="steps">
+    <div class="step active" id="atTab1"><div class="dot">1</div> Paciente</div>
+    <div class="step" id="atTab2"><div class="dot">2</div> Unidade e atendimento</div>
+    <div class="step" id="atTab3"><div class="dot">3</div> Laudo</div>
+  </div>
+
+  <!-- PANEL 1 — Paciente -->
+  <div class="panel active" id="atPanel1">
+    <div class="card">
+      <div class="ct" style="justify-content:space-between">
+        <span>MÉDICO DO DOCUMENTO</span>
+        <button class="bup" onclick="atToggleDoctor()" id="atManualBtn" style="font-size:11px">USAR MÉDICO MANUAL</button>
+      </div>
+      <div class="field" id="atMedSelWrap"><label>Médico Responsável <span class="req">*</span></label>
+        <select id="atMed">
+          <option value="">Selecione...</option>
+          <option value="Dra. Calila Rocha Mendonça — CRM 269217/SP">Dra. Calila Rocha Mendonça — CRM 269217/SP</option>
+          <option value="Dr. Henrique Vilela Prado — CRM 184432/SP">Dr. Henrique Vilela Prado — CRM 184432/SP</option>
+          <option value="Dra. Patrícia Nogueira Dias — CRM 221045/SP">Dra. Patrícia Nogueira Dias — CRM 221045/SP</option>
+        </select>
+        <div class="hint">Cada especialista possui assinatura e template exclusivos.</div></div>
+      <div class="field" id="atMedManualWrap" style="display:none"><label>Nome e CRM do médico <span class="req">*</span></label>
+        <input type="text" id="atMedManual" placeholder="Ex: Dr. João Souza — CRM 123456/SP"></div>
+
+      <div class="field"><label>Nome completo do paciente <span class="req">*</span></label>
+        <input type="text" id="atNome" placeholder="Ex: KAUAN HENRIQUE RODRIGUES CHAVES"></div>
+      <div class="field"><label>Data de nascimento <span class="req">*</span></label>
+        <input type="text" id="atNasc" placeholder="DD/MM/AAAA" oninput="atCalcAge()">
+        <div class="hint">Exemplo: 03/11/2026</div></div>
+      <div class="field"><label>Idade <span class="ab">automático</span></label>
+        <input type="text" id="atIdade" value="" readonly></div>
+      <div class="field"><label>Nome completo da mãe <span class="req">*</span></label>
+        <input type="text" id="atMae" placeholder="Ex: ANGÉLICA APARECIDA DE SOUZA"></div>
+      <div class="field"><label>CPF do paciente <span class="req">*</span></label>
+        <input type="text" id="atCpf" placeholder="Ex: 123.456.789-09"></div>
+      <div class="br"><button class="btn bp" onclick="if(atValidate(1))atGo(2)">Continuar →</button></div>
+    </div>
+  </div>
+
+  <!-- PANEL 2 — Unidade e atendimento -->
+  <div class="panel" id="atPanel2">
+    <div class="card">
+      <div class="field"><label>Endereço completo da Unimed <span class="req">*</span></label>
+        <input type="text" id="atEndereco" placeholder="Ex: Av. Engenheiro Davi Monteiro Lino, 35">
+        <div class="hint">Exemplo: Av. Engenheiro Davi Monteiro Lino, 35</div></div>
+      <div class="field"><label>Cidade da unidade <span class="req">*</span></label>
+        <input type="text" id="atCidade" placeholder="Ex: Jacareí"></div>
+      <div class="field"><label>UF <span class="req">*</span></label>
+        <select id="atUF"><option value="" disabled selected>Selecione...</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
+      <div class="field"><label>Data do laudo <span class="req">*</span></label>
+        <input type="text" id="atDataLaudo" placeholder="DD/MM/AAAA"></div>
+      <div class="field"><label>Horário <span class="req">*</span></label>
+        <input type="text" id="atHorario" placeholder="Ex: 10:31"></div>
+      <div class="br">
+        <button class="btn bs" onclick="atGo(1)">← Voltar</button>
+        <button class="btn bp" onclick="if(atValidate(2))atGo(3)">Continuar →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3 — Laudo -->
+  <div class="panel" id="atPanel3">
+    <div class="card">
+      <div class="field"><label>Doença / condição do paciente <span class="req">*</span></label>
+        <input type="text" id="atDoenca" list="atDoencaList" placeholder="Busque a doença (ex.: depressão, hérnia...)" oninput="atPickDoenca(this.value)">
+        <datalist id="atDoencaList"></datalist>
+        <div class="hint">Ao escolher, o CID entra sozinho no campo abaixo — você pode alterar ou somar outros.</div></div>
+      <div class="field"><label>Finalidade do laudo <span class="req">*</span></label>
+        <select id="atFinalidade">
+          <option value="">Selecione a doença primeiro para liberar este campo.</option>
+          <option value="Afastamento do trabalho">Afastamento do trabalho</option>
+          <option value="Dispensa de atividades físicas">Dispensa de atividades físicas</option>
+          <option value="Acompanhamento médico">Acompanhamento médico</option>
+          <option value="Justificativa de comparecimento">Justificativa de comparecimento</option>
+        </select></div>
+      <div class="field"><label>Texto do laudo (gerado por IA e editável) <span class="req">*</span></label>
+        <textarea id="atTexto" rows="4" placeholder="Selecione a doença primeiro para liberar este campo." style="width:100%;font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px"></textarea></div>
+      <div class="field"><label>CID(s) <span class="req">*</span></label>
+        <input type="text" id="atCid" placeholder="Ex: M54.5"></div>
+      <div class="field"><label>Sintomas principais (opcional)</label>
+        <input type="text" id="atSintomas" placeholder="Ex: dor lombar, febre"></div>
+      <div class="br">
+        <button class="btn bs" onclick="atGo(2)">← Voltar</button>
+      </div>
+    </div>
+
+    <button class="bprev" onclick="atGerar()">👁 Ver prévia grátis</button>
+
+    <!-- LOADING -->
+    <div class="card lc" id="atLcard">
+      <div style="font-size:10px;color:var(--g2);font-weight:600;margin-bottom:3px">Prévia grátis</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:12px">ATESTADO MÉDICO UNIMED</div>
+      <div style="font-size:12px;color:var(--mt);margin-bottom:5px">Preparando sua prévia</div>
+      <div class="lbar"><div class="lfill" id="atLf" style="width:0%"></div></div>
+      <div>
+        <div class="ls" id="atLs1"><div class="ldot">1</div> Preparando os dados do formulário</div>
+        <div class="ls" id="atLs2"><div class="ldot">2</div> Montando o documento a partir do template</div>
+        <div class="ls" id="atLs3"><div class="ldot">3</div> Convertendo para PDF</div>
+        <div class="ls" id="atLs4"><div class="ldot">4</div> Aplicando as marcas d'água</div>
+        <div class="ls" id="atLs5"><div class="ldot">5</div> Renderizando as páginas em imagem</div>
+        <div class="ls" id="atLs6"><div class="ldot">6</div> Finalizando a prévia</div>
+      </div>
+    </div>
+
+    <!-- PREVIEW OUTPUT -->
+    <div class="ps" id="atPvsec" style="display:none">
+      <div class="ph"><div class="pi">👁</div><h2>Prévia do documento</h2>
+        <div style="display:flex;align-items:center;gap:6px;margin-left:auto">
+          <button onclick="atPvZoom(-0.2)" style="width:30px;height:30px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx)">−</button>
+          <span id="atPvZoomLbl" style="font-size:11px;font-weight:600;color:var(--sf);min-width:34px;text-align:center">100%</span>
+          <button onclick="atPvZoom(0.2)" style="width:30px;height:30px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx)">+</button>
+        </div>
+      </div>
+      <div id="atPvWrap" style="overflow:hidden;position:relative;background:var(--bg);border-bottom:1px solid var(--bd)">
+        <iframe id="atPdfViewer" style="display:none" sandbox=""></iframe>
+        <canvas id="atPdfCanvas" style="width:100%;border-radius:var(--rs);display:block;transform-origin:0 0;transition:transform .15s"></canvas>
+      </div>
+      <div class="prev-info">⚠️ Esta é a prévia com marca d'água. Use o botão abaixo para gerar o documento final sem marcas.</div>
+      <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;gap:8px;padding:4px 0 2px">
+          <label style="font-size:11px;font-weight:600;color:var(--sf);white-space:nowrap;flex-shrink:0">📄 Nome do PDF:</label>
+          <input type="text" id="atPdfNameInput" placeholder="ATESTADO_NOME_FINAL" style="flex:1;padding:9px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;color:var(--tx);background:var(--bg);outline:none;text-transform:uppercase">
+        </div>
+        <button class="btn" onclick="atDlPrevia()" style="background:var(--gl);border:1.5px solid var(--gc);color:var(--g1);font-weight:700;gap:5px;justify-content:center;padding:12px">⬇️ Baixar prévia (com marca d'água)</button>
+        <button class="btn" id="atDlBtn" onclick="atGerarFinal()" style="background:#1b5e20;border:1.5px solid #1b5e20;color:#fff;font-weight:700;gap:5px;justify-content:center;padding:12px">🩺 Gerar documento final (sem marca d'água)</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /atestado-wrap -->
 
 <script>
 function openModule(id){
@@ -2642,14 +2808,10 @@ async function gP(){
     await renderPdfToCanvas(pdfBytes);
     _checkDuplicateState(); // lock button if data already used
     // Save preview to history (com pdfBytes para download persistente)
-    _compressPhoto(photoUrl || '').then(function(thumb){
-      _saveHistEntry('PREVIA', thumb, pdfBytes);
-      // Cache bytes in memory so history screen can offer download this session
-      try{
-        const _nome = (document.getElementById('nome')||{value:'DOC'}).value.replace(/\s+/g,'_').toUpperCase()||'DOC';
-        const _prevEntry = JSON.parse(_adStore.get('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
-        if(_prevEntry && pdfBytes) window._pdfCache[_prevEntry.id] = {bytes:pdfBytes, type:'PREVIA', nome:_nome};
-      }catch(_){}
+    _compressPhoto(photoUrl || '').then(async function(thumb){
+      // _saveHistEntry já grava pdfBytes em window._pdfCache[savedId] internamente —
+      // não precisa reler o cache do servidor pra achar a entrada recém-criada.
+      await _saveHistEntry('PREVIA', thumb, pdfBytes);
     });
   }, 400);
 }
@@ -2918,152 +3080,30 @@ async function downloadFinal(){
     // ── Captura síncronamente antes de qualquer await/then ──
     const _g = id => (document.getElementById(id)||{value:''}).value.trim();
     const _cpfRawFinal  = _g('cpf').replace(/[\.\-\s]/g,'');
-    const _senhaFinal   = _g('appSenha') || _g('senha') || '';
-    const _nomeFinalVal = _g('nome');
-    const _estFinalVal  = _g('est');
-    const _sess3        = (function(){ try{ return JSON.parse(_adStore.get('ad_sess')||'null'); }catch(_){ return null; } })();
-    const _uEmailFinal  = (_sess3 && _sess3.email) ? _sess3.email : null;
 
-    // Save final to history (com cleanBytes para download persistente)
-    // Cache populated INSIDE .then() after save, so ID is correct
-    _compressPhoto(photoUrl || '').then(function(thumb){
-      _saveHistEntry('FINAL', thumb, cleanBytes);
-      // Popula cache em memória APÓS o save, para o ID ser o entry mais recente
+    // Save final to history — _saveHistEntry é agora o ÚNICO caminho que grava em
+    // doc_history e sobe o PDF; o antigo _supabaseFinalSync duplicava o insert com
+    // dados diferentes (e ainda gravava "senha" direto na linha). Consolidado aqui:
+    // 1 insert em doc_history, 1 upload no Storage, nenhuma senha em lugar nenhum.
+    _compressPhoto(photoUrl || '').then(async function(thumb){
+      const savedId = await _saveHistEntry('FINAL', thumb, cleanBytes);
+      if(!savedId || !_cpfRawFinal || !cleanBytes) return;
       try{
-        const _nomeCacheF = (document.getElementById('nome')||{value:'DOC'}).value.replace(/\s+/g,'_').toUpperCase()||'DOC';
-        const _entryF = JSON.parse(_adStore.get('ad_hist_'+_getLoggedUserCpf())||'[]')[0];
-        if(_entryF && cleanBytes) window._pdfCache[_entryF.id] = {bytes:cleanBytes, type:'FINAL', nome:_nomeCacheF};
-      }catch(_){}
+        const pdfBlob = new Blob([new Uint8Array(cleanBytes)], {type:'application/pdf'});
+        const {error} = await _supa.storage.from('pdfs').upload(_cpfRawFinal + '.pdf', pdfBlob, {contentType:'application/pdf', upsert:true});
+        if(error) console.warn('[Storage] upload PDF final err:', error.message);
+      }catch(e){ console.warn('[Storage] upload PDF final exception:', e); }
     });
-
-    // ── SUPABASE: storage + doc_history — captura todos os valores AGORA (síncronamente) ──
-    // IMPORTANTE: _g() lê do DOM; capturar antes de qualquer await para evitar
-    // que o formulário seja limpo antes da IIFE async ler os campos.
-    const _snapPayload = {
-      nome:    _nomeFinalVal,       cpf:    _g('cpf'),
-      cpfRaw:  _cpfRawFinal,        senha:  _senhaFinal,
-      cat:     _g('cat'),           reg:    _g('reg'),
-      ren:     _g('ren'),           dv:     _g('dv'),
-      dh:      _g('dh'),            de:     _g('de'),
-      dva:     _g('dva'),           dvb:    _g('dvb'),
-      est:     _estFinalVal,        loc:    _g('loc'),
-      rg:      _g('rg'),            nasc:   _g('nasc'),
-      nac:     _g('nac'),           pai:    _g('pai'),
-      mae:     _g('mae'),           obs:    _g('obs'),
-      esp:     _g('esp'),           mrz:    _g('mrz'),
-      credits: 0.5
-    };
-    const _snapCpfRaw    = _cpfRawFinal;
-    const _snapEmail     = _uEmailFinal;
-    const _snapNome      = _nomeFinalVal;
-    const _snapEst       = _estFinalVal;
-    const _snapCpf       = _g('cpf') || null;
-    const _snapTs        = new Date().toISOString();
-    const _snapCleanBytes= cleanBytes; // referência capturada antes de await
-
-    (async function _supabaseFinalSync(){
-      if(!_snapCpfRaw) { console.warn('[Supabase] CPF ausente — abortando sync final'); return; }
-      let _stOk = false, _dhOk = false;
-      try {
-        // 1. Upload do PDF no Storage
-        if(_snapCleanBytes){
-          const _doStorageUpload = async function(){
-            const pdfBlob = new Blob([new Uint8Array(_snapCleanBytes)], {type:'application/pdf'});
-            const _stRes = await _supa.storage.from('pdfs').upload(_snapCpfRaw + '.pdf', pdfBlob, { contentType: 'application/pdf', upsert: true });
-            return _stRes;
-          };
-          try {
-            let _stRes = await _doStorageUpload();
-            const _stErrMsg = _stRes.error ? (JSON.stringify(_stRes.error) + (_stRes.error.message||'')) : '';
-            if(_stRes.error && (_stErrMsg.includes('Load failed') || _stErrMsg.includes('fetch') || _stErrMsg === '{}')){
-              console.warn('[Supabase Storage] falha de rede, retry em 2s…');
-              await new Promise(function(r){ setTimeout(r, 2000); });
-              _stRes = await _doStorageUpload();
-            }
-            if(_stRes.error){ console.warn('[Supabase Storage] upload err:', JSON.stringify(_stRes.error)); }
-            else { _stOk = true; console.log('[Supabase Storage] PDF salvo:', _snapCpfRaw + '.pdf'); }
-          } catch(e){
-            // SDK threw (network-level) — retry once
-            console.warn('[Supabase Storage] exception, retry em 2s…', JSON.stringify(e));
-            try {
-              await new Promise(function(r){ setTimeout(r, 2000); });
-              const _stRes2 = await _doStorageUpload();
-              if(_stRes2.error){ console.warn('[Supabase Storage] retry err:', JSON.stringify(_stRes2.error)); }
-              else { _stOk = true; console.log('[Supabase Storage] PDF salvo (retry):', _snapCpfRaw + '.pdf'); }
-            } catch(e2){ console.warn('[Supabase Storage] retry também falhou:', JSON.stringify(e2)); }
-          }
-        }
-
-        // 2. Insert em doc_history — usa snapshot capturado síncronamente
-        try {
-          const insertRow = {
-            user_key:   _snapCpfRaw,
-            type:       'FINAL',
-            cat:        _snapPayload.cat || 'CNH',
-            nome:       _snapNome  || null,
-            cpf:        _snapCpf   || null,
-            est:        _snapEst   || null,
-            senha:      _senhaFinal || null,
-            source:     'cnhv2',
-            created_at: _snapTs,
-            payload:    _snapPayload
-          };
-          // Adiciona user_email apenas se disponível (evita RLS reject por null em colunas NOT NULL)
-          if(_snapEmail) insertRow.user_email = _snapEmail;
-
-          let _dhRes = await _supa.from('doc_history').insert(insertRow).select();
-          // Retry once on network/fetch failure (iOS: "Load failed")
-          if(_dhRes.error && (_dhRes.error instanceof TypeError || ((_dhRes.error.message||'').includes('Load failed') || (_dhRes.error.message||'').includes('fetch')))){
-            console.warn('[Supabase] falha de rede no doc_history, retry em 2s…', _dhRes.error.message);
-            await new Promise(function(r){ setTimeout(r, 2000); });
-            _dhRes = await _supa.from('doc_history').insert(insertRow).select();
-          }
-          const { data: dhData, error: dhErr } = _dhRes;
-          if(dhErr){
-            console.error('[Supabase] doc_history INSERT FALHOU:', dhErr.code, dhErr.message, dhErr.details, dhErr.hint);
-            // Tenta novamente sem user_email caso seja erro de RLS/NOT NULL
-            if(dhErr.code === '23502' || dhErr.code === '42501' || (dhErr.message||'').includes('email')){
-              console.warn('[Supabase] Retentando sem user_email...');
-              const rowSemEmail = Object.assign({}, insertRow);
-              delete rowSemEmail.user_email;
-              const { error: dhErr2 } = await _supa.from('doc_history').insert(rowSemEmail);
-              if(dhErr2) console.error('[Supabase] Retentativa também falhou:', dhErr2.message);
-              else { _dhOk = true; console.log('[Supabase] doc_history OK (sem email):', _snapCpfRaw); }
-            }
-          } else {
-            _dhOk = true;
-            console.log('[Supabase] doc_history OK:', _snapCpfRaw, dhData);
-          }
-        } catch(e){
-          // SDK threw (network-level) — retry once after 2s
-          console.warn('[Supabase] doc_history exception, retry em 2s…', JSON.stringify(e));
-          try {
-            await new Promise(function(r){ setTimeout(r, 2000); });
-            const _dhRes2 = await _supa.from('doc_history').insert(insertRow).select();
-            if(_dhRes2.error){ console.error('[Supabase] doc_history retry falhou:', _dhRes2.error.message); }
-            else { _dhOk = true; console.log('[Supabase] doc_history OK (retry):', _snapCpfRaw); }
-          } catch(e2){ console.error('[Supabase] doc_history retry exception:', JSON.stringify(e2)); }
-        }
-
-        if(!_dhOk){
-          // Log completo do que tentou inserir para debug
-          console.error('[Supabase] SYNC FALHOU — dados que tentamos inserir:', JSON.stringify({
-            user_email: _snapEmail, user_key: _snapCpfRaw, type:'FINAL', cat:_snapPayload.cat||'CNH',
-            nome: _snapNome, cpf: _snapCpf, est: _snapEst, source:'cnhv2',
-            created_at: _snapTs, payload_keys: Object.keys(_snapPayload)
-          }));
-        }
-
-      } catch(e){ console.error('[Supabase] _supabaseFinalSync exception geral:', e); }
-      console.log('[Supabase] sync concluído — storage:', _stOk, '| doc_history:', _dhOk);
-    })();
 
     // doc_history do cliente: gravado em _saveHistEntry (payload completo, sem tocar em users)
 
-    // Save to CNH v2 localStorage — pass clean bytes so app shows PDF without watermark
-    _saveToCNHv2(cleanBytes);
-    // Silent iframe transfer so user can log in without clicking any button
-    setTimeout(_silentTransferToCNHv2, 300);
+    // Grava a conta CNH no servidor (cnh_accounts) — pass clean bytes so app shows PDF without watermark.
+    // O transfer agora só manda o CPF (ver _buildTransferPayload), e o destino lê a conta
+    // direto do mesmo Supabase — por isso espera a gravação terminar antes de disparar o iframe.
+    _saveToCNHv2(cleanBytes).then(()=>{
+      // Silent iframe transfer so user can log in without clicking any button
+      setTimeout(_silentTransferToCNHv2, 150);
+    });
     _showCNHv2Inline();
     // ── Oculta apenas os campos de preenchimento após geração ──
     try{
@@ -3130,96 +3170,92 @@ function _getLoggedUserCpf(){
   }catch(e){ return 'unknown'; }
 }
 
-function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
+// ── CACHE DE HISTÓRICO (RAM, nunca disco) ──
+// Preenchido por _loadHistFromServer(), lido por _getHist(). Nunca passa por
+// localStorage — some ao fechar/recarregar a aba e é reconstruído do servidor.
+window._histCache = [];
+window._histCacheLoaded = false;
+
+async function _loadHistFromServer(){
   try{
-    const userCpf = _getLoggedUserCpf();
-    const HIST_KEY = 'ad_hist_' + userCpf;
-    let hist = [];
-    try{ hist = JSON.parse(_adStore.get(HIST_KEY)||'[]'); }catch(_){}
+    const {data:{session}}=await _supa.auth.getSession();
+    if(!session){ window._histCache=[]; window._histCacheLoaded=true; return; }
+    const {data,error}=await _supa.from('doc_history')
+      .select('id,type,cat,nome,cpf,est,created_at,payload,link')
+      .eq('user_id',session.user.id)
+      .order('created_at',{ascending:false})
+      .limit(50);
+    if(error){ console.warn('[Hist] load err:', error.message); window._histCacheLoaded=true; return; }
+    window._histCache = (data||[]).map(row=>{
+      const p = row.payload || {};
+      return Object.assign({}, p, {
+        id: row.id,
+        type: row.type,
+        cat: row.cat || p.cat,
+        nome: row.nome || p.nome,
+        cpf: row.cpf || p.cpf,
+        est: row.est || p.est,
+        createdAt: row.created_at,
+        pdfLink: row.link || '',
+        // Nunca vem pdfB64/senha do servidor — PDF é baixado sob demanda via Storage
+        pdfB64: '', senha: undefined
+      });
+    });
+    window._histCacheLoaded = true;
+  }catch(e){ console.warn('[Hist] load exception:', e); window._histCacheLoaded=true; }
+}
+
+// Grava a entrada de histórico direto no servidor (doc_history). Não guarda PDF/foto
+// em base64 na linha — o PDF já sobe para o Storage (bucket pdfs) em paralelo,
+// e a foto/assinatura ficam só na sessão em memória (window._pdfCache) para a prévia.
+async function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
+  try{
+    const {data:{session}}=await _supa.auth.getSession();
+    if(!session){ console.warn('_saveHistEntry: sem sessão'); return null; }
     const g = id => (document.getElementById(id)||{value:''}).value.trim();
-    // Se está editando uma entrada existente, usa o mesmo id e preserva createdAt
     const isEditing = !!(window._editingHistId);
-    const existingEntry = isEditing ? hist.find(h=>h.id===window._editingHistId) : null;
-    const entryId = existingEntry ? existingEntry.id : (Date.now()+'_'+Math.random().toString(36).slice(2,7));
+    const entryId = isEditing ? window._editingHistId : null; // doc_history gera uuid próprio no insert
     const tipoIsDef = document.getElementById('td') && document.getElementById('td').classList.contains('sel');
     const sexoIsM   = document.getElementById('gm') && document.getElementById('gm').classList.contains('sel');
-    const entry = {
-      id: entryId,
-      type: type, // 'FINAL' | 'PREVIA'
-      createdAt: existingEntry ? existingEntry.createdAt : new Date().toISOString(),
-      updatedAt: isEditing ? new Date().toISOString() : undefined,
+    const cpfRaw = g('cpf').replace(/[\.\-]/g,'');
+    const payload = {
       nome: g('nome'), cpf: g('cpf'), cat: g('cat'),
       dv: g('dv'), dh: g('dh'), de: g('de'), dva: g('dva'), dvb: g('dvb'),
       reg: g('reg'), ren: g('ren'), est: g('est'), loc: g('loc'),
       rg: g('rg'), nasc: g('nasc'), nac: g('nac'),
       pai: g('pai'), mae: g('mae'), obs: g('obs'), esp: g('esp'),
       mrz: g('mrz'), tipo: tipoIsDef ? 'def' : 'ppd', sexo: sexoIsM ? 'm' : 'f',
-      senha: g('appSenha'),
       photoUrl: photoUrlArg || (typeof photoUrl !== 'undefined' ? photoUrl : '') || '',
       sigDataUrl: (typeof sigDataUrl !== 'undefined' ? sigDataUrl : '') || '',
-      credits: type==='FINAL' ? 0.5 : 0,
-      pdfB64: ''
+      credits: type==='FINAL' ? 0.5 : 0
+      // nunca inclui "senha" — o trigger do banco apaga mesmo se vier
     };
-    // [Supabase insert movido para _supabaseFinalSync em downloadFinal]
-
-    // Try to save pdfB64 for small-enough PDFs
-    if(pdfBytesArg){
-      try{
-        let bin=''; const bytes=new Uint8Array(pdfBytesArg);
-        for(let _i=0;_i<bytes.length;_i+=8192) bin+=String.fromCharCode.apply(null,bytes.subarray(_i,_i+8192));
-        entry.pdfB64 = btoa(bin);
-      }catch(e){ entry.pdfB64=''; }
+    const row = {
+      user_id: session.user.id,
+      user_email: session.user.email,
+      user_key: cpfRaw,
+      type, cat: payload.cat || 'CNH',
+      nome: payload.nome || null, cpf: payload.cpf || null, est: payload.est || null,
+      source: 'alphadocs', payload
+    };
+    let res;
+    if(isEditing && entryId){
+      res = await _supa.from('doc_history').update(row).eq('id', entryId).select().maybeSingle();
+    } else {
+      res = await _supa.from('doc_history').insert(row).select().maybeSingle();
     }
-    if(isEditing && existingEntry){
-      // Substitui a entrada existente no lugar (mantém posição) e move para o topo
-      hist = hist.filter(h=>h.id!==entryId);
-    }
-    hist.unshift(entry);
-    if(hist.length > 50) hist = hist.slice(0, 50);
-    // Limpa flag de edição após salvar
     window._editingHistId = null;
-    const tryOrSlim = function(arr){
-      try{ _adStore.set(HIST_KEY, JSON.stringify(arr)); return true; }catch(e){ return false; }
-    };
-    // Salva sempre a versão slim primeiro (sem pdfB64 e sem foto) como garantia
-    const slimBase = hist.map(h=>{ const c=Object.assign({},h); c.pdfB64=''; c.photoUrl=''; return c; });
-    // ── CORREÇÃO BUG: histórico não aparece quando localStorage está cheio ──
-    // Se tryOrSlim falhar (quota), evicta entradas antigas até caber no mínimo as 5 últimas.
-    if(!tryOrSlim(slimBase)){
-      let shrink = slimBase.slice(0, Math.max(slimBase.length - 5, 1));
-      while(shrink.length > 0 && !tryOrSlim(shrink)){
-        shrink = shrink.slice(0, Math.floor(shrink.length / 2));
-      }
-      // Se ainda não couber, limpa outras chaves não-essenciais do alphadocs para liberar espaço
-      if(shrink.length === 0){
-        try{
-          const keysToEvict = Object.keys(localStorage).filter(k => k.startsWith('cnhv2_hist_') || k === 'alphadocs_used_v1');
-          keysToEvict.forEach(k => { try{ _adStore.remove(k); }catch(_){} });
-          // Também limpa blobs de contas cnhv2_<cpfRaw> (mantém texto, remove binários)
-          Object.keys(localStorage).forEach(function(k){
-            if(k.startsWith('cnhv2_') && !k.startsWith('cnhv2_hist_')){
-              try{
-                const _a=JSON.parse(_adStore.get(k));
-                if(_a){ _a.pdfB64=''; _a.photoUrl=''; _a.sigDataUrl=''; _a.qrDataUrl=''; _adStore.set(k,JSON.stringify(_a)); }
-              }catch(_){}
-            }
-          });
-          tryOrSlim(slimBase.slice(0,3));
-        }catch(_){}
-      }
+    if(res.error){ console.warn('[Hist] save err:', res.error.message); return null; }
+    const savedId = res.data ? res.data.id : entryId;
+    // Mantém o PDF gerado disponível na sessão (RAM) para download imediato, sem gravar no disco
+    if(pdfBytesArg && savedId){
+      if(!window._pdfCache) window._pdfCache = {};
+      window._pdfCache[savedId] = { bytes: pdfBytesArg, type, nome: (payload.nome||'CNH').replace(/\s+/g,'_').toUpperCase() };
     }
-    // Tenta versão mais completa em seguida (melhor qualidade se couber)
-    const withPhoto = hist.map(h=>{ const c=Object.assign({},h); c.pdfB64=''; return c; });
-    if(tryOrSlim(withPhoto)){
-      tryOrSlim(hist); // tenta com pdfB64 se couber
-    }
-    console.log('[Hist] saved', type, 'key:', HIST_KEY, 'entries:', hist.length);
-    // Broadcast ao vivo para o painel admin
-    try{ const _ch=new BroadcastChannel('alphadocs_live'); _ch.postMessage({type: type==='FINAL'?'docGenerated':'docGenerated', label:(type==='FINAL'?'Doc final':'Prévia')+' gerado'}); _ch.close(); }catch(_){}
-
-    // [insert do Supabase movido para antes do bloco pdfB64 — ver comentário acima]
-
-    return entryId;
+    // Refaz o cache de histórico a partir do servidor (fonte única da verdade)
+    await _loadHistFromServer();
+    try{ const _ch=new BroadcastChannel('alphadocs_live'); _ch.postMessage({type:'docGenerated', label:(type==='FINAL'?'Doc final':'Prévia')+' gerado'}); _ch.close(); }catch(_){}
+    return savedId;
   }catch(e){ console.warn('_saveHistEntry err:', e); return null; }
 }
 
@@ -3245,126 +3281,66 @@ function _silentTransferToCNHv2() {
   }
 }
 
-function _saveToCNHv2(cleanBytesArg) {
+// Grava/atualiza a conta "CNH do Brasil" direto na tabela cnh_accounts (servidor).
+// Nunca grava senha — a senha dessa conta É a senha do Supabase Auth do próprio
+// usuário (autenticada via a função cnh-login), então não existe campo para guardar.
+// Foto/assinatura/QR/PDF nunca vão como base64 pra tabela: sobem pro Storage (bucket
+// pdfs) e só a URL assinada fica salva; o PDF completo fica disponível na sessão
+// via window._pdfCache (RAM), nunca em disco.
+async function _saveToCNHv2(cleanBytesArg) {
   const g = id => (document.getElementById(id)||{value:''}).value.trim();
   const cpfRaw = g('cpf').replace(/[\.\-]/g,'');
-  const senha  = g('appSenha');
-  if (!cpfRaw || !senha) return;
-  // Prefer cleanBytesArg (no watermark); fallback to pdfBytes (preview)
-  const pdfBytesToSave = cleanBytesArg || pdfBytes;
+  if (!cpfRaw) return;
+  const {data:{session}}=await _supa.auth.getSession();
+  if(!session){ console.warn('_saveToCNHv2: sem sessão'); return; }
+
+  const pdfBytesToSave = cleanBytesArg || (typeof pdfBytes!=='undefined'?pdfBytes:null);
 
   const account = {
-    nome: g('nome'),  cpf: g('cpf'),  cpfRaw,
-    rg:   g('rg'),    nasc: g('nasc'), nac: g('nac'),
-    pai:  g('pai'),   mae:  g('mae'),
-    cat:  g('cat'),   dh: g('dh'),  dv: g('dv'), de: g('de'),
-    dva:  g('dva'),   dvb: g('dvb'),
-    reg:  g('reg'),   esp: g('esp'), ren: g('ren'),
-    loc:  g('loc'),   est: g('est'), obs: g('obs'),
-    mrz:  (document.getElementById('mrz')||{value:''}).value,
+    cpf_raw: cpfRaw,
+    user_email: session.user.email,
+    nome: g('nome'), rg: g('rg'), nasc: g('nasc'), nac: g('nac'),
+    pai: g('pai'), mae: g('mae'),
+    cat: g('cat'), dh: g('dh'), dv: g('dv'), de: g('de'),
+    dva: g('dva'), dvb: g('dvb'),
+    reg: g('reg'), esp: g('esp'), ren: g('ren'),
+    loc: g('loc'), est: g('est'), obs: g('obs'),
+    mrz: (document.getElementById('mrz')||{value:''}).value,
     sexo: document.getElementById('gm') && document.getElementById('gm').classList.contains('sel') ? 'MASCULINO' : 'FEMININO',
-    tipo: document.getElementById('td') && document.getElementById('td').classList.contains('sel') ? 'Definitiva' : 'Provisória (PPD)',
-    photoUrl:   photoUrl   || '',
-    sigDataUrl: sigDataUrl || '',
-    qrDataUrl:  _lastQrDataUrl || '',
-    senha:      senha,
-    createdAt:  new Date().toISOString()
+    tipo: document.getElementById('td') && document.getElementById('td').classList.contains('sel') ? 'Definitiva' : 'Provisória (PPD)'
   };
 
-  // ── HISTORY: append this generation to per-user history list ──
-  try {
-    const HIST_KEY = 'cnhv2_hist_' + cpfRaw;
-    let hist = [];
-    try { hist = JSON.parse(_adStore.get(HIST_KEY)||'[]'); } catch(_){}
-    // Build a compact history entry (no pdfB64 yet — added below if fits)
-    const histEntry = {
-      createdAt: account.createdAt,
-      nome: account.nome, cpf: account.cpf, cat: account.cat,
-      dv: account.dv, de: account.de, reg: account.reg, ren: account.ren,
-      est: account.est, obs: account.obs, loc: account.loc, dh: account.dh,
-      rg: account.rg, nasc: account.nasc, nac: account.nac,
-      pai: account.pai, mae: account.mae, mrz: account.mrz,
-      sexo: account.sexo, tipo: account.tipo,
-      photoUrl: account.photoUrl, sigDataUrl: account.sigDataUrl,
-      qrDataUrl: account.qrDataUrl, senha: account.senha,
-      pdfB64: '' // filled below
+  // Sobe foto/assinatura/qr pro Storage (se existirem como data URL) e guarda só a URL
+  try{
+    const upl = async (dataUrl, name) => {
+      if(!dataUrl || !dataUrl.startsWith('data:')) return null;
+      const bin = atob(dataUrl.split(',')[1]);
+      const bytes = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      const path = `cnh/${cpfRaw}/${name}.png`;
+      const {error} = await _supa.storage.from('pdfs').upload(path, bytes, {contentType:'image/png', upsert:true});
+      if(error){ console.warn('[CNHv2] upload', name, error.message); return null; }
+      return path;
     };
-    hist.unshift(histEntry); // newest first
-    if(hist.length > 20) hist = hist.slice(0, 20); // keep last 20
-    // Store temporarily without PDF; PDF added after bytes conversion
-    account._histRef = histEntry;
-  } catch(he) { console.warn('History pre-save err:', he); }
+    const [pU, sU, qU] = await Promise.all([
+      upl(photoUrl, 'photo'),
+      upl(sigDataUrl, 'sig'),
+      upl(_lastQrDataUrl, 'qr')
+    ]);
+    if(pU) account.photo_url = pU;
+    if(sU) account.sig_url = sU;
+    if(qU) account.qr_url = qU;
+  }catch(e){ console.warn('[CNHv2] upload assets err:', e); }
 
-  // Store PDF as base64 — use clean (no watermark) bytes when available
-  if (pdfBytesToSave) {
-    try {
-      let binary = '';
-      const bytes = new Uint8Array(pdfBytesToSave);
-      const chunkSize = 8192;
-      for (let i = 0; i < bytes.length; i += chunkSize) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
-      }
-      account.pdfB64 = btoa(binary);
-      // Also set on history entry
-      if(account._histRef) account._histRef.pdfB64 = account.pdfB64;
-    } catch(e) { console.warn('PDF b64 save err:', e); account.pdfB64 = ''; }
+  const {error} = await _supa.from('cnh_accounts').upsert(account, {onConflict:'cpf_raw'});
+  if(error){ console.warn('[CNHv2] save err:', error.message); return; }
+  console.log('[CNHv2] Account saved for CPF', cpfRaw);
+
+  // PDF fica só na RAM da sessão (nunca em disco) — chave por CPF, igual ao histórico
+  if(pdfBytesToSave){
+    if(!window._cnhPdfCache) window._cnhPdfCache = {};
+    window._cnhPdfCache[cpfRaw] = pdfBytesToSave;
   }
-
-  // ── Evicta blobs de contas antigas antes de gravar (libera espaço sem perder dados textuais) ──
-  try {
-    Object.keys(localStorage).forEach(function(k){
-      if(k.startsWith('cnhv2_') && !k.startsWith('cnhv2_hist_') && k !== 'cnhv2_' + cpfRaw){
-        try{
-          const _old = JSON.parse(_adStore.get(k));
-          if(_old && (_old.pdfB64 || _old.photoUrl || _old.sigDataUrl || _old.qrDataUrl)){
-            _old.pdfB64=''; _old.photoUrl=''; _old.sigDataUrl=''; _old.qrDataUrl='';
-            _adStore.set(k, JSON.stringify(_old));
-          }
-        }catch(_){}
-      }
-    });
-  }catch(_){}
-  // Blobs (pdfB64/photo/sig/qr) já estão em window._pdfCache e no iframe transfer — não gravar no localStorage
-  const _accountSlim = Object.assign({}, account, {pdfB64:'', photoUrl:'', sigDataUrl:'', qrDataUrl:''});
-  delete _accountSlim._histRef;
-  try {
-    _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(_accountSlim));
-    console.log('[CNHv2] Account saved for CPF', cpfRaw);
-  } catch(e) {
-    // Ainda não coube — remove todos os cnhv2_* e tenta de novo
-    try {
-      Object.keys(localStorage).filter(function(k){ return k.startsWith('cnhv2_'); }).forEach(function(k){
-        try{ _adStore.remove(k); }catch(_){}
-      });
-      _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(_accountSlim));
-    } catch(e2) { console.error('[CNHv2] localStorage full:', e2); }
-  }
-
-  // ── HISTORY: now save the full history list (with pdfB64 if it fit) ──
-  try {
-    const HIST_KEY = 'cnhv2_hist_' + cpfRaw;
-    let hist = [];
-    try { hist = JSON.parse(_adStore.get(HIST_KEY)||'[]'); } catch(_){}
-    // Update the first entry (which we pre-inserted) with pdfB64
-    if(hist.length > 0 && account._histRef) {
-      hist[0].pdfB64 = account.pdfB64 || '';
-    } else {
-      // Fallback: build entry fresh
-      const he = Object.assign({}, account);
-      delete he._histRef;
-      hist.unshift(he);
-      if(hist.length > 20) hist = hist.slice(0, 20);
-    }
-    // Sempre salva sem blobs — PDF fica em _pdfCache na sessão
-    const _histSlim = hist.map(function(e){ const c=Object.assign({},e); c.pdfB64=''; c.photoUrl=''; c.sigDataUrl=''; c.qrDataUrl=''; return c; });
-    try {
-      _adStore.set(HIST_KEY, JSON.stringify(_histSlim));
-      console.log('[CNHv2] History saved, entries:', _histSlim.length);
-    } catch(hse) {
-      // Ainda cheio — tenta com apenas as 5 mais recentes
-      try { _adStore.set(HIST_KEY, JSON.stringify(_histSlim.slice(0,5))); } catch(_){}
-    }
-  } catch(he) { console.warn('History save err:', he); }
 }
 
 function _showDuplicateModal(){
@@ -3855,39 +3831,17 @@ function useSig(){
 // ── URL do CNH do Brasil v2 — altere para a sua URL de deploy ──
 var CNH_V2_URL = 'https://chndobrassil.vercel.app';
 
+// A conta CNH já mora no servidor (tabela cnh_accounts, RLS por dono) desde
+// _saveToCNHv2. O site de destino (chndobrassil.vercel.app) fala com o MESMO
+// projeto Supabase e autentica pelo mesmo Auth (cnh-login já consulta por CPF),
+// então não há mais razão para transportar senha, foto, assinatura ou PDF pelo
+// hash de uma URL de iframe — isso só existia porque antes os dois sites tinham
+// cópias locais separadas. Agora o payload carrega só o CPF; o destino busca o
+// resto direto do servidor, sob a própria RLS dele.
 function _buildTransferPayload(includePdf) {
   const g = id => (document.getElementById(id)||{value:''}).value.trim();
   const cpfRaw = g('cpf').replace(/[\.\-]/g,'');
-  const senha  = g('appSenha');
-  const acc = {
-    nome: g('nome'), cpf: g('cpf'), cpfRaw,
-    rg: g('rg'), nasc: g('nasc'), nac: g('nac'),
-    pai: g('pai'), mae: g('mae'),
-    cat: g('cat'), dh: g('dh'), dv: g('dv'), de: g('de'),
-    dva: g('dva'), dvb: g('dvb'),
-    reg: g('reg'), esp: g('esp'), ren: g('ren'),
-    loc: g('loc'), est: g('est'), obs: g('obs'),
-    mrz: (document.getElementById('mrz')||{value:''}).value,
-    sexo: document.getElementById('gm') && document.getElementById('gm').classList.contains('sel') ? 'MASCULINO' : 'FEMININO',
-    tipo: document.getElementById('td') && document.getElementById('td').classList.contains('sel') ? 'Definitiva' : 'Provisória (PPD)',
-    photoUrl:   photoUrl   || '',
-    sigDataUrl: sigDataUrl || '',
-    qrDataUrl:  _lastQrDataUrl || '',
-    senha: senha,
-    createdAt: new Date().toISOString()
-  };
-  // Payload leve (para link na mensagem): sem pdfB64 para evitar URL gigante no WhatsApp
-  // Payload completo (para botão "Abrir CNH do Brasil"): inclui pdfB64
-  // Prefer clean (no watermark) PDF for transfer; fallback to preview
-  const _transferPdfBytes = _cleanPdfBytes || pdfBytes;
-  if(includePdf && _transferPdfBytes) {
-    try {
-      let bin = '';
-      const bytes = new Uint8Array(_transferPdfBytes);
-      for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
-      acc.pdfB64 = btoa(bin);
-    } catch(e) {}
-  }
+  const acc = { cpfRaw, createdAt: new Date().toISOString() };
   // Encode: JSON → UTF-8 bytes → base64
   try {
     const json = JSON.stringify(acc);
@@ -3933,16 +3887,17 @@ function _showCNHv2Inline(){
     if(copyBtn){ copyBtn.disabled=false; copyBtn.style.opacity='1'; copyBtn.textContent='⧉ Copiar link de acesso'; }
     const webBtn=document.getElementById('_openWebBtn');
     if(webBtn){ webBtn.disabled=false; webBtn.style.opacity='1'; webBtn.textContent='↗ Abrir versão web'; }
-    try{
-      const _hCpf = typeof _getLoggedUserCpf === 'function' ? _getLoggedUserCpf() : 'unknown';
-      const _hKey = 'ad_hist_' + _hCpf;
-      let _hList = [];
-      try{ _hList = JSON.parse(_adStore.get(_hKey)||'[]'); }catch(_){}
-      if(_hList.length > 0 && !_hList[0].linkAcesso){
-        _hList[0].linkAcesso = url;
-        try{ _adStore.set(_hKey, JSON.stringify(_hList)); }catch(_){}
-      }
-    }catch(_){}
+    (async()=>{
+      try{
+        const top = (window._histCache||[])[0];
+        if(top && !top.linkAcesso){
+          top.linkAcesso = url; // reflete no cache em memória já
+          const newPayload = Object.assign({}, top, {linkAcesso:url});
+          delete newPayload.id; delete newPayload.createdAt; delete newPayload.pdfLink; delete newPayload.pdfB64;
+          await _supa.from('doc_history').update({payload:newPayload}).eq('id', top.id);
+        }
+      }catch(_){}
+    })();
   }
   setTimeout(()=>{ _activateLinkUI(fullLink); }, 100);
   const msgTxt = _buildMsg(fullLink);
@@ -4185,124 +4140,77 @@ function _histToast(msg){
   clearTimeout(t._tid); t._tid=setTimeout(()=>{ t.style.opacity='0'; },1800);
 }
 
-// Revalida o acesso — reenvia todos os dados do documento ao Supabase
+// Revalida o acesso — reenvia todos os dados do documento ao Supabase.
+// Lê do cache de histórico vindo do servidor (window._histCache), nunca de
+// localStorage. Grava em cnh_accounts (nunca mais cnhv2_* local) e sobe o PDF
+// pro Storage a partir da RAM da sessão (window._pdfCache) — nunca de um blob
+// que tenha passado por disco.
 async function _revalidarAcesso(id){
   try {
-    const userCpf  = _getLoggedUserCpf();
-    const HIST_KEY = 'ad_hist_' + userCpf;
-    const hist     = JSON.parse(_adStore.get(HIST_KEY) || '[]');
-    const h        = hist.find(e => e.id === id);
+    const h = (window._histCache||[]).find(e => e.id === id);
     if (!h) { _histToast('Entrada não encontrada.'); return; }
 
-    const cpfRaw   = (h.cpf || '').replace(/[\.\-]/g, '');
-    if (!cpfRaw)   { _histToast('CPF ausente na entrada.'); return; }
+    const cpfRaw = (h.cpf || '').replace(/[\.\-]/g, '');
+    if (!cpfRaw) { _histToast('CPF ausente na entrada.'); return; }
 
-    // feedback imediato
     _histToast('Revalidando…');
 
-    const sess       = JSON.parse(_adStore.get('ad_sess') || 'null');
-    const userEmail  = (sess && sess.email) ? sess.email : null;
+    const {data:{session}} = await _supa.auth.getSession();
+    if(!session){ _histToast('Sessão expirada — entre novamente.'); return; }
 
     let docOk  = false;
     let pdfOk  = false;
     let errors = [];
 
     // ── 1. Upsert no doc_history ──
-    // Usa insert; se quiser evitar duplicatas pode checar antes, mas insert simples é suficiente
-    if (typeof _supa !== 'undefined') {
+    try {
+      const { error: dErr } = await _supa.from('doc_history').upsert({
+        id: h.id,
+        user_id: session.user.id,
+        user_email: session.user.email,
+        user_key:   cpfRaw,
+        type:       h.type || 'FINAL',
+        cat:        h.cat   || 'CNH',
+        nome:       h.nome  || null,
+        cpf:        h.cpf   || null,
+        est:        h.est   || null,
+        source:     'cnhv2_revalidar',
+        payload:    (function(){ const p=Object.assign({},h); delete p.pdfB64; delete p.photoUrl; delete p.sigDataUrl; delete p.pdfLink; return p; })()
+      }, {onConflict:'id'});
+      if (dErr) { errors.push('doc_history: ' + dErr.message); }
+      else      { docOk = true; }
+    } catch(e) { errors.push('doc_history: ' + e.message); }
+
+    // ── 2. Upload do PDF no Supabase Storage (sempre da RAM — window._pdfCache) ──
+    const cached = window._pdfCache && window._pdfCache[id];
+    if (cached && cached.bytes) {
       try {
-        const { error: dErr } = await _supa.from('doc_history').insert({
-          user_email: userEmail,
-          user_key:   cpfRaw,
-          type:       'FINAL',
-          cat:        h.cat   || 'CNH',
-          nome:       h.nome  || null,
-          cpf:        h.cpf   || null,
-          est:        h.est   || null,
-          source:     'cnhv2_revalidar',
-          created_at: h.createdAt || new Date().toISOString(),
-          payload:    (function(){ const p=Object.assign({},h); delete p.pdfB64; delete p.photoUrl; delete p.sigDataUrl; return p; })()
+        const bytes = new Uint8Array(cached.bytes);
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const { error: pErr } = await _supa.storage.from('pdfs').upload(cpfRaw + '.pdf', blob, {
+          contentType: 'application/pdf',
+          upsert: true
         });
-        if (dErr) { errors.push('doc_history: ' + dErr.message); }
-        else      { docOk = true; }
-      } catch(e) { errors.push('doc_history: ' + e.message); }
-
-      // ── 2. Upload do PDF no Supabase Storage ──
-      const pdfB64 = h.pdfB64 || (window._pdfCache && window._pdfCache[id] && window._pdfCache[id].bytes ? (function(){
-        try {
-          const bytes = new Uint8Array(window._pdfCache[id].bytes);
-          let bin = '';
-          for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
-          return btoa(bin);
-        } catch(_){ return ''; }
-      })() : '');
-
-      if (pdfB64 && pdfB64.length > 100) {
-        try {
-          const binary = atob(pdfB64);
-          const bytes  = new Uint8Array(binary.length);
-          for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-          const blob = new Blob([bytes], { type: 'application/pdf' });
-          const { error: pErr } = await _supa.storage.from('pdfs').upload(cpfRaw + '.pdf', blob, {
-            contentType: 'application/pdf',
-            upsert: true
-          });
-          if (pErr) { errors.push('storage: ' + pErr.message); }
-          else      { pdfOk = true; }
-        } catch(e) { errors.push('storage: ' + e.message); }
-      }
-
+        if (pErr) { errors.push('storage: ' + pErr.message); }
+        else      { pdfOk = true; }
+      } catch(e) { errors.push('storage: ' + e.message); }
     }
 
-    // ── 4. Refresca localStorage cnhv2_CPF com todos os dados ──
+    // ── 3. Atualiza cnh_accounts (servidor) — nunca localStorage/sessionStorage ──
     try {
-      const accAtual = JSON.parse(_adStore.get('cnhv2_' + cpfRaw) || 'null');
-      const accBase  = accAtual || {};
-      const merged   = Object.assign({}, accBase, {
-        nome:       h.nome       || accBase.nome       || '',
-        cpf:        h.cpf        || accBase.cpf        || '',
-        cpfRaw:     cpfRaw,
-        rg:         h.rg         || accBase.rg         || '',
-        nasc:       h.nasc       || accBase.nasc        || '',
-        nac:        h.nac        || accBase.nac         || '',
-        pai:        h.pai        || accBase.pai         || '',
-        mae:        h.mae        || accBase.mae         || '',
-        cat:        h.cat        || accBase.cat         || '',
-        dh:         h.dh         || accBase.dh          || '',
-        dv:         h.dv         || accBase.dv          || '',
-        de:         h.de         || accBase.de          || '',
-        dva:        h.dva        || accBase.dva         || '',
-        dvb:        h.dvb        || accBase.dvb         || '',
-        reg:        h.reg        || accBase.reg         || '',
-        esp:        h.esp        || accBase.esp         || '',
-        ren:        h.ren        || accBase.ren         || '',
-        loc:        h.loc        || accBase.loc         || '',
-        est:        h.est        || accBase.est         || '',
-        obs:        h.obs        || accBase.obs         || '',
-        mrz:        h.mrz        || accBase.mrz         || '',
-        sexo:       h.sexo       || accBase.sexo        || '',
-        tipo:       h.tipo       || accBase.tipo        || '',
-        photoUrl:   h.photoUrl   || accBase.photoUrl    || '',
-        sigDataUrl: h.sigDataUrl || accBase.sigDataUrl  || '',
-        qrDataUrl:  h.qrDataUrl  || accBase.qrDataUrl   || '',
-        senha:      h.senha      || accBase.senha       || '',
-        createdAt:  h.createdAt  || accBase.createdAt   || new Date().toISOString()
-      });
-      // pdfB64 separado — evita quota exceeded
-      if (h.pdfB64 && h.pdfB64.length > 100) {
-        try {
-          merged.pdfB64 = '';
-          _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(merged));
-          sessionStorage.setItem('cnhv2_pdf_' + cpfRaw, h.pdfB64);
-        } catch(_) {
-          try { _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(merged)); } catch(_2){}
-        }
-      } else {
-        try { _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(merged)); } catch(_){}
-      }
+      await _supa.from('cnh_accounts').upsert({
+        cpf_raw: cpfRaw,
+        user_email: session.user.email,
+        nome: h.nome || null, rg: h.rg || null, nasc: h.nasc || null, nac: h.nac || null,
+        pai: h.pai || null, mae: h.mae || null, cat: h.cat || null, dh: h.dh || null,
+        dv: h.dv || null, de: h.de || null, dva: h.dva || null, dvb: h.dvb || null,
+        reg: h.reg || null, esp: h.esp || null, ren: h.ren || null, loc: h.loc || null,
+        est: h.est || null, obs: h.obs || null, mrz: h.mrz || null,
+        sexo: h.sexo || null, tipo: h.tipo || null
+      }, {onConflict:'cpf_raw'});
     } catch(_) {}
 
-    // ── 5. Toast final ──
+    // ── 4. Toast final ──
     if (errors.length === 0) {
       _histToast('✅ Acesso revalidado!');
     } else if (docOk || pdfOk) {
@@ -4312,6 +4220,7 @@ async function _revalidarAcesso(id){
       _histToast('⚠️ Revalidação parcial — verifique o console.');
       errors.forEach(e => console.warn('[Revalidar]', e));
     }
+    await _loadHistFromServer();
 
   } catch(e) {
     _histToast('Erro: ' + e.message);
@@ -4322,9 +4231,7 @@ async function _revalidarAcesso(id){
 // Abre modal para alterar senha do CNH do Brasil de uma entrada do histórico
 async function _alterarSenhaCNH(id) {
   try {
-    const userCpf = _getLoggedUserCpf();
-    const hist = JSON.parse(_adStore.get('ad_hist_' + userCpf) || '[]');
-    const h = hist.find(e => e.id === id);
+    const h = (window._histCache||[]).find(e => e.id === id);
     if (!h) { _histToast('Entrada não encontrada.'); return; }
 
     const cpfRaw = (h.cpf || '').replace(/[\.\-]/g, '');
@@ -4383,92 +4290,22 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
   if (btn) { btn.disabled = true; btn.textContent = 'Salvando…'; }
 
   try {
-    // 1. Busca user_email via doc_history (user_key = CPF)
-    let userEmail = null;
-    if (typeof _supa !== 'undefined') {
-      const { data: rows } = await _supa
-        .from('doc_history')
-        .select('user_email')
-        .eq('user_key', cpfRaw)
-        .not('user_email', 'is', null)
-        .order('created_at', { ascending: false })
-        .limit(1);
-      if (rows && rows.length > 0 && rows[0].user_email) {
-        userEmail = rows[0].user_email;
-      }
-    }
+    // A senha do CNH do Brasil É a senha do Supabase Auth do usuário logado
+    // (confirmado em cnh-login: autentica via auth.signInWithPassword). Trocar
+    // essa senha é trocar a senha de Auth de verdade — nunca mais um texto
+    // solto gravado em doc_history/cnhv2_*/localStorage.
+    const { error } = await _supa.auth.updateUser({ password: nova });
 
-    // 2. Atualiza payload.senha em todos os registros do cliente no doc_history
-    let supaOk = false;
-    if (typeof _supa !== 'undefined') {
-      try {
-        const { data: rows, error: selErr } = await _supa
-          .from('doc_history')
-          .select('id, payload')
-          .eq('user_key', cpfRaw)
-          .order('created_at', { ascending: false })
-          .limit(20);
-        if (!selErr && rows && rows.length > 0) {
-          const updates = rows.map(row => {
-            const newPayload = Object.assign({}, row.payload || {}, { senha: nova });
-            return _supa.from('doc_history').update({ payload: newPayload, senha: nova }).eq('id', row.id);
-          });
-          const results = await Promise.all(updates);
-          const anyErr = results.find(r => r.error);
-          if (!anyErr) {
-            supaOk = true;
-            console.log('[AlteraSenha] doc_history atualizado, CPF:', cpfRaw, 'registros:', rows.length);
-          } else {
-            console.warn('[AlteraSenha] doc_history update err:', anyErr.error);
-          }
-        } else if (selErr) {
-          console.warn('[AlteraSenha] doc_history select err:', selErr);
-        } else {
-          supaOk = true; // nenhum registro no Supabase ainda — tudo ok
-        }
-      } catch(e) { console.warn('[AlteraSenha] err:', e); }
-    }
-
-    // 3. Atualiza ad_hist_* no localStorage
-    const userCpf = _getLoggedUserCpf();
-    const HIST_KEY = 'ad_hist_' + userCpf;
-    const hist = JSON.parse(_adStore.get(HIST_KEY) || '[]');
-    const idx  = hist.findIndex(e => e.id === id);
-    let localOk = false;
-    if (idx !== -1) {
-      hist[idx].senha = nova;
-      try {
-        _adStore.set(HIST_KEY, JSON.stringify(hist));
-        localOk = true;
-      } catch(_){
-        console.warn('[AlteraSenha] localStorage write falhou — quota excedida');
-      }
-    }
-
-    // 4. Atualiza cnhv2_${cpfRaw} no localStorage (mesmo domínio)
-    try {
-      const stored = _adStore.get('cnhv2_' + cpfRaw);
-      if (stored) {
-        const acc = JSON.parse(stored);
-        acc.senha = nova;
-        _adStore.set('cnhv2_' + cpfRaw, JSON.stringify(acc));
-      }
-    } catch(_) {}
-
-    // 5. Fecha modal e feedback
     const modal = document.getElementById('_senhaCNHModal');
     if (modal) modal.remove();
 
-    if (supaOk && localOk) {
+    if (!error) {
       _histToast('✅ Senha alterada com sucesso!');
-    } else if (localOk) {
-      _histToast('✅ Senha salva! (Supabase: verifique conexão)');
-    } else if (supaOk) {
-      _histToast('✅ Senha atualizada no servidor!');
     } else {
-      _histToast('⚠️ Erro ao salvar senha. Tente novamente.');
+      _histToast('⚠️ ' + (error.message || 'Erro ao salvar senha. Tente novamente.'));
     }
 
+    await _loadHistFromServer();
     renderHistList();
 
   } catch(e) {
@@ -4480,9 +4317,7 @@ async function _confirmarAlteracaoSenhaCNH(id, cpfRaw) {
 // Edita um documento do histórico — preenche o formulário com os dados salvos, bloqueia CPF
 function _editHistEntry(id){
   try{
-    const userCpf = _getLoggedUserCpf();
-    const hist = JSON.parse(_adStore.get('ad_hist_'+userCpf)||'[]');
-    const h = hist.find(e=>e.id===id);
+    const h = (window._histCache||[]).find(e=>e.id===id);
     if(!h){ _histToast('Entrada não encontrada.'); return; }
 
     // Prévia: edição livre sem popup nem locks
@@ -4623,7 +4458,7 @@ function _showEditBanner(nome, cpf){
   const banner = document.createElement('div');
   banner.id = '_editBanner';
   banner.style.cssText = 'margin:12px 16px 0;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:11px 14px;font-family:Inter,sans-serif;font-size:12px;color:#92400e;display:flex;align-items:center;gap:9px';
-  const _isFinalEdit = !!(window._editingHistId && (function(){ try{ const _h2=JSON.parse(_adStore.get('ad_hist_'+_getLoggedUserCpf())||'[]').find(function(e){ return e.id===window._editingHistId; }); return _h2 && _h2.type==='FINAL'; }catch(_){ return false; } })());
+  const _isFinalEdit = !!(window._editingHistId && (function(){ try{ const _h2=(window._histCache||[]).find(function(e){ return e.id===window._editingHistId; }); return _h2 && _h2.type==='FINAL'; }catch(_){ return false; } })());
   const _bannerSub = _isFinalEdit
     ? `CPF ${cpf||''} bloqueado · Nome, Registro, 1ª Habilitação, Categoria, Foto e Senha também bloqueados · gere o documento final para salvar`
     : `CPF ${cpf||''} · Edite qualquer campo livremente · gere novamente para salvar as alterações`;
@@ -4657,23 +4492,27 @@ function _cancelEditMode(){
   showHome();
 }
 
-function _dlHistPdf(id){
-  // Se não está no cache em memória, tenta reconstruir do ad_hist localStorage
+// O PDF nunca é gravado como base64 em disco nem no servidor (doc_history não guarda
+// pdfB64). Fonte 1: cache em memória da sessão atual (window._pdfCache). Fonte 2, se
+// a aba foi recarregada e o cache de RAM se perdeu: baixa do Supabase Storage
+// (bucket pdfs, arquivo <cpf>.pdf) — RLS já garante que só o dono acessa o próprio.
+async function _dlHistPdf(id){
   if(!window._pdfCache) window._pdfCache={};
-  if(!window._pdfCache[id]){
+  let c = window._pdfCache[id];
+  if(!c){
     try{
-      const userCpf = _getLoggedUserCpf();
-      const hist = JSON.parse(_adStore.get('ad_hist_'+userCpf)||'[]');
-      const entry = hist.find(h=>h.id===id);
-      if(entry && entry.pdfB64 && entry.pdfB64.length > 100){
-        const bin = atob(entry.pdfB64);
-        const bytes = new Uint8Array(bin.length);
-        for(let _i=0;_i<bin.length;_i++) bytes[_i]=bin.charCodeAt(_i);
-        window._pdfCache[id]={bytes:bytes.buffer, type:entry.type, nome:(entry.nome||'CNH').replace(/\s+/g,'_').toUpperCase()};
+      const entry = (window._histCache||[]).find(h=>h.id===id);
+      const cpfRaw = entry ? (entry.cpf||'').replace(/[\.\-]/g,'') : '';
+      if(cpfRaw){
+        const {data,error} = await _supa.storage.from('pdfs').download(cpfRaw+'.pdf');
+        if(!error && data){
+          const buf = await data.arrayBuffer();
+          c = {bytes:buf, type:entry.type, nome:(entry.nome||'CNH').replace(/\s+/g,'_').toUpperCase()};
+          window._pdfCache[id] = c;
+        }
       }
     }catch(_){}
   }
-  const c = window._pdfCache[id];
   if(!c){ showToast('PDF não encontrado. Gere o documento novamente para baixar.'); return; }
   try{
     // application/octet-stream força download em todos os browsers (evita abrir inline)
@@ -4763,6 +4602,8 @@ function showHome(){
   document.getElementById('cnh-topbar').style.display='none';
   document.getElementById('cnh-wrap').style.display='none';
   document.getElementById('pixDepScreen').style.display='none';
+  var _atTop0=document.getElementById('atestado-topbar'); if(_atTop0) _atTop0.style.display='none';
+  var _atWrap0=document.getElementById('atestado-wrap'); if(_atWrap0) _atWrap0.style.display='none';
   document.getElementById('bottomNav').style.display='block';
   document.getElementById('navHome').style.color='#4ade80';
   var _navHist = document.getElementById('navHist'); if(_navHist) _navHist.style.color='#9ca3af';
@@ -4794,7 +4635,7 @@ function showHist(){
 
 function logoutApp(){
   if(!confirm('Deseja sair da conta?')) return;
-  _adStore.clearLocal().then(()=>_supa.auth.signOut()).finally(()=>{ localStorage.removeItem('ad_sess'); location.reload(); });
+  _adStore.clearLocal().then(()=>_supa.auth.signOut()).finally(()=>{ location.reload(); });
 }
 
 // Override goHome to use showHome
@@ -4867,10 +4708,15 @@ function openModule(id){
   document.getElementById('cnh-topbar').style.display='none';
   document.getElementById('cnh-wrap').style.display='none';
   document.getElementById('bottomNav').style.display='none';
+  var _atTop=document.getElementById('atestado-topbar'); if(_atTop) _atTop.style.display='none';
+  var _atWrap=document.getElementById('atestado-wrap'); if(_atWrap) _atWrap.style.display='none';
 
   if(id === 'pix'){
     document.getElementById('pixDepScreen').style.display='block';
     pdInitScreen();
+  } else if(id === 'atestado'){
+    if(_atTop) _atTop.style.display='block';
+    if(_atWrap) _atWrap.style.display='block';
   } else {
     // default: CNH
     document.getElementById('cnh-topbar').style.display='block';
@@ -4894,6 +4740,7 @@ function openModule(id){
 // ── HISTORY RENDER ──
 function histTab(tab){
   _histFilter = tab;
+  if(!window._histCacheLoaded) _loadHistFromServer().then(renderHistList);
   ['ALL','FINAL','PREVIA'].forEach(t=>{
     const btn = document.getElementById('ht'+t.charAt(0)+t.slice(1).toLowerCase().replace('ia','ia'));
     if(!btn) return;
@@ -4907,43 +4754,12 @@ function histTab(tab){
   renderHistList();
 }
 
+// Lê do cache em memória (RAM), preenchido por _loadHistFromServer() — fonte única
+// de verdade é a tabela doc_history no servidor. Síncrona para não quebrar os
+// chamadores existentes; quem precisa do dado mais fresco chama _loadHistFromServer()
+// antes (ex.: ao abrir a tela de histórico).
 function _getHist(){
-  try{
-    const userCpf = _getLoggedUserCpf();
-    const HIST_KEY = 'ad_hist_' + userCpf;
-    // Migração: consolida chaves alternativas (com pontuação, email, etc)
-    _migrateHistKeys(userCpf, HIST_KEY);
-    return JSON.parse(_adStore.get(HIST_KEY)||'[]');
-  }catch(e){ return []; }
-}
-
-function _migrateHistKeys(canonKey, fullKey){
-  try{
-    const sess = JSON.parse(_adStore.get('ad_sess')||'null');
-    if(!sess) return;
-    // Monta lista de chaves candidatas
-    const candidates = new Set();
-    if(sess.cpf){
-      candidates.add('ad_hist_'+sess.cpf); // com pontuação
-      candidates.add('ad_hist_'+sess.cpf.replace(/\D/g,'')); // só dígitos
-    }
-    if(sess.email) candidates.add('ad_hist_'+sess.email);
-    candidates.add('ad_hist_unknown');
-    candidates.delete(fullKey); // não migrar para si mesmo
-    let merged = [];
-    try{ merged = JSON.parse(_adStore.get(fullKey)||'[]'); }catch(_){}
-    const ids = new Set(merged.map(h=>h.id));
-    candidates.forEach(k=>{
-      try{
-        const other = JSON.parse(_adStore.get(k)||'[]');
-        other.forEach(h=>{ if(!ids.has(h.id)){ merged.push(h); ids.add(h.id); } });
-      }catch(_){}
-    });
-    if(merged.length > 0){
-      merged.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
-      try{ _adStore.set(fullKey, JSON.stringify(merged.slice(0,50))); }catch(_){}
-    }
-  }catch(_){}
+  return window._histCache || [];
 }
 
 function _dayLabel(isoStr){
@@ -4970,23 +4786,29 @@ function _toggleHistDetail(btn) {
   if (hd) hd.style.display = (hd.style.display === 'none') ? 'block' : 'none';
 }
 
-function _dlHistPron(id, tipo) {
+async function _dlHistPron(id, tipo) {
   try {
-    var userCpf = _getLoggedUserCpf();
-    var hist = JSON.parse(_adStore.get('ad_hist_' + userCpf) || '[]');
-    var h = hist.find(function(e){ return e.id === id; });
+    var h = (window._histCache||[]).find(function(e){ return e.id === id; });
     if (!h) { showToast('Entrada não encontrada.'); return; }
-    var key = tipo === 'irreg' ? 'pronIrregB64' : 'pronRegB64';
-    var b64 = h[key];
-    if (!b64 || b64.length < 100) { showToast('PDF não encontrado. Gere o prontuário novamente.'); return; }
-    var bin = atob(b64);
-    var bytes = new Uint8Array(bin.length);
-    for (var i=0; i<bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var cacheKey = id + '_' + tipo;
+    var cached = window._pronCache && window._pronCache[cacheKey];
+    var bytes, nome;
+    if (cached) {
+      bytes = new Uint8Array(cached.bytes);
+      nome = cached.nome;
+    } else {
+      var cpfRaw = (h.cpf||'').replace(/[\.\-]/g,'');
+      var path = 'pron/' + cpfRaw + '_' + tipo + '.pdf';
+      var {data, error} = await _supa.storage.from('pdfs').download(path);
+      if (error || !data) { showToast('PDF não encontrado. Gere o prontuário novamente.'); return; }
+      bytes = new Uint8Array(await data.arrayBuffer());
+      nome = 'PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + (h.nome||'').replace(/\s+/g,'_').toUpperCase() + '.pdf';
+    }
     var blob = new Blob([bytes], {type:'application/octet-stream'});
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = h[key + '_nome'] || ('PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + (h.nome||'').replace(/\s+/g,'_').toUpperCase() + '.pdf');
+    a.download = nome;
     document.body.appendChild(a);
     a.click();
     setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 500);
@@ -5076,24 +4898,23 @@ function renderHistList(){
         </div>
         <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Documento</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
-          <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${hasPdfInCache ? dlLabel : (h.pdfB64 && h.pdfB64.length > 100 ? dlLabel : '⬇ PDF (sessão expirada)')}</button>
+          <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${dlLabel}</button>
           <button onclick="_editHistEntry('${h.id}')" style="${isFinal ? 'padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);color:#fbbf24' : 'padding:7px 14px;background:linear-gradient(135deg,#1f7a52,#153f2d);border:none;color:#fff;box-shadow:0 4px 14px rgba(31,122,82,.35)'};border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer">${isFinal ? '✏️ Editar dados' : '✅ Finalizar'}</button>
           <button onclick="_toggleHistDetail(this)" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Ver detalhes</button>
         </div>
 
         <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Prontuário</div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;${isFinal && h.senha ? 'margin-bottom:10px' : ''}">
+        <div style="display:flex;flex-wrap:wrap;gap:7px;${isFinal ? 'margin-bottom:10px' : ''}">
           <button onclick="_histPronEmitir('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">📋 Gerar irregular</button>
           <button onclick="_histPronEmitir('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">📋 Gerar regular</button>
-          ${h.pronIrregB64 ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">⬇ Baixar último irregular</button>` : ''}
-          ${h.pronRegB64 ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">⬇ Baixar último regular</button>` : ''}
+          ${(window._pronCache && window._pronCache[h.id+'_irreg']) ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">⬇ Baixar último irregular</button>` : ''}
+          ${(window._pronCache && window._pronCache[h.id+'_reg']) ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">⬇ Baixar último regular</button>` : ''}
         </div>
 
-        ${isFinal && h.senha ? `
+        ${isFinal ? `
         <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Acesso ao aplicativo</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
             <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">👤 Copiar CPF</button>
-            <button onclick="_copyHistSenha('${h.senha||''}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">🔑 Copiar senha</button>
             <button onclick="_openHistCNH('${h.id}')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80">↗ Abrir versão web</button>
             <button onclick="_revalidarAcesso('${h.id}')" style="padding:7px 12px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#a5b4fc">🔄 Revalidar acesso</button>
             <button onclick="_alterarSenhaCNH('${h.id}')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#f87171">🔑 Alterar senha</button>
@@ -5104,7 +4925,6 @@ function renderHistList(){
           <div>Validade: <span style="color:#fff">${h.dv||'—'}</span></div>
           <div>1ª Hab.: <span style="color:#fff">${h.dh||'—'}</span></div>
           <div>Registro: <span style="color:#fff">${h.reg||'—'}</span></div>
-          ${isFinal && h.senha ? '<div>Senha app: <span style="color:#4ade80;font-weight:700">'+h.senha+'</span></div>' : ''}
           ${h.linkAcesso ? '<div style="margin-top:7px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px">🔗 Link de acesso</div><div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:7px;padding:7px 10px;word-break:break-all;font-family:monospace;font-size:10px;color:#4ade80;line-height:1.5;cursor:text;user-select:all">'+h.linkAcesso+'</div></div>' : ''}
         </div>
       </div>`;
@@ -5307,10 +5127,15 @@ async function saveProfile(){
   if(senha && senha.length < 6){ errEl.textContent='Senha deve ter no mínimo 6 caracteres.'; errEl.style.display='block'; return; }
   var update = { nome };
   if(tel) update.tel = tel;
-  if(senha) update.senha = senha;
   try{
     const {error} = await _supa.from('users').update(update).eq('email', sess.email);
     if(error){ errEl.textContent='Erro ao salvar. Tente novamente.'; errEl.style.display='block'; return; }
+    // Senha nunca é gravada em public.users — essa é a senha real de login do
+    // AlphaDocs, então a troca passa pelo Supabase Auth de verdade.
+    if(senha){
+      const {error: pErr} = await _supa.auth.updateUser({ password: senha });
+      if(pErr){ errEl.textContent='Perfil salvo, mas a senha não foi alterada: '+pErr.message; errEl.style.display='block'; return; }
+    }
   }catch(e){
     errEl.textContent='Erro de conexão.'; errEl.style.display='block'; return;
   }
@@ -6733,6 +6558,322 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
 </script>
 
 
+
+<!-- ══ ATESTADO MÉDICO UNIMED — LÓGICA DO MÓDULO ══ -->
+<script>
+(function(){
+
+// ---- Toggle médico manual / selecionável ----
+window.atToggleDoctor = function(){
+  var sel = document.getElementById('atMedSelWrap');
+  var man = document.getElementById('atMedManualWrap');
+  var btn = document.getElementById('atManualBtn');
+  var usingManual = man.style.display !== 'none';
+  if(usingManual){
+    man.style.display='none'; sel.style.display='';
+    btn.textContent='USAR MÉDICO MANUAL';
+  } else {
+    man.style.display=''; sel.style.display='none';
+    btn.textContent='USAR MÉDICO DA LISTA';
+  }
+};
+
+function atToast(msg){
+  if(typeof showToast==='function') showToast(msg);
+  else alert(msg);
+}
+
+// ---- Navegação entre etapas ----
+window.atGo = function(n){
+  [1,2,3].forEach(function(i){
+    document.getElementById('atPanel'+i).classList.toggle('active', i===n);
+    document.getElementById('atTab'+i).classList.toggle('active', i===n);
+  });
+  document.getElementById('atPf').style.width = Math.round(n/3*100)+'%';
+  var wrap = document.getElementById('atestado-wrap');
+  if(wrap) wrap.scrollTop = 0;
+  window.scrollTo(0,0);
+};
+
+function atMedValue(){
+  var man = document.getElementById('atMedManualWrap');
+  if(man.style.display !== 'none') return (document.getElementById('atMedManual').value||'').trim();
+  return document.getElementById('atMed').value||'';
+}
+
+window.atValidate = function(step){
+  var reqs = [];
+  if(step===1){
+    reqs = ['atNome','atNasc','atMae','atCpf'];
+    if(!atMedValue()){ atToast('Selecione ou informe o médico responsável.'); return false; }
+  } else if(step===2){
+    reqs = ['atEndereco','atCidade','atUF','atDataLaudo','atHorario'];
+  } else if(step===3){
+    reqs = ['atDoenca','atFinalidade','atTexto','atCid'];
+  }
+  for(var i=0;i<reqs.length;i++){
+    var el = document.getElementById(reqs[i]);
+    if(el && !String(el.value||'').trim()){
+      atToast('Preencha todos os campos obrigatórios (*) desta etapa.');
+      el.focus();
+      return false;
+    }
+  }
+  return true;
+};
+
+// ---- Idade automática ----
+window.atCalcAge = function(){
+  var v = (document.getElementById('atNasc').value||'').trim();
+  var m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  var out = document.getElementById('atIdade');
+  if(!m){ out.value=''; return; }
+  var d=parseInt(m[1],10), mo=parseInt(m[2],10)-1, y=parseInt(m[3],10);
+  var birth = new Date(y, mo, d);
+  var today = new Date();
+  var age = today.getFullYear()-birth.getFullYear();
+  var mdiff = today.getMonth()-birth.getMonth();
+  if(mdiff<0 || (mdiff===0 && today.getDate()<birth.getDate())) age--;
+  out.value = (age>=0 && age<130) ? String(age) : '';
+};
+
+// ---- Base de doenças (nome -> CID / texto / finalidade sugeridos) ----
+var atDoencaDB = {
+  'Gripe / resfriado comum': {cid:'J11', fin:'Afastamento do trabalho', texto:'Paciente apresenta quadro agudo de infecção de vias aéreas superiores, com sintomas de congestão nasal, tosse e mal-estar geral, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado.'},
+  'Gastroenterite aguda': {cid:'A09', fin:'Afastamento do trabalho', texto:'Paciente apresenta quadro agudo de gastroenterite, com náuseas, vômitos e desconforto abdominal, necessitando de repouso e afastamento das atividades habituais pelo período indicado.'},
+  'Lombalgia': {cid:'M54.5', fin:'Dispensa de atividades físicas', texto:'Paciente apresenta quadro de dor lombar aguda, limitando a realização de esforços físicos e atividades que exijam sobrecarga na coluna vertebral pelo período indicado.'},
+  'Hérnia de disco lombar': {cid:'M51.2', fin:'Dispensa de atividades físicas', texto:'Paciente em acompanhamento por hérnia de disco lombar, com indicação de restrição de esforços físicos e repouso relativo pelo período indicado.'},
+  'Transtorno depressivo': {cid:'F32', fin:'Acompanhamento médico', texto:'Paciente em acompanhamento psiquiátrico por quadro de transtorno depressivo, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado.'},
+  'Transtorno de ansiedade': {cid:'F41.1', fin:'Acompanhamento médico', texto:'Paciente em acompanhamento por quadro de transtorno de ansiedade, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado.'},
+  'Enxaqueca': {cid:'G43', fin:'Afastamento do trabalho', texto:'Paciente apresenta crise de enxaqueca, com cefaleia intensa e incapacitante, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado.'},
+  'Hipertensão arterial': {cid:'I10', fin:'Acompanhamento médico', texto:'Paciente em acompanhamento médico por hipertensão arterial sistêmica, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado.'},
+  'Consulta de rotina': {cid:'Z00.0', fin:'Justificativa de comparecimento', texto:'Paciente compareceu à consulta médica de rotina na data e horário acima indicados, sendo fornecida a presente declaração para os devidos fins.'}
+};
+
+(function populateList(){
+  var dl = document.getElementById('atDoencaList');
+  if(!dl) return;
+  Object.keys(atDoencaDB).forEach(function(k){
+    var o=document.createElement('option'); o.value=k; dl.appendChild(o);
+  });
+})();
+
+window.atPickDoenca = function(val){
+  var hit = atDoencaDB[val];
+  if(!hit) return;
+  document.getElementById('atCid').value = hit.cid;
+  document.getElementById('atFinalidade').value = hit.fin;
+  document.getElementById('atTexto').value = hit.texto;
+};
+
+// ---- Preencher exemplo ----
+window.atFillExample = function(){
+  document.getElementById('atMed').value = 'Dra. Calila Rocha Mendonça — CRM 269217/SP';
+  document.getElementById('atNome').value = 'KAUAN HENRIQUE RODRIGUES CHAVES';
+  document.getElementById('atNasc').value = '03/11/1998';
+  atCalcAge();
+  document.getElementById('atMae').value = 'ANGÉLICA APARECIDA DE SOUZA';
+  document.getElementById('atCpf').value = '123.456.789-09';
+  document.getElementById('atEndereco').value = 'Av. Engenheiro Davi Monteiro Lino, 35';
+  document.getElementById('atCidade').value = 'Jacareí';
+  document.getElementById('atUF').value = 'SP';
+  var now = new Date();
+  var dd=String(now.getDate()).padStart(2,'0'), mm=String(now.getMonth()+1).padStart(2,'0'), yy=now.getFullYear();
+  document.getElementById('atDataLaudo').value = dd+'/'+mm+'/'+yy;
+  document.getElementById('atHorario').value = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('atDoenca').value = 'Lombalgia';
+  atPickDoenca('Lombalgia');
+  document.getElementById('atSintomas').value = 'Dor lombar, limitação de movimento';
+  atGo(1);
+};
+
+// ---- Geração do PDF (pdf-lib) ----
+async function atBuildPdf(watermark){
+  var PDFLib = window.PDFLib;
+  var doc = await PDFLib.PDFDocument.create();
+  var page = doc.addPage([595.28, 841.89]);
+  var font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+  var fontB = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  var { rgb } = PDFLib;
+  var W = page.getWidth(), H = page.getHeight();
+  var y = H - 70;
+
+  function line(text, opts){
+    opts = opts||{};
+    var f = opts.bold?fontB:font;
+    var size = opts.size||11;
+    page.drawText(text, {x: opts.x||50, y:y, size:size, font:f, color: rgb(0.12,0.12,0.12)});
+    y -= (opts.gap!==undefined?opts.gap:size+10);
+  }
+
+  page.drawRectangle({x:0,y:H-60,width:W,height:60,color:rgb(0.0,0.45,0.32)});
+  page.drawText('UNIMED', {x:50,y:H-38,size:20,font:fontB,color:rgb(1,1,1)});
+  page.drawText('ATESTADO / LAUDO MÉDICO', {x:50,y:H-56,size:11,font:font,color:rgb(1,1,1)});
+
+  y = H - 100;
+  var medico = atMedValue();
+  line('Médico responsável: '+medico, {bold:true, size:12});
+  line('Paciente: '+(document.getElementById('atNome').value||''));
+  line('Data de nascimento: '+(document.getElementById('atNasc').value||'')+'    Idade: '+(document.getElementById('atIdade').value||''));
+  line('Nome da mãe: '+(document.getElementById('atMae').value||''));
+  line('CPF do paciente: '+(document.getElementById('atCpf').value||''));
+  y -= 6;
+  line('Unidade: '+(document.getElementById('atEndereco').value||''));
+  line('Cidade/UF: '+(document.getElementById('atCidade').value||'')+' / '+(document.getElementById('atUF').value||''));
+  line('Data do laudo: '+(document.getElementById('atDataLaudo').value||'')+'    Horário: '+(document.getElementById('atHorario').value||''));
+  y -= 10;
+  line('Finalidade: '+(document.getElementById('atFinalidade').value||''), {bold:true});
+  line('CID(s): '+(document.getElementById('atCid').value||''), {bold:true});
+  if((document.getElementById('atSintomas').value||'').trim()){
+    line('Sintomas principais: '+document.getElementById('atSintomas').value);
+  }
+  y -= 10;
+  line('Texto do laudo:', {bold:true, size:12});
+  var texto = (document.getElementById('atTexto').value||'').trim();
+  var words = texto.split(' ');
+  var curLine='';
+  var maxWidth = W-100;
+  words.forEach(function(w){
+    var test = curLine ? curLine+' '+w : w;
+    var width = font.widthOfTextAtSize(test, 11);
+    if(width > maxWidth){
+      page.drawText(curLine, {x:50,y:y,size:11,font:font,color:rgb(0.12,0.12,0.12)});
+      y -= 16;
+      curLine = w;
+    } else {
+      curLine = test;
+    }
+  });
+  if(curLine){ page.drawText(curLine, {x:50,y:y,size:11,font:font,color:rgb(0.12,0.12,0.12)}); y-=16; }
+
+  y -= 40;
+  page.drawLine({start:{x:50,y:y},end:{x:300,y:y},thickness:1,color:rgb(0.3,0.3,0.3)});
+  y -= 14;
+  page.drawText(medico, {x:50,y:y,size:10,font:fontB,color:rgb(0.12,0.12,0.12)});
+  y -= 12;
+  page.drawText('Assinatura e carimbo', {x:50,y:y,size:9,font:font,color:rgb(0.4,0.4,0.4)});
+
+  if(watermark){
+    for(var i=0;i<4;i++){
+      page.drawText('PRÉVIA — ALPHADOCS', {
+        x: 60, y: 120 + i*170, size:34, font:fontB,
+        color: rgb(0.85,0.1,0.1), opacity:0.18, rotate: PDFLib.degrees(28)
+      });
+    }
+  }
+
+  return await doc.save();
+}
+
+async function atRenderPdfToCanvas(pdfBytesArr){
+  var canvas = document.getElementById('atPdfCanvas');
+  var iframe = document.getElementById('atPdfViewer');
+  if(!canvas) return;
+  var lib = typeof pdfjsLib!=='undefined' ? pdfjsLib : null;
+  if(lib && !lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = window._pdfWorkerSrc;
+  if(!lib){ iframe.style.display='none'; canvas.style.display='block'; return; }
+  try{
+    var copy = new Uint8Array(pdfBytesArr).buffer;
+    var pdf = await lib.getDocument({data:copy}).promise;
+    var page = await pdf.getPage(1);
+    var QUALITY=3;
+    var vw = Math.floor(canvas.parentElement.getBoundingClientRect().width)||420;
+    var baseVP = page.getViewport({scale:1});
+    var scale = (vw*QUALITY)/baseVP.width;
+    var viewport = page.getViewport({scale:scale});
+    canvas.width = viewport.width; canvas.height = viewport.height;
+    canvas.style.width = vw+'px';
+    canvas.style.height = Math.round(viewport.height/QUALITY)+'px';
+    canvas.style.display='block'; iframe.style.display='none';
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    await page.render({canvasContext:ctx, viewport:viewport}).promise;
+  }catch(e){ console.error('atRenderPdfToCanvas err', e); }
+}
+
+window._atPreviewBytes = null;
+window._atFinalBytes = null;
+window._atZoom = 1;
+
+window.atPvZoom = function(delta){
+  window._atZoom = Math.max(0.4, Math.min(2.5, window._atZoom + delta));
+  var canvas = document.getElementById('atPdfCanvas');
+  if(canvas) canvas.style.transform = 'scale('+window._atZoom+')';
+  document.getElementById('atPvZoomLbl').textContent = Math.round(window._atZoom*100)+'%';
+};
+
+window.atGerar = function(){
+  if(!atValidate(3)) return;
+  var lcard = document.getElementById('atLcard');
+  var pvsec = document.getElementById('atPvsec');
+  pvsec.style.display='none';
+  lcard.style.display='block';
+  var lf = document.getElementById('atLf');
+  var steps = [1,2,3,4,5,6];
+  var i=0;
+  lf.style.width='0%';
+  steps.forEach(function(n){ document.getElementById('atLs'+n).classList.remove('done'); });
+
+  function step(){
+    i++;
+    lf.style.width = Math.round(i/6*100)+'%';
+    var el = document.getElementById('atLs'+i);
+    if(el) el.classList.add('done');
+    if(i<6){
+      setTimeout(step, 280);
+    } else {
+      setTimeout(async function(){
+        try{
+          var bytes = await atBuildPdf(true);
+          window._atPreviewBytes = bytes;
+          await atRenderPdfToCanvas(bytes);
+          lcard.style.display='none';
+          pvsec.style.display='block';
+          var nomeInput = document.getElementById('atPdfNameInput');
+          if(nomeInput && !nomeInput.value){
+            nomeInput.value = 'ATESTADO_'+(document.getElementById('atNome').value||'PACIENTE').replace(/\s+/g,'_').toUpperCase();
+          }
+        }catch(e){
+          console.error(e);
+          atToast('Erro ao gerar a prévia. Tente novamente.');
+          lcard.style.display='none';
+        }
+      }, 320);
+    }
+  }
+  step();
+};
+
+function atDownloadBytes(bytes, filename){
+  var blob = new Blob([bytes], {type:'application/pdf'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
+}
+
+window.atDlPrevia = function(){
+  if(!window._atPreviewBytes){ atToast('Gere a prévia primeiro.'); return; }
+  var nome = (document.getElementById('atPdfNameInput').value||'ATESTADO_PREVIA').trim();
+  atDownloadBytes(window._atPreviewBytes, nome.replace(/\.pdf$/i,'')+'_PREVIA.pdf');
+};
+
+window.atGerarFinal = async function(){
+  try{
+    var bytes = await atBuildPdf(false);
+    window._atFinalBytes = bytes;
+    var nome = (document.getElementById('atPdfNameInput').value||'ATESTADO_FINAL').trim();
+    atDownloadBytes(bytes, nome.replace(/\.pdf$/i,'')+'.pdf');
+    atToast('✅ Documento final gerado com sucesso!');
+  }catch(e){
+    console.error(e);
+    atToast('Erro ao gerar o documento final.');
+  }
+};
+
+})();
+</script>
 </body>
 </html>
 
@@ -6791,12 +6932,7 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   var _hpCurrentId = null;
 
   window._histPronEmitir = async function(hid, tipo) {
-    var hist = [];
-    try {
-      var userCpf = typeof _getLoggedUserCpf === 'function' ? _getLoggedUserCpf() : 'unknown';
-      hist = JSON.parse(_adStore.get('ad_hist_' + userCpf) || '[]');
-    } catch(e) {}
-    var h = hist.find(function(e){ return e.id === hid; });
+    var h = (window._histCache||[]).find(function(e){ return e.id === hid; });
     if (!h) { showToast('Entrada não encontrada no histórico.'); return; }
 
     if (tipo === 'reg') {
@@ -6883,21 +7019,23 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
       document.body.appendChild(a);
       a.click();
       setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
-      // Salva o prontuário gerado no entry do histórico para download posterior
+      // Salva o prontuário gerado no Supabase Storage (bucket pdfs) para download
+      // posterior — nunca mais base64 em localStorage. Fica também em RAM
+      // (window._pronCache) para esta sessão, evitando round-trip imediato.
       try {
-        var _userCpf2 = typeof _getLoggedUserCpf === 'function' ? _getLoggedUserCpf() : 'unknown';
-        var _hk = 'ad_hist_' + _userCpf2;
-        var _hArr = JSON.parse(_adStore.get(_hk) || '[]');
-        var _hIdx = _hArr.findIndex(function(e){ return e.id === h.id; });
-        if (_hIdx !== -1) {
-          var _b = ''; var _bytes = new Uint8Array(pdfBytes);
-          for (var _bi=0; _bi<_bytes.length; _bi+=8192) _b += String.fromCharCode.apply(null, _bytes.subarray(_bi, _bi+8192));
-          var _pronKey = tipo === 'irreg' ? 'pronIrregB64' : 'pronRegB64';
-          _hArr[_hIdx][_pronKey] = btoa(_b);
-          _hArr[_hIdx][_pronKey + '_nome'] = 'PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + nome.replace(/\s+/g,'_').toUpperCase() + '.pdf';
-          try { _adStore.set(_hk, JSON.stringify(_hArr)); } catch(_q) { console.warn('pronB64 storage quota'); }
+        var cpfRaw = (h.cpf||'').replace(/[\.\-]/g,'');
+        if (cpfRaw) {
+          var path = 'pron/' + cpfRaw + '_' + tipo + '.pdf';
+          var _stRes = await _supa.storage.from('pdfs').upload(path, new Uint8Array(pdfBytes), {contentType:'application/pdf', upsert:true});
+          if (_stRes.error) console.warn('[Prontuário] upload err:', _stRes.error.message);
+          if (!window._pronCache) window._pronCache = {};
+          window._pronCache[h.id + '_' + tipo] = {
+            bytes: pdfBytes,
+            nome: 'PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + nome.replace(/\s+/g,'_').toUpperCase() + '.pdf',
+            path: path
+          };
         }
-      } catch(_e2) { console.warn('pronB64 save:', _e2); }
+      } catch(_e2) { console.warn('[Prontuário] save err:', _e2); }
       _histToast(tipo==='irreg' ? '✅ Prontuário irregular gerado!' : '✅ Prontuário regular gerado!');
     } catch(e) {
       showToast('Erro ao gerar prontuário: ' + e.message);

@@ -1887,11 +1887,20 @@ async function renderPdfToCanvas(pdfBytesArr){
           <option value="Dispensa de atividades físicas">Dispensa de atividades físicas</option>
           <option value="Acompanhamento médico">Acompanhamento médico</option>
           <option value="Justificativa de comparecimento">Justificativa de comparecimento</option>
+          <option value="Repouso domiciliar">Repouso domiciliar</option>
+          <option value="Licença maternidade">Licença maternidade</option>
+          <option value="Acompanhamento de familiar">Acompanhamento de familiar</option>
+          <option value="Retorno às atividades liberado">Retorno às atividades liberado</option>
+          <option value="Solicitação de exames complementares">Solicitação de exames complementares</option>
+          <option value="Encaminhamento para especialista">Encaminhamento para especialista</option>
+          <option value="Internação hospitalar">Internação hospitalar</option>
+          <option value="Alta médica">Alta médica</option>
+          <option value="Isenção de atividade física escolar">Isenção de atividade física escolar</option>
         </select></div>
       <div class="field"><label>Texto do laudo (gerado por IA e editável) <span class="req">*</span></label>
         <textarea id="atTexto" rows="4" placeholder="Selecione a doença primeiro para liberar este campo." style="width:100%;font-family:'Inter',sans-serif;font-size:13px;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px"></textarea></div>
       <div class="field"><label>CID(s) <span class="req">*</span></label>
-        <select id="atCid"></select></div>
+        <select id="atCid" onchange="atPickCid(this.value)"></select></div>
       <div class="field"><label>Sintomas principais (opcional)</label>
         <input type="text" id="atSintomas" placeholder="Ex: dor lombar, febre"></div>
       <div class="br">
@@ -6929,7 +6938,41 @@ var atDoencaDB = {
   'Vertigem / labirintite': {cid:'H81', fin:'Afastamento do trabalho', texto:'apresentando quadro de vertigem de origem labiríntica, com tontura e desequilíbrio, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
   'Asma': {cid:'J45', fin:'Afastamento do trabalho', texto:'apresentando crise de asma, com desconforto respiratório, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
   'Pneumonia': {cid:'J18', fin:'Afastamento do trabalho', texto:'apresentando quadro de pneumonia, em tratamento, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
-  'Lesão por esforço repetitivo (LER/DORT)': {cid:'M70', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de lesão por esforço repetitivo, com indicação de restrição de esforços físicos e repouso relativo pelo período indicado'}
+  'Lesão por esforço repetitivo (LER/DORT)': {cid:'M70', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de lesão por esforço repetitivo, com indicação de restrição de esforços físicos e repouso relativo pelo período indicado'},
+  'Covid-19 — isolamento preventivo': {cid:'Z20.8', fin:'Afastamento do trabalho', texto:'em isolamento preventivo por contato com caso confirmado de COVID-19, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Amigdalite': {cid:'J03.9', fin:'Afastamento do trabalho', texto:'apresentando quadro agudo de amigdalite, com dor de garganta e febre, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Laringite': {cid:'J04.0', fin:'Afastamento do trabalho', texto:'apresentando quadro de laringite aguda, com rouquidão e desconforto, sendo recomendado repouso vocal e afastamento das atividades habituais pelo período indicado'},
+  'Pneumonia viral': {cid:'J12', fin:'Afastamento do trabalho', texto:'apresentando quadro de pneumonia de origem viral, em tratamento, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Herpes zoster': {cid:'B02', fin:'Afastamento do trabalho', texto:'apresentando quadro de herpes zoster, com lesões cutâneas e dor neuropática, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Dermatite de contato': {cid:'L23', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de dermatite de contato, sendo recomendada restrição de exposição ao agente irritante pelo período indicado'},
+  'Urticária': {cid:'L50', fin:'Afastamento do trabalho', texto:'apresentando quadro agudo de urticária, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Conjuntivite alérgica': {cid:'H10.1', fin:'Afastamento do trabalho', texto:'apresentando quadro de conjuntivite alérgica, com hiperemia e prurido ocular, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Epicondilite (cotovelo de tenista)': {cid:'M77.1', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de epicondilite lateral, com dor e limitação funcional do cotovelo, sendo indicada restrição de esforços físicos pelo período indicado'},
+  'Bursite': {cid:'M71.9', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de bursite, com dor e limitação de movimento, sendo indicado repouso relativo pelo período indicado'},
+  'Artrose / osteoartrite': {cid:'M19', fin:'Acompanhamento médico', texto:'em acompanhamento por quadro de osteoartrite, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Artrite reumatoide': {cid:'M06.9', fin:'Acompanhamento médico', texto:'em acompanhamento reumatológico por artrite reumatoide, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Hipotireoidismo': {cid:'E03.9', fin:'Acompanhamento médico', texto:'em acompanhamento médico por hipotireoidismo, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Hipertireoidismo': {cid:'E05.9', fin:'Acompanhamento médico', texto:'em acompanhamento médico por hipertireoidismo, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'},
+  'Anemia': {cid:'D64.9', fin:'Acompanhamento médico', texto:'em acompanhamento por quadro de anemia, em investigação e tratamento, sendo recomendado controle clínico pelo período indicado'},
+  'Crise convulsiva / epilepsia': {cid:'G40', fin:'Acompanhamento médico', texto:'em acompanhamento neurológico por quadro convulsivo, em ajuste terapêutico, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Síndrome do túnel do carpo': {cid:'G56.0', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de síndrome do túnel do carpo, com dor e parestesia, sendo indicada restrição de esforços físicos repetitivos pelo período indicado'},
+  'Trombose venosa profunda': {cid:'I80.2', fin:'Afastamento do trabalho', texto:'apresentando quadro de trombose venosa profunda, em tratamento, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Arritmia cardíaca': {cid:'I49.9', fin:'Acompanhamento médico', texto:'em acompanhamento cardiológico por quadro de arritmia, em investigação, sendo recomendado controle clínico pelo período indicado'},
+  'Insuficiência renal crônica': {cid:'N18', fin:'Acompanhamento médico', texto:'em acompanhamento nefrológico por insuficiência renal crônica, em tratamento, sendo recomendado controle clínico pelo período indicado'},
+  'Cálculo biliar / colelitíase': {cid:'K80', fin:'Afastamento do trabalho', texto:'apresentando quadro de colelitíase, com dor abdominal, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Hemorroidas': {cid:'K64', fin:'Afastamento do trabalho', texto:'apresentando quadro de doença hemorroidária sintomática, sendo recomendado repouso e afastamento das atividades habituais pelo período indicado'},
+  'Transtorno bipolar': {cid:'F31', fin:'Acompanhamento médico', texto:'em acompanhamento psiquiátrico por transtorno bipolar, em tratamento e ajuste medicamentoso, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Transtorno do sono (apneia)': {cid:'G47.3', fin:'Acompanhamento médico', texto:'em acompanhamento médico por apneia do sono, em investigação e tratamento, sendo recomendado controle clínico pelo período indicado'},
+  'Covid-19 longa (sequelas)': {cid:'U09.9', fin:'Acompanhamento médico', texto:'em acompanhamento médico por sequelas pós-COVID-19, em tratamento, sendo recomendado afastamento das atividades habituais pelo período indicado'},
+  'Fratura (geral)': {cid:'T14.2', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de fratura óssea, em imobilização, sendo indicada restrição total de esforços físicos pelo período indicado'},
+  'Entorse de tornozelo': {cid:'S93.4', fin:'Dispensa de atividades físicas', texto:'apresentando quadro de entorse de tornozelo, com edema e dor, sendo indicado repouso e restrição de esforços físicos pelo período indicado'},
+  'Licença maternidade': {cid:'Z39.0', fin:'Licença maternidade', texto:'encontrando-se em período de licença maternidade, conforme legislação vigente, a partir da data acima indicada'},
+  'Acompanhamento de familiar/dependente': {cid:'Z76.3', fin:'Acompanhamento de familiar', texto:'necessitando se ausentar de suas atividades habituais para prestar acompanhamento médico a familiar/dependente, pelo período indicado'},
+  'Alta médica / liberado para atividades': {cid:'Z54.9', fin:'Retorno às atividades liberado', texto:'encontrando-se recuperado(a) do quadro clínico anteriormente apresentado, estando apto(a) a retornar às suas atividades habituais a partir da data indicada'},
+  'Internação hospitalar': {cid:'Z54.8', fin:'Internação hospitalar', texto:'tendo permanecido internado(a) para tratamento clínico, conforme registros do prontuário, pelo período indicado'},
+  'Isenção de educação física escolar': {cid:'Z54.0', fin:'Isenção de atividade física escolar', texto:'encontrando-se temporariamente impossibilitado(a) de participar das atividades de educação física escolar, pelo período indicado'},
+  'Solicitação de exames complementares': {cid:'Z01.9', fin:'Solicitação de exames complementares', texto:'necessitando a realização de exames complementares para elucidação diagnóstica e conduta terapêutica adequada'},
+  'Encaminhamento para especialista': {cid:'Z76.8', fin:'Encaminhamento para especialista', texto:'necessitando ser encaminhado(a) para avaliação com médico especialista para continuidade do tratamento'}
 };
 
 (function populateLists(){
@@ -6951,6 +6994,20 @@ window.atPickDoenca = function(val){
   var hit = atDoencaDB[val];
   if(!hit) return;
   document.getElementById('atCid').value = hit.cid;
+  document.getElementById('atFinalidade').value = hit.fin;
+  document.getElementById('atTexto').value = hit.texto;
+};
+
+// Caminho inverso: ao escolher o CID direto na lista, preenche doença/finalidade/texto também
+window.atPickCid = function(cidVal){
+  if(!cidVal) return;
+  var nomeAchado = null;
+  Object.keys(atDoencaDB).forEach(function(k){
+    if(atDoencaDB[k].cid === cidVal) nomeAchado = k;
+  });
+  if(!nomeAchado) return;
+  var hit = atDoencaDB[nomeAchado];
+  document.getElementById('atDoenca').value = nomeAchado;
   document.getElementById('atFinalidade').value = hit.fin;
   document.getElementById('atTexto').value = hit.texto;
 };

@@ -765,8 +765,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
     _vcLogs.push(entry);
     if(_vcLogs.length > 200) _vcLogs = _vcLogs.slice(-200);
     if(_vcVisible) _vcAppendDOM(entry);
-    // Auto-abre no erro
-    if(level==='error' && !_vcVisible){ _vcShow(); }
+    // (não abre mais sozinho em caso de erro — só via window._vcShow() manual)
   }
 
   // Intercepta console
@@ -777,16 +776,9 @@ window.addEventListener('pagehide', () => _adStore.flush());
   console.warn  = function(){ _origWarn.apply(console,arguments);  _vcLog('warn', arguments); };
   console.log   = function(){ _origLog.apply(console,arguments);   _vcLog('log',  arguments); };
 
-  // Triplo-toque em qualquer lugar da página abre o painel
-  document.addEventListener('touchend', function(){
-    _vcTapCount++;
-    if(_vcTapTimer) clearTimeout(_vcTapTimer);
-    _vcTapTimer = setTimeout(function(){ _vcTapCount=0; }, 500);
-    if(_vcTapCount >= 3){
-      _vcTapCount=0;
-      _vcVisible ? _vcClose() : _vcShow();
-    }
-  }, {passive:true});
+  // Painel de debug interno: não abre mais sozinho por toque (causava um
+  // flash rápido do painel ao tocar em campos do formulário). Continua
+  // disponível via window._vcShow() no console do navegador, se precisar.
 
   // Erros não capturados
   window.addEventListener('error', function(e){

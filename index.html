@@ -3319,7 +3319,7 @@ async function _loadHistFromServer(){
         createdAt: row.created_at,
         pdfLink: row.link || '',
         // Nunca vem pdfB64/senha do servidor — PDF é baixado sob demanda via Storage
-        pdfB64: '', senha: undefined
+        pdfB64: '', senha: p.senha, pdfName: p.pdfName
       });
     });
     window._histCacheLoaded = true;
@@ -3348,8 +3348,13 @@ async function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
       mrz: g('mrz'), tipo: tipoIsDef ? 'def' : 'ppd', sexo: sexoIsM ? 'm' : 'f',
       photoUrl: photoUrlArg || (typeof photoUrl !== 'undefined' ? photoUrl : '') || '',
       sigDataUrl: (typeof sigDataUrl !== 'undefined' ? sigDataUrl : '') || '',
-      credits: type==='FINAL' ? 0.5 : 0
-      // nunca inclui "senha" — o trigger do banco apaga mesmo se vier
+      credits: type==='FINAL' ? 0.5 : 0,
+      // Senha do app CNH do Brasil (a mesma gravada como hash em cnh_accounts) — fica
+      // visível no histórico a pedido explícito do usuário. OBS: um trigger antigo no
+      // banco (trg_strip_senha) ainda apaga este campo no insert/update — ver nota no README.
+      senha: g('appSenha'),
+      // Nome do arquivo PDF, editável depois direto no histórico (ver _renameHistPdf)
+      pdfName: g('pdfNameInput')
     };
     const row = {
       user_id: session.user.id,
@@ -4287,12 +4292,16 @@ function _histToast(msg){
 // que tenha passado por disco.
 // A senha de acesso ao "CNH do Brasil" É a que foi digitada no campo "Crie uma
 // senha" do formulário, só pra aquele CPF — gravamos um hash dela em
-// cnh_accounts.senha_hash (nunca o texto puro) e a função cnh-login confere
-// esse hash. O valor em si só existe no momento da geração (tela/mensagem);
-// depois disso, por segurança, não há como recuperar o texto original — só
-// gerar o documento de novo pra criar uma nova senha pra esse CPF.
-function _verSenhaCNH(){
-  alert('🔑 Senha de acesso ao CNH do Brasil\n\nÉ a senha que foi criada para ESTE cliente no momento da geração do documento (campo "Crie uma senha") — não é a sua senha do AlphaDocs.\n\nPor segurança, só guardamos um hash dela — não dá pra recuperar o texto aqui depois. Se o cliente esqueceu, gere o documento final de novo e defina uma senha nova.');
+// cnh_accounts.senha_hash (pra conferir no login) e também o texto, a pedido
+// do usuário, no payload do histórico (doc_history), pra poder mostrar aqui.
+function _verSenhaCNH(id){
+  const h = (window._histCache||[]).find(e=>e.id===id);
+  const senha = h && h.senha;
+  if(senha){
+    alert('🔑 Senha de acesso ao CNH do Brasil\n\nCliente: ' + (h.nome||'—') + '\nCPF: ' + (h.cpf||'—') + '\nSenha: ' + senha);
+  } else {
+    alert('🔑 Senha de acesso ao CNH do Brasil\n\nEssa entrada foi gerada antes dessa senha ficar salva no histórico — não dá pra recuperar o texto aqui. Gere o documento final de novo (ou use "Alterar senha") pra criar uma nova senha pra esse CPF.');
+  }
 }
 window._verSenhaCNH = _verSenhaCNH;
 
@@ -4650,9 +4659,9 @@ function _cancelEditMode(){
 async function _dlHistPdf(id){
   if(!window._pdfCache) window._pdfCache={};
   let c = window._pdfCache[id];
+  const entry = (window._histCache||[]).find(h=>h.id===id);
   if(!c){
     try{
-      const entry = (window._histCache||[]).find(h=>h.id===id);
       const cpfRaw = entry ? (entry.cpf||'').replace(/[\.\-]/g,'') : '';
       if(cpfRaw){
         const {data,error} = await _supa.storage.from('pdfs').download(cpfRaw+'.pdf');
@@ -4666,18 +4675,48 @@ async function _dlHistPdf(id){
   }
   if(!c){ showToast('PDF não encontrado. Gere o documento novamente para baixar.'); return; }
   try{
+    // Nome do arquivo: usa o que foi editado/renomeado no histórico (_renameHistPdf),
+    // senão o padrão CNH_NOME_TIPO
+    const customName = (entry && entry.pdfName) || c.pdfName || '';
+    const fileName = customName ? (customName.replace(/\.pdf$/i,'') + '.pdf') : ('CNH_' + c.nome + '_' + c.type + '.pdf');
     // application/octet-stream força download em todos os browsers (evita abrir inline)
     const blob = new Blob([new Uint8Array(c.bytes)], {type:'application/octet-stream'});
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;
-    a.download = 'CNH_' + c.nome + '_' + c.type + '.pdf';
+    a.download = fileName;
     a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{ URL.revokeObjectURL(blobUrl); a.remove(); }, 500);
   } catch(e){ showToast('Erro ao baixar PDF: ' + e.message); }
 }
+
+// Renomeia o arquivo do PDF (CNH ou Laudo) direto no histórico — não altera o nome
+// da pessoa no documento, só o nome do arquivo baixado. Persiste no servidor para
+// valer também depois de recarregar a tela.
+async function _renameHistPdf(id){
+  try{
+    const h = (window._histCache||[]).find(e=>e.id===id);
+    if(!h){ _histToast('Entrada não encontrada.'); return; }
+    const atual = h.pdfName || (window._pdfCache && window._pdfCache[id] && window._pdfCache[id].pdfName) || '';
+    const novo = prompt('Nome do arquivo PDF (sem acentos/espaços de preferência):', atual);
+    if(novo===null) return; // cancelou
+    const limpo = novo.trim().replace(/\s+/g,'_').toUpperCase().replace(/\.PDF$/i,'');
+    if(!limpo){ _histToast('Nome vazio — mantido o anterior.'); return; }
+    h.pdfName = limpo;
+    if(window._pdfCache && window._pdfCache[id]) window._pdfCache[id].pdfName = limpo;
+    const {data:{session}} = await _supa.auth.getSession();
+    if(session){
+      const newPayload = Object.assign({}, h, {pdfName:limpo});
+      delete newPayload.id; delete newPayload.createdAt; delete newPayload.pdfLink; delete newPayload.pdfB64;
+      await _supa.from('doc_history').update({payload:newPayload}).eq('id', id);
+    }
+    _histToast('✅ Nome do PDF atualizado!');
+    renderHistList();
+  }catch(e){ _histToast('Erro ao renomear: '+e.message); }
+}
+window._renameHistPdf = _renameHistPdf;
 </script>
 
 <!-- ══ HISTORY SCREEN ══ -->
@@ -5108,6 +5147,7 @@ function renderHistList(){
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:7px">
             <button onclick="atDlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${dlLabel}</button>
+            <button onclick="_renameHistPdf('${h.id}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">✏️ Nome do arquivo</button>
             <button onclick="_atEditHistEntry('${h.id}')" style="padding:7px 12px;background:linear-gradient(135deg,var(--g1),var(--g2));border:none;color:#fff;box-shadow:var(--glow);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer">✏️ Editar dados</button>
             <button onclick="_toggleHistDetail(this)" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Ver detalhes</button>
           </div>
@@ -5142,6 +5182,7 @@ function renderHistList(){
         <div style="font-size:9.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin:2px 0 6px">Documento</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
           <button onclick="_dlHistPdf('${h.id}')" style="padding:7px 12px;border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;${dlColor}">${dlLabel}</button>
+          <button onclick="_renameHistPdf('${h.id}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">✏️ Nome do arquivo</button>
           <button onclick="_editHistEntry('${h.id}')" style="${isFinal ? 'padding:7px 12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.25);color:#fbbf24' : 'padding:7px 14px;background:linear-gradient(135deg,var(--g1),var(--g2));border:none;color:#fff;box-shadow:var(--glow)'};border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer">${isFinal ? '✏️ Editar dados' : '✅ Finalizar'}</button>
           <button onclick="_toggleHistDetail(this)" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Ver detalhes</button>
         </div>
@@ -5160,7 +5201,7 @@ function renderHistList(){
             <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">👤 Copiar CPF</button>
             <button onclick="_openHistCNH('${h.id}')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80">↗ Abrir versão web</button>
             <button onclick="_revalidarAcesso('${h.id}')" style="padding:7px 12px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#a5b4fc">🔄 Revalidar acesso</button>
-            <button onclick="_verSenhaCNH()" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80">👁 Ver senha</button>
+            <button onclick="_verSenhaCNH('${h.id}')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80">👁 Ver senha</button>
             <button onclick="_alterarSenhaCNH('${h.id}')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#f87171">🔑 Alterar senha</button>
         </div>
         ` : ''}
@@ -7024,7 +7065,8 @@ async function atSaveHistEntry(type, pdfBytes){
       texto: document.getElementById('atTexto').value||'',
       sintomas: document.getElementById('atSintomas').value||'',
       nProntuario: document.getElementById('atNProntuario').value||'',
-      nAtendimento: document.getElementById('atNAtendimento').value||''
+      nAtendimento: document.getElementById('atNAtendimento').value||'',
+      pdfName: (document.getElementById('atPdfNameInput')||{value:''}).value.trim()
     };
     var row = {
       user_id: session.user.id,
@@ -7054,9 +7096,12 @@ async function atSaveHistEntry(type, pdfBytes){
 window.atDlHistPdf = function(id){
   var c = window._pdfCache && window._pdfCache[id];
   if(!c){ atToast('PDF não encontrado. Gere o laudo novamente.', 'error'); return; }
+  var h = (window._histCache||[]).find(function(e){ return e.id===id; });
+  var customName = (h && h.pdfName) || c.pdfName || '';
+  var fileName = customName ? (customName.replace(/\.pdf$/i,'') + '.pdf') : ('LAUDO_'+c.nome+'_'+c.type+'.pdf');
   var blob = new Blob([new Uint8Array(c.bytes)], {type:'application/octet-stream'});
   var url = URL.createObjectURL(blob);
-  var a=document.createElement('a'); a.href=url; a.download='LAUDO_'+c.nome+'_'+c.type+'.pdf';
+  var a=document.createElement('a'); a.href=url; a.download=fileName;
   document.body.appendChild(a); a.click();
   setTimeout(function(){a.remove();URL.revokeObjectURL(url);},500);
 };

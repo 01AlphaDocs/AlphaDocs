@@ -4294,13 +4294,35 @@ function _histToast(msg){
 // senha" do formulário, só pra aquele CPF — gravamos um hash dela em
 // cnh_accounts.senha_hash (pra conferir no login) e também o texto, a pedido
 // do usuário, no payload do histórico (doc_history), pra poder mostrar aqui.
+function _simpleModal(title, bodyHtml){
+  const old = document.getElementById('_simpleModalOv'); if(old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = '_simpleModalOv';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif';
+  ov.innerHTML = `<div style="background:#0d1a0f;border:1.5px solid rgba(74,222,128,.25);border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.55)">
+    <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:14px">${title}</div>
+    <div style="font-size:13px;color:#d1d5db;line-height:1.6;margin-bottom:20px">${bodyHtml}</div>
+    <button id="_simpleModalOk" style="width:100%;padding:13px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer">OK</button>
+  </div>`;
+  ov.addEventListener('click', function(e){ if(e.target===ov) ov.remove(); });
+  document.body.appendChild(ov);
+  document.getElementById('_simpleModalOk').onclick = function(){ ov.remove(); };
+  return ov;
+}
+
 function _verSenhaCNH(id){
   const h = (window._histCache||[]).find(e=>e.id===id);
   const senha = h && h.senha;
   if(senha){
-    alert('🔑 Senha de acesso ao CNH do Brasil\n\nCliente: ' + (h.nome||'—') + '\nCPF: ' + (h.cpf||'—') + '\nSenha: ' + senha);
+    _simpleModal('🔑 Senha de acesso', `
+      <div style="margin-bottom:10px"><span style="color:#9ca3af">Cliente:</span> ${h.nome||'—'}</div>
+      <div style="margin-bottom:10px"><span style="color:#9ca3af">CPF:</span> ${h.cpf||'—'}</div>
+      <div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:9px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span style="font-weight:800;color:#4ade80;font-size:15px;letter-spacing:.03em">${senha}</span>
+        <button onclick="(function(b){ _robustCopy('${senha.replace(/'/g,"\\'")}', function(){ var o=b.textContent; b.textContent='✅'; setTimeout(function(){b.textContent=o;},1200); }); })(this)" style="background:rgba(255,255,255,.08);border:none;color:#4ade80;padding:6px 10px;border-radius:7px;font-size:12px;cursor:pointer;flex-shrink:0">⧉</button>
+      </div>`);
   } else {
-    alert('🔑 Senha de acesso ao CNH do Brasil\n\nEssa entrada foi gerada antes dessa senha ficar salva no histórico — não dá pra recuperar o texto aqui. Gere o documento final de novo (ou use "Alterar senha") pra criar uma nova senha pra esse CPF.');
+    _simpleModal('🔑 Senha de acesso', 'Essa entrada foi gerada antes dessa senha ficar salva no histórico — não dá pra recuperar o texto aqui.<br><br>Gere o documento final de novo (ou use "Alterar senha") pra criar uma nova senha pra esse CPF.');
   }
 }
 window._verSenhaCNH = _verSenhaCNH;
@@ -4695,14 +4717,11 @@ async function _dlHistPdf(id){
 // Renomeia o arquivo do PDF (CNH ou Laudo) direto no histórico — não altera o nome
 // da pessoa no documento, só o nome do arquivo baixado. Persiste no servidor para
 // valer também depois de recarregar a tela.
-async function _renameHistPdf(id){
+async function _applyRenameHistPdf(id, novo){
   try{
     const h = (window._histCache||[]).find(e=>e.id===id);
-    if(!h){ _histToast('Entrada não encontrada.'); return; }
-    const atual = h.pdfName || (window._pdfCache && window._pdfCache[id] && window._pdfCache[id].pdfName) || '';
-    const novo = prompt('Nome do arquivo PDF (sem acentos/espaços de preferência):', atual);
-    if(novo===null) return; // cancelou
-    const limpo = novo.trim().replace(/\s+/g,'_').toUpperCase().replace(/\.PDF$/i,'');
+    if(!h) return;
+    const limpo = (novo||'').trim().replace(/\s+/g,'_').toUpperCase().replace(/\.PDF$/i,'');
     if(!limpo){ _histToast('Nome vazio — mantido o anterior.'); return; }
     h.pdfName = limpo;
     if(window._pdfCache && window._pdfCache[id]) window._pdfCache[id].pdfName = limpo;
@@ -4715,6 +4734,30 @@ async function _renameHistPdf(id){
     _histToast('✅ Nome do PDF atualizado!');
     renderHistList();
   }catch(e){ _histToast('Erro ao renomear: '+e.message); }
+}
+
+function _renameHistPdf(id){
+  const h = (window._histCache||[]).find(e=>e.id===id);
+  if(!h){ _histToast('Entrada não encontrada.'); return; }
+  const atual = h.pdfName || (window._pdfCache && window._pdfCache[id] && window._pdfCache[id].pdfName) || '';
+  const old = document.getElementById('_renamePdfOv'); if(old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = '_renamePdfOv';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif';
+  ov.innerHTML = `<div style="background:#0d1a0f;border:1.5px solid rgba(74,222,128,.25);border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.55)">
+    <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:6px">✏️ Nome do arquivo</div>
+    <div style="font-size:12px;color:#9ca3af;margin-bottom:14px">Isso só muda o nome do PDF baixado — não altera os dados do documento.</div>
+    <input id="_renamePdfInput" type="text" value="${atual.replace(/"/g,'&quot;')}" placeholder="CNH_NOME_FINAL" style="width:100%;padding:12px 13px;border:1.5px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;font-family:Inter,sans-serif;margin-bottom:18px;box-sizing:border-box">
+    <button id="_renamePdfOk" style="width:100%;padding:13px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">Salvar</button>
+    <button id="_renamePdfCancel" style="width:100%;padding:12px;background:transparent;color:#9ca3af;border:1.5px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Cancelar</button>
+  </div>`;
+  ov.addEventListener('click', function(e){ if(e.target===ov) ov.remove(); });
+  document.body.appendChild(ov);
+  const inp = document.getElementById('_renamePdfInput');
+  setTimeout(()=>{ inp.focus(); inp.select(); }, 50);
+  document.getElementById('_renamePdfCancel').onclick = function(){ ov.remove(); };
+  document.getElementById('_renamePdfOk').onclick = function(){ const v=inp.value; ov.remove(); _applyRenameHistPdf(id, v); };
+  inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ const v=inp.value; ov.remove(); _applyRenameHistPdf(id, v); } });
 }
 window._renameHistPdf = _renameHistPdf;
 </script>

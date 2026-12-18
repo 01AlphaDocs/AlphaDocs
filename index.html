@@ -4803,6 +4803,18 @@ function _clearCNHForm(){
   // Restaura botão de gerar documento final
   var dlBtn=document.getElementById('dlBtn');
   if(dlBtn){ dlBtn.disabled=false; dlBtn.style.display=''; dlBtn.style.background='#1b5e20'; dlBtn.innerHTML='🪪 Gerar documento final (sem marca d\'água)'; }
+  // Desfaz o "esconder tudo" que acontece depois de gerar o documento final —
+  // sem isso os painéis ficavam com display:none pra sempre (tela branca,
+  // impossível editar de novo), já que go() só mexe na classe .active e não
+  // no style inline que foi setado ali.
+  ['panel1','panel2','panel3'].forEach(function(pid){
+    var pel=document.getElementById(pid); if(pel) pel.style.display='';
+  });
+  var _pbR=document.querySelector('#cnh-wrap .pb'); if(_pbR) _pbR.style.display='';
+  var _stR=document.querySelector('#cnh-wrap .steps'); if(_stR) _stR.style.display='';
+  document.querySelectorAll('#panel4 .card:not(.lc)').forEach(function(el){ el.style.display=''; });
+  var _bprevR=document.querySelector('#panel4 .bprev'); if(_bprevR) _bprevR.style.display='';
+
   // Volta ao step 1 (marca como não-gerado ANTES de chamar go(1), senão a trava
   // de "limpar ao voltar" do próprio go() entraria em loop chamando isso de novo)
   _finalDocGenerated=false;

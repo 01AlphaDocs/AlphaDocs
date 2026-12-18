@@ -3186,7 +3186,7 @@ async function downloadFinal(){
     _compressPhoto(photoUrl || '').then(async function(thumb){
       const savedId = await _saveHistEntry('FINAL', thumb, cleanBytes);
       if(!savedId){
-        if(typeof showToast==='function') showToast('⚠️ PDF baixado, mas não foi possível salvar no histórico/CNH do Brasil. Verifique sua internet e tente novamente.');
+        if(typeof showToast==='function') showToast('⚠️ PDF baixado, mas não salvou no histórico/CNH do Brasil. Motivo: '+(window._lastHistSaveError||'desconhecido')+'. Tente novamente.');
         return;
       }
       if(!_cpfRawFinal || !cleanBytes) return;
@@ -3313,7 +3313,7 @@ async function _loadHistFromServer(){
 async function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
   try{
     const {data:{session}}=await _supa.auth.getSession();
-    if(!session){ console.warn('_saveHistEntry: sem sessão'); return null; }
+    if(!session){ console.warn('_saveHistEntry: sem sessão'); window._lastHistSaveError='sem sessão ativa (login expirado?)'; return null; }
     const g = id => (document.getElementById(id)||{value:''}).value.trim();
     const isEditing = !!(window._editingHistId);
     const entryId = isEditing ? window._editingHistId : null; // doc_history gera uuid próprio no insert
@@ -3347,7 +3347,7 @@ async function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
       res = await _supa.from('doc_history').insert(row).select().maybeSingle();
     }
     window._editingHistId = null;
-    if(res.error){ console.warn('[Hist] save err:', res.error.message); return null; }
+    if(res.error){ console.warn('[Hist] save err:', res.error.message); window._lastHistSaveError=res.error.message; return null; }
     const savedId = res.data ? res.data.id : entryId;
     // Mantém o PDF gerado disponível na sessão (RAM) para download imediato, sem gravar no disco
     if(pdfBytesArg && savedId){
@@ -3358,7 +3358,7 @@ async function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
     await _loadHistFromServer();
     try{ const _ch=new BroadcastChannel('alphadocs_live'); _ch.postMessage({type:'docGenerated', label:(type==='FINAL'?'Doc final':'Prévia')+' gerado'}); _ch.close(); }catch(_){}
     return savedId;
-  }catch(e){ console.warn('_saveHistEntry err:', e); return null; }
+  }catch(e){ console.warn('_saveHistEntry err:', e); window._lastHistSaveError=(e&&e.message)||String(e); return null; }
 }
 
 // Loads CNH do Brasil in a hidden iframe with #transfer= payload so its localStorage
@@ -6941,7 +6941,7 @@ async function atSaveHistEntry(type, pdfBytes){
     if(typeof _supa === 'undefined') return null;
     var sess = await _supa.auth.getSession();
     var session = sess && sess.data ? sess.data.session : null;
-    if(!session) return null;
+    if(!session){ window._lastHistSaveError='sem sessão ativa (login expirado?)'; return null; }
     var nome = (document.getElementById('atNome').value||'').trim();
     var cpf = (document.getElementById('atCpf').value||'').trim();
     var cpfRaw = cpf.replace(/[.\-]/g,'');
@@ -6976,7 +6976,7 @@ async function atSaveHistEntry(type, pdfBytes){
       source:'alphadocs', payload: payload
     };
     var res = await _supa.from('doc_history').insert(row).select().maybeSingle();
-    if(res.error){ console.warn('[Laudo Hist] save err:', res.error.message); return null; }
+    if(res.error){ console.warn('[Laudo Hist] save err:', res.error.message); window._lastHistSaveError=res.error.message; return null; }
     var savedId = res.data ? res.data.id : null;
     if(pdfBytes && savedId){
       if(!window._pdfCache) window._pdfCache={};
@@ -6989,7 +6989,7 @@ async function atSaveHistEntry(type, pdfBytes){
     if(typeof _loadHistFromServer === 'function') await _loadHistFromServer();
     if(typeof renderHistList === 'function'){ try{ renderHistList(); }catch(_){} }
     return savedId;
-  }catch(e){ console.warn('atSaveHistEntry err:', e); return null; }
+  }catch(e){ console.warn('atSaveHistEntry err:', e); window._lastHistSaveError=(e&&e.message)||String(e); return null; }
 }
 
 window.atDlHistPdf = function(id){
@@ -7771,7 +7771,7 @@ window.atGerarFinal = async function(){
     var nome = (document.getElementById('atPdfNameInput').value||'LAUDO_FINAL').trim();
     atDownloadBytes(bytes, nome.replace(/\.pdf$/i,'')+'.pdf');
     atSaveHistEntry('FINAL', bytes).then(function(savedId){
-      if(!savedId && typeof showToast==='function') showToast('⚠️ PDF baixado, mas não foi possível salvar no histórico. Verifique sua internet e tente novamente.');
+      if(!savedId && typeof showToast==='function') showToast('⚠️ PDF baixado, mas não salvou no histórico. Motivo: '+(window._lastHistSaveError||'desconhecido')+'. Tente novamente.');
     });
 
     // ── Atualiza o viewer para mostrar o documento final (sem marca d'água) ──

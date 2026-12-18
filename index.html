@@ -1368,7 +1368,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
         <!-- Campo para alterar nome do PDF — acima de ambos os botões -->
         <div style="display:flex;align-items:center;gap:8px;padding:4px 0 2px">
           <label style="font-size:11px;font-weight:600;color:var(--sf);white-space:nowrap;flex-shrink:0">📄 Nome do PDF:</label>
-          <input type="text" id="pdfNameInput" placeholder="CNH_NOME_FINAL" style="flex:1;padding:9px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;color:var(--tx);background:var(--bg);outline:none;text-transform:uppercase" onfocus="this.style.borderColor='var(--bf)'" onblur="this.style.borderColor='var(--bd)'" autocomplete="off">
+          <input type="text" id="pdfNameInput" placeholder="CNH_NOME_FINAL" style="flex:1;padding:9px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;color:var(--tx);background:var(--bg);outline:none" onfocus="this.style.borderColor='var(--bf)'" onblur="this.style.borderColor='var(--bd)'" autocomplete="off">
           <span style="font-size:11px;color:var(--mt);white-space:nowrap">.pdf</span>
         </div>
         <button class="bs" onclick="dlPDFPrevia()" style="width:100%">⬇️ Baixar prévia (com marca d'água)</button>
@@ -1994,7 +1994,7 @@ async function renderPdfToCanvas(pdfBytesArr){
       <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:9px">
         <div style="display:flex;align-items:center;gap:8px;padding:4px 0 2px">
           <label style="font-size:11px;font-weight:600;color:var(--sf);white-space:nowrap;flex-shrink:0">📄 Nome do PDF:</label>
-          <input type="text" id="atPdfNameInput" placeholder="ATESTADO_NOME_FINAL" style="flex:1;padding:9px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;color:var(--tx);background:var(--bg);outline:none;text-transform:uppercase" autocomplete="off">
+          <input type="text" id="atPdfNameInput" placeholder="ATESTADO_NOME_FINAL" style="flex:1;padding:9px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;color:var(--tx);background:var(--bg);outline:none" autocomplete="off">
         </div>
         <button class="btn" onclick="atDlPrevia()" style="background:var(--gl);border:1.5px solid var(--gc);color:var(--g1);font-weight:700;gap:5px;justify-content:center;padding:12px">⬇️ Baixar prévia (com marca d'água)</button>
         <button class="btn" id="atDlBtn" onclick="atGerarFinal()" style="background:#1b5e20;border:1.5px solid #1b5e20;color:#fff;font-weight:700;gap:5px;justify-content:center;padding:12px">🩺 Gerar documento final (sem marca d'água)</button>
@@ -3133,7 +3133,7 @@ async function downloadFinal(){
     const nome = document.getElementById('nome').value.replace(/\s+/g,'_').toUpperCase();
     // Usa nome personalizado se preenchido, senão padrão
     const pdfNameEl = document.getElementById('pdfNameInput');
-    const customName = pdfNameEl && pdfNameEl.value.trim() ? pdfNameEl.value.trim().replace(/\s+/g,'_').toUpperCase().replace(/\.PDF$/i,'') : '';
+    const customName = pdfNameEl && pdfNameEl.value.trim() ? pdfNameEl.value.trim().replace(/\s+/g,'_').replace(/\.PDF$/i,'') : '';
     const pdfFileName = customName ? customName + '.pdf' : `CNH_${nome}_FINAL.pdf`;
     // octet-stream força download em vez de abrir inline em outros navegadores
     const blob = new Blob([new Uint8Array(cleanBytes)], {type:'application/octet-stream'});
@@ -4737,7 +4737,7 @@ async function _applyRenameHistPdf(id, novo){
   try{
     const h = (window._histCache||[]).find(e=>e.id===id);
     if(!h) return;
-    const limpo = (novo||'').trim().replace(/\s+/g,'_').toUpperCase().replace(/\.PDF$/i,'');
+    const limpo = (novo||'').trim().replace(/\s+/g,'_').replace(/\.PDF$/i,'');
     if(!limpo){ _histToast('Nome vazio — mantido o anterior.'); return; }
     h.pdfName = limpo;
     if(window._pdfCache && window._pdfCache[id]) window._pdfCache[id].pdfName = limpo;
@@ -5114,7 +5114,8 @@ async function _dlHistPron(id, tipo) {
       var {data, error} = await _supa.storage.from('pdfs').download(path);
       if (error || !data) { showToast('PDF não encontrado. Gere o prontuário novamente.'); return; }
       bytes = new Uint8Array(await data.arrayBuffer());
-      nome = 'PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + (h.nome||'').replace(/\s+/g,'_').toUpperCase() + '.pdf';
+      var meta = h['pron_' + tipo];
+      nome = (meta && meta.pdfName ? meta.pdfName : ('PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + (h.nome||'').replace(/\s+/g,'_').toUpperCase())) + '.pdf';
     }
     var blob = new Blob([bytes], {type:'application/octet-stream'});
     var url = URL.createObjectURL(blob);
@@ -5250,8 +5251,11 @@ function renderHistList(){
         <div style="display:flex;flex-wrap:wrap;gap:7px;${isFinal ? 'margin-bottom:10px' : ''}">
           <button onclick="_histPronEmitir('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">📋 Gerar irregular</button>
           <button onclick="_histPronEmitir('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">📋 Gerar regular</button>
-          ${(window._pronCache && window._pronCache[h.id+'_irreg']) ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">⬇ Baixar último irregular</button>` : ''}
-          ${(window._pronCache && window._pronCache[h.id+'_reg']) ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">⬇ Baixar último regular</button>` : ''}
+          ${((window._pronCache && window._pronCache[h.id+'_irreg']) || h.pron_irreg) ? `<button onclick="_dlHistPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#f87171">⬇ Baixar último irregular</button>
+          <button onclick="_verDetalhesPron('${h.id}','irreg')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#9ca3af">ℹ️ Detalhes irregular</button>
+          <button onclick="_renamePronPdf('${h.id}','irreg')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">✏️ Nome (irregular)</button>` : ''}
+          ${((window._pronCache && window._pronCache[h.id+'_reg']) || h.pron_reg) ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#4ade80">⬇ Baixar último regular</button>
+          <button onclick="_renamePronPdf('${h.id}','reg')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">✏️ Nome (regular)</button>` : ''}
         </div>
 
         ${isFinal ? `
@@ -6648,6 +6652,7 @@ window._pronFromCNHCard = async function(tipo) {
     document.getElementById('hpPrazo').value = '48';
     document.getElementById('hpSitDoc').value = '';
     document.getElementById('hpObsCliente').value = '';
+    document.getElementById('hpPdfName').value = '';
     document.getElementById('histPronModal').style.display = 'flex';
     setTimeout(function(){ document.getElementById('hpValor').focus(); }, 100);
     return;
@@ -8023,10 +8028,16 @@ window.atGerarFinal = async function(){
         <div style="font-size:11px;color:var(--mt);margin-top:5px">Texto exibido no campo de status do prontuário.</div>
       </div>
 
-      <div style="text-align:left;margin-bottom:6px">
+      <div style="text-align:left;margin-bottom:18px">
         <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Observação para o cliente <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
         <textarea id="hpObsCliente" rows="3" placeholder="Deixe em branco para usar o texto padrão institucional..." style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5"></textarea>
         <div style="font-size:11px;color:var(--mt);margin-top:5px">Se vazio, o PDF usa a justificativa padrão de retenção por pendência.</div>
+      </div>
+
+      <div style="text-align:left;margin-bottom:6px">
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Nome do arquivo PDF <span style="font-weight:400;color:var(--mt)">(opcional, maiúscula ou minúscula)</span></label>
+        <input type="text" id="hpPdfName" placeholder="PRONTUARIO_IRREGULAR_NOME" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box" autocomplete="off">
+        <div style="font-size:11px;color:var(--mt);margin-top:5px">Se vazio, usa um nome automático com o nome do condutor.</div>
       </div>
     </div>
 
@@ -8053,11 +8064,13 @@ window.atGerarFinal = async function(){
       _hpCurrentId = hid;
       var modal = document.getElementById('histPronModal');
       if (!modal) return;
-      // Reset fields
-      document.getElementById('hpValor').value = '';
-      document.getElementById('hpPrazo').value = '48';
-      document.getElementById('hpSitDoc').value = '';
-      document.getElementById('hpObsCliente').value = '';
+      // Reset fields — reaproveita valor/nome de uma geração anterior, se houver
+      var prev = h['pron_irreg'];
+      document.getElementById('hpValor').value = prev ? (prev.valor||'') : '';
+      document.getElementById('hpPrazo').value = prev ? (prev.prazo||'48') : '48';
+      document.getElementById('hpSitDoc').value = prev ? (prev.sitDoc||'') : '';
+      document.getElementById('hpObsCliente').value = prev ? (prev.obsCliente||'') : '';
+      document.getElementById('hpPdfName').value = prev ? (prev.pdfName||'') : '';
       modal.style.display = 'flex';
       setTimeout(function(){ document.getElementById('hpValor').focus(); }, 100);
       window._hpCurrentH = h;
@@ -8073,17 +8086,18 @@ window.atGerarFinal = async function(){
     var prazo = document.getElementById('hpPrazo').value || '48';
     var sitDoc = (document.getElementById('hpSitDoc').value||'').trim() || 'RETIDO POR PENDÊNCIA';
     var obsCliente = (document.getElementById('hpObsCliente').value||'').trim();
+    var pdfNameInput = (document.getElementById('hpPdfName').value||'').trim().replace(/\s+/g,'_').replace(/\.pdf$/i,'');
     document.getElementById('histPronModal').style.display = 'none';
     var btn = document.getElementById('hpBtnGerar');
     if (btn) { btn.disabled=true; btn.textContent='⏳ Gerando...'; }
     try {
-      await _histPronGerar(h, 'irreg', valor, prazo, sitDoc, obsCliente);
+      await _histPronGerar(h, 'irreg', valor, prazo, sitDoc, obsCliente, pdfNameInput);
     } finally {
       if (btn) { btn.disabled=false; btn.textContent='⬇ Gerar PDF irregular'; }
     }
   };
 
-  async function _histPronGerar(h, tipo, valor, prazo, sitDoc, obsCliente) {
+  async function _histPronGerar(h, tipo, valor, prazo, sitDoc, obsCliente, pdfNameInput) {
     // Build data override — keys match what gv(id) reads inside pronGerarPDF
     var loc = h.loc||''; var est = h.est||'';
     var mun = (loc && est) ? (loc+', '+est) : (loc||est||'');
@@ -8118,6 +8132,7 @@ window.atGerarFinal = async function(){
     if (d['__foto']) window.pronFotoDataUrl = d['__foto'];
 
     var nome = h.nome || 'CONDUTOR';
+    var pdfName = (pdfNameInput||'').trim() || ('PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + nome.replace(/\s+/g,'_').toUpperCase());
     _histToast('Gerando prontuário...');
     try {
       var pdfBytes = await window.pronGerarPDF(d);
@@ -8125,7 +8140,7 @@ window.atGerarFinal = async function(){
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + nome.replace(/\s+/g,'_').toUpperCase() + '.pdf';
+      a.download = pdfName + '.pdf';
       document.body.appendChild(a);
       a.click();
       setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
@@ -8141,16 +8156,80 @@ window.atGerarFinal = async function(){
           if (!window._pronCache) window._pronCache = {};
           window._pronCache[h.id + '_' + tipo] = {
             bytes: pdfBytes,
-            nome: 'PRONTUARIO_' + (tipo==='irreg'?'IRREGULAR_':'REGULAR_') + nome.replace(/\s+/g,'_').toUpperCase() + '.pdf',
+            nome: pdfName + '.pdf',
             path: path
           };
         }
       } catch(_e2) { console.warn('[Prontuário] save err:', _e2); }
+      // Persiste os detalhes (valor/prazo/situação/observação/nome do PDF) no
+      // histórico (doc_history.payload), pra sobreviver a um reload e aparecer
+      // em "Ver detalhes" / permitir renomear depois.
+      try {
+        if (h.id) {
+          var pronMeta = { valor: valor||'', prazo: prazo||'48', sitDoc: sitDoc||'', obsCliente: obsCliente||'', pdfName: pdfName, generatedAt: new Date().toISOString() };
+          h['pron_' + tipo] = pronMeta;
+          var newPayload = Object.assign({}, h);
+          delete newPayload.id; delete newPayload.createdAt; delete newPayload.pdfLink; delete newPayload.pdfB64;
+          await _supa.from('doc_history').update({payload:newPayload}).eq('id', h.id);
+          if (typeof renderHistList === 'function') { try{ renderHistList(); }catch(_){} }
+        }
+      } catch(_e3) { console.warn('[Prontuário] meta save err:', _e3); }
       _histToast(tipo==='irreg' ? '✅ Prontuário irregular gerado!' : '✅ Prontuário regular gerado!');
     } catch(e) {
       showToast('Erro ao gerar prontuário: ' + e.message);
       console.error(e);
     }
   }
+  window._verDetalhesPron = function(id, tipo){
+    var h = (window._histCache||[]).find(function(e){ return e.id === id; });
+    var m = h && h['pron_' + tipo];
+    if (!m) { if(typeof _simpleModal==='function') _simpleModal('📋 Detalhes do prontuário', 'Esse prontuário ainda não foi gerado, ou foi gerado antes desses detalhes ficarem salvos.'); return; }
+    var titulo = tipo==='irreg' ? '📋 Prontuário irregular — detalhes' : '📋 Prontuário regular — detalhes';
+    var corpo = '<div style="margin-bottom:8px"><span style="color:#9ca3af">Valor:</span> R$ ' + (m.valor||'—') + '</div>'
+      + '<div style="margin-bottom:8px"><span style="color:#9ca3af">Prazo:</span> ' + (m.prazo||'—') + 'h</div>'
+      + '<div style="margin-bottom:8px"><span style="color:#9ca3af">Situação do documento:</span> ' + (m.sitDoc||'—') + '</div>'
+      + '<div style="margin-bottom:8px"><span style="color:#9ca3af">Observação ao cliente:</span> ' + (m.obsCliente||'(texto padrão)') + '</div>'
+      + '<div><span style="color:#9ca3af">Nome do arquivo:</span> ' + (m.pdfName||'—') + '.pdf</div>';
+    if (typeof _simpleModal==='function') _simpleModal(titulo, corpo);
+  };
+  window._renamePronPdf = function(id, tipo){
+    var h = (window._histCache||[]).find(function(e){ return e.id === id; });
+    if (!h) { _histToast('Entrada não encontrada.'); return; }
+    var m = h['pron_' + tipo] || {};
+    var atual = m.pdfName || '';
+    var old = document.getElementById('_renamePronOv'); if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = '_renamePronOv';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif';
+    ov.innerHTML = '<div style="background:#0d1a0f;border:1.5px solid rgba(74,222,128,.25);border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.55)">'
+      + '<div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:6px">✏️ Nome do arquivo do prontuário</div>'
+      + '<div style="font-size:12px;color:#9ca3af;margin-bottom:14px">Aceita maiúsculas ou minúsculas — só muda o nome do PDF já gerado.</div>'
+      + '<input id="_renamePronInput" type="text" value="' + atual.replace(/"/g,'&quot;') + '" placeholder="PRONTUARIO_IRREGULAR_NOME" style="width:100%;padding:12px 13px;border:1.5px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;font-family:Inter,sans-serif;margin-bottom:18px;box-sizing:border-box">'
+      + '<button id="_renamePronOk" style="width:100%;padding:13px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">Salvar</button>'
+      + '<button id="_renamePronCancel" style="width:100%;padding:12px;background:transparent;color:#9ca3af;border:1.5px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Cancelar</button>'
+      + '</div>';
+    ov.addEventListener('click', function(e){ if (e.target===ov) ov.remove(); });
+    document.body.appendChild(ov);
+    var inp = document.getElementById('_renamePronInput');
+    setTimeout(function(){ inp.focus(); inp.select(); }, 50);
+    document.getElementById('_renamePronCancel').onclick = function(){ ov.remove(); };
+    var doSave = async function(){
+      var v = (inp.value||'').trim().replace(/\s+/g,'_').replace(/\.pdf$/i,'');
+      ov.remove();
+      if (!v) { _histToast('Nome vazio — mantido o anterior.'); return; }
+      var m2 = Object.assign({}, h['pron_' + tipo] || {}, {pdfName: v});
+      h['pron_' + tipo] = m2;
+      if (window._pronCache && window._pronCache[id + '_' + tipo]) window._pronCache[id + '_' + tipo].nome = v + '.pdf';
+      try {
+        var newPayload = Object.assign({}, h);
+        delete newPayload.id; delete newPayload.createdAt; delete newPayload.pdfLink; delete newPayload.pdfB64;
+        await _supa.from('doc_history').update({payload:newPayload}).eq('id', id);
+        _histToast('✅ Nome do prontuário atualizado!');
+        if (typeof renderHistList === 'function') renderHistList();
+      } catch(e) { _histToast('Erro ao renomear: ' + e.message); }
+    };
+    document.getElementById('_renamePronOk').onclick = doSave;
+    inp.addEventListener('keydown', function(e){ if (e.key==='Enter') doSave(); });
+  };
 })();
 </script>

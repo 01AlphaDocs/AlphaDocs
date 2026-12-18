@@ -3976,8 +3976,13 @@ function _showCNHv2Inline(){
   const fullLink = CNH_V2_URL.replace(/\/$/, '');
 
   // Mensagem com link limpo
+  // IMPORTANTE: a senha de acesso NÃO é o valor digitado no campo "senha" do
+  // formulário — ela é a senha da própria conta AlphaDocs de quem gerou o
+  // documento (autenticação via cnh-login, auth.signInWithPassword). Mostrar
+  // o valor digitado como se fosse a senha real foi a causa de "login às
+  // vezes funciona, às vezes não" relatada pelos usuários.
   const _buildMsg = (url) =>
-    `✅ CNH Digital de ${nome} liberada!\n\n🔗 Acesse pelo link abaixo:\n${url}\n\n👤 Login (CPF): ${_fmtCpf(cpfRaw)}\n🔒 Senha: ${senha}\n📅 Válido até ${valStr} (60 dias).\nGuarde com o cliente.`;
+    `✅ CNH Digital de ${nome} liberada!\n\n🔗 Acesse pelo link abaixo:\n${url}\n\n👤 Login (CPF): ${_fmtCpf(cpfRaw)}\n🔒 Senha: a mesma senha da SUA conta AlphaDocs (vale para todos os clientes)\n📅 Válido até ${valStr} (60 dias).\nGuarde com o cliente.`;
 
   // Ativa UI imediatamente com o link limpo
   function _activateLinkUI(url){
@@ -4049,11 +4054,10 @@ function _showCNHv2Inline(){
         <div style="padding:11px 14px;display:flex;align-items:center;justify-content:space-between">
           <div>
             <div style="font-size:10px;font-weight:700;color:var(--sf);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">🔑 SENHA</div>
-            <div id="_senhaTxt" data-plain="${senha}" data-dots="${senhaDots}" style="font-size:16px;font-weight:800;color:var(--tx);font-family:monospace">${senhaDots}</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--tx);line-height:1.4">A mesma do seu login no AlphaDocs</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center">
-            <button onclick="var el=document.getElementById('_senhaTxt');el.textContent=el.textContent===el.dataset.dots?el.dataset.plain:el.dataset.dots" style="background:rgba(0,0,0,.06);border:1px solid var(--bd);border-radius:8px;cursor:pointer;padding:7px 10px;color:var(--sf);font-size:13px;font-family:Inter,sans-serif">👁</button>
-            <button onclick="_cnhCopy('senha',this)" style="background:var(--gl);border:1px solid var(--gc);border-radius:8px;cursor:pointer;padding:7px 11px;color:var(--g1);font-size:12px;font-weight:700;font-family:Inter,sans-serif">⧉ Copiar</button>
+            <button onclick="_verSenhaCNH()" style="background:rgba(0,0,0,.06);border:1px solid var(--bd);border-radius:8px;cursor:pointer;padding:7px 10px;color:var(--sf);font-size:13px;font-family:Inter,sans-serif">ℹ️</button>
           </div>
         </div>
       </div>
@@ -4253,6 +4257,18 @@ function _histToast(msg){
 // localStorage. Grava em cnh_accounts (nunca mais cnhv2_* local) e sobe o PDF
 // pro Storage a partir da RAM da sessão (window._pdfCache) — nunca de um blob
 // que tenha passado por disco.
+// A senha de acesso ao "CNH do Brasil" nunca fica gravada por cliente (nem no
+// histórico, nem no servidor) — ela É a senha da própria conta AlphaDocs de
+// quem gerou o documento (autenticação via cnh-login, auth.signInWithPassword).
+// Por isso o histórico nunca "vem com senha": mostramos essa explicação aqui,
+// em vez de inventar/mostrar um valor que não seria o real.
+function _verSenhaCNH(){
+  var sess = _getLoggedUser ? _getLoggedUser() : null;
+  var email = (sess && sess.email) ? sess.email : 'sua conta';
+  alert('🔑 Senha de acesso ao CNH do Brasil\n\nÉ a MESMA senha que você usa pra entrar no AlphaDocs (' + email + ') — vale para todos os seus clientes, não é uma senha diferente por pessoa.\n\nQuer usar outra senha? Toque em "Alterar senha" (isso troca a senha da sua própria conta).');
+}
+window._verSenhaCNH = _verSenhaCNH;
+
 async function _revalidarAcesso(id){
   try {
     const h = (window._histCache||[]).find(e => e.id === id);
@@ -5117,6 +5133,7 @@ function renderHistList(){
             <button onclick="_copyHistCPF('${cpfRaw}')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">👤 Copiar CPF</button>
             <button onclick="_openHistCNH('${h.id}')" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80">↗ Abrir versão web</button>
             <button onclick="_revalidarAcesso('${h.id}')" style="padding:7px 12px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#a5b4fc">🔄 Revalidar acesso</button>
+            <button onclick="_verSenhaCNH()" style="padding:7px 12px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#4ade80">👁 Ver senha</button>
             <button onclick="_alterarSenhaCNH('${h.id}')" style="padding:7px 12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#f87171">🔑 Alterar senha</button>
         </div>
         ` : ''}

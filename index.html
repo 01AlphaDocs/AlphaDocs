@@ -6729,8 +6729,8 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   var emStr = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear()+
               ' '+pd(now.getHours())+':'+pd(now.getMinutes())+' (horário de Brasília)';
 
-  var gv = dataOverride ? function(id){ return (dataOverride[id]||'').trim(); } : function(id){ var el=g(id); return el ? el.value.trim() : ''; };
-  var gs = dataOverride ? function(id){ return (dataOverride[id]||'').trim(); } : function(id){ var el=g(id); return el ? (el.selectedOptions[0]||{}).value||'' : ''; };
+  var gv = dataOverride ? function(id){ return String(dataOverride[id]==null?'':dataOverride[id]).trim(); } : function(id){ var el=g(id); return el ? el.value.trim() : ''; };
+  var gs = dataOverride ? function(id){ return String(dataOverride[id]==null?'':dataOverride[id]).trim(); } : function(id){ var el=g(id); return el ? (el.selectedOptions[0]||{}).value||'' : ''; };
 
   var proto = 'A'+Math.floor(Math.random()*900+100).toString(16).toUpperCase()+
               Math.floor(Math.random()*0xFFFF).toString(16).toUpperCase()+

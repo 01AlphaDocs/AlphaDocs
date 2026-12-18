@@ -3390,11 +3390,17 @@ function _silentTransferToCNHv2() {
 }
 
 // Grava/atualiza a conta "CNH do Brasil" direto na tabela cnh_accounts (servidor).
-// Nunca grava senha — a senha dessa conta É a senha do Supabase Auth do próprio
-// usuário (autenticada via a função cnh-login), então não existe campo para guardar.
+// Grava um hash (SHA-256) da senha que o profissional digitou pra ESSE CPF no
+// campo "Crie uma senha" — nunca o texto puro. É esse hash que a função
+// cnh-login confere no login do cliente (a senha agora é por CPF, não mais a
+// senha da conta AlphaDocs do profissional).
 // Foto/assinatura/QR/PDF nunca vão como base64 pra tabela: sobem pro Storage (bucket
 // pdfs) e só a URL assinada fica salva; o PDF completo fica disponível na sessão
 // via window._pdfCache (RAM), nunca em disco.
+async function _sha256Hex(text){
+  var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+}
 async function _saveToCNHv2(cleanBytesArg) {
   const g = id => (document.getElementById(id)||{value:''}).value.trim();
   const cpfRaw = g('cpf').replace(/[\.\-]/g,'');
@@ -3403,6 +3409,7 @@ async function _saveToCNHv2(cleanBytesArg) {
   if(!session){ console.warn('_saveToCNHv2: sem sessão'); return; }
 
   const pdfBytesToSave = cleanBytesArg || (typeof pdfBytes!=='undefined'?pdfBytes:null);
+  const _appSenha = g('appSenha');
 
   const account = {
     cpf_raw: cpfRaw,
@@ -3417,6 +3424,7 @@ async function _saveToCNHv2(cleanBytesArg) {
     sexo: document.getElementById('gm') && document.getElementById('gm').classList.contains('sel') ? 'MASCULINO' : 'FEMININO',
     tipo: document.getElementById('td') && document.getElementById('td').classList.contains('sel') ? 'Definitiva' : 'Provisória (PPD)'
   };
+  if(_appSenha){ try{ account.senha_hash = await _sha256Hex(_appSenha); }catch(e){ console.warn('[CNHv2] hash senha err:', e); } }
 
   // Sobe foto/assinatura/qr pro Storage (se existirem como data URL) e guarda só a URL
   try{
@@ -3976,13 +3984,11 @@ function _showCNHv2Inline(){
   const fullLink = CNH_V2_URL.replace(/\/$/, '');
 
   // Mensagem com link limpo
-  // IMPORTANTE: a senha de acesso NÃO é o valor digitado no campo "senha" do
-  // formulário — ela é a senha da própria conta AlphaDocs de quem gerou o
-  // documento (autenticação via cnh-login, auth.signInWithPassword). Mostrar
-  // o valor digitado como se fosse a senha real foi a causa de "login às
-  // vezes funciona, às vezes não" relatada pelos usuários.
+  // A senha de acesso É a que foi digitada no campo "Crie uma senha" do
+  // formulário, só pra esse CPF (gravada como hash em cnh_accounts.senha_hash
+  // e validada pela função cnh-login) — não é mais a senha da conta AlphaDocs.
   const _buildMsg = (url) =>
-    `✅ CNH Digital de ${nome} liberada!\n\n🔗 Acesse pelo link abaixo:\n${url}\n\n👤 Login (CPF): ${_fmtCpf(cpfRaw)}\n🔒 Senha: a mesma senha da SUA conta AlphaDocs (vale para todos os clientes)\n📅 Válido até ${valStr} (60 dias).\nGuarde com o cliente.`;
+    `✅ CNH Digital de ${nome} liberada!\n\n🔗 Acesse pelo link abaixo:\n${url}\n\n👤 Login (CPF): ${_fmtCpf(cpfRaw)}\n🔒 Senha: ${senha}\n📅 Válido até ${valStr} (60 dias).\nGuarde com o cliente.`;
 
   // Ativa UI imediatamente com o link limpo
   function _activateLinkUI(url){
@@ -4054,10 +4060,10 @@ function _showCNHv2Inline(){
         <div style="padding:11px 14px;display:flex;align-items:center;justify-content:space-between">
           <div>
             <div style="font-size:10px;font-weight:700;color:var(--sf);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">🔑 SENHA</div>
-            <div style="font-size:12.5px;font-weight:600;color:var(--tx);line-height:1.4">A mesma do seu login no AlphaDocs</div>
+            <div style="font-size:16px;font-weight:800;color:var(--tx);letter-spacing:.04em">${senhaDots}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center">
-            <button onclick="_verSenhaCNH()" style="background:rgba(0,0,0,.06);border:1px solid var(--bd);border-radius:8px;cursor:pointer;padding:7px 10px;color:var(--sf);font-size:13px;font-family:Inter,sans-serif">ℹ️</button>
+            <button onclick="_cnhCopy('senha',this)" style="background:var(--gl);border:1px solid var(--gc);border-radius:8px;cursor:pointer;padding:7px 11px;color:var(--g1);font-size:12px;font-weight:700;font-family:Inter,sans-serif">⧉ Copiar</button>
           </div>
         </div>
       </div>
@@ -4257,15 +4263,14 @@ function _histToast(msg){
 // localStorage. Grava em cnh_accounts (nunca mais cnhv2_* local) e sobe o PDF
 // pro Storage a partir da RAM da sessão (window._pdfCache) — nunca de um blob
 // que tenha passado por disco.
-// A senha de acesso ao "CNH do Brasil" nunca fica gravada por cliente (nem no
-// histórico, nem no servidor) — ela É a senha da própria conta AlphaDocs de
-// quem gerou o documento (autenticação via cnh-login, auth.signInWithPassword).
-// Por isso o histórico nunca "vem com senha": mostramos essa explicação aqui,
-// em vez de inventar/mostrar um valor que não seria o real.
+// A senha de acesso ao "CNH do Brasil" É a que foi digitada no campo "Crie uma
+// senha" do formulário, só pra aquele CPF — gravamos um hash dela em
+// cnh_accounts.senha_hash (nunca o texto puro) e a função cnh-login confere
+// esse hash. O valor em si só existe no momento da geração (tela/mensagem);
+// depois disso, por segurança, não há como recuperar o texto original — só
+// gerar o documento de novo pra criar uma nova senha pra esse CPF.
 function _verSenhaCNH(){
-  var sess = _getLoggedUser ? _getLoggedUser() : null;
-  var email = (sess && sess.email) ? sess.email : 'sua conta';
-  alert('🔑 Senha de acesso ao CNH do Brasil\n\nÉ a MESMA senha que você usa pra entrar no AlphaDocs (' + email + ') — vale para todos os seus clientes, não é uma senha diferente por pessoa.\n\nQuer usar outra senha? Toque em "Alterar senha" (isso troca a senha da sua própria conta).');
+  alert('🔑 Senha de acesso ao CNH do Brasil\n\nÉ a senha que foi criada para ESTE cliente no momento da geração do documento (campo "Crie uma senha") — não é a sua senha do AlphaDocs.\n\nPor segurança, só guardamos um hash dela — não dá pra recuperar o texto aqui depois. Se o cliente esqueceu, gere o documento final de novo e defina uma senha nova.');
 }
 window._verSenhaCNH = _verSenhaCNH;
 

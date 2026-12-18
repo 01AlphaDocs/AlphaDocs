@@ -4156,16 +4156,31 @@ function _cnhDlPdf(){
   setTimeout(function(){ a.remove(); }, 500);
 }
 
+// Abre (ou reaproveita) a mesma aba do CNH do Brasil, em vez de confiar só no
+// nome da janela — no iOS, reabrir por nome às vezes só funciona na 1ª vez.
+function _openCnhTab(url){
+  try{
+    if(window._cnhWebTabRef && !window._cnhWebTabRef.closed){
+      try{ window._cnhWebTabRef.location = url; }catch(e){}
+      try{ window._cnhWebTabRef.focus(); }catch(e){}
+      return;
+    }
+  }catch(e){}
+  try{
+    window._cnhWebTabRef = window.open(url, 'cnhDoBrasilTab');
+  }catch(e){ showToast('Erro: '+e.message); }
+}
+
 // Abre a versão web usando o mesmo URL/payload da mensagem pronta (mínimo, sem PDF)
 function _openWebSameUrl(){
   try{
     const wrap = document.getElementById('cnhv2Inline');
-    if(wrap && wrap._webUrl){ window.open(wrap._webUrl, 'cnhDoBrasilTab'); return; }
+    if(wrap && wrap._webUrl){ _openCnhTab(wrap._webUrl); return; }
     // fallback: reconstruir
     const payload = _buildTransferPayload(false);
     if(!payload){ showToast('Gere o documento final primeiro.'); return; }
     const url = CNH_V2_URL.replace(/\/$/, '') + '/#transfer=' + payload;
-    window.open(url, 'cnhDoBrasilTab');
+    _openCnhTab(url);
   }catch(e){ showToast('Erro: '+e.message); }
 }
 
@@ -4262,9 +4277,8 @@ function _compressPhoto(dataUrl){
 function _openHistCNH(id){
   try{
     const url = (typeof CNH_V2_URL !== 'undefined' ? CNH_V2_URL : 'https://chndobrassil.vercel.app').replace(/\/$/, '');
-    // Nome fixo de aba (em vez de "_blank") — reaproveita a mesma aba já aberta
-    // do CNH do Brasil em vez de abrir uma nova a cada clique.
-    window.open(url, 'cnhDoBrasilTab');
+    // Reaproveita a mesma aba já aberta do CNH do Brasil em vez de abrir uma nova a cada clique.
+    _openCnhTab(url);
   }catch(e){ showToast('Erro ao abrir CNH: '+e.message); }
 }
 

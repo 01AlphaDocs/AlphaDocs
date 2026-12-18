@@ -7379,6 +7379,7 @@ async function atBuildPdf(watermark){
   var W = page.getWidth();  // 768
   var font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
   var fontB = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  var fontIt = await doc.embedFont(PDFLib.StandardFonts.HelveticaOblique);
   var { rgb, degrees } = PDFLib;
   var TXT = rgb(0.15,0.15,0.15);
   var WHITE = rgb(1,1,1);
@@ -7465,11 +7466,13 @@ async function atBuildPdf(watermark){
   erase(165,447,390,461);
   put(nome, 170, 459);
 
-  // ── Assinatura/carimbo do médico — apaga o carimbo fixo da base e escreve o
-  // médico realmente selecionado no formulário (nome + CRM), acima da linha.
-  erase(230,500,548,588);
-  put(medico.nome, 235, 552, {size:11, bold:true});
-  put('Médico(a)'+(medico.crm?('  •  '+medico.crm):''), 235, 570, {size:9.5});
+  // ── Assinatura/carimbo do médico — apaga o carimbo fixo da base (que sempre
+  // mostrava o mesmo nome) e recria no mesmo lugar, do mesmo jeito visual:
+  // um "traço" de assinatura (itálico, levemente inclinado) + nome/CRM
+  // impressos do médico realmente selecionado, logo acima da linha.
+  erase(230,478,548,588);
+  page.drawText(medico.nome, {x:238, y:H-515, size:17, font:fontIt, color:TXT, rotate: degrees(-4)});
+  put((medico.crm?('Médico(a)  •  '+medico.crm):'Médico(a)'), 235, 580, {size:9.5});
 
   // ── Rodapé — "Impresso em" com data/hora reais do momento da geração ──
   erase(84,1057,183,1071);

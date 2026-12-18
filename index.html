@@ -3184,7 +3184,13 @@ async function downloadFinal(){
     // dados diferentes (e ainda gravava "senha" direto na linha). Consolidado aqui:
     // 1 insert em doc_history, 1 upload no Storage, nenhuma senha em lugar nenhum.
     _compressPhoto(photoUrl || '').then(async function(thumb){
-      const savedId = await _saveHistEntry('FINAL', thumb, cleanBytes);
+      let savedId = await _saveHistEntry('FINAL', thumb, cleanBytes);
+      if(!savedId){
+        // Retry automático — o download do PDF (gaveta "Salvar arquivo" do iOS)
+        // às vezes derruba a requisição de rede em andamento ("Load failed").
+        await new Promise(r=>setTimeout(r, 1500));
+        savedId = await _saveHistEntry('FINAL', thumb, cleanBytes);
+      }
       if(!savedId){
         if(typeof showToast==='function') showToast('⚠️ PDF baixado, mas não salvou no histórico/CNH do Brasil. Motivo: '+(window._lastHistSaveError||'desconhecido')+'. Tente novamente.');
         return;
@@ -7779,9 +7785,16 @@ window.atGerarFinal = async function(){
     window._atFinalBytes = bytes;
     var nome = (document.getElementById('atPdfNameInput').value||'LAUDO_FINAL').trim();
     atDownloadBytes(bytes, nome.replace(/\.pdf$/i,'')+'.pdf');
-    atSaveHistEntry('FINAL', bytes).then(function(savedId){
+    (async function(){
+      let savedId = await atSaveHistEntry('FINAL', bytes);
+      if(!savedId){
+        // Retry automático — o download do PDF (gaveta "Salvar arquivo" do iOS)
+        // às vezes derruba a requisição de rede em andamento ("Load failed").
+        await new Promise(r=>setTimeout(r, 1500));
+        savedId = await atSaveHistEntry('FINAL', bytes);
+      }
       if(!savedId && typeof showToast==='function') showToast('⚠️ PDF baixado, mas não salvou no histórico. Motivo: '+(window._lastHistSaveError||'desconhecido')+'. Tente novamente.');
-    });
+    })();
 
     // ── Atualiza o viewer para mostrar o documento final (sem marca d'água) ──
     try{

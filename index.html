@@ -4845,6 +4845,15 @@ function _clearAtForm(){
     var pvsec=document.getElementById('atPvsec'); if(pvsec) pvsec.style.display='none';
     window._atPreviewBytes = null;
     window._atFinalBytes = null;
+    // Desfaz o "esconde formulário" de depois do final — senão os painéis
+    // ficam com display:none pra sempre (mesmo bug que já existiu no CNH).
+    ['atPanel1','atPanel2'].forEach(function(pid){
+      var pel=document.getElementById(pid); if(pel) pel.style.display='';
+    });
+    var _atPbR=document.querySelector('#atestado-wrap .pb'); if(_atPbR) _atPbR.style.display='';
+    var _atStR=document.querySelector('#atestado-wrap .steps'); if(_atStR) _atStR.style.display='';
+    document.querySelectorAll('#atPanel3 .card:not(.lc)').forEach(function(el){ el.style.display=''; });
+    var _atBprevR=document.querySelector('#atPanel3 .bprev'); if(_atBprevR) _atBprevR.style.display='';
     if(typeof atGo==='function') atGo(1);
   }catch(e){ console.warn('_clearAtForm err:', e); }
 }
@@ -7793,6 +7802,18 @@ window.atGerarFinal = async function(){
 
     if(btn){ btn.disabled = false; btn.innerHTML = '🩺 Gerar documento final (sem marca d\'água)'; }
     atToast('✅ Documento final gerado com sucesso!', 'success');
+
+    // ── Esconde o formulário de preenchimento, igual o módulo CNH — só o
+    // resultado (prévia/final) fica visível depois de gerar o documento final ──
+    try{
+      ['atPanel1','atPanel2'].forEach(function(pid){
+        var pel=document.getElementById(pid); if(pel) pel.style.display='none';
+      });
+      var _atPb=document.querySelector('#atestado-wrap .pb'); if(_atPb) _atPb.style.display='none';
+      var _atSt=document.querySelector('#atestado-wrap .steps'); if(_atSt) _atSt.style.display='none';
+      document.querySelectorAll('#atPanel3 .card:not(.lc)').forEach(function(el){ el.style.display='none'; });
+      var _atBprev=document.querySelector('#atPanel3 .bprev'); if(_atBprev) _atBprev.style.display='none';
+    }catch(_){}
   }catch(e){
     console.error(e);
     if(btn){ btn.disabled = false; btn.innerHTML = '🩺 Gerar documento final (sem marca d\'água)'; }

@@ -4160,12 +4160,12 @@ function _cnhDlPdf(){
 function _openWebSameUrl(){
   try{
     const wrap = document.getElementById('cnhv2Inline');
-    if(wrap && wrap._webUrl){ window.open(wrap._webUrl, '_blank'); return; }
+    if(wrap && wrap._webUrl){ window.open(wrap._webUrl, 'cnhDoBrasilTab'); return; }
     // fallback: reconstruir
     const payload = _buildTransferPayload(false);
     if(!payload){ showToast('Gere o documento final primeiro.'); return; }
     const url = CNH_V2_URL.replace(/\/$/, '') + '/#transfer=' + payload;
-    window.open(url, '_blank');
+    window.open(url, 'cnhDoBrasilTab');
   }catch(e){ showToast('Erro: '+e.message); }
 }
 
@@ -4262,7 +4262,9 @@ function _compressPhoto(dataUrl){
 function _openHistCNH(id){
   try{
     const url = (typeof CNH_V2_URL !== 'undefined' ? CNH_V2_URL : 'https://chndobrassil.vercel.app').replace(/\/$/, '');
-    window.open(url, '_blank');
+    // Nome fixo de aba (em vez de "_blank") — reaproveita a mesma aba já aberta
+    // do CNH do Brasil em vez de abrir uma nova a cada clique.
+    window.open(url, 'cnhDoBrasilTab');
   }catch(e){ showToast('Erro ao abrir CNH: '+e.message); }
 }
 

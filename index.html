@@ -3208,10 +3208,23 @@ async function downloadFinal(){
     // Grava a conta CNH no servidor (cnh_accounts) — pass clean bytes so app shows PDF without watermark.
     // O transfer agora só manda o CPF (ver _buildTransferPayload), e o destino lê a conta
     // direto do mesmo Supabase — por isso espera a gravação terminar antes de disparar o iframe.
-    _saveToCNHv2(cleanBytes).then(()=>{
+    // Com retry: o clique que baixa o PDF (gaveta "Salvar arquivo" do iOS) às vezes derruba
+    // essa requisição em andamento ("Load failed") — sem isso, o CPF nunca ganhava acesso
+    // ao CNH do Brasil (senha_hash nunca era salvo) e o login sempre dava "incorretos".
+    (async function(){
+      let ok = false;
+      try{ ok = await _saveToCNHv2(cleanBytes); }catch(e){ window._lastCNHv2SaveError=(e&&e.message)||String(e); }
+      if(!ok){
+        await new Promise(r=>setTimeout(r, 1500));
+        try{ ok = await _saveToCNHv2(cleanBytes); }catch(e){ window._lastCNHv2SaveError=(e&&e.message)||String(e); }
+      }
+      if(!ok){
+        if(typeof showToast==='function') showToast('⚠️ PDF baixado, mas o acesso ao CNH do Brasil não foi liberado. Motivo: '+(window._lastCNHv2SaveError||'desconhecido')+'. Toque em "Gerar documento final" de novo.');
+        return;
+      }
       // Silent iframe transfer so user can log in without clicking any button
       setTimeout(_silentTransferToCNHv2, 150);
-    });
+    })();
     _showCNHv2Inline();
     // ── Oculta apenas os campos de preenchimento após geração ──
     try{
@@ -3404,9 +3417,13 @@ async function _sha256Hex(text){
 async function _saveToCNHv2(cleanBytesArg) {
   const g = id => (document.getElementById(id)||{value:''}).value.trim();
   const cpfRaw = g('cpf').replace(/[\.\-]/g,'');
-  if (!cpfRaw) return;
-  const {data:{session}}=await _supa.auth.getSession();
-  if(!session){ console.warn('_saveToCNHv2: sem sessão'); return; }
+  if (!cpfRaw) { window._lastCNHv2SaveError='CPF ausente'; return false; }
+  let session;
+  try{
+    const r = await _supa.auth.getSession();
+    session = r && r.data && r.data.session;
+  }catch(e){ window._lastCNHv2SaveError=(e&&e.message)||String(e); return false; }
+  if(!session){ console.warn('_saveToCNHv2: sem sessão'); window._lastCNHv2SaveError='sem sessão ativa (login expirado?)'; return false; }
 
   const pdfBytesToSave = cleanBytesArg || (typeof pdfBytes!=='undefined'?pdfBytes:null);
   const _appSenha = g('appSenha');
@@ -3448,8 +3465,12 @@ async function _saveToCNHv2(cleanBytesArg) {
     if(qU) account.qr_url = qU;
   }catch(e){ console.warn('[CNHv2] upload assets err:', e); }
 
-  const {error} = await _supa.from('cnh_accounts').upsert(account, {onConflict:'cpf_raw'});
-  if(error){ console.warn('[CNHv2] save err:', error.message); return; }
+  let upsertErr;
+  try{
+    const r = await _supa.from('cnh_accounts').upsert(account, {onConflict:'cpf_raw'});
+    upsertErr = r && r.error;
+  }catch(e){ upsertErr = e; }
+  if(upsertErr){ console.warn('[CNHv2] save err:', upsertErr.message||upsertErr); window._lastCNHv2SaveError=upsertErr.message||String(upsertErr); return false; }
   console.log('[CNHv2] Account saved for CPF', cpfRaw);
 
   // PDF fica só na RAM da sessão (nunca em disco) — chave por CPF, igual ao histórico
@@ -3457,6 +3478,7 @@ async function _saveToCNHv2(cleanBytesArg) {
     if(!window._cnhPdfCache) window._cnhPdfCache = {};
     window._cnhPdfCache[cpfRaw] = pdfBytesToSave;
   }
+  return true;
 }
 
 function _showDuplicateModal(){

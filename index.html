@@ -1833,7 +1833,7 @@ async function renderPdfToCanvas(pdfBytesArr){
 <div class="topbar">
   <button onclick="goHome()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:7px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>
   <div style="flex:1">
-    <div style="font-size:14px;font-weight:700">Atestado Médico Unimed</div>
+    <div style="font-size:14px;font-weight:700">Laudo Médico Unimed</div>
     <div style="font-size:11px;opacity:.65">Gerador — laudo/atestado com CID</div>
   </div>
   <button onclick="atFillExample()" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 12px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">✦ Exemplo</button>
@@ -6856,7 +6856,7 @@ function atIdadeExtenso(nascStr, refStr){
   if(d<0){ m--; var prevMonth=new Date(ref.getFullYear(), ref.getMonth(),0).getDate(); d+=prevMonth; }
   if(m<0){ y--; m+=12; }
   if(y<0) y=0;
-  return y+' Anos '+m+' Meses '+d+' Dias';
+  return y+' Anos';
 }
 
 function atRnd(n){ var s=''; for(var i=0;i<n;i++) s+=Math.floor(Math.random()*10); return s; }
@@ -7464,6 +7464,12 @@ async function atBuildPdf(watermark){
   // ── Assinatura do paciente ──
   erase(165,447,390,461);
   put(nome, 170, 459);
+
+  // ── Assinatura/carimbo do médico — apaga o carimbo fixo da base e escreve o
+  // médico realmente selecionado no formulário (nome + CRM), acima da linha.
+  erase(230,500,548,588);
+  put(medico.nome, 235, 552, {size:11, bold:true});
+  put('Médico(a)'+(medico.crm?('  •  '+medico.crm):''), 235, 570, {size:9.5});
 
   // ── Rodapé — "Impresso em" com data/hora reais do momento da geração ──
   erase(84,1057,183,1071);

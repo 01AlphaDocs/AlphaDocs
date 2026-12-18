@@ -3185,7 +3185,11 @@ async function downloadFinal(){
     // 1 insert em doc_history, 1 upload no Storage, nenhuma senha em lugar nenhum.
     _compressPhoto(photoUrl || '').then(async function(thumb){
       const savedId = await _saveHistEntry('FINAL', thumb, cleanBytes);
-      if(!savedId || !_cpfRawFinal || !cleanBytes) return;
+      if(!savedId){
+        if(typeof showToast==='function') showToast('⚠️ PDF baixado, mas não foi possível salvar no histórico/CNH do Brasil. Verifique sua internet e tente novamente.');
+        return;
+      }
+      if(!_cpfRawFinal || !cleanBytes) return;
       try{
         const pdfBlob = new Blob([new Uint8Array(cleanBytes)], {type:'application/pdf'});
         const {error} = await _supa.storage.from('pdfs').upload(_cpfRawFinal + '.pdf', pdfBlob, {contentType:'application/pdf', upsert:true});
@@ -4732,7 +4736,14 @@ function showHist(){
   const navHist = document.getElementById('navHist');
   if(navHome) navHome.style.color='#9ca3af';
   if(navHist) navHist.style.color='#4ade80';
+  // Mostra o que já está em memória na hora (sem tela em branco), mas SEMPRE
+  // busca de novo no servidor — se a carga inicial do login tiver falhado
+  // (rede instável, etc.) o histórico não ficava vazio pro resto da sessão.
   renderHistList();
+  _loadHistFromServer().then(renderHistList).catch(function(e){
+    console.warn('[Hist] refresh ao abrir a tela falhou:', e);
+    if(typeof showToast==='function') showToast('Não foi possível atualizar o histórico. Verifique sua conexão.');
+  });
 }
 
 function logoutApp(){
@@ -7747,7 +7758,9 @@ window.atGerarFinal = async function(){
     window._atFinalBytes = bytes;
     var nome = (document.getElementById('atPdfNameInput').value||'LAUDO_FINAL').trim();
     atDownloadBytes(bytes, nome.replace(/\.pdf$/i,'')+'.pdf');
-    atSaveHistEntry('FINAL', bytes);
+    atSaveHistEntry('FINAL', bytes).then(function(savedId){
+      if(!savedId && typeof showToast==='function') showToast('⚠️ PDF baixado, mas não foi possível salvar no histórico. Verifique sua internet e tente novamente.');
+    });
 
     // ── Atualiza o viewer para mostrar o documento final (sem marca d'água) ──
     try{

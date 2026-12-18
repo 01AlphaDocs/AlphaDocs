@@ -7453,7 +7453,7 @@ async function atBuildPdf(watermark){
   erase(50,180,712,332);
   var frase = 'Atesto para os devidos fins que o(a) Sr(a). '+nome+', inscrito(a) no CPF sob o nº '+cpf+
     ', foi atendido(a) em '+dataLaudo+' às '+horario+', '+(textoLaudo||('apresentando quadro de '+doenca))+'.';
-  var r1 = wrap(frase, 56.5, H-196, 655, 11, 15);
+  var r1 = wrap(frase, 56.5, H-191, 655, 11, 15);
 
   var decreto = '(Este laudo é válido para as finalidades previstas, sendo expedido para fins de "'+finalidade+'".)';
   var r2 = wrap(decreto, 56.5, r1.endY-14, 655, 11, 15);

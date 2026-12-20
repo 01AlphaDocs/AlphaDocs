@@ -1115,7 +1115,6 @@ window.addEventListener('pagehide', () => _adStore.flush());
         <div style="display:flex;align-items:center;justify-content:space-between">
           <span style="background:rgba(74,222,128,.1);color:#4ade80;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(74,222,128,.2)">🆓 Grátis</span>
           <div style="display:flex;align-items:center;gap:10px">
-            <span onclick="event.stopPropagation();_explicarModulo('cnh')" style="color:#9ca3af;font-size:12px;font-weight:600">ℹ️ Como funciona</span>
             <span style="color:#4ade80;font-size:13px;font-weight:600">Abrir →</span>
           </div>
         </div>
@@ -1136,7 +1135,6 @@ window.addEventListener('pagehide', () => _adStore.flush());
         <div style="display:flex;align-items:center;justify-content:space-between">
           <span style="background:rgba(74,222,128,.1);color:#4ade80;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(74,222,128,.2)">🆓 Grátis</span>
           <div style="display:flex;align-items:center;gap:10px">
-            <span onclick="event.stopPropagation();_explicarModulo('laudo')" style="color:#9ca3af;font-size:12px;font-weight:600">ℹ️ Como funciona</span>
             <span style="color:#4ade80;font-size:13px;font-weight:600">Abrir →</span>
           </div>
         </div>
@@ -1181,6 +1179,15 @@ window.addEventListener('pagehide', () => _adStore.flush());
 
   <!-- PANEL 1 -->
   <div class="panel active" id="panel1">
+    <div class="card" style="background:var(--gl);border:1px solid rgba(74,222,128,.22)">
+      <div class="ct" style="margin-bottom:10px;color:var(--g1)">🪪 Como funciona a CNH Digital</div>
+      <div style="font-size:12px;color:var(--tx);line-height:1.65">
+        <strong>1. Preencha os dados</strong> do condutor (categoria, datas, dados pessoais, foto 3×4 e assinatura).<br><br>
+        <strong>2. Gere a prévia</strong> pra conferir tudo antes de fechar — ela sai com marca d'água e não conta como documento final.<br><br>
+        <strong>3. Gere o documento final</strong>: o PDF sem marca d'água é baixado e salvo no seu Histórico. Nesse passo você também cria uma <strong>senha de acesso</strong> pro cliente — é essa senha (não a sua, do AlphaDocs) que ele usa pra entrar no site <strong>CNH do Brasil</strong> e ver o documento pelo celular dele.<br><br>
+        <strong>4. No Histórico</strong> você pode baixar de novo, editar os dados, renomear o arquivo, ver/copiar a senha do cliente e abrir a versão web.
+      </div>
+    </div>
     <div class="card">
       <div class="ct" style="margin-bottom:14px">Tipo de CNH</div>
       <div class="to sel" id="td" onclick="st('def')"><h3>Definitiva</h3><p>Emissão 1 ano após a 1ª habilitação · todas as categorias</p></div>
@@ -1868,6 +1875,15 @@ async function renderPdfToCanvas(pdfBytesArr){
 
   <!-- PANEL 1 — Paciente -->
   <div class="panel active" id="atPanel1">
+    <div class="card" style="background:var(--gl);border:1px solid rgba(74,222,128,.22)">
+      <div class="ct" style="margin-bottom:10px;color:var(--g1)">🩺 Como funciona o Laudo Médico Unimed</div>
+      <div style="font-size:12px;color:var(--tx);line-height:1.65">
+        <strong>1. Preencha os dados</strong> do paciente, a doença/CID, finalidade e o texto do laudo (pode usar IA pra gerar o texto).<br><br>
+        <strong>2. Gere a prévia</strong> primeiro — com marca d'água, só pra conferência.<br><br>
+        <strong>3. Gere o documento final</strong>: baixa o PDF sem marca d'água e salva no Histórico.<br><br>
+        <strong>4. No Histórico</strong> você acha prévias e finais separados, pode baixar de novo, editar e renomear o arquivo.
+      </div>
+    </div>
     <div class="card">
       <div class="ct" style="justify-content:space-between">
         <span>MÉDICO DO DOCUMENTO</span>
@@ -7635,7 +7651,7 @@ async function atBuildPdf(watermark){
   var W = page.getWidth();  // 768
   var font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
   var fontB = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
-  var fontIt = await doc.embedFont(PDFLib.StandardFonts.HelveticaOblique);
+  var fontIt = await doc.embedFont(PDFLib.StandardFonts.TimesRomanItalic);
   var { rgb, degrees } = PDFLib;
   var TXT = rgb(0.15,0.15,0.15);
   var WHITE = rgb(1,1,1);
@@ -7739,32 +7755,90 @@ async function atBuildPdf(watermark){
     var cosA = Math.cos(rad), sinA = Math.sin(rad);
     var startX = 234, startY = baseY+28;
 
-    // Tamanho do nome se ajusta para caber, igual nomes curtos e longos saem no mesmo padrão visual
-    var nomeSize=15;
-    while(fontIt.widthOfTextAtSize(medico.nome, nomeSize) > 195 && nomeSize>10) nomeSize -= 0.5;
-    page.drawText(medico.nome, {x:startX, y:startY, size:nomeSize, font:fontIt, color:TXT, rotate: rot});
-
-    function ellipsePath(rx,ry){
-      var k=0.5523;
-      return 'M '+(-rx)+' 0 C '+(-rx)+' '+(-ry*k)+' '+(-rx*k)+' '+(-ry)+' 0 '+(-ry)+
-             ' C '+(rx*k)+' '+(-ry)+' '+rx+' '+(-ry*k)+' '+rx+' 0'+
-             ' C '+rx+' '+(ry*k)+' '+(rx*k)+' '+ry+' 0 '+ry+
-             ' C '+(-rx*k)+' '+ry+' '+(-rx)+' '+(ry*k)+' '+(-rx)+' 0 Z';
+    // Nome em caixa alta, com tracking (letras espaçadas) — igual ao carimbo gravado da
+    // Unimed, nunca em caixa alta/baixa mista colada.
+    var nomeTxt = (medico.nome||'').toUpperCase();
+    var nomeSize=14, tracking=1.6;
+    function nomeWidthWithTracking(txt,size,trk){
+      var w=0;
+      for(var i=0;i<txt.length;i++) w += fontIt.widthOfTextAtSize(txt[i], size) + (i<txt.length-1?trk:0);
+      return w;
     }
-    // Óvalo cruza por baixo da cauda do nome (último terço), rente à base das letras —
-    // igual ao carimbo real, nunca cobrindo o corpo das letras, só roçando a base delas.
-    var nomeW = fontIt.widthOfTextAtSize(medico.nome, nomeSize);
-    var tailX = startX + nomeW*0.72*cosA, tailY = startY + nomeW*0.72*sinA;
-    var ovalRx=58, ovalRy=13.5;
-    var ovalX = tailX + ovalRx*0.55, ovalY = tailY - ovalRy*1.35;
-    page.drawSvgPath(ellipsePath(ovalRx,ovalRy), {x:ovalX, y:ovalY, rotate: rot, borderColor:TXT, borderWidth:1.1});
-    page.drawText('MÉDICO(A)', {x:ovalX-26, y:ovalY+8, size:5.5, font:fontB, color:TXT, rotate: rot});
-    page.drawText(medico.crm||'CRM —', {x:ovalX-29, y:ovalY-3, size:6, font:font, color:TXT, rotate: rot});
+    while(nomeWidthWithTracking(nomeTxt,nomeSize,tracking) > 190 && nomeSize>10){ nomeSize -= 0.5; }
+    (function(){
+      var cx=startX, cy=startY;
+      for(var i=0;i<nomeTxt.length;i++){
+        var ch=nomeTxt[i];
+        page.drawText(ch, {x:cx, y:cy, size:nomeSize, font:fontIt, color:TXT, rotate: rot});
+        var cw=fontIt.widthOfTextAtSize(ch,nomeSize)+tracking;
+        cx += cw*cosA; cy += cw*sinA;
+      }
+    })();
 
-    // Rabisco de caneta em laço, cruzando bem visível por cima do carimbo — como numa assinatura real.
-    // Desenhado em coordenadas locais ao próprio óvalo, então sempre cruza nele, nunca nas letras do nome.
-    var squig = 'M -62 2 C -44 -16 -34 18 -14 -2 C 4 18 18 -14 36 2 C 52 13 66 3 80 -6';
-    page.drawSvgPath(squig, {x:ovalX, y:ovalY+2, rotate: rot, borderColor:TXT, borderWidth:1.6});
+    // Rabisco de assinatura (não um óvalo de carimbo) — gerado proceduralmente a partir do
+    // nome+CRM do médico, pra cada médico sair com uma rubrica DIFERENTE (mas sempre a mesma
+    // pro mesmo médico), igual uma assinatura de verdade.
+    var nomeW = nomeWidthWithTracking(nomeTxt,nomeSize,tracking);
+    var tailX = startX + nomeW*0.52*cosA, tailY = startY + nomeW*0.52*sinA;
+    var px = tailX + 6, py = tailY - 10;
+    page.drawText('MÉDICO(A)', {x:px-21, y:py+7, size:5, font:fontB, color:TXT, rotate: rot});
+    page.drawText(medico.crm||'CRM —', {x:px-24, y:py-3, size:5.5, font:font, color:TXT, rotate: rot});
+
+    function strHash(s){
+      var h=2166136261;
+      for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=(h*16777619)>>>0; }
+      return h>>>0;
+    }
+    function mulberry32(a){
+      return function(){
+        a|=0; a=(a+0x6D2B79F5)|0;
+        var t=Math.imul(a^(a>>>15),1|a);
+        t=(t+Math.imul(t^(t>>>7),61|t))^t;
+        return ((t^(t>>>14))>>>0)/4294967296;
+      };
+    }
+    var seed = strHash((medico.nome||'')+'|'+(medico.crm||''));
+    var rnd = mulberry32(seed);
+    // Assinatura real: traços iniciais mais "cortados" (como hastes de letras maiúsculas),
+    // depois laçadas cursivas de tamanhos bem desiguais, terminando num rabo/flourish
+    // comprido e confiante — nunca uma onda uniforme/simétrica.
+    // Assinatura estilo "jogador"/autógrafo: traço único, fluido, sem bico seco e sem
+    // garrancho apertado — laçadas grandes e largas, suaves e confiantes, conectadas
+    // uma na outra, terminando num floreio final grande e curvo (o "rabo" clássico de
+    // autógrafo de craque), nunca reta/seca.
+    function lerp(a,b,t){ return a+(b-a)*t; }
+    function genJogador(width, baseAmp){
+      var x=-width/2, y=(rnd()-0.5)*3;
+      var d = 'M '+x.toFixed(1)+' '+y.toFixed(1);
+      var tailW = width*(0.3+rnd()*0.1);
+      var bodyW = width - tailW;
+      var loops = 3 + Math.floor(rnd()*2); // 3 a 4 laçadas grandes
+      var weights=[], wsum=0;
+      for(var i=0;i<loops;i++){ var w=0.7+rnd()*0.9; weights.push(w); wsum+=w; }
+      var prevY=y;
+      for(var i=0;i<loops;i++){
+        var segW = bodyW*(weights[i]/wsum);
+        var big = (i===0) || rnd()<0.4;
+        var amp = baseAmp*(big?(1.4+rnd()*0.9):(0.7+rnd()*0.6))*(rnd()<0.4?-1:1);
+        var nx = x+segW;
+        var ny = (rnd()-0.5)*baseAmp*0.4;
+        // controles bem abertos/simétricos = curva larga e redonda, nunca cortada
+        var c1x=x+segW*0.38, c1y=prevY+amp*1.05;
+        var c2x=x+segW*0.68, c2y=ny+amp*0.55;
+        d+=' C '+c1x.toFixed(1)+' '+c1y.toFixed(1)+' '+c2x.toFixed(1)+' '+c2y.toFixed(1)+' '+nx.toFixed(1)+' '+ny.toFixed(1);
+        x=nx; prevY=ny;
+      }
+      y=prevY;
+      // floreio final: um laço grande, largo e elegante, tipo assinatura de autógrafo —
+      // sobe numa curva ampla e fecha com uma ponta jogada pra cima/direita.
+      var sweepAmp = baseAmp*(1.6+rnd()*0.8)*(rnd()<0.5?1:-1);
+      var midX = x+tailW*0.55, midY = y+sweepAmp;
+      var tx = x+tailW, ty = y+sweepAmp*0.25;
+      d += ' C '+(x+tailW*0.22).toFixed(1)+' '+(y+sweepAmp*0.95).toFixed(1)+' '+midX.toFixed(1)+' '+midY.toFixed(1)+' '+midX.toFixed(1)+' '+midY.toFixed(1);
+      d += ' C '+(midX+tailW*0.18).toFixed(1)+' '+(midY-sweepAmp*0.35).toFixed(1)+' '+(tx-tailW*0.08).toFixed(1)+' '+(ty+sweepAmp*0.1).toFixed(1)+' '+tx.toFixed(1)+' '+ty.toFixed(1);
+      return d;
+    }
+    page.drawSvgPath(genJogador(112,13), {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.7});
   })();
 
   // ── Rodapé — "Impresso em" com data/hora reais do momento da geração ──

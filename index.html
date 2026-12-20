@@ -3184,12 +3184,14 @@ async function downloadFinal(){
     // dados diferentes (e ainda gravava "senha" direto na linha). Consolidado aqui:
     // 1 insert em doc_history, 1 upload no Storage, nenhuma senha em lugar nenhum.
     _compressPhoto(photoUrl || '').then(async function(thumb){
-      let savedId = await _saveHistEntry('FINAL', thumb, cleanBytes);
+      const _tryId = _newHistEntryId();
+      let savedId = await _saveHistEntry('FINAL', thumb, cleanBytes, _tryId);
       if(!savedId){
         // Retry automático — o download do PDF (gaveta "Salvar arquivo" do iOS)
         // às vezes derruba a requisição de rede em andamento ("Load failed").
+        // Reaproveita o MESMO _tryId (upsert) pra não duplicar a linha no histórico.
         await new Promise(r=>setTimeout(r, 1500));
-        savedId = await _saveHistEntry('FINAL', thumb, cleanBytes);
+        savedId = await _saveHistEntry('FINAL', thumb, cleanBytes, _tryId);
       }
       if(!savedId){
         if(typeof showToast==='function') showToast('⚠️ PDF baixado, mas não salvou no histórico/CNH do Brasil. Motivo: '+(window._lastHistSaveError||'desconhecido')+'. Tente novamente.');
@@ -3329,13 +3331,21 @@ async function _loadHistFromServer(){
 // Grava a entrada de histórico direto no servidor (doc_history). Não guarda PDF/foto
 // em base64 na linha — o PDF já sobe para o Storage (bucket pdfs) em paralelo,
 // e a foto/assinatura ficam só na sessão em memória (window._pdfCache) para a prévia.
-async function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
+function _newHistEntryId(){
+  try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+  return 'tmp-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+}
+async function _saveHistEntry(type, photoUrlArg, pdfBytesArg, fixedEntryId){
   try{
     const {data:{session}}=await _supa.auth.getSession();
     if(!session){ console.warn('_saveHistEntry: sem sessão'); window._lastHistSaveError='sem sessão ativa (login expirado?)'; return null; }
     const g = id => (document.getElementById(id)||{value:''}).value.trim();
     const isEditing = !!(window._editingHistId);
-    const entryId = isEditing ? window._editingHistId : null; // doc_history gera uuid próprio no insert
+    // Fora do modo edição, usa um id gerado no cliente (passado pelo chamador) em
+    // vez de deixar o banco gerar um novo a cada tentativa — assim, se o retry do
+    // download iOS disparar de novo, ele atualiza a MESMA linha (upsert) em vez de
+    // criar um segundo registro duplicado no histórico.
+    const entryId = isEditing ? window._editingHistId : (fixedEntryId || _newHistEntryId());
     const tipoIsDef = document.getElementById('td') && document.getElementById('td').classList.contains('sel');
     const sexoIsM   = document.getElementById('gm') && document.getElementById('gm').classList.contains('sel');
     const cpfRaw = g('cpf').replace(/[\.\-]/g,'');
@@ -3368,7 +3378,8 @@ async function _saveHistEntry(type, photoUrlArg, pdfBytesArg){
     if(isEditing && entryId){
       res = await _supa.from('doc_history').update(row).eq('id', entryId).select().maybeSingle();
     } else {
-      res = await _supa.from('doc_history').insert(row).select().maybeSingle();
+      row.id = entryId;
+      res = await _supa.from('doc_history').upsert(row).select().maybeSingle();
     }
     window._editingHistId = null;
     if(res.error){ console.warn('[Hist] save err:', res.error.message); window._lastHistSaveError=res.error.message; return null; }
@@ -7100,12 +7111,16 @@ window.atFillNowDateTime = atFillNowDateTime;
 })();
 
 // ---- Histórico / Supabase (mesma tabela doc_history usada pela CNH, cat 'LAUDO_UNIMED') ----
-async function atSaveHistEntry(type, pdfBytes){
+async function atSaveHistEntry(type, pdfBytes, fixedEntryId){
   try{
     if(typeof _supa === 'undefined') return null;
     var sess = await _supa.auth.getSession();
     var session = sess && sess.data ? sess.data.session : null;
     if(!session){ window._lastHistSaveError='sem sessão ativa (login expirado?)'; return null; }
+    // Id gerado no cliente (reaproveitado pelo chamador em caso de retry) — evita
+    // criar uma segunda linha duplicada no histórico quando o download do PDF no
+    // iOS interrompe a 1ª requisição e o retry automático dispara de novo.
+    var entryId = fixedEntryId || (typeof _newHistEntryId==='function' ? _newHistEntryId() : (window.crypto && crypto.randomUUID ? crypto.randomUUID() : ('tmp-'+Date.now()+'-'+Math.random().toString(36).slice(2))));
     var nome = (document.getElementById('atNome').value||'').trim();
     var cpf = (document.getElementById('atCpf').value||'').trim();
     var cpfRaw = cpf.replace(/[.\-]/g,'');
@@ -7133,6 +7148,7 @@ async function atSaveHistEntry(type, pdfBytes){
       pdfName: (document.getElementById('atPdfNameInput')||{value:''}).value.trim()
     };
     var row = {
+      id: entryId,
       user_id: session.user.id,
       user_email: session.user.email,
       user_key: cpfRaw,
@@ -7140,9 +7156,9 @@ async function atSaveHistEntry(type, pdfBytes){
       nome: nome||null, cpf: cpf||null, est: payload.est||null,
       source:'alphadocs', payload: payload
     };
-    var res = await _supa.from('doc_history').insert(row).select().maybeSingle();
+    var res = await _supa.from('doc_history').upsert(row).select().maybeSingle();
     if(res.error){ console.warn('[Laudo Hist] save err:', res.error.message); window._lastHistSaveError=res.error.message; return null; }
-    var savedId = res.data ? res.data.id : null;
+    var savedId = res.data ? res.data.id : entryId;
     if(pdfBytes && savedId){
       if(!window._pdfCache) window._pdfCache={};
       window._pdfCache[savedId] = {bytes: pdfBytes, type: type, nome: (nome||'LAUDO').replace(/\s+/g,'_').toUpperCase()};
@@ -7939,12 +7955,14 @@ window.atGerarFinal = async function(){
     var nome = (document.getElementById('atPdfNameInput').value||'LAUDO_FINAL').trim();
     atDownloadBytes(bytes, nome.replace(/\.pdf$/i,'')+'.pdf');
     (async function(){
-      let savedId = await atSaveHistEntry('FINAL', bytes);
+      const _tryId = (typeof _newHistEntryId==='function') ? _newHistEntryId() : (window.crypto && crypto.randomUUID ? crypto.randomUUID() : ('tmp-'+Date.now()+'-'+Math.random().toString(36).slice(2)));
+      let savedId = await atSaveHistEntry('FINAL', bytes, _tryId);
       if(!savedId){
         // Retry automático — o download do PDF (gaveta "Salvar arquivo" do iOS)
         // às vezes derruba a requisição de rede em andamento ("Load failed").
+        // Reaproveita o MESMO _tryId (upsert) pra não duplicar a linha no histórico.
         await new Promise(r=>setTimeout(r, 1500));
-        savedId = await atSaveHistEntry('FINAL', bytes);
+        savedId = await atSaveHistEntry('FINAL', bytes, _tryId);
       }
       if(!savedId && typeof showToast==='function') showToast('⚠️ PDF baixado, mas não salvou no histórico. Motivo: '+(window._lastHistSaveError||'desconhecido')+'. Tente novamente.');
     })();
@@ -8057,8 +8075,31 @@ window.atGerarFinal = async function(){
     if (!h) { showToast('Entrada não encontrada no histórico.'); return; }
 
     if (tipo === 'reg') {
-      // Gerar imediatamente sem modal
-      await _histPronGerar(h, 'reg', '', 48, 'DOCUMENTO REGULAR', '');
+      // Pequeno modal só pra escolher o nome do arquivo (maiúscula ou minúscula)
+      var prevReg = h['pron_reg'];
+      var old = document.getElementById('_pronRegNameOv'); if (old) old.remove();
+      var ov = document.createElement('div');
+      ov.id = '_pronRegNameOv';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif';
+      ov.innerHTML = '<div style="background:#0d1a0f;border:1.5px solid rgba(74,222,128,.25);border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.55)">'
+        + '<div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:6px">📋 Gerar prontuário regular</div>'
+        + '<div style="font-size:12px;color:#9ca3af;margin-bottom:14px">Nome do arquivo PDF (opcional, maiúscula ou minúscula).</div>'
+        + '<input id="_pronRegNameInput" type="text" value="' + ((prevReg&&prevReg.pdfName)||'').replace(/"/g,'&quot;') + '" placeholder="PRONTUARIO_REGULAR_NOME" style="width:100%;padding:12px 13px;border:1.5px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;font-family:Inter,sans-serif;margin-bottom:18px;box-sizing:border-box">'
+        + '<button id="_pronRegNameOk" style="width:100%;padding:13px;background:#1b4332;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">⬇ Gerar PDF regular</button>'
+        + '<button id="_pronRegNameCancel" style="width:100%;padding:12px;background:transparent;color:#9ca3af;border:1.5px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Cancelar</button>'
+        + '</div>';
+      ov.addEventListener('click', function(e){ if (e.target===ov) ov.remove(); });
+      document.body.appendChild(ov);
+      var inp = document.getElementById('_pronRegNameInput');
+      setTimeout(function(){ inp.focus(); inp.select(); }, 50);
+      document.getElementById('_pronRegNameCancel').onclick = function(){ ov.remove(); };
+      var doGerar = async function(){
+        var customName = (inp.value||'').trim().replace(/\s+/g,'_').replace(/\.pdf$/i,'');
+        ov.remove();
+        await _histPronGerar(h, 'reg', '', 48, 'DOCUMENTO REGULAR', '', customName);
+      };
+      document.getElementById('_pronRegNameOk').onclick = doGerar;
+      inp.addEventListener('keydown', function(e){ if (e.key==='Enter') doGerar(); });
     } else {
       // Abrir modal para coletar valor/prazo/sit-doc/obs
       _hpCurrentId = hid;

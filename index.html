@@ -7829,24 +7829,44 @@ async function atBuildPdf(watermark){
     // gancho pequeno que cruza por cima, saindo da ponta direita. É isso que aparece
     // de verdade nos documentos Unimed, não onda nem garrancho cheio de bico.
     function lerp(a,b,t){ return a+(b-a)*t; }
+    // Não é uma elipse fechada e perfeita — é a mão desenhando duas passadas de caneta que
+    // se cruzam nas pontas e continuam um pouco além do cruzamento antes de levantar
+    // (overshoot), exatamente como no documento real: as pontas não terminam limpas,
+    // ficam rabinhos/cruzamentos saindo dos dois lados.
     function genLenteAssinatura(width, height){
       var lx=-width/2, rx=width/2;
       var ly=(rnd()-0.5)*3, ry=ly+(rnd()-0.5)*4;
-      var midY = (ly+ry)/2;
-      // arco de cima e arco de baixo, com bojo parecido (lente/olho), levemente
-      // desigual pra não ficar geométrico demais
-      var topBulge = height*(0.95+rnd()*0.25);
-      var botBulge = height*(0.95+rnd()*0.25);
-      var d = 'M '+lx.toFixed(1)+' '+ly.toFixed(1);
-      // arco de cima (esquerda -> direita, curvando pra cima)
-      d += ' C '+lerp(lx,rx,0.25).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+lerp(lx,rx,0.75).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1);
-      // arco de baixo (direita -> esquerda, curvando pra baixo), fecha no ponto inicial
-      d += ' C '+lerp(rx,lx,0.25).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lerp(rx,lx,0.75).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1);
-      return {d:d, rx:rx, ry:ry};
+      var midY=(ly+ry)/2;
+      var topBulge = height*(0.9+rnd()*0.3);
+      var botBulge = height*(0.9+rnd()*0.3);
+      var oshL1=3+rnd()*4, oshR1=3+rnd()*4, oshR2=3+rnd()*4, oshL2=3+rnd()*4;
+      // passada de cima: entra um pouco antes de Lx, arca pra cima, sai um pouco depois de Rx
+      var s1x=lx-oshL1, s1y=ly+(rnd()-0.5)*4;
+      var e1x=rx+oshR1, e1y=ry+(rnd()-0.5)*4;
+      var top = 'M '+s1x.toFixed(1)+' '+s1y.toFixed(1)
+        +' C '+lerp(s1x,lx,0.5).toFixed(1)+' '+lerp(s1y,ly,0.5).toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1)
+        +' C '+lerp(lx,rx,0.3).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+lerp(lx,rx,0.7).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1)
+        +' C '+lerp(rx,e1x,0.5).toFixed(1)+' '+lerp(ry,e1y,0.5).toFixed(1)+' '+e1x.toFixed(1)+' '+e1y.toFixed(1)+' '+e1x.toFixed(1)+' '+e1y.toFixed(1);
+      // passada de baixo: entra um pouco antes de Rx, arca pra baixo, sai um pouco depois de Lx
+      var s2x=rx+oshR2, s2y=ry+(rnd()-0.5)*4;
+      var e2x=lx-oshL2, e2y=ly+(rnd()-0.5)*4;
+      var bot = 'M '+s2x.toFixed(1)+' '+s2y.toFixed(1)
+        +' C '+lerp(s2x,rx,0.5).toFixed(1)+' '+lerp(s2y,ry,0.5).toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1)
+        +' C '+lerp(rx,lx,0.3).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lerp(rx,lx,0.7).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1)
+        +' C '+lerp(lx,e2x,0.5).toFixed(1)+' '+lerp(ly,e2y,0.5).toFixed(1)+' '+e2x.toFixed(1)+' '+e2y.toFixed(1)+' '+e2x.toFixed(1)+' '+e2y.toFixed(1);
+      return {top:top, bot:bot, rx:rx, ry:ry};
     }
     (function(){
-      var lente = genLenteAssinatura(92, 11);
-      page.drawSvgPath(lente.d, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.6});
+      // duas lentes sobrepostas, cruzando feito um 8 — igual a referência real, que
+      // não é um laço só: são duas passadas de caneta diferentes se cruzando.
+      var lente = genLenteAssinatura(98, 13);
+      page.drawSvgPath(lente.top, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.7});
+      page.drawSvgPath(lente.bot, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.7});
+      var lente2 = genLenteAssinatura(84, 12);
+      var rot2 = degrees(ang + (rnd()<0.5?1:-1)*(16+rnd()*10));
+      var dx2 = 14+rnd()*8, dy2 = -2+rnd()*5;
+      page.drawSvgPath(lente2.top, {x:px+dx2*Math.cos(rad)-dy2*Math.sin(rad), y:py+dx2*Math.sin(rad)+dy2*Math.cos(rad), rotate: rot2, borderColor:TXT, borderWidth:1.5});
+      page.drawSvgPath(lente2.bot, {x:px+dx2*Math.cos(rad)-dy2*Math.sin(rad), y:py+dx2*Math.sin(rad)+dy2*Math.cos(rad), rotate: rot2, borderColor:TXT, borderWidth:1.5});
       // gancho pequeno: sai perto da ponta direita, sobe, e cruza de volta por cima do laço —
       // o floreio que aparece na referência saindo por cima da lente.
       var hx = lente.rx, hy = lente.ry;

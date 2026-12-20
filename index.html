@@ -7723,12 +7723,31 @@ async function atBuildPdf(watermark){
   put(nome, 170, 459);
 
   // ── Assinatura/carimbo do médico — apaga o carimbo fixo da base (que sempre
-  // mostrava o mesmo nome) e recria no mesmo lugar, do mesmo jeito visual:
-  // um "traço" de assinatura (itálico, levemente inclinado) + nome/CRM
-  // impressos do médico realmente selecionado, logo acima da linha.
+  // mostrava o mesmo nome) e recria no mesmo lugar, no estilo de carimbo real:
+  // nome em itálico levemente inclinado + óvalo de carimbo com "MÉDICO(A)"/CRM
+  // sobreposto por um rabisco de caneta, tudo colado rente à linha, igual ao
+  // carimbo original do template, para qualquer médico selecionado.
   erase(230,478,548,588);
-  page.drawText(medico.nome, {x:238, y:H-515, size:17, font:fontIt, color:TXT, rotate: degrees(-4)});
-  put((medico.crm?('Médico(a)  •  '+medico.crm):'Médico(a)'), 235, 580, {size:9.5});
+  (function(){
+    var baseY = H-585; // rente à linha "Assinatura e Carimbo"
+    var ang = -5;
+    page.drawText(medico.nome, {x:234, y:baseY+34, size:15, font:fontIt, color:TXT, rotate: degrees(ang)});
+
+    function ellipsePath(rx,ry){
+      var k=0.5523;
+      return 'M '+(-rx)+' 0 C '+(-rx)+' '+(-ry*k)+' '+(-rx*k)+' '+(-ry)+' 0 '+(-ry)+
+             ' C '+(rx*k)+' '+(-ry)+' '+rx+' '+(-ry*k)+' '+rx+' 0'+
+             ' C '+rx+' '+(ry*k)+' '+(rx*k)+' '+ry+' 0 '+ry+
+             ' C '+(-rx*k)+' '+ry+' '+(-rx)+' '+(ry*k)+' '+(-rx)+' 0 Z';
+    }
+    page.drawSvgPath(ellipsePath(65,15), {x:460, y:baseY+24, rotate: degrees(ang-3), borderColor:TXT, borderWidth:1});
+    page.drawText('MÉDICO(A)', {x:432, y:baseY+34, size:6, font:fontB, color:TXT, rotate: degrees(ang-3)});
+    page.drawText(medico.crm||'CRM —', {x:428, y:baseY+23, size:6.5, font:font, color:TXT, rotate: degrees(ang-3)});
+
+    var sx=400, sy=baseY+28;
+    var squig = 'M 0 0 C 16 10 22 -11 38 1 C 52 10 62 -7 76 2';
+    page.drawSvgPath(squig, {x:sx, y:sy, rotate: degrees(ang-4), borderColor:TXT, borderWidth:1.3});
+  })();
 
   // ── Rodapé — "Impresso em" com data/hora reais do momento da geração ──
   erase(84,1057,183,1071);

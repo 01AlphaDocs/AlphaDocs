@@ -1179,13 +1179,24 @@ window.addEventListener('pagehide', () => _adStore.flush());
 
   <!-- PANEL 1 -->
   <div class="panel active" id="panel1">
-    <div class="card" style="background:var(--gl);border:1px solid rgba(74,222,128,.22)">
-      <div class="ct" style="margin-bottom:10px;color:var(--g1)">🪪 Como funciona a CNH Digital</div>
-      <div style="font-size:12px;color:var(--tx);line-height:1.65">
-        <strong>1. Preencha os dados</strong> do condutor (categoria, datas, dados pessoais, foto 3×4 e assinatura).<br><br>
-        <strong>2. Gere a prévia</strong> pra conferir tudo antes de fechar — ela sai com marca d'água e não conta como documento final.<br><br>
-        <strong>3. Gere o documento final</strong>: o PDF sem marca d'água é baixado e salvo no seu Histórico. Nesse passo você também cria uma <strong>senha de acesso</strong> pro cliente — é essa senha (não a sua, do AlphaDocs) que ele usa pra entrar no site <strong>CNH do Brasil</strong> e ver o documento pelo celular dele.<br><br>
-        <strong>4. No Histórico</strong> você pode baixar de novo, editar os dados, renomear o arquivo, ver/copiar a senha do cliente e abrir a versão web.
+    <div class="card" style="background:var(--cd);border:1px solid var(--bd);padding:16px 18px">
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div style="display:flex;gap:11px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">1</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Preencha os dados do condutor — categoria, datas, dados pessoais, foto 3×4 e assinatura.</div>
+        </div>
+        <div style="display:flex;gap:11px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">2</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere a prévia pra conferir tudo — ela sai com marca d'água e não conta como documento final.</div>
+        </div>
+        <div style="display:flex;gap:11px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">3</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere o documento final: PDF sem marca d'água, salvo no Histórico. Você cria uma senha de acesso pro cliente ver pelo site <strong>CNH do Brasil</strong>.</div>
+        </div>
+        <div style="display:flex;gap:11px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">4</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">No Histórico: baixe de novo, edite, renomeie, veja/copie a senha do cliente e abra a versão web.</div>
+        </div>
       </div>
     </div>
     <div class="card">
@@ -1875,13 +1886,24 @@ async function renderPdfToCanvas(pdfBytesArr){
 
   <!-- PANEL 1 — Paciente -->
   <div class="panel active" id="atPanel1">
-    <div class="card" style="background:var(--gl);border:1px solid rgba(74,222,128,.22)">
-      <div class="ct" style="margin-bottom:10px;color:var(--g1)">🩺 Como funciona o Laudo Médico Unimed</div>
-      <div style="font-size:12px;color:var(--tx);line-height:1.65">
-        <strong>1. Preencha os dados</strong> do paciente, a doença/CID, finalidade e o texto do laudo (pode usar IA pra gerar o texto).<br><br>
-        <strong>2. Gere a prévia</strong> primeiro — com marca d'água, só pra conferência.<br><br>
-        <strong>3. Gere o documento final</strong>: baixa o PDF sem marca d'água e salva no Histórico.<br><br>
-        <strong>4. No Histórico</strong> você acha prévias e finais separados, pode baixar de novo, editar e renomear o arquivo.
+    <div class="card" style="background:var(--cd);border:1px solid var(--bd);padding:16px 18px">
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div style="display:flex;gap:11px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">1</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Preencha os dados do paciente, a doença/CID, finalidade e o texto do laudo — pode usar IA pra gerar o texto.</div>
+        </div>
+        <div style="display:flex;gap:11px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">2</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere a prévia primeiro — com marca d'água, só pra conferência.</div>
+        </div>
+        <div style="display:flex;gap:11px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">3</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere o documento final: baixa o PDF sem marca d'água e salva no Histórico.</div>
+        </div>
+        <div style="display:flex;gap:11px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">4</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">No Histórico: prévias e finais separados, baixe de novo, edite e renomeie o arquivo.</div>
+        </div>
       </div>
     </div>
     <div class="card">
@@ -7802,43 +7824,40 @@ async function atBuildPdf(watermark){
     // Assinatura real: traços iniciais mais "cortados" (como hastes de letras maiúsculas),
     // depois laçadas cursivas de tamanhos bem desiguais, terminando num rabo/flourish
     // comprido e confiante — nunca uma onda uniforme/simétrica.
-    // Assinatura estilo "jogador"/autógrafo: traço único, fluido, sem bico seco e sem
-    // garrancho apertado — laçadas grandes e largas, suaves e confiantes, conectadas
-    // uma na outra, terminando num floreio final grande e curvo (o "rabo" clássico de
-    // autógrafo de craque), nunca reta/seca.
+    // Assinatura igual a da referência real: um laço achatado só (tipo "olho"/lente),
+    // ponta fina dos dois lados, desenhado à mão (não geométrico perfeito) — mais um
+    // gancho pequeno que cruza por cima, saindo da ponta direita. É isso que aparece
+    // de verdade nos documentos Unimed, não onda nem garrancho cheio de bico.
     function lerp(a,b,t){ return a+(b-a)*t; }
-    function genJogador(width, baseAmp){
-      var x=-width/2, y=(rnd()-0.5)*3;
-      var d = 'M '+x.toFixed(1)+' '+y.toFixed(1);
-      var tailW = width*(0.3+rnd()*0.1);
-      var bodyW = width - tailW;
-      var loops = 3 + Math.floor(rnd()*2); // 3 a 4 laçadas grandes
-      var weights=[], wsum=0;
-      for(var i=0;i<loops;i++){ var w=0.7+rnd()*0.9; weights.push(w); wsum+=w; }
-      var prevY=y;
-      for(var i=0;i<loops;i++){
-        var segW = bodyW*(weights[i]/wsum);
-        var big = (i===0) || rnd()<0.4;
-        var amp = baseAmp*(big?(1.4+rnd()*0.9):(0.7+rnd()*0.6))*(rnd()<0.4?-1:1);
-        var nx = x+segW;
-        var ny = (rnd()-0.5)*baseAmp*0.4;
-        // controles bem abertos/simétricos = curva larga e redonda, nunca cortada
-        var c1x=x+segW*0.38, c1y=prevY+amp*1.05;
-        var c2x=x+segW*0.68, c2y=ny+amp*0.55;
-        d+=' C '+c1x.toFixed(1)+' '+c1y.toFixed(1)+' '+c2x.toFixed(1)+' '+c2y.toFixed(1)+' '+nx.toFixed(1)+' '+ny.toFixed(1);
-        x=nx; prevY=ny;
-      }
-      y=prevY;
-      // floreio final: um laço grande, largo e elegante, tipo assinatura de autógrafo —
-      // sobe numa curva ampla e fecha com uma ponta jogada pra cima/direita.
-      var sweepAmp = baseAmp*(1.6+rnd()*0.8)*(rnd()<0.5?1:-1);
-      var midX = x+tailW*0.55, midY = y+sweepAmp;
-      var tx = x+tailW, ty = y+sweepAmp*0.25;
-      d += ' C '+(x+tailW*0.22).toFixed(1)+' '+(y+sweepAmp*0.95).toFixed(1)+' '+midX.toFixed(1)+' '+midY.toFixed(1)+' '+midX.toFixed(1)+' '+midY.toFixed(1);
-      d += ' C '+(midX+tailW*0.18).toFixed(1)+' '+(midY-sweepAmp*0.35).toFixed(1)+' '+(tx-tailW*0.08).toFixed(1)+' '+(ty+sweepAmp*0.1).toFixed(1)+' '+tx.toFixed(1)+' '+ty.toFixed(1);
-      return d;
+    function genLenteAssinatura(width, height){
+      var lx=-width/2, rx=width/2;
+      var ly=(rnd()-0.5)*3, ry=ly+(rnd()-0.5)*4;
+      var midY = (ly+ry)/2;
+      // arco de cima e arco de baixo, com bojo parecido (lente/olho), levemente
+      // desigual pra não ficar geométrico demais
+      var topBulge = height*(0.95+rnd()*0.25);
+      var botBulge = height*(0.95+rnd()*0.25);
+      var d = 'M '+lx.toFixed(1)+' '+ly.toFixed(1);
+      // arco de cima (esquerda -> direita, curvando pra cima)
+      d += ' C '+lerp(lx,rx,0.25).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+lerp(lx,rx,0.75).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1);
+      // arco de baixo (direita -> esquerda, curvando pra baixo), fecha no ponto inicial
+      d += ' C '+lerp(rx,lx,0.25).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lerp(rx,lx,0.75).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1);
+      return {d:d, rx:rx, ry:ry};
     }
-    page.drawSvgPath(genJogador(112,13), {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.7});
+    (function(){
+      var lente = genLenteAssinatura(92, 11);
+      page.drawSvgPath(lente.d, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.6});
+      // gancho pequeno: sai perto da ponta direita, sobe, e cruza de volta por cima do laço —
+      // o floreio que aparece na referência saindo por cima da lente.
+      var hx = lente.rx, hy = lente.ry;
+      var h1x = hx-4+rnd()*4, h1y = hy-14-rnd()*5;
+      var h2x = hx+7+rnd()*5, h2y = hy-6-rnd()*4;
+      var hex = hx-2+rnd()*8, hey = hy-9-rnd()*4;
+      var hook = 'M '+hx.toFixed(1)+' '+hy.toFixed(1)
+        +' C '+(hx-2).toFixed(1)+' '+(hy-9).toFixed(1)+' '+h1x.toFixed(1)+' '+h1y.toFixed(1)+' '+h1x.toFixed(1)+' '+h1y.toFixed(1)
+        +' C '+(h1x+5).toFixed(1)+' '+(h1y+1).toFixed(1)+' '+h2x.toFixed(1)+' '+h2y.toFixed(1)+' '+hex.toFixed(1)+' '+hey.toFixed(1);
+      page.drawSvgPath(hook, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.5});
+    })();
   })();
 
   // ── Rodapé — "Impresso em" com data/hora reais do momento da geração ──

@@ -7729,16 +7729,19 @@ async function atBuildPdf(watermark){
   // carimbo original do template, para qualquer médico selecionado.
   erase(230,478,548,588);
   (function(){
+    // Ângulo e geometria medidos pixel a pixel no documento real (carimbo Unimed de referência):
+    // o nome sobe ~17° da esquerda pra direita; o óvalo do carimbo cruza por baixo da cauda do
+    // nome (não fica depois, separado) — o traço de caneta cruza o óvalo por cima do CRM.
     var baseY = H-585; // rente à linha "Assinatura e Carimbo"
-    var ang = -9; // mesmo ângulo em tudo — nome, óvalo e rabisco giram juntos, como uma peça só
+    var ang = 17; // mesmo ângulo em tudo — nome, óvalo e rabisco giram juntos, como uma peça só (sobe da esquerda pra direita, igual ao carimbo real)
     var rot = degrees(ang);
     var rad = ang*Math.PI/180;
     var cosA = Math.cos(rad), sinA = Math.sin(rad);
-    var startX = 230, startY = baseY+38;
+    var startX = 234, startY = baseY+28;
 
     // Tamanho do nome se ajusta para caber, igual nomes curtos e longos saem no mesmo padrão visual
     var nomeSize=15;
-    while(fontIt.widthOfTextAtSize(medico.nome, nomeSize) > 205 && nomeSize>10) nomeSize -= 0.5;
+    while(fontIt.widthOfTextAtSize(medico.nome, nomeSize) > 195 && nomeSize>10) nomeSize -= 0.5;
     page.drawText(medico.nome, {x:startX, y:startY, size:nomeSize, font:fontIt, color:TXT, rotate: rot});
 
     function ellipsePath(rx,ry){
@@ -7748,15 +7751,15 @@ async function atBuildPdf(watermark){
              ' C '+rx+' '+(ry*k)+' '+(rx*k)+' '+ry+' 0 '+ry+
              ' C '+(-rx*k)+' '+ry+' '+(-rx)+' '+(ry*k)+' '+(-rx)+' 0 Z';
     }
-    // Óvalo do carimbo fica logo depois do fim do nome, com folga de verdade (nunca em cima das
-    // letras) — a borda esquerda do óvalo, não o centro, é o que define a distância do nome.
+    // Óvalo cruza por baixo da cauda do nome (último terço), rente à base das letras —
+    // igual ao carimbo real, nunca cobrindo o corpo das letras, só roçando a base delas.
     var nomeW = fontIt.widthOfTextAtSize(medico.nome, nomeSize);
-    var endX = startX + nomeW*cosA, endY = startY + nomeW*sinA;
-    var ovalRx=52, ovalRy=14, gap=6;
-    var ovalX = endX + gap + ovalRx, ovalY = endY - 1;
+    var tailX = startX + nomeW*0.72*cosA, tailY = startY + nomeW*0.72*sinA;
+    var ovalRx=58, ovalRy=13.5;
+    var ovalX = tailX + ovalRx*0.55, ovalY = tailY - ovalRy*1.35;
     page.drawSvgPath(ellipsePath(ovalRx,ovalRy), {x:ovalX, y:ovalY, rotate: rot, borderColor:TXT, borderWidth:1.1});
-    page.drawText('MÉDICO(A)', {x:ovalX-24, y:ovalY+8, size:5.5, font:fontB, color:TXT, rotate: rot});
-    page.drawText(medico.crm||'CRM —', {x:ovalX-27, y:ovalY-3, size:6, font:font, color:TXT, rotate: rot});
+    page.drawText('MÉDICO(A)', {x:ovalX-26, y:ovalY+8, size:5.5, font:fontB, color:TXT, rotate: rot});
+    page.drawText(medico.crm||'CRM —', {x:ovalX-29, y:ovalY-3, size:6, font:font, color:TXT, rotate: rot});
 
     // Rabisco de caneta em laço, cruzando bem visível por cima do carimbo — como numa assinatura real.
     // Desenhado em coordenadas locais ao próprio óvalo, então sempre cruza nele, nunca nas letras do nome.

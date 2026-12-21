@@ -7878,6 +7878,22 @@ async function atBuildPdf(watermark){
   erase(596,1058,660,1070);
   put(medico.crm?medico.crm.replace(/^CRM\s*/i,':'):':—', 599, 1070, {size:9});
 
+  // ── Selo "assinado digitalmente ICP-Brasil" — essa linha vinha fixa (presa) na
+  // arte de base do template, sempre com o mesmo nome/data de 2024. Apaga e
+  // redesenha com o nome do médico real e o carimbo de data/hora de agora.
+  (function(){
+    var crmDigits = (medico.crm||'').replace(/\D/g,'') || atRnd(8);
+    var dd = String(agora.getDate()).padStart(2,'0');
+    var mm = String(agora.getMonth()+1).padStart(2,'0');
+    var yyyy = agora.getFullYear();
+    var hh = String(agora.getHours()).padStart(2,'0');
+    var mi = String(agora.getMinutes()).padStart(2,'0');
+    var dataStr = dd+'/'+mm+'/'+yyyy;
+    var selo = (medico.nome||'').toUpperCase()+':'+crmDigits+', AC CNDL RFB v3, '+crmDigits+', '+dataStr+hh+':'+mi+' BRT '+dataStr;
+    erase(18, 746, 500, 762);
+    page.drawText(selo, {x:20, y:H-759, size:7.2, font:font, color:TXT});
+  })();
+
   if(watermark){
     var wmTxt = 'PRÉVIA';
     var wmSize = 130;

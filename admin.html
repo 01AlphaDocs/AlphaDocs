@@ -452,13 +452,35 @@ tbody tr:hover{background:#f8fafb}
   <div class="modal" style="max-width:560px">
     <div class="modal-h"><h2>Novo aviso</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
     <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
-      <div class="field"><label>Título</label><input class="input" id="avTitulo" placeholder="Ex: Novo módulo disponível" maxlength="60"></div>
-      <div class="field"><label>Mensagem</label><textarea class="input" id="avMensagem" rows="3" placeholder="O texto que o cliente vai ler no card" maxlength="280"></textarea></div>
+      <div class="field">
+        <label>Tipo de aviso</label>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-sm" id="avTipoAviso" style="flex:1">📣 Anúncio</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="avTipoEnquete" style="flex:1">🗳️ Enquete</button>
+        </div>
+        <div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">Anúncio é um card de aviso comum. Enquete mostra uma pergunta com opções pro cliente votar (1 voto por cliente).</div>
+      </div>
+
+      <div class="field"><label id="avTituloLabel">Título</label><input class="input" id="avTitulo" placeholder="Ex: Novo módulo disponível" maxlength="60"></div>
+      <div class="field" id="avMensagemWrap"><label>Mensagem</label><textarea class="input" id="avMensagem" rows="3" placeholder="O texto que o cliente vai ler no card" maxlength="280"></textarea></div>
+
+      <div id="avOpcoesWrap" class="field hidden">
+        <label>Opções de resposta (2 a 4)</label>
+        <div id="avOpcoesList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="avOpcaoAdd" style="margin-top:8px;align-self:flex-start">+ Adicionar opção</button>
+      </div>
+
       <div style="display:grid;grid-template-columns:70px 1fr;gap:10px">
         <div class="field"><label>Ícone</label><input class="input" id="avIcone" value="📣" maxlength="4" style="text-align:center;font-size:18px"></div>
-        <div class="field"><label>Link (opcional)</label><input class="input" id="avLinkUrl" placeholder="https://..."></div>
+        <div class="field" id="avLinkUrlWrap"><label>Link (opcional)</label><input class="input" id="avLinkUrl" placeholder="https://..."></div>
       </div>
       <div class="field" id="avLinkLabelWrap"><label>Texto do botão do link</label><input class="input" id="avLinkLabel" placeholder="Ex: Entrar no grupo" maxlength="30"></div>
+
+      <div id="avBotaoOkWrap">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="avBotaoOk" style="width:16px;height:16px"> Mostrar botão de confirmação (sem link, só fecha o aviso)</label>
+        <div class="field" id="avBotaoOkLabelWrap" style="margin-top:8px"><label>Texto do botão</label><input class="input" id="avBotaoOkLabel" placeholder="Ex: Entendi" maxlength="30"></div>
+      </div>
+
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field"><label>Quantas vezes mostrar por cliente</label><input class="input" id="avMax" type="number" min="0" value="1"><div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">0 = mostra sempre que o cliente entrar, sem limite</div></div>
         <div class="field"><label>Mostrar até (opcional)</label><input class="input" id="avExpira" type="date"></div>
@@ -474,6 +496,7 @@ tbody tr:hover{background:#f8fafb}
             <div style="min-width:0;flex:1">
               <div style="color:#fff;font-size:14px;font-weight:800;line-height:1.3;margin-bottom:4px" id="avPrevTitulo">Título do aviso</div>
               <p style="font-size:12.5px;color:#c3d1c9;line-height:1.55;margin:0" id="avPrevMensagem">O texto do aviso aparece aqui conforme você digita.</p>
+              <div id="avPrevOpcoes" style="display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>
               <div id="avPrevLink" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;background:linear-gradient(135deg,#2fa876,#1b6b48);color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:12.5px;font-weight:700">Entrar</div>
             </div>
           </div>
@@ -484,6 +507,19 @@ tbody tr:hover{background:#f8fafb}
     <div class="modal-f">
       <button class="btn btn-ghost" data-close>Cancelar</button>
       <button class="btn btn-info" id="avSalvar">Salvar aviso</button>
+    </div>
+  </div>
+</div>
+<div class="overlay hidden" id="mAvisoVotos">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h"><h2>Resultado da enquete</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b">
+      <p id="avVotosPergunta" style="margin:0 0 14px;font-weight:600"></p>
+      <div id="avVotosList" style="display:flex;flex-direction:column;gap:12px"></div>
+      <p id="avVotosTotal" class="muted" style="margin:14px 0 0;color:var(--mt)"></p>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Fechar</button>
     </div>
   </div>
 </div>
@@ -1265,6 +1301,8 @@ $('fCredSearch').addEventListener('input', renderCredits);
 // ── Avisos ──
 let _avisosRows = [];
 let _avisoEditId = null;
+let _avisoTipo = 'aviso'; // 'aviso' | 'enquete' — estado do modal aberto no momento
+let _avOpcoes = []; // opções da enquete sendo editada
 function avisoStatus(a){
   if (!a.ativo) return '<span class="pill gray">Inativo</span>';
   if (a.expira_em && ts(a.expira_em) < Date.now()) return '<span class="pill gray">Expirado</span>';
@@ -1279,16 +1317,20 @@ function renderAvisos(){
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <div class="name">${esc(a.titulo)}</div>
+            ${a.tipo === 'enquete' ? '<span class="pill gray">🗳️ Enquete</span>' : ''}
             ${avisoStatus(a)}
           </div>
-          <div class="muted" style="margin-top:3px">${esc(a.mensagem)}</div>
+          <div class="muted" style="margin-top:3px">${esc(a.tipo === 'enquete' ? (a.mensagem || '') : a.mensagem)}</div>
+          ${a.tipo === 'enquete' ? `<div class="muted" style="margin-top:4px;font-size:11.5px">Opções: ${(a.opcoes || []).map(o => esc(o)).join(' · ')}</div>` : ''}
           <div class="muted" style="margin-top:6px;font-size:11.5px">
             ${a.max_exibicoes > 0 ? 'Mostra ' + a.max_exibicoes + 'x por cliente' : 'Mostra sempre, sem limite'}
             ${a.expira_em ? ' · até ' + fmtD(a.expira_em) : ' · sem data de fim'}
             ${a.link_url ? ' · com link' : ''}
+            ${a.botao_ok ? ' · com botão de confirmação' : ''}
           </div>
         </div>
         <div class="actions" style="flex-shrink:0">
+          ${a.tipo === 'enquete' ? `<button class="btn btn-ghost btn-sm" data-act="avvotos" data-i="${i}">Ver resultados</button>` : ''}
           <button class="btn btn-ghost btn-sm" data-act="avedit" data-i="${i}">Editar</button>
           <button class="btn ${a.ativo ? 'btn-warn' : 'btn-ghost'} btn-sm" data-act="avtoggle" data-i="${i}">${a.ativo ? 'Desativar' : 'Ativar'}</button>
           <button class="btn btn-danger btn-sm" data-act="avdel" data-i="${i}">Apagar</button>
@@ -1302,45 +1344,135 @@ $('avisosList').addEventListener('click', e => {
   if (b.dataset.act === 'avedit') openAvisoModal(a);
   if (b.dataset.act === 'avdel') askDeleteAviso(a);
   if (b.dataset.act === 'avtoggle') toggleAviso(a);
+  if (b.dataset.act === 'avvotos') openAvisoVotos(a);
 });
+
+// ── Opções da enquete (lista dinâmica, 2 a 4) ──
+function _renderOpcoesList(){
+  $('avOpcoesList').innerHTML = _avOpcoes.map((v, i) => `
+    <div style="display:flex;gap:8px;align-items:center">
+      <input class="input av-opcao" data-i="${i}" value="${esc(v)}" placeholder="Opção ${i + 1}" maxlength="60">
+      ${_avOpcoes.length > 2 ? `<button type="button" class="btn btn-ghost btn-sm" data-rm="${i}">✕</button>` : ''}
+    </div>`).join('');
+  $('avOpcaoAdd').style.display = _avOpcoes.length >= 4 ? 'none' : 'inline-flex';
+}
+$('avOpcoesList').addEventListener('input', e => {
+  const inp = e.target.closest('.av-opcao'); if (!inp) return;
+  _avOpcoes[+inp.dataset.i] = inp.value;
+  _avisoUpdatePreview();
+});
+$('avOpcoesList').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  _avOpcoes.splice(+b.dataset.rm, 1);
+  _renderOpcoesList();
+  _avisoUpdatePreview();
+});
+$('avOpcaoAdd').addEventListener('click', () => {
+  if (_avOpcoes.length >= 4) return;
+  _avOpcoes.push('');
+  _renderOpcoesList();
+});
+
+function _setAvisoTipo(tipo){
+  _avisoTipo = tipo;
+  const isEnquete = tipo === 'enquete';
+  $('avTipoAviso').className = 'btn btn-sm' + (isEnquete ? ' btn-ghost' : '');
+  $('avTipoEnquete').className = 'btn btn-sm' + (isEnquete ? '' : ' btn-ghost');
+  $('avTituloLabel').textContent = isEnquete ? 'Pergunta' : 'Título';
+  $('avMensagemWrap').classList.toggle('hidden', isEnquete);
+  $('avOpcoesWrap').classList.toggle('hidden', !isEnquete);
+  $('avLinkUrlWrap').classList.toggle('hidden', isEnquete);
+  $('avBotaoOkWrap').classList.toggle('hidden', isEnquete);
+  if (isEnquete) $('avLinkLabelWrap').style.display = 'none';
+  _avisoUpdatePreview();
+}
+$('avTipoAviso').addEventListener('click', () => _setAvisoTipo('aviso'));
+$('avTipoEnquete').addEventListener('click', () => _setAvisoTipo('enquete'));
+$('avBotaoOk').addEventListener('change', () => {
+  $('avBotaoOkLabelWrap').style.display = $('avBotaoOk').checked ? 'block' : 'none';
+  _avisoUpdatePreview();
+});
+
 function _avisoUpdatePreview(){
   $('avPrevIcone').textContent = $('avIcone').value.trim() || '📣';
-  $('avPrevTitulo').textContent = $('avTitulo').value.trim() || 'Título do aviso';
-  $('avPrevMensagem').textContent = $('avMensagem').value.trim() || 'O texto do aviso aparece aqui conforme você digita.';
+  $('avPrevTitulo').textContent = $('avTitulo').value.trim() || (_avisoTipo === 'enquete' ? 'Pergunta da enquete' : 'Título do aviso');
+  $('avPrevMensagem').textContent = _avisoTipo === 'enquete' ? '' : ($('avMensagem').value.trim() || 'O texto do aviso aparece aqui conforme você digita.');
+
+  if (_avisoTipo === 'enquete') {
+    const opcoes = _avOpcoes.filter(o => o.trim());
+    $('avPrevOpcoes').innerHTML = (opcoes.length ? opcoes : ['Opção 1', 'Opção 2']).map(o => `
+      <div style="padding:9px 12px;border:1px solid rgba(74,222,128,.3);border-radius:10px;color:#eafff2;font-size:12.5px;font-weight:600">${esc(o)}</div>`).join('');
+    $('avPrevOpcoes').style.display = 'flex';
+    $('avPrevLink').style.display = 'none';
+    return;
+  }
+  $('avPrevOpcoes').style.display = 'none';
+
   const hasLink = $('avLinkUrl').value.trim().length > 0;
+  const hasOk = $('avBotaoOk').checked;
   $('avLinkLabelWrap').style.display = hasLink ? 'block' : 'none';
-  $('avPrevLink').style.display = hasLink ? 'inline-flex' : 'none';
-  $('avPrevLink').textContent = $('avLinkLabel').value.trim() || 'Abrir';
+  if (hasLink) {
+    $('avPrevLink').style.display = 'inline-flex';
+    $('avPrevLink').textContent = $('avLinkLabel').value.trim() || 'Abrir';
+  } else if (hasOk) {
+    $('avPrevLink').style.display = 'inline-flex';
+    $('avPrevLink').textContent = $('avBotaoOkLabel').value.trim() || 'Entendi';
+  } else {
+    $('avPrevLink').style.display = 'none';
+  }
 }
-['avTitulo','avMensagem','avIcone','avLinkUrl','avLinkLabel'].forEach(id => $(id).addEventListener('input', _avisoUpdatePreview));
+['avTitulo','avMensagem','avIcone','avLinkUrl','avLinkLabel','avBotaoOkLabel'].forEach(id => $(id).addEventListener('input', _avisoUpdatePreview));
 function openAvisoModal(a){
   _avisoEditId = a ? a.id : null;
   $('avTitulo').value = a ? a.titulo : '';
-  $('avMensagem').value = a ? a.mensagem : '';
+  $('avMensagem').value = a ? (a.mensagem || '') : '';
   $('avIcone').value = a ? (a.icone || '📣') : '📣';
   $('avLinkUrl').value = a ? (a.link_url || '') : '';
   $('avLinkLabel').value = a ? (a.link_label || '') : '';
+  $('avBotaoOk').checked = a ? !!a.botao_ok : false;
+  $('avBotaoOkLabel').value = a ? (a.botao_ok_label || '') : '';
+  $('avBotaoOkLabelWrap').style.display = $('avBotaoOk').checked ? 'block' : 'none';
   $('avMax').value = a ? a.max_exibicoes : 1;
   $('avExpira').value = a && a.expira_em ? String(a.expira_em).slice(0, 10) : '';
   $('avAtivo').checked = a ? !!a.ativo : true;
+  _avOpcoes = (a && Array.isArray(a.opcoes) && a.opcoes.length) ? a.opcoes.slice() : ['', ''];
+  _renderOpcoesList();
   document.querySelector('#mAviso h2').textContent = a ? 'Editar aviso' : 'Novo aviso';
-  _avisoUpdatePreview();
+  _setAvisoTipo(a ? (a.tipo || 'aviso') : 'aviso');
   openM('mAviso');
 }
 $('btnNovoAviso').addEventListener('click', () => openAvisoModal(null));
 $('avSalvar').addEventListener('click', async () => {
   const titulo = $('avTitulo').value.trim();
-  const mensagem = $('avMensagem').value.trim();
-  if (!titulo || !mensagem) { toast('Preencha título e mensagem.', 'error'); return; }
-  const row = {
-    titulo, mensagem,
-    icone: $('avIcone').value.trim() || '📣',
-    link_url: $('avLinkUrl').value.trim() || null,
-    link_label: $('avLinkUrl').value.trim() ? ($('avLinkLabel').value.trim() || 'Abrir') : null,
-    max_exibicoes: Math.max(0, parseInt($('avMax').value, 10) || 0),
-    expira_em: $('avExpira').value ? new Date($('avExpira').value + 'T23:59:59').toISOString() : null,
-    ativo: $('avAtivo').checked,
-  };
+  if (!titulo) { toast(_avisoTipo === 'enquete' ? 'Preencha a pergunta.' : 'Preencha título e mensagem.', 'error'); return; }
+  let row;
+  if (_avisoTipo === 'enquete') {
+    const opcoes = _avOpcoes.map(o => o.trim()).filter(Boolean);
+    if (opcoes.length < 2) { toast('Cadastre pelo menos 2 opções.', 'error'); return; }
+    row = {
+      titulo, mensagem: '', tipo: 'enquete', opcoes,
+      icone: $('avIcone').value.trim() || '🗳️',
+      link_url: null, link_label: null, botao_ok: false, botao_ok_label: null,
+      max_exibicoes: Math.max(0, parseInt($('avMax').value, 10) || 0),
+      expira_em: $('avExpira').value ? new Date($('avExpira').value + 'T23:59:59').toISOString() : null,
+      ativo: $('avAtivo').checked,
+    };
+  } else {
+    const mensagem = $('avMensagem').value.trim();
+    if (!mensagem) { toast('Preencha título e mensagem.', 'error'); return; }
+    const hasLink = $('avLinkUrl').value.trim().length > 0;
+    row = {
+      titulo, mensagem, tipo: 'aviso', opcoes: null,
+      icone: $('avIcone').value.trim() || '📣',
+      link_url: hasLink ? $('avLinkUrl').value.trim() : null,
+      link_label: hasLink ? ($('avLinkLabel').value.trim() || 'Abrir') : null,
+      botao_ok: !hasLink && $('avBotaoOk').checked,
+      botao_ok_label: (!hasLink && $('avBotaoOk').checked) ? ($('avBotaoOkLabel').value.trim() || 'Entendi') : null,
+      max_exibicoes: Math.max(0, parseInt($('avMax').value, 10) || 0),
+      expira_em: $('avExpira').value ? new Date($('avExpira').value + 'T23:59:59').toISOString() : null,
+      ativo: $('avAtivo').checked,
+    };
+  }
   let error;
   if (_avisoEditId) {
     ({ error } = await sb.from('avisos').update(row).eq('id', _avisoEditId));
@@ -1366,6 +1498,32 @@ function askDeleteAviso(a){
     toast('Aviso apagado', 'ok');
     await loadAll();
   });
+}
+async function openAvisoVotos(a){
+  $('avVotosPergunta').textContent = a.titulo;
+  $('avVotosList').innerHTML = '<div class="muted" style="color:var(--mt)">Carregando…</div>';
+  openM('mAvisoVotos');
+  const { data, error } = await sb.from('aviso_votos').select('opcao').eq('aviso_id', a.id);
+  if (error) { $('avVotosList').innerHTML = `<div class="muted" style="color:var(--mt)">Erro ao carregar: ${esc(error.message)}</div>`; return; }
+  const votos = data || [];
+  const total = votos.length;
+  const counts = {};
+  (a.opcoes || []).forEach(o => { counts[o] = 0; });
+  votos.forEach(v => { counts[v.opcao] = (counts[v.opcao] || 0) + 1; });
+  $('avVotosList').innerHTML = Object.keys(counts).map(opcao => {
+    const n = counts[opcao];
+    const pct = total ? Math.round((n / total) * 100) : 0;
+    return `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px">
+          <span>${esc(opcao)}</span><span class="muted" style="color:var(--mt);font-weight:500">${n} (${pct}%)</span>
+        </div>
+        <div style="height:8px;border-radius:5px;background:rgba(0,0,0,.06);overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:5px"></div>
+        </div>
+      </div>`;
+  }).join('') || '<div class="muted" style="color:var(--mt)">Nenhuma opção cadastrada.</div>';
+  $('avVotosTotal').textContent = total + ' voto' + (total === 1 ? '' : 's') + ' no total';
 }
 
 // ── Bloqueados ──

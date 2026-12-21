@@ -358,7 +358,7 @@ tbody tr:hover{background:#f8fafb}
             </div>
           </div>
           <div class="tbl-wrap scroll"><table>
-            <thead><tr><th>Titular</th><th>CPF</th><th>Categoria / UF</th><th>Criada em</th><th>Atualizada em</th><th>Acesso</th><th>Documentos</th><th></th></tr></thead>
+            <thead><tr><th>Titular</th><th>CPF</th><th>Categoria / UF</th><th>Criada em</th><th>Atualizada em</th><th>Acesso</th><th>Documentos</th><th>Situação</th><th></th></tr></thead>
             <tbody id="cnhBody"></tbody>
           </table></div>
         </div>
@@ -952,18 +952,20 @@ function renderCnh(){
   };
   $('cnhBody').innerHTML = _cnhRows.length ? _cnhRows.map((a, i) => `
     <tr>
-      <td><div class="name">${esc(a.nome || '—')}</div><div class="muted">${esc(a.user_email || '')}</div></td>
+      <td>${nameCell(a.nome, a.user_email)}</td>
       <td>${esc(fmtCpf(a.cpf_raw))}</td>
       <td>${esc(a.cat || '—')}${a.est ? ' / ' + esc(a.est) : ''}</td>
       <td class="muted">${fmtDT(a.created_at)}</td>
       <td class="muted">${fmtDT(a.updated_at)}</td>
       <td>${access(a.user_email)}</td>
       <td>${cnhDocsOf(a.cpf_raw).length}</td>
+      <td>${a.blocked_at ? '<span class="pill off">Bloqueada</span>' : '<span class="pill ok">Ativa</span>'}</td>
       <td><div class="actions">
         <button class="btn btn-ghost btn-sm" data-act="cnhdetail" data-i="${i}">Detalhes</button>
-        <button class="btn btn-danger btn-sm" data-act="cnhdel" data-i="${i}">Apagar conta</button>
+        <button class="btn ${a.blocked_at ? 'btn-ghost' : 'btn-warn'} btn-sm" data-act="cnhblock" data-i="${i}">${a.blocked_at ? 'Desbloquear' : 'Bloquear'}</button>
+        <button class="btn btn-danger btn-sm" data-act="cnhdel" data-i="${i}">Apagar</button>
       </div></td>
-    </tr>`).join('') : `<tr><td colspan="8" class="empty"><div class="ic">🪪</div>Nenhuma conta CNH do Brasil encontrada.</td></tr>`;
+    </tr>`).join('') : `<tr><td colspan="9" class="empty"><div class="ic">🪪</div>Nenhuma conta CNH do Brasil encontrada.</td></tr>`;
   $('cnhCount').textContent = `${_cnhRows.length} de ${S.cnhAccounts.length} contas`;
 }
 $('fCnhSearch').addEventListener('input', renderCnh);
@@ -973,6 +975,7 @@ $('cnhBody').addEventListener('click', e => {
   const a = _cnhRows[+b.dataset.i]; if (!a) return;
   if (b.dataset.act === 'cnhdetail') openCnh(a);
   if (b.dataset.act === 'cnhdel') askDeleteCnh(a);
+  if (b.dataset.act === 'cnhblock') askBlockCnh(a);
 });
 
 async function openCnhAsset(path, label){
@@ -1002,6 +1005,7 @@ function openCnh(a){
       <div>Validade</div><div>${esc(a.dv || '—')}</div>
       <div>E-mail vinculado</div><div>${esc(a.user_email || '—')}</div>
       <div>Situação do login</div><div>${(() => { const u = S.users.find(x => x.email === a.user_email); return u ? statusPill(u) : '<span class="pill gray">Sem conta</span>'; })()}</div>
+      <div>Conta CNH (acesso ao app)</div><div>${a.blocked_at ? '<span class="pill off">Bloqueada pelo painel</span>' : '<span class="pill ok">Ativa</span>'}${a.blocked_at ? '<div class="muted">desde ' + fmtDT(a.blocked_at) + '</div>' : ''}</div>
       <div>Criada em</div><div>${fmtDT(a.created_at)}</div>
       <div>Atualizada em</div><div>${fmtDT(a.updated_at)}</div>
     </div>
@@ -1023,16 +1027,35 @@ function openCnh(a){
   $('mCnhFoot').innerHTML = `
     <button class="btn btn-ghost" data-close>Fechar</button>
     <button class="btn btn-info" id="mCnhDocs">Ver todos os documentos</button>
+    <button class="btn ${a.blocked_at ? 'btn-ghost' : 'btn-warn'}" id="mCnhBlock">${a.blocked_at ? 'Desbloquear' : 'Bloquear conta'}</button>
     <button class="btn btn-danger" id="mCnhDel">Apagar conta</button>`;
   $('mCnhDocs').onclick = () => { closeM('mCnh'); $('fDocSearch').value = a.cpf_raw; $('fDocType').value = ''; showView('docs'); };
+  $('mCnhBlock').onclick = () => { closeM('mCnh'); askBlockCnh(a); };
   $('mCnhDel').onclick = () => { closeM('mCnh'); askDeleteCnh(a); };
   openM('mCnh');
+}
+
+function askBlockCnh(a){
+  const blocking = !a.blocked_at;
+  confirmBox(
+    blocking ? 'Bloquear conta CNH' : 'Desbloquear conta CNH',
+    blocking
+      ? `Bloquear a conta "CNH do Brasil" de ${a.nome || fmtCpf(a.cpf_raw)}? Na hora em que a pessoa abrir ou já estiver com o app aberto, vai aparecer a mensagem "Conta bloqueada pelo sistema Detran!" e ela não consegue mais entrar nem continuar usando, até você desbloquear aqui.`
+      : `Desbloquear a conta "CNH do Brasil" de ${a.nome || fmtCpf(a.cpf_raw)}? A pessoa volta a conseguir entrar normalmente.`,
+    blocking ? 'Bloquear' : 'Desbloquear', blocking,
+    async () => {
+      const { error } = await sb.from('cnh_accounts').update({ blocked_at: blocking ? new Date().toISOString() : null }).eq('cpf_raw', a.cpf_raw);
+      if (error) { toast('Erro: ' + error.message, 'error'); return; }
+      toast(blocking ? 'Conta CNH bloqueada' : 'Conta CNH desbloqueada', 'ok');
+      await loadAll();
+    }
+  );
 }
 
 function askDeleteCnh(a){
   confirmBox(
     'Apagar conta CNH',
-    `Apagar a conta "CNH do Brasil" de ${a.nome || fmtCpf(a.cpf_raw)}? A pessoa não vai mais conseguir entrar nesse app com o CPF/senha atuais. Os documentos já gerados continuam no histórico.`,
+    `Apagar a conta "CNH do Brasil" de ${a.nome || fmtCpf(a.cpf_raw)}? A pessoa não vai mais conseguir entrar nesse app com o CPF/senha atuais. Os documentos já gerados continuam no histórico. Se você só quer impedir o acesso por enquanto, use "Bloquear" em vez de apagar — dá pra reverter.`,
     'Apagar', true,
     async () => {
       const { error } = await sb.from('cnh_accounts').delete().eq('cpf_raw', a.cpf_raw);

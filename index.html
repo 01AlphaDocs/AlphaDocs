@@ -861,33 +861,54 @@ window.addEventListener('pagehide', () => _adStore.flush());
   }
   window.authTab=authTab;
 
-  function _showGroupBanner(fromAutoLogin){
-    const old = document.getElementById('_grpBanner');
-    if(old) return;
-    if(fromAutoLogin) return;
-    if(_adStore.get('ad_grpSeen')) return;
+  // ── Avisos (controlados pelo painel admin, 100% Supabase) ──
+  // Cada aviso diz quantas vezes pode aparecer por cliente (0 = sempre) e até
+  // quando fica ativo; a contagem de visualizações fica na tabela aviso_views,
+  // nunca em localStorage. O "Grupo de membros" de antes agora é só mais um
+  // aviso cadastrado pelo admin, não um card fixo no código.
+  function _escAviso(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  async function _showAvisos(){
+    if(document.getElementById('_grpBanner')) return;
+    try{
+      const sess = JSON.parse(_adStore.get('ad_sess')||'null');
+      const email = sess && sess.email;
+      if(!email) return;
+      const { data: avisos, error } = await _supa.from('avisos').select('*').order('created_at',{ascending:true});
+      if(error || !avisos || !avisos.length) return;
+      const ids = avisos.map(a=>a.id);
+      const { data: views } = await _supa.from('aviso_views').select('aviso_id,vistas').in('aviso_id', ids);
+      const viewMap = {}; (views||[]).forEach(v=>{ viewMap[v.aviso_id] = v.vistas; });
+      const next = avisos.find(a => a.max_exibicoes === 0 || (viewMap[a.id]||0) < a.max_exibicoes);
+      if(!next) return;
+      _renderAvisoBanner(next, viewMap[next.id]||0, email);
+    }catch(e){}
+  }
+  function _renderAvisoBanner(a, prevCount, email){
     const banner = document.createElement('div');
     banner.id = '_grpBanner';
     banner.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0 0 env(safe-area-inset-bottom,0px);font-family:Inter,sans-serif';
+    const hasLink = !!a.link_url;
     banner.innerHTML = `
       <div style="background:#0d1a0f;border-radius:22px 22px 0 0;padding:24px 22px 32px;width:100%;max-width:510px;border-top:1px solid rgba(74,222,128,.2);box-shadow:0 -12px 48px rgba(0,0,0,.5)">
         <div style="width:40px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:0 auto 20px"></div>
         <div style="display:flex;align-items:center;gap:13px;margin-bottom:14px">
-          <div style="width:48px;height:48px;background:linear-gradient(135deg,#25d366,#128c7e);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">\U0001f4ac</div>
-          <div>
-            <div style="color:#fff;font-size:15px;font-weight:800;line-height:1.2">Grupo de membros</div>
-            <div style="color:#9ca3af;font-size:12px;margin-top:2px">Avisos de melhorias e novidades</div>
-          </div>
+          <div style="width:48px;height:48px;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">${_escAviso(a.icone||'📣')}</div>
+          <div style="color:#fff;font-size:15px;font-weight:800;line-height:1.25">${_escAviso(a.titulo)}</div>
         </div>
-        <p style="font-size:13px;color:#d1d5db;line-height:1.65;margin-bottom:20px">Entre no nosso grupo de membros para receber avisos de melhorias, atualizações e novidades do AlphaDocs.</p>
-        <a href="https://chat.whatsapp.com/IPo0YfJ9Vh2GEiBXQh1PmF?s=cl&p=i&iam=2" target="_blank" rel="noopener" onclick="_adStore.set('ad_grpSeen','1');document.getElementById('_grpBanner').remove()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;margin-bottom:10px;box-sizing:border-box">
-          <span style="font-size:18px">\U0001f4f2</span> Entrar no grupo
-        </a>
-        <button onclick="_adStore.set('ad_grpSeen','1');document.getElementById('_grpBanner').remove()" style="width:100%;padding:12px;background:transparent;color:#6b7280;border:1px solid rgba(255,255,255,.1);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Agora n\u00e3o</button>
+        <p style="font-size:13px;color:#d1d5db;line-height:1.65;margin-bottom:20px">${_escAviso(a.mensagem)}</p>
+        ${hasLink ? `<a href="${_escAviso(a.link_url)}" target="_blank" rel="noopener" id="_avisoLinkBtn" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(135deg,#2fa876,#1b6b48);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;margin-bottom:10px;box-sizing:border-box">${_escAviso(a.link_label||'Abrir')}</a>` : ''}
+        <button id="_avisoDismiss" style="width:100%;padding:12px;background:transparent;color:#6b7280;border:1px solid rgba(255,255,255,.1);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Agora não</button>
       </div>
     `;
     document.body.appendChild(banner);
+    const markSeen = async () => {
+      try{ await _supa.from('aviso_views').upsert({ aviso_id:a.id, user_email:email, vistas:prevCount+1, last_seen_at:new Date().toISOString() }, { onConflict:'aviso_id,user_email' }); }catch(e){}
+      const el = document.getElementById('_grpBanner'); if(el) el.remove();
+    };
+    document.getElementById('_avisoDismiss').onclick = markSeen;
+    if(hasLink) document.getElementById('_avisoLinkBtn').addEventListener('click', markSeen);
   }
+  window._showAvisos = _showAvisos;
 
   function enterApp(nome, isAutoLogin){
     const screen=document.getElementById('authScreen');
@@ -898,7 +919,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       document.getElementById('homeScreen').style.display='flex';
       const nav=document.getElementById('bottomNav');
       if(nav) nav.style.display='block';
-      setTimeout(()=>_showGroupBanner(!!isAutoLogin), 600);
+      setTimeout(()=>_showAvisos(), 600);
     },400);
   }
 

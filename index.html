@@ -7284,7 +7284,9 @@ window._atEditHistEntry = function(id){
     setTimeout(function(){
       var s = function(fieldId, val){ var el=document.getElementById(fieldId); if(el && val!==undefined) el.value = val||''; };
       s('atNome', p.nome); s('atCpf', p.cpf); s('atNasc', p.nasc); s('atMae', p.mae);
-      s('atEndereco', p.endereco); s('atCidade', p.cidade); s('atDataLaudo', p.dataLaudo); s('atHorario', p.horario);
+      s('atEndereco', p.endereco); s('atCidade', p.cidade);
+      // Data/horário do laudo NÃO são restaurados do histórico — ficam com o valor
+      // real de agora que o openModule('atestado') já preencheu, nunca o antigo salvo.
       s('atNProntuario', p.nProntuario); s('atNAtendimento', p.nAtendimento);
       s('atDoenca', p.doenca); s('atCid', p.cid); s('atFinalidade', p.finalidade); s('atTexto', p.texto); s('atSintomas', p.sintomas);
       if(typeof atSyncCidBusca==='function') atSyncCidBusca();
@@ -7829,54 +7831,23 @@ async function atBuildPdf(watermark){
     // gancho pequeno que cruza por cima, saindo da ponta direita. É isso que aparece
     // de verdade nos documentos Unimed, não onda nem garrancho cheio de bico.
     function lerp(a,b,t){ return a+(b-a)*t; }
-    // Não é uma elipse fechada e perfeita — é a mão desenhando duas passadas de caneta que
-    // se cruzam nas pontas e continuam um pouco além do cruzamento antes de levantar
-    // (overshoot), exatamente como no documento real: as pontas não terminam limpas,
-    // ficam rabinhos/cruzamentos saindo dos dois lados.
-    function genLenteAssinatura(width, height){
-      var lx=-width/2, rx=width/2;
-      var ly=(rnd()-0.5)*3, ry=ly+(rnd()-0.5)*4;
-      var midY=(ly+ry)/2;
-      var topBulge = height*(0.9+rnd()*0.3);
-      var botBulge = height*(0.9+rnd()*0.3);
-      var oshL1=3+rnd()*4, oshR1=3+rnd()*4, oshR2=3+rnd()*4, oshL2=3+rnd()*4;
-      // passada de cima: entra um pouco antes de Lx, arca pra cima, sai um pouco depois de Rx
-      var s1x=lx-oshL1, s1y=ly+(rnd()-0.5)*4;
-      var e1x=rx+oshR1, e1y=ry+(rnd()-0.5)*4;
-      var top = 'M '+s1x.toFixed(1)+' '+s1y.toFixed(1)
-        +' C '+lerp(s1x,lx,0.5).toFixed(1)+' '+lerp(s1y,ly,0.5).toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1)
-        +' C '+lerp(lx,rx,0.3).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+lerp(lx,rx,0.7).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1)
-        +' C '+lerp(rx,e1x,0.5).toFixed(1)+' '+lerp(ry,e1y,0.5).toFixed(1)+' '+e1x.toFixed(1)+' '+e1y.toFixed(1)+' '+e1x.toFixed(1)+' '+e1y.toFixed(1);
-      // passada de baixo: entra um pouco antes de Rx, arca pra baixo, sai um pouco depois de Lx
-      var s2x=rx+oshR2, s2y=ry+(rnd()-0.5)*4;
-      var e2x=lx-oshL2, e2y=ly+(rnd()-0.5)*4;
-      var bot = 'M '+s2x.toFixed(1)+' '+s2y.toFixed(1)
-        +' C '+lerp(s2x,rx,0.5).toFixed(1)+' '+lerp(s2y,ry,0.5).toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1)
-        +' C '+lerp(rx,lx,0.3).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lerp(rx,lx,0.7).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1)
-        +' C '+lerp(lx,e2x,0.5).toFixed(1)+' '+lerp(ly,e2y,0.5).toFixed(1)+' '+e2x.toFixed(1)+' '+e2y.toFixed(1)+' '+e2x.toFixed(1)+' '+e2y.toFixed(1);
-      return {top:top, bot:bot, rx:rx, ry:ry};
-    }
+    // Assinaturas rastreadas de verdade: traçado real extraído de duas assinaturas
+    // manuscritas de referência (contorno da tinta, com os buracos dos laços preservados
+    // via nonzero winding), preenchidas como silhueta — não geradas por fórmula. Cada
+    // médico sorteia uma das duas (sempre a mesma pro mesmo médico) e recebe uma leve
+    // variação própria de escala/ângulo/achatamento pra não ficarem todas idênticas.
+    var _SIG_TRACED = [
+      "M 18.3 4.0 L 11.0 2.7 L 7.3 0.9 L 7.3 -1.5 L 13.4 -2.7 L 7.9 -0.3 Z M 18.3 -15.5 L 26.8 -11.3 L 31.1 -4.6 L 31.7 -0.9 L 50.0 1.5 L 31.7 -0.3 L 26.8 4.0 L 19.5 4.6 L 26.2 3.4 L 29.9 -0.3 L 14.6 -2.1 L 29.9 -0.9 L 30.5 -4.0 L 23.2 -13.1 Z M 7.9 29.0 L 3.0 31.4 L -4.9 31.4 L -14.6 29.0 L -27.4 22.3 L -39.0 11.3 L -46.3 -0.3 L -50.0 -13.1 L -48.8 -23.5 L -43.9 -29.6 L -39.0 -31.4 L -31.1 -31.4 L -25.0 -29.6 L -16.5 -24.1 L -7.3 -21.0 L 1.2 -13.1 L 3.7 -16.8 L 7.9 -16.2 L 11.6 -13.1 L 16.5 -15.5 L 12.8 -12.5 L 13.4 -8.8 L 9.8 -13.7 L 5.5 -16.2 L 2.4 -14.3 L 1.8 -10.7 L -7.9 -20.4 L -14.0 -22.3 L -7.9 -13.1 L -7.3 -6.4 L -9.1 -2.7 L 2.4 8.2 L 9.1 18.0 L 9.8 25.9 Z M -10.4 -3.4 L -7.9 -6.4 L -7.9 -10.7 L -12.2 -18.6 L -17.1 -23.5 L -24.4 -21.0 L -28.0 -14.3 Z M -11.0 -2.7 L -23.8 -11.3 L -28.0 -12.5 L -26.8 -9.5 L -20.1 -3.4 L -16.5 -1.5 Z M 5.5 29.6 L 9.1 25.3 L 9.1 20.4 L 0.0 7.0 L -9.1 -1.5 L -17.1 -0.9 L -22.0 -3.4 L -27.4 -8.8 L -29.9 -14.3 L -43.3 -19.2 L -41.5 -19.8 L -29.3 -14.9 L -24.4 -22.3 L -18.9 -24.7 L -31.7 -30.8 L -38.4 -30.8 L -43.9 -28.4 L -48.8 -21.0 L -49.4 -13.1 L -46.3 -2.7 L -37.8 11.3 L -27.4 21.0 L -18.3 26.5 L -4.9 30.8 Z",
+      "M 50.0 4.0 L 29.1 -6.2 L 28.0 -5.6 L 31.4 4.0 L 35.9 10.7 L 35.9 18.6 L 31.4 5.1 L 25.7 1.7 L 21.2 2.8 L 20.1 -0.0 L 16.7 -1.7 L 19.5 -1.7 L 21.8 1.7 L 26.3 1.1 L 29.1 2.3 L 29.7 0.6 L 25.7 -7.9 L -2.5 -23.7 L -21.8 -36.7 L 24.6 -9.0 L 21.8 -19.8 Z M 42.1 -1.1 L 23.4 -15.8 L 28.0 -7.3 L 41.0 -0.6 Z M -11.9 -10.7 L -6.3 -11.8 L -3.0 -10.1 L -0.8 -5.1 L -2.5 -1.7 L -7.4 -0.6 L -12.5 -2.8 L -14.1 -6.2 Z M -22.9 15.8 L -28.5 13.5 L -32.4 9.5 L -34.6 3.9 L -35.7 -2.2 L -34.6 -7.9 L -31.3 -11.8 L -24.6 -13.5 L -16.9 -12.9 L -9.6 -9.6 L -3.5 -4.6 L 0.3 -1.1 L 7.4 1.1 L 15.2 5.1 L 22.4 10.1 L 29.1 15.2 L 36.4 21.8 L 44.1 28.5 L 50.0 33.0 L 44.7 29.6 L 39.6 24.6 L 33.5 18.6 L 25.7 11.8 L 18.0 6.8 L 10.8 3.4 L 2.5 -0.6 L -2.0 -4.5 L -6.3 -7.3 L -12.5 -8.4 L -17.4 -8.4 L -22.3 -6.2 L -25.2 -1.7 L -26.3 3.4 L -24.6 7.9 L -21.3 10.1 L -15.8 11.2 L -9.6 9.5 L -3.5 5.6 L 1.1 -0.6 L -0.5 2.8 L -4.6 7.9 L -10.2 11.3 L -16.9 12.4 L -11.9 12.9 L -5.7 10.7 L -1.4 7.3 L 0.8 3.4 L -0.0 7.3 L -4.1 11.2 L -9.6 14.1 L -16.3 15.2 Z M -20.7 -1.7 L -25.2 -2.2 L -27.4 -4.5 L -27.9 -7.9 L -26.3 -10.7 L -22.9 -11.8 L -19.0 -11.3 L -16.3 -8.4 L -16.3 -5.0 L -18.5 -2.2 Z"
+    ];
     (function(){
-      // duas lentes sobrepostas, cruzando feito um 8 — igual a referência real, que
-      // não é um laço só: são duas passadas de caneta diferentes se cruzando.
-      var lente = genLenteAssinatura(98, 13);
-      page.drawSvgPath(lente.top, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.7});
-      page.drawSvgPath(lente.bot, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.7});
-      var lente2 = genLenteAssinatura(84, 12);
-      var rot2 = degrees(ang + (rnd()<0.5?1:-1)*(16+rnd()*10));
-      var dx2 = 14+rnd()*8, dy2 = -2+rnd()*5;
-      page.drawSvgPath(lente2.top, {x:px+dx2*Math.cos(rad)-dy2*Math.sin(rad), y:py+dx2*Math.sin(rad)+dy2*Math.cos(rad), rotate: rot2, borderColor:TXT, borderWidth:1.5});
-      page.drawSvgPath(lente2.bot, {x:px+dx2*Math.cos(rad)-dy2*Math.sin(rad), y:py+dx2*Math.sin(rad)+dy2*Math.cos(rad), rotate: rot2, borderColor:TXT, borderWidth:1.5});
-      // gancho pequeno: sai perto da ponta direita, sobe, e cruza de volta por cima do laço —
-      // o floreio que aparece na referência saindo por cima da lente.
-      var hx = lente.rx, hy = lente.ry;
-      var h1x = hx-4+rnd()*4, h1y = hy-14-rnd()*5;
-      var h2x = hx+7+rnd()*5, h2y = hy-6-rnd()*4;
-      var hex = hx-2+rnd()*8, hey = hy-9-rnd()*4;
-      var hook = 'M '+hx.toFixed(1)+' '+hy.toFixed(1)
-        +' C '+(hx-2).toFixed(1)+' '+(hy-9).toFixed(1)+' '+h1x.toFixed(1)+' '+h1y.toFixed(1)+' '+h1x.toFixed(1)+' '+h1y.toFixed(1)
-        +' C '+(h1x+5).toFixed(1)+' '+(h1y+1).toFixed(1)+' '+h2x.toFixed(1)+' '+h2y.toFixed(1)+' '+hex.toFixed(1)+' '+hey.toFixed(1);
-      page.drawSvgPath(hook, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.5});
+      var pick = Math.floor(rnd()*_SIG_TRACED.length);
+      var sigPath = _SIG_TRACED[pick];
+      // leve variação própria por médico: escala geral, achatamento vertical e um
+      // pequeno ajuste de ângulo — nunca duas assinaturas idênticas de pixel a pixel
+      var sc = 0.5+rnd()*0.12;
+      var rot2 = degrees(ang + (rnd()-0.5)*5);
+      page.drawSvgPath(sigPath, {x:px, y:py, rotate: rot2, scale:sc, color:TXT});
     })();
   })();
 

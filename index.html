@@ -7831,23 +7831,40 @@ async function atBuildPdf(watermark){
     // gancho pequeno que cruza por cima, saindo da ponta direita. É isso que aparece
     // de verdade nos documentos Unimed, não onda nem garrancho cheio de bico.
     function lerp(a,b,t){ return a+(b-a)*t; }
-    // Assinaturas rastreadas de verdade: traçado real extraído de duas assinaturas
-    // manuscritas de referência (contorno da tinta, com os buracos dos laços preservados
-    // via nonzero winding), preenchidas como silhueta — não geradas por fórmula. Cada
-    // médico sorteia uma das duas (sempre a mesma pro mesmo médico) e recebe uma leve
-    // variação própria de escala/ângulo/achatamento pra não ficarem todas idênticas.
-    var _SIG_TRACED = [
-      "M 18.3 4.0 L 11.0 2.7 L 7.3 0.9 L 7.3 -1.5 L 13.4 -2.7 L 7.9 -0.3 Z M 18.3 -15.5 L 26.8 -11.3 L 31.1 -4.6 L 31.7 -0.9 L 50.0 1.5 L 31.7 -0.3 L 26.8 4.0 L 19.5 4.6 L 26.2 3.4 L 29.9 -0.3 L 14.6 -2.1 L 29.9 -0.9 L 30.5 -4.0 L 23.2 -13.1 Z M 7.9 29.0 L 3.0 31.4 L -4.9 31.4 L -14.6 29.0 L -27.4 22.3 L -39.0 11.3 L -46.3 -0.3 L -50.0 -13.1 L -48.8 -23.5 L -43.9 -29.6 L -39.0 -31.4 L -31.1 -31.4 L -25.0 -29.6 L -16.5 -24.1 L -7.3 -21.0 L 1.2 -13.1 L 3.7 -16.8 L 7.9 -16.2 L 11.6 -13.1 L 16.5 -15.5 L 12.8 -12.5 L 13.4 -8.8 L 9.8 -13.7 L 5.5 -16.2 L 2.4 -14.3 L 1.8 -10.7 L -7.9 -20.4 L -14.0 -22.3 L -7.9 -13.1 L -7.3 -6.4 L -9.1 -2.7 L 2.4 8.2 L 9.1 18.0 L 9.8 25.9 Z M -10.4 -3.4 L -7.9 -6.4 L -7.9 -10.7 L -12.2 -18.6 L -17.1 -23.5 L -24.4 -21.0 L -28.0 -14.3 Z M -11.0 -2.7 L -23.8 -11.3 L -28.0 -12.5 L -26.8 -9.5 L -20.1 -3.4 L -16.5 -1.5 Z M 5.5 29.6 L 9.1 25.3 L 9.1 20.4 L 0.0 7.0 L -9.1 -1.5 L -17.1 -0.9 L -22.0 -3.4 L -27.4 -8.8 L -29.9 -14.3 L -43.3 -19.2 L -41.5 -19.8 L -29.3 -14.9 L -24.4 -22.3 L -18.9 -24.7 L -31.7 -30.8 L -38.4 -30.8 L -43.9 -28.4 L -48.8 -21.0 L -49.4 -13.1 L -46.3 -2.7 L -37.8 11.3 L -27.4 21.0 L -18.3 26.5 L -4.9 30.8 Z",
-      "M 50.0 4.0 L 29.1 -6.2 L 28.0 -5.6 L 31.4 4.0 L 35.9 10.7 L 35.9 18.6 L 31.4 5.1 L 25.7 1.7 L 21.2 2.8 L 20.1 -0.0 L 16.7 -1.7 L 19.5 -1.7 L 21.8 1.7 L 26.3 1.1 L 29.1 2.3 L 29.7 0.6 L 25.7 -7.9 L -2.5 -23.7 L -21.8 -36.7 L 24.6 -9.0 L 21.8 -19.8 Z M 42.1 -1.1 L 23.4 -15.8 L 28.0 -7.3 L 41.0 -0.6 Z M -11.9 -10.7 L -6.3 -11.8 L -3.0 -10.1 L -0.8 -5.1 L -2.5 -1.7 L -7.4 -0.6 L -12.5 -2.8 L -14.1 -6.2 Z M -22.9 15.8 L -28.5 13.5 L -32.4 9.5 L -34.6 3.9 L -35.7 -2.2 L -34.6 -7.9 L -31.3 -11.8 L -24.6 -13.5 L -16.9 -12.9 L -9.6 -9.6 L -3.5 -4.6 L 0.3 -1.1 L 7.4 1.1 L 15.2 5.1 L 22.4 10.1 L 29.1 15.2 L 36.4 21.8 L 44.1 28.5 L 50.0 33.0 L 44.7 29.6 L 39.6 24.6 L 33.5 18.6 L 25.7 11.8 L 18.0 6.8 L 10.8 3.4 L 2.5 -0.6 L -2.0 -4.5 L -6.3 -7.3 L -12.5 -8.4 L -17.4 -8.4 L -22.3 -6.2 L -25.2 -1.7 L -26.3 3.4 L -24.6 7.9 L -21.3 10.1 L -15.8 11.2 L -9.6 9.5 L -3.5 5.6 L 1.1 -0.6 L -0.5 2.8 L -4.6 7.9 L -10.2 11.3 L -16.9 12.4 L -11.9 12.9 L -5.7 10.7 L -1.4 7.3 L 0.8 3.4 L -0.0 7.3 L -4.1 11.2 L -9.6 14.1 L -16.3 15.2 Z M -20.7 -1.7 L -25.2 -2.2 L -27.4 -4.5 L -27.9 -7.9 L -26.3 -10.7 L -22.9 -11.8 L -19.0 -11.3 L -16.3 -8.4 L -16.3 -5.0 L -18.5 -2.2 Z"
+    // Assinatura de verdade: UM TRAÇO SÓ, desenhado com caneta (stroke fino,
+    // sem preenchimento) — igual a uma assinatura real manuscrita, não uma
+    // silhueta preenchida. Curva suave sem bicos via spline de Catmull-Rom
+    // passando por um conjunto de pontos (laço + ondas cursivas + rabo/flourish).
+    function catmullSvgPath(pts){
+      var n = pts.length;
+      function get(i){ i = Math.max(0, Math.min(n-1, i)); return pts[i]; }
+      var d = 'M '+pts[0][0].toFixed(2)+' '+pts[0][1].toFixed(2)+' ';
+      for (var i=0;i<n-1;i++){
+        var p0=get(i-1), p1=get(i), p2=get(i+1), p3=get(i+2);
+        var c1x = p1[0] + (p2[0]-p0[0])/6, c1y = p1[1] + (p2[1]-p0[1])/6;
+        var c2x = p2[0] - (p3[0]-p1[0])/6, c2y = p2[1] - (p3[1]-p1[1])/6;
+        d += 'C '+c1x.toFixed(2)+' '+c1y.toFixed(2)+' '+c2x.toFixed(2)+' '+c2y.toFixed(2)+' '+p2[0].toFixed(2)+' '+p2[1].toFixed(2)+' ';
+      }
+      return d;
+    }
+    // Dois estilos distintos de punho, cada médico sempre sorteia o mesmo:
+    // (1) laço ascendente + 3 ondas cursivas + rabo comprido inclinado pra cima
+    // (2) nó/garatuja inicial baixa + 2 ondas + traço reto curto no final
+    var _SIG_WAYPOINTS = [
+      [[0,0],[-6,13],[-15,22],[-12,33],[2,37],[15,31],[19,19],[11,7],[-1,2],
+       [9,-3],[21,2],[29,-5],[38,2],[47,-7],[60,-5],[76,-11],[94,-16],[112,-22]],
+      [[0,0],[-8,6],[-14,-2],[-8,-10],[2,-9],[8,-1],[2,6],
+       [10,-6],[18,2],[26,-8],[34,2],[42,-6],[52,0],[64,-2],[76,-2]]
     ];
     (function(){
-      var pick = Math.floor(rnd()*_SIG_TRACED.length);
-      var sigPath = _SIG_TRACED[pick];
-      // leve variação própria por médico: escala geral, achatamento vertical e um
-      // pequeno ajuste de ângulo — nunca duas assinaturas idênticas de pixel a pixel
-      var sc = 0.5+rnd()*0.12;
-      var rot2 = degrees(ang + (rnd()-0.5)*5);
-      page.drawSvgPath(sigPath, {x:px, y:py, rotate: rot2, scale:sc, color:TXT});
+      var pick = Math.floor(rnd()*_SIG_WAYPOINTS.length);
+      var sigPath = catmullSvgPath(_SIG_WAYPOINTS[pick]);
+      // leve variação própria por médico: escala, ângulo e espessura da caneta —
+      // nunca duas assinaturas idênticas de pixel a pixel
+      var sc = 1.55+rnd()*0.55;
+      var rot2 = degrees(ang + (rnd()-0.5)*6);
+      var penW = 0.85+rnd()*0.35;
+      page.drawSvgPath(sigPath, {x:px, y:py, rotate: rot2, scale:sc, borderColor:TXT, borderWidth:penW});
     })();
   })();
 

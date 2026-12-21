@@ -879,7 +879,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
   // aviso cadastrado pelo admin, não um card fixo no código.
   function _escAviso(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   async function _showAvisos(){
-    if(document.getElementById('_grpBanner')) return;
+    if(document.getElementById('_grpBanner') || document.getElementById('_avisoPopup')) return;
     try{
       const sess = JSON.parse(_adStore.get('ad_sess')||'null');
       const email = sess && sess.email;
@@ -911,7 +911,36 @@ window.addEventListener('pagehide', () => _adStore.flush());
   // com o card aberto, sem ficar bloqueado por um overlay. Pode ser um aviso
   // normal (com link ou botão de confirmação) ou uma enquete (pergunta com
   // opções pra votar — 1 voto por cliente, guardado em aviso_votos).
+  // Estilo "popup cadastro aprovado": cobre a tela inteira, no mesmo visual
+  // do popup de confirmação de cadastro (fundo verde escuro, ícone grande,
+  // botão pill). Some sozinho em 8s ou no botão/link — nunca tem enquete.
+  function _renderAvisoPopup(a, prevCount, email){
+    if(document.getElementById('_avisoPopup')) return;
+    const hasLink = !!a.link_url;
+    const hasOk = !hasLink && !!a.botao_ok;
+    const ov = document.createElement('div');
+    ov.id = '_avisoPopup';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif;animation:fadeInPop .3s ease';
+    const botaoHtml = hasLink
+      ? `<a href="${_escAviso(a.link_url)}" target="_blank" rel="noopener" id="_avisoPopupBtn" style="display:block;width:100%;padding:14px;background:#22c55e;color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box">${_escAviso(a.link_label||'Abrir')}</a>`
+      : `<button type="button" id="_avisoPopupBtn" style="width:100%;padding:14px;background:#22c55e;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer">${_escAviso(hasOk ? (a.botao_ok_label||'Entendi') : 'OK, entendi 👍')}</button>`;
+    ov.innerHTML = `<div style="background:linear-gradient(145deg,#0d2416,#1b4332);border:1.5px solid rgba(74,222,128,.35);border-radius:24px;padding:30px 24px;width:100%;max-width:360px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.55)">
+        <div style="font-size:52px;margin-bottom:14px">${_escAviso(a.icone||'✅')}</div>
+        <div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:8px">${_escAviso(a.titulo)}</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:20px">${_escAviso(a.mensagem)}</div>
+        ${botaoHtml}
+      </div>`;
+    document.body.appendChild(ov);
+    const markSeen = async () => {
+      try{ await _supa.from('aviso_views').upsert({ aviso_id:a.id, user_email:email, vistas:prevCount+1, last_seen_at:new Date().toISOString() }, { onConflict:'aviso_id,user_email' }); }catch(e){}
+      const el = document.getElementById('_avisoPopup'); if(el) el.remove();
+    };
+    const btn = document.getElementById('_avisoPopupBtn');
+    if(btn) btn.addEventListener('click', markSeen);
+    setTimeout(markSeen, 8000);
+  }
   function _renderAvisoBanner(a, prevCount, email){
+    if(a.estilo === 'popup'){ _renderAvisoPopup(a, prevCount, email); return; }
     const host = document.getElementById('_avisoCardHost');
     if(!host) return;
     const isEnquete = a.tipo === 'enquete';
@@ -942,8 +971,11 @@ window.addEventListener('pagehide', () => _adStore.flush());
       st.textContent = '@keyframes _avisoIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}';
       document.head.appendChild(st);
     }
-    host.innerHTML = '';
-    host.appendChild(card);
+    // Só remove um aviso anterior (se houver) — nunca o host inteiro, que
+    // também pode ter o card de rascunho pendente (modo rascunho) dentro.
+    const _prevGrp = document.getElementById('_grpBanner');
+    if(_prevGrp) _prevGrp.remove();
+    host.prepend(card);
     const markSeen = async () => {
       try{ await _supa.from('aviso_views').upsert({ aviso_id:a.id, user_email:email, vistas:prevCount+1, last_seen_at:new Date().toISOString() }, { onConflict:'aviso_id,user_email' }); }catch(e){}
       const el = document.getElementById('_grpBanner'); if(el) el.remove();
@@ -5816,8 +5848,8 @@ function renderHistList(){
         </div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
-          <input id="profEditEmail" type="email" placeholder="seu@email.com" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'" autocomplete="off">
-          <div style="font-size:11px;color:#6b7280;margin-top:6px">Ao trocar, enviamos um link de confirmação pro novo e-mail. Seu login continua no e-mail atual até você confirmar.</div>
+          <div id="profEditEmailView" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#9ca3af;box-sizing:border-box">—</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:6px">O e-mail de login não pode ser alterado por aqui. Fale com o suporte se precisar trocar.</div>
         </div>
         <div id="profEditInfo" style="display:none;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);border-radius:8px;padding:10px 13px;font-size:12px;color:#4ade80;margin-bottom:14px"></div>
         <div style="margin-bottom:4px">
@@ -5890,7 +5922,7 @@ async function _loadProfileData(){
   var tel   = '—';
   var user  = null;
   try{
-    const r = await _supa.from('users').select('nome,tel,cpf,assinatura_salva').eq('email', sess.email).maybeSingle();
+    const r = await _supa.from('users').select('nome,tel,cpf').eq('email', sess.email).maybeSingle();
     user = r.data;
     if(user){ nome = user.nome || nome; tel = user.tel || '—'; }
   }catch(_){}
@@ -5911,11 +5943,12 @@ async function _loadProfileData(){
 function _renderProfileProgress(user){
   const card = document.getElementById('profProgressCard');
   if(!card) return;
+  // Só dados de cadastro de verdade contam aqui — nunca pede pra assinar
+  // nada só pra completar a porcentagem do perfil.
   const itens = [
     { ok: true, label: 'Nome cadastrado' }, // obrigatório no cadastro, sempre ok
     { ok: !!(user && user.tel), label: 'Telefone', falta: 'Adicione seu telefone' },
     { ok: !!(user && user.cpf), label: 'CPF', falta: 'Complete seu CPF' },
-    { ok: !!(user && user.assinatura_salva), label: 'Assinatura salva', falta: 'Salve uma assinatura reaproveitável' },
   ];
   const feitos = itens.filter(i=>i.ok).length;
   const pct = Math.round((feitos/itens.length)*100);
@@ -5945,13 +5978,13 @@ async function openEditProfile(){
   }catch(_){}
   var ne = document.getElementById('profEditNome'),
       te = document.getElementById('profEditTel'),
-      ee = document.getElementById('profEditEmail'),
+      ev = document.getElementById('profEditEmailView'),
       se = document.getElementById('profEditSenha'),
       er = document.getElementById('profEditErr'),
       inf = document.getElementById('profEditInfo');
   if(ne) ne.value = nome;
   if(te) te.value = tel;
-  if(ee) ee.value = sess.email || '';
+  if(ev) ev.textContent = sess.email || '—';
   if(se) se.value = '';
   if(er) er.style.display = 'none';
   if(inf) inf.style.display = 'none';
@@ -5969,7 +6002,6 @@ async function saveProfile(){
   if(!sess) return;
   var nome  = document.getElementById('profEditNome').value.trim();
   var tel   = document.getElementById('profEditTel').value.trim();
-  var email = (document.getElementById('profEditEmail').value || '').trim().toLowerCase();
   var senha = document.getElementById('profEditSenha').value;
   var errEl = document.getElementById('profEditErr');
   var infEl = document.getElementById('profEditInfo');
@@ -5977,10 +6009,7 @@ async function saveProfile(){
   infEl.style.display = 'none';
   if(!nome){ errEl.textContent='Informe o nome.'; errEl.style.display='block'; return; }
   if(senha && senha.length < 6){ errEl.textContent='Senha deve ter no mínimo 6 caracteres.'; errEl.style.display='block'; return; }
-  var emailMudou = email && email !== (sess.email||'').toLowerCase();
-  if(emailMudou && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    errEl.textContent='E-mail inválido.'; errEl.style.display='block'; return;
-  }
+  // E-mail de login não é editável por aqui — só nome, telefone e senha.
   var update = { nome, tel: tel || null };
   try{
     const {error} = await _supa.from('users').update(update).eq('email', sess.email);
@@ -5991,29 +6020,15 @@ async function saveProfile(){
       const {error: pErr} = await _supa.auth.updateUser({ password: senha });
       if(pErr){ errEl.textContent='Perfil salvo, mas a senha não foi alterada: '+pErr.message; errEl.style.display='block'; return; }
     }
-    // Troca de e-mail: pede confirmação de verdade pelo Supabase Auth.
-    // O e-mail em public.users e em todas as outras tabelas (histórico,
-    // créditos etc.) só é atualizado depois que a pessoa clicar no link
-    // de confirmação — um gatilho no banco cuida disso automaticamente.
-    if(emailMudou){
-      const {error: emErr} = await _supa.auth.updateUser({ email: email });
-      if(emErr){ errEl.textContent='Perfil salvo, mas não foi possível solicitar a troca de e-mail: '+emErr.message; errEl.style.display='block'; return; }
-      infEl.textContent = '📩 Enviamos um link de confirmação para ' + email + '. Seu login continua em ' + sess.email + ' até você confirmar.';
-      infEl.style.display = 'block';
-    }
   }catch(e){
     errEl.textContent='Erro de conexão.'; errEl.style.display='block'; return;
   }
   sess.nome = nome;
   _adStore.set('ad_sess', JSON.stringify(sess));
-  if(!emailMudou){
-    cancelEditProfile();
-  } else {
-    document.getElementById('profEditSenha').value = '';
-  }
+  cancelEditProfile();
   _loadProfileData();
   if (typeof window.showToast === 'function') {
-    window.showToast(emailMudou ? 'Perfil atualizado! Confira seu e-mail para confirmar a troca.' : 'Perfil atualizado!', 'success');
+    window.showToast('Perfil atualizado!', 'success');
   }
 }
 

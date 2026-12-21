@@ -491,6 +491,15 @@ tbody tr:hover{background:#f8fafb}
         <div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">Anúncio é um card de aviso comum. Enquete mostra uma pergunta com opções pro cliente votar (1 voto por cliente).</div>
       </div>
 
+      <div class="field" id="avEstiloWrap">
+        <label>Estilo visual</label>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-sm" id="avEstiloCard" style="flex:1">🗂️ Card no topo</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="avEstiloPopup" style="flex:1">✅ Popup "Cadastro aprovado"</button>
+        </div>
+        <div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">Card fica fixo no topo da tela inicial. Popup cobre a tela inteira no estilo da confirmação de cadastro aprovado, e fecha sozinho ou no botão.</div>
+      </div>
+
       <div class="field"><label id="avTituloLabel">Título</label><input class="input" id="avTitulo" placeholder="Ex: Novo módulo disponível" maxlength="60"></div>
       <div class="field" id="avMensagemWrap"><label>Mensagem</label><textarea class="input" id="avMensagem" rows="3" placeholder="O texto que o cliente vai ler no card" maxlength="280"></textarea></div>
 
@@ -519,7 +528,7 @@ tbody tr:hover{background:#f8fafb}
       <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="avAtivo" checked style="width:16px;height:16px"> Aviso ativo (vai aparecer pros clientes)</label>
 
       <div class="section-t">Como vai aparecer no site, ao vivo</div>
-      <div style="background:#0a1409;border-radius:16px;padding:18px 14px;display:flex;justify-content:center">
+      <div id="avPrevCardWrap" style="background:#0a1409;border-radius:16px;padding:18px 14px;display:flex;justify-content:center">
         <div style="position:relative;background:#0d1a0f;border:1px solid rgba(74,222,128,.22);border-radius:16px;padding:16px 16px 14px;width:100%;max-width:360px;box-shadow:0 6px 20px rgba(0,0,0,.25)">
           <div style="position:absolute;top:10px;right:10px;width:26px;height:26px;background:rgba(255,255,255,.06);color:#9ca3af;border-radius:8px;font-size:15px;line-height:26px;text-align:center">✕</div>
           <div style="display:flex;align-items:flex-start;gap:12px;padding-right:26px">
@@ -533,7 +542,15 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
       </div>
-      <div class="hint" style="font-size:11px;color:var(--mt);margin-top:8px">Aparece como um card dentro da tela inicial do cliente, sem cobrir o app — ele pode fechar no X e continuar usando.</div>
+      <div id="avPrevPopupWrap" class="hidden" style="background:#0a1409;border-radius:16px;padding:18px 14px;display:flex;justify-content:center">
+        <div style="background:linear-gradient(145deg,#0d2416,#1b4332);border:1.5px solid rgba(74,222,128,.35);border-radius:24px;padding:30px 24px;width:100%;max-width:320px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.55)">
+          <div style="font-size:44px;margin-bottom:12px" id="avPrevPopupIcone">✅</div>
+          <div style="font-size:17px;font-weight:800;color:#fff;margin-bottom:8px" id="avPrevPopupTitulo">Título do aviso</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:18px" id="avPrevPopupMensagem">O texto do aviso aparece aqui conforme você digita.</div>
+          <div style="width:100%;padding:12px;background:#22c55e;color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700" id="avPrevPopupBotao">OK, entendi 👍</div>
+        </div>
+      </div>
+      <div class="hint" style="font-size:11px;color:var(--mt);margin-top:8px" id="avPrevHint">Aparece como um card dentro da tela inicial do cliente, sem cobrir o app — ele pode fechar no X e continuar usando.</div>
     </div>
     <div class="modal-f">
       <button class="btn btn-ghost" data-close>Cancelar</button>
@@ -1159,8 +1176,12 @@ $('previaOk').addEventListener('click', async () => {
   logAction('previa_limite', 'usuario', u.email, 'novo limite: ' + (val == null ? 'padrão (3)' : (val <= 0 ? 'sem limite' : val)));
   toast('Limite de prévias atualizado!', 'ok');
   closeM('mPrevia');
-  await loadAll();
-  openUser(u);
+  // Se o recarregamento geral falhar (rede instável etc.), não deixa a tela
+  // travada no modal fechado sem reabrir o detalhe — e sempre usa o objeto
+  // mais fresco de S.users, nunca uma referência antiga presa no fechamento.
+  try{ await loadAll(); }catch(e){ logSystemError('previa_limite_reload', e && e.message, 'user: '+u.email); }
+  const fresh = (S.users || []).find(x => x.email === u.email) || u;
+  openUser(fresh);
 });
 $('previaReset').addEventListener('click', async () => {
   const u = _previaUser; if (!u) return;
@@ -1603,6 +1624,22 @@ $('avOpcaoAdd').addEventListener('click', () => {
   _renderOpcoesList();
 });
 
+let _avisoEstilo = 'card';
+function _setAvisoEstilo(estilo){
+  _avisoEstilo = estilo;
+  const isPopup = estilo === 'popup';
+  $('avEstiloCard').className = 'btn btn-sm' + (isPopup ? ' btn-ghost' : '');
+  $('avEstiloPopup').className = 'btn btn-sm' + (isPopup ? '' : ' btn-ghost');
+  $('avPrevCardWrap').classList.toggle('hidden', isPopup);
+  $('avPrevPopupWrap').classList.toggle('hidden', !isPopup);
+  $('avPrevHint').textContent = isPopup
+    ? 'Aparece como um popup cobrindo a tela inteira, no estilo da confirmação de "cadastro aprovado" — fecha no botão ou sozinho depois de alguns segundos.'
+    : 'Aparece como um card dentro da tela inicial do cliente, sem cobrir o app — ele pode fechar no X e continuar usando.';
+  _avisoUpdatePreview();
+}
+$('avEstiloCard').addEventListener('click', () => _setAvisoEstilo('card'));
+$('avEstiloPopup').addEventListener('click', () => _setAvisoEstilo('popup'));
+
 function _setAvisoTipo(tipo){
   _avisoTipo = tipo;
   const isEnquete = tipo === 'enquete';
@@ -1614,6 +1651,9 @@ function _setAvisoTipo(tipo){
   $('avLinkUrlWrap').classList.toggle('hidden', isEnquete);
   $('avBotaoOkWrap').classList.toggle('hidden', isEnquete);
   if (isEnquete) $('avLinkLabelWrap').style.display = 'none';
+  // Popup "cadastro aprovado" só faz sentido pra anúncio — enquete sempre usa o card.
+  $('avEstiloWrap').classList.toggle('hidden', isEnquete);
+  if (isEnquete && _avisoEstilo === 'popup') _setAvisoEstilo('card');
   _avisoUpdatePreview();
 }
 $('avTipoAviso').addEventListener('click', () => _setAvisoTipo('aviso'));
@@ -1627,6 +1667,13 @@ function _avisoUpdatePreview(){
   $('avPrevIcone').textContent = $('avIcone').value.trim() || '📣';
   $('avPrevTitulo').textContent = $('avTitulo').value.trim() || (_avisoTipo === 'enquete' ? 'Pergunta da enquete' : 'Título do aviso');
   $('avPrevMensagem').textContent = _avisoTipo === 'enquete' ? '' : ($('avMensagem').value.trim() || 'O texto do aviso aparece aqui conforme você digita.');
+
+  if (_avisoEstilo === 'popup') {
+    $('avPrevPopupIcone').textContent = $('avIcone').value.trim() || '✅';
+    $('avPrevPopupTitulo').textContent = $('avTitulo').value.trim() || 'Título do aviso';
+    $('avPrevPopupMensagem').textContent = $('avMensagem').value.trim() || 'O texto do aviso aparece aqui conforme você digita.';
+    $('avPrevPopupBotao').textContent = ($('avBotaoOk').checked && $('avBotaoOkLabel').value.trim()) || $('avLinkLabel').value.trim() || 'OK, entendi 👍';
+  }
 
   if (_avisoTipo === 'enquete') {
     const opcoes = _avOpcoes.filter(o => o.trim());
@@ -1670,6 +1717,7 @@ function openAvisoModal(a){
   _renderOpcoesList();
   document.querySelector('#mAviso h2').textContent = a ? 'Editar aviso' : 'Novo aviso';
   _setAvisoTipo(a ? (a.tipo || 'aviso') : 'aviso');
+  _setAvisoEstilo(a ? (a.estilo || 'card') : 'card');
   openM('mAviso');
 }
 $('btnNovoAviso').addEventListener('click', () => openAvisoModal(null));
@@ -1681,7 +1729,7 @@ $('avSalvar').addEventListener('click', async () => {
     const opcoes = _avOpcoes.map(o => o.trim()).filter(Boolean);
     if (opcoes.length < 2) { toast('Cadastre pelo menos 2 opções.', 'error'); return; }
     row = {
-      titulo, mensagem: '', tipo: 'enquete', opcoes,
+      titulo, mensagem: '', tipo: 'enquete', opcoes, estilo: 'card',
       icone: $('avIcone').value.trim() || '🗳️',
       link_url: null, link_label: null, botao_ok: false, botao_ok_label: null,
       max_exibicoes: Math.max(0, parseInt($('avMax').value, 10) || 0),
@@ -1694,7 +1742,7 @@ $('avSalvar').addEventListener('click', async () => {
     if (!mensagem) { toast('Preencha título e mensagem.', 'error'); return; }
     const hasLink = $('avLinkUrl').value.trim().length > 0;
     row = {
-      titulo, mensagem, tipo: 'aviso', opcoes: null,
+      titulo, mensagem, tipo: 'aviso', opcoes: null, estilo: _avisoEstilo,
       icone: $('avIcone').value.trim() || '📣',
       link_url: hasLink ? $('avLinkUrl').value.trim() : null,
       link_label: hasLink ? ($('avLinkLabel').value.trim() || 'Abrir') : null,

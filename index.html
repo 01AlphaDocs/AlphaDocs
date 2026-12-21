@@ -959,7 +959,9 @@ window.addEventListener('pagehide', () => _adStore.flush());
       document.getElementById('homeScreen').style.display='flex';
       const nav=document.getElementById('bottomNav');
       if(nav) nav.style.display='block';
-      setTimeout(()=>_showAvisos(), 600);
+      // Avisos só no login/cadastro de verdade, não no login automático
+      // (sessão já salva, a pessoa só reabriu o site/atualizou a página).
+      if(!isAutoLogin) setTimeout(()=>_showAvisos(), 600);
     },400);
   }
 

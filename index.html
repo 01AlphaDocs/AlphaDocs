@@ -1106,9 +1106,11 @@ window.addEventListener('pagehide', () => _adStore.flush());
       document.getElementById('homeScreen').style.display='flex';
       const nav=document.getElementById('bottomNav');
       if(nav) nav.style.display='block';
-      // Avisos só no login/cadastro de verdade, não no login automático
-      // (sessão já salva, a pessoa só reabriu o site/atualizou a página).
-      if(!isAutoLogin) setTimeout(()=>_showAvisos(), 600);
+      // Avisos aparecem em qualquer entrada (login, cadastro ou sessão salva
+      // ao reabrir/atualizar a página) — quem já viu não vê de novo, porque
+      // isso já é controlado por aviso_views (vistas x max_exibicoes), não
+      // precisa desse controle extra de "login automático".
+      setTimeout(()=>_showAvisos(), 600);
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       _updatePreviaStatus();
     },400);
@@ -1124,8 +1126,15 @@ window.addEventListener('pagehide', () => _adStore.flush());
   }
 
   // Auto-login: sessao do Supabase Auth. Ban/pausa sao revalidados no servidor a cada abertura.
+  // Espera a página inteira terminar de carregar antes de rodar — chama funções
+  // definidas em blocos <script> bem mais adiante no arquivo (_loadHistFromServer,
+  // _showAvisos etc.), e _supa.auth.getSession() pode resolver rápido demais
+  // (sessão já em cache) e correr na frente do parser do resto da página.
   (async function checkSession(){
     try{
+      if(document.readyState !== 'complete'){
+        await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+      }
       const {data:{session}}=await _supa.auth.getSession();
       if(!session){ _adStore.remove('ad_sess'); _showAuthForm(); return; }
       const {data:user,error}=await _supa.from('users').select('nome,email,banned_at,paused_at').eq('user_id',session.user.id).maybeSingle();

@@ -90,6 +90,13 @@ h1,h2,h3{margin:0}
 .tbl-wrap.scroll{max-height:560px;overflow-y:auto}
 .tbl-wrap.scroll th{position:sticky;top:0;z-index:1}
 .pill.cat{background:var(--blbg);color:var(--bl)}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;font-size:11.5px;font-weight:800;flex:none;letter-spacing:.01em}
+.namecell{display:flex;align-items:center;gap:10px}
+.chipbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--bd);font-size:12.5px;font-weight:700;color:var(--mt);box-shadow:var(--sh)}
+.chip b{color:var(--tx);font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:13px}
+.chip.on{border-color:transparent;background:var(--g1);color:#fff}
+.chip.on b{color:#fff}
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle;white-space:nowrap}
 th{font-size:12px;color:var(--mt);font-weight:700;background:#fafcfb}
@@ -264,6 +271,7 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Usuários -->
       <section id="v-users" style="display:none;flex-direction:column;gap:16px">
+        <div class="chipbar" id="userChips"></div>
         <div class="card">
           <div class="card-b">
             <p class="explain">Use a busca para achar por nome, e-mail ou telefone. <b>Detalhes</b> mostra a ficha completa e os documentos do cliente. <b>Pausar</b> suspende o acesso temporariamente. <b>Banir</b> bloqueia a conta até você desbanir.</p>
@@ -291,6 +299,7 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Documentos -->
       <section id="v-docs" style="display:none;flex-direction:column;gap:16px">
+        <div class="chipbar" id="docChips"></div>
         <div class="card">
           <div class="card-b">
             <p class="explain">Todos os documentos gerados pelos clientes. <b>Detalhes</b> mostra os dados do documento. <b>PDF</b> abre o arquivo guardado. O PDF guardado é o último gerado para cada CPF.</p>
@@ -464,6 +473,17 @@ const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], docCount: {},
 // ── Utilidades ──
 const $ = id => document.getElementById(id);
 function esc(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const AVATAR_HUES = [152,170,200,230,265,305,20,40];
+function avatar(name, sub){
+  const label = String(name || sub || '?').trim();
+  const initials = label.split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase() || '?';
+  let h = 0; for (let i=0;i<label.length;i++) h = (h*31 + label.charCodeAt(i)) >>> 0;
+  const hue = AVATAR_HUES[h % AVATAR_HUES.length];
+  return `<span class="avatar" style="background:hsl(${hue} 55% 94%);color:hsl(${hue} 45% 32%)">${esc(initials)}</span>`;
+}
+function nameCell(name, sub){
+  return `<div class="namecell">${avatar(name, sub)}<div><div class="name">${esc(name || '—')}</div>${sub ? `<div class="muted">${esc(sub)}</div>` : ''}</div></div>`;
+}
 function fmtDT(iso){ if(!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
 function fmtD(iso){ if(!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('pt-BR'); }
 function fmtCpf(c){ const d = String(c||'').replace(/\D/g,''); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4') : (c || '—'); }
@@ -643,6 +663,30 @@ function renderDashboard(){
 }
 
 // ── Usuários ──
+function renderUserChips(){
+  const n = S.users.length;
+  const online = S.users.filter(isOnline).length;
+  const active = S.users.filter(u => statusOf(u) === 'active').length;
+  const paused = S.users.filter(u => statusOf(u) === 'paused').length;
+  const banned = S.users.filter(u => statusOf(u) === 'banned').length;
+  const st = $('fUserStatus').value, onOnly = $('fUserOnline').value === 'on';
+  const chips = [
+    ['Todos', n, '', false],
+    ['Online', online, 'on-only', onOnly],
+    ['Ativos', active, 'active', st === 'active'],
+    ['Pausados', paused, 'paused', st === 'paused'],
+    ['Banidos', banned, 'banned', st === 'banned'],
+  ];
+  $('userChips').innerHTML = chips.map(([label, v, key, on]) =>
+    `<button type="button" class="chip${on ? ' on' : ''}" data-chip="${key}"><b>${v}</b> ${esc(label)}</button>`).join('');
+}
+$('userChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-chip]'); if (!b) return;
+  const key = b.dataset.chip;
+  if (key === 'on-only') { $('fUserOnline').value = $('fUserOnline').value === 'on' ? '' : 'on'; }
+  else { $('fUserStatus').value = $('fUserStatus').value === key ? '' : key; }
+  renderUsers();
+});
 function renderUsers(){
   const q = $('fUserSearch').value.trim().toLowerCase().replace(/\D/g,'');
   const qText = $('fUserSearch').value.trim().toLowerCase();
@@ -655,12 +699,13 @@ function renderUsers(){
     const hay = [u.nome, u.email, u.tel].map(x => String(x || '').toLowerCase()).join(' ');
     return hay.includes(qText) || (q && String(u.tel || '').replace(/\D/g,'').includes(q));
   });
+  renderUserChips();
   $('usersBody').innerHTML = S.shownUsers.length ? S.shownUsers.map((u, i) => `
     <tr>
-      <td><div class="name">${esc(u.nome || '—')}</div><div class="muted">${esc(u.email || '')}${u.tel ? ' · ' + esc(u.tel) : ''}</div></td>
+      <td>${nameCell(u.nome, [u.email, u.tel].filter(Boolean).join(' · '))}</td>
       <td>${esc([u.city, u.region].filter(Boolean).join(' / ') || '—')}</td>
-      <td>${isOnline(u) ? '<span class="pill ok">Online</span>' : fmtDT(u.last_seen)}</td>
-      <td>${S.docCount[u.email] || 0}</td>
+      <td>${isOnline(u) ? '<span class="pill ok">● Online</span>' : fmtDT(u.last_seen)}</td>
+      <td>${S.docCount[u.email] ? `<span class="pill cat">${S.docCount[u.email]}</span>` : '<span class="muted">0</span>'}</td>
       <td>${statusPill(u)}</td>
       <td><div class="actions">
         <button class="btn btn-ghost btn-sm" data-act="detail" data-i="${i}">Detalhes</button>
@@ -793,19 +838,44 @@ async function setUserFlag(u, column, value, okMsg){
 }
 
 // ── Documentos ──
+function renderDocChips(){
+  const n = S.docs.length;
+  const finals = S.docs.filter(d => d.type === 'FINAL').length;
+  const previas = S.docs.filter(d => d.type === 'PREVIA').length;
+  const today = S.docs.filter(d => { const dd = new Date(d.created_at); const now = new Date(); return dd.getFullYear()===now.getFullYear() && dd.getMonth()===now.getMonth() && dd.getDate()===now.getDate(); }).length;
+  const cats = {}; S.docs.forEach(d => { if (d.cat) cats[d.cat] = (cats[d.cat]||0)+1; });
+  const topCats = Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const type = $('fDocType').value;
+  const chips = [
+    ['Todos', n, '', false],
+    ['Hoje', today, '', false],
+    ['Finais', finals, 'FINAL', type === 'FINAL'],
+    ['Prévias', previas, 'PREVIA', type === 'PREVIA'],
+  ];
+  $('docChips').innerHTML = chips.map(([label, v, key, on]) =>
+    `<button type="button" class="chip${on ? ' on' : ''}" data-chip="${key}" ${key===''?'disabled':''}><b>${v}</b> ${esc(label)}</button>`).join('')
+    + topCats.map(([cat, v]) => `<button type="button" class="chip" data-cat="${esc(cat)}"><b>${v}</b> ${esc(cat)}</button>`).join('');
+}
+$('docChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-chip]');
+  const c = e.target.closest('[data-cat]');
+  if (b && !b.disabled) { $('fDocType').value = $('fDocType').value === b.dataset.chip ? '' : b.dataset.chip; renderDocs(); }
+  if (c) { $('fDocSearch').value = c.dataset.cat; renderDocs(); }
+});
 function renderDocs(){
   const q = $('fDocSearch').value.trim().toLowerCase();
   const type = $('fDocType').value;
   S.shownDocs = S.docs.filter(d => {
     if (type && d.type !== type) return false;
     if (!q) return true;
-    const hay = [d.nome, d.cpf, d.user_email, d.user_key].map(x => String(x || '').toLowerCase()).join(' ');
+    const hay = [d.nome, d.cpf, d.user_email, d.user_key, d.cat].map(x => String(x || '').toLowerCase()).join(' ');
     return hay.includes(q);
   });
+  renderDocChips();
   $('docsBody').innerHTML = S.shownDocs.length ? S.shownDocs.map((d, i) => `
     <tr>
       <td class="muted">${fmtDT(d.created_at)}</td>
-      <td><div class="name">${esc(d.nome || '—')}</div></td>
+      <td>${nameCell(d.nome)}</td>
       <td>${d.cat ? '<span class="pill cat">' + esc(d.cat) + '</span>' : '<span class="muted">—</span>'}</td>
       <td>${esc(fmtCpf(d.cpf || d.user_key))}</td>
       <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td>

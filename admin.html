@@ -262,6 +262,7 @@ tbody tr:hover{background:#f8fafb}
         <div id="globalSearchResults" class="hidden" style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card,#fff);border:1px solid rgba(0,0,0,.1);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);max-height:360px;overflow:auto;z-index:50"></div>
       </div>
       <span class="sub" id="lastSync"></span>
+      <button class="btn btn-ghost btn-sm" id="backupBtn">📦 Backup</button>
       <button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Atualizar</button>
     </header>
 
@@ -760,6 +761,71 @@ async function loadAll(){
   $('cAvisos').textContent = S.avisos.filter(a => a.ativo).length;
   renderView();
 }
+
+// ── Backup / exportação com um clique ──
+// Junta todas as tabelas (com limites bem mais altos que o loadAll do dia-a-dia,
+// já que isso é pra arquivar, não pra exibir na tela) e baixa um .json único.
+function _stripSensitive(val){
+  if (Array.isArray(val)) return val.map(_stripSensitive);
+  if (val && typeof val === 'object') {
+    const out = {};
+    for (const k of Object.keys(val)) {
+      out[k] = SENSITIVE_KEYS.includes(k) ? '[omitido]' : _stripSensitive(val[k]);
+    }
+    return out;
+  }
+  return val;
+}
+async function exportBackup(){
+  const btn = $('backupBtn');
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Gerando…';
+  try{
+    const [u, d, w, px, lg, cnh, av, alog, pv, vt, rc] = await Promise.all([
+      sb.from('users').select('*').limit(20000),
+      sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(20000),
+      sb.from('wallets').select('*').limit(20000),
+      sb.from('pix_charges').select('*').order('created_at', { ascending: false }).limit(20000),
+      sb.from('credit_ledger').select('*').order('created_at', { ascending: false }).limit(20000),
+      sb.from('cnh_accounts').select('*').order('updated_at', { ascending: false }).limit(20000),
+      sb.from('avisos').select('*').order('created_at', { ascending: false }).limit(5000),
+      sb.from('admin_log').select('*').order('created_at', { ascending: false }).limit(20000),
+      sb.from('preview_usage').select('*').limit(20000),
+      sb.from('aviso_votos').select('*').order('created_at', { ascending: false }).limit(20000),
+      sb.from('rascunhos').select('*').limit(20000),
+    ]);
+    const tables = { users: u, doc_history: d, wallets: w, pix_charges: px, credit_ledger: lg, cnh_accounts: cnh, avisos: av, admin_log: alog, preview_usage: pv, aviso_votos: vt, rascunhos: rc };
+    const falhas = Object.keys(tables).filter(k => tables[k].error);
+    const payload = {
+      gerado_em: new Date().toISOString(),
+      gerado_por: (S.admin && S.admin.email) || null,
+      tabelas_com_erro: falhas,
+    };
+    Object.keys(tables).forEach(k => { payload[k] = _stripSensitive(tables[k].data || []); });
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+    a.href = url;
+    a.download = `alphadocs-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+    const total = Object.keys(tables).reduce((n,k) => n + (tables[k].data ? tables[k].data.length : 0), 0);
+    logAction('backup_exportar', 'sistema', null, `${Object.keys(tables).length} tabelas, ${total} registros` + (falhas.length ? ` (falhou: ${falhas.join(', ')})` : ''));
+    toast(falhas.length ? `Backup baixado, mas algumas tabelas falharam: ${falhas.join(', ')}` : 'Backup baixado com sucesso', falhas.length ? 'error' : 'ok');
+  }catch(e){
+    toast('Erro ao gerar backup: ' + (e.message || 'desconhecido'), 'error');
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
+}
+
 function renderView(){
   if (S.view === 'dashboard') renderDashboard();
   if (S.view === 'users') renderUsers();
@@ -799,6 +865,7 @@ function showView(v){
 document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
 $('burger').addEventListener('click', () => $('side').classList.toggle('open'));
 $('refreshBtn').addEventListener('click', async () => { await loadAll(); toast('Dados atualizados', 'ok'); });
+$('backupBtn').addEventListener('click', exportBackup);
 
 // ── Busca global (um campo só acha usuário, documento ou conta CNH) ──
 function _globalSearchRun(){
@@ -1655,6 +1722,7 @@ const ACTION_LABELS = {
   aviso_ativar: 'Ativou aviso', aviso_desativar: 'Desativou aviso',
   cnh_bloquear: 'Bloqueou conta CNH', cnh_desbloquear: 'Desbloqueou conta CNH', cnh_apagar: 'Apagou conta CNH',
   credito_ajustar: 'Ajustou créditos',
+  backup_exportar: 'Exportou backup',
 };
 function renderLog(){
   const q = ($('fLogSearch').value || '').trim().toLowerCase();

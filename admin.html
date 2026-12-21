@@ -608,7 +608,7 @@ const SUPA_URL = 'https://bfxyoqvgdufhalvsdepn.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmeHlvcXZnZHVmaGFsdnNkZXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTk2OTYsImV4cCI6MjExMTI5NTY5Nn0.l0nWj6JZIKshRXCpk_qYyByndH2bB8asFYWJKDm3iQ8';
 const REFRESH_MS = 60000;
 const ONLINE_MS = 5 * 60 * 1000;
-const SENSITIVE_KEYS = ['senha','pdfB64','photoUrl','sigDataUrl','password','pass'];
+const SENSITIVE_KEYS = ['senha','pdfB64','photoUrl','sigDataUrl','password','pass','assinatura_salva'];
 
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 

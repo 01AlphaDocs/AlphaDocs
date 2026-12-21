@@ -1529,7 +1529,10 @@ window.addEventListener('pagehide', () => _adStore.flush());
     <div class="card lc" id="lcard">
       <div style="font-size:10px;color:var(--g2);font-weight:600;margin-bottom:3px">Prévia grátis</div>
       <div style="font-size:15px;font-weight:700;margin-bottom:12px">CNH DIGITAL (com QR Code e LOGIN APP)</div>
-      <div style="font-size:12px;color:var(--mt);margin-bottom:5px">Preparando sua prévia</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">
+        <span style="font-size:12px;color:var(--mt)">Preparando sua prévia</span>
+        <span id="lTempoRestante" style="font-size:11px;color:var(--mt);font-weight:600"></span>
+      </div>
       <div class="lbar"><div class="lfill" id="lf_" style="width:0%"></div></div>
       <div>
         <div class="ls" id="ls1"><div class="ldot">1</div> Preparando os dados do formulário</div>
@@ -2177,7 +2180,10 @@ async function renderPdfToCanvas(pdfBytesArr){
     <div class="card lc" id="atLcard">
       <div style="font-size:10px;color:var(--g2);font-weight:600;margin-bottom:3px">Prévia grátis</div>
       <div style="font-size:15px;font-weight:700;margin-bottom:12px">LAUDO MÉDICO UNIMED</div>
-      <div style="font-size:12px;color:var(--mt);margin-bottom:5px">Preparando sua prévia</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">
+        <span style="font-size:12px;color:var(--mt)">Preparando sua prévia</span>
+        <span id="atTempoRestante" style="font-size:11px;color:var(--mt);font-weight:600"></span>
+      </div>
       <div class="lbar"><div class="lfill" id="atLf" style="width:0%"></div></div>
       <div>
         <div class="ls" id="atLs1"><div class="ldot">1</div> Preparando os dados do formulário</div>
@@ -2243,6 +2249,28 @@ const PDF_B64 = "JVBERi0xLjcKJb/3ov4KMSAwIG9iago8PCAvTGFuZyAoZW4pIC9NZXRhZGF0YSA
 let obsArr=[], photoUrl='', pdfBytes=null;
 // globals also used by script 4
 var sigDataUrl='', sigColor='#1a1a2e', sigTab='desenhar';
+var _savedSigDataUrl=''; // última assinatura salva do cliente, pra reaproveitar sem desenhar de novo
+function _saveSignatureForReuse(dataUrl){
+  try{
+    const sess = JSON.parse(_adStore.get('ad_sess')||'null');
+    const email = sess && sess.email;
+    if(!email || !dataUrl || !dataUrl.startsWith('data:image')) return;
+    _savedSigDataUrl = dataUrl;
+    _supa.from('users').update({ assinatura_salva: dataUrl }).eq('email', email).then(()=>{}, ()=>{});
+  }catch(e){}
+}
+async function _loadSavedSignature(){
+  try{
+    const sess = JSON.parse(_adStore.get('ad_sess')||'null');
+    const email = sess && sess.email;
+    if(!email) return;
+    const { data } = await _supa.from('users').select('assinatura_salva').eq('email', email).maybeSingle();
+    // Se nesse meio-tempo o cliente já desenhou e salvou uma assinatura nova
+    // (corrida entre essa busca e um useSig() mais rápido), não sobrescreve.
+    if(_savedSigDataUrl) return;
+    _savedSigDataUrl = (data && data.assinatura_salva) || '';
+  }catch(e){}
+}
 var cropImg=null, cropX=0, cropY=0, cropScale=1, cropBaseScale=1;
 
 // ── NAV ──
@@ -3073,9 +3101,15 @@ async function gP(){
         const c=document.getElementById(ss[i]);
         c.classList.add('act'); c.querySelector('.ldot').classList.add('act');
         document.getElementById('lf_').style.width=pct[i]+'%';
+        const _tr=document.getElementById('lTempoRestante');
+        if(_tr){
+          const restante=Math.max(1, Math.round((ss.length-i)*0.65));
+          _tr.textContent = i < ss.length-1 ? ('mais ~'+restante+'s') : 'quase lá…';
+        }
         i++;
         setTimeout(res, 500+Math.random()*300);
       } else {
+        const _tr=document.getElementById('lTempoRestante'); if(_tr) _tr.textContent='';
         res();
       }
     });
@@ -3841,6 +3875,11 @@ gMRZ();
       <h2 style="font-size:17px;font-weight:700;flex:1">Gerar assinatura</h2>
       <button onclick="closeSig()" style="background:none;border:none;font-size:20px;color:var(--sf);cursor:pointer">×</button>
     </div>
+    <div id="sigReuseBar" style="display:none;align-items:center;gap:9px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.3);border-radius:12px;padding:10px 12px;margin-bottom:12px">
+      <span style="font-size:16px">📝</span>
+      <span style="flex:1;font-size:12px;color:#1a5c3a;font-weight:600">Você já tem uma assinatura salva</span>
+      <button onclick="useSavedSignature()" style="padding:7px 12px;border-radius:999px;border:none;background:var(--g1);color:#fff;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap">Usar a mesma</button>
+    </div>
     <!-- tabs -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ddd;border-radius:999px;padding:4px;margin-bottom:14px">
       <button id="tabDigitar" onclick="setSigTab('digitar')" style="padding:10px;border-radius:999px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:var(--cd);color:var(--tx);display:flex;align-items:center;justify-content:center;gap:5px">T Digitar</button>
@@ -3874,7 +3913,10 @@ gMRZ();
           <div style="font-size:13px;font-weight:500;margin-bottom:4px">Espessura (<span id="thickVal">3</span>px)</div>
           <input type="range" id="thickSlider" min="1" max="10" value="3" style="width:200px;accent-color:var(--g2)" oninput="document.getElementById('thickVal').textContent=this.value" autocomplete="off">
         </div>
-        <button onclick="clearSigCanvas()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">◇ Limpar</button>
+        <div style="display:flex;gap:6px">
+          <button id="sigZoomBtn" onclick="toggleSigZoom()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">🔍 Ampliar</button>
+          <button onclick="clearSigCanvas()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">◇ Limpar</button>
+        </div>
       </div>
       <div style="margin-bottom:10px">
         <div style="font-size:13px;font-weight:500;margin-bottom:6px">Cor</div>
@@ -4038,6 +4080,31 @@ function openSigModal(){
   modal.style.display='flex';
   setSigTab('desenhar');
   _initSigCanvasOnce();
+  const bar = document.getElementById('sigReuseBar');
+  if(bar) bar.style.display = _savedSigDataUrl ? 'flex' : 'none';
+  if(!_savedSigDataUrl) _loadSavedSignature().then(()=>{ if(bar && _savedSigDataUrl) bar.style.display='flex'; });
+}
+function useSavedSignature(){
+  if(!_savedSigDataUrl) return;
+  sigDataUrl = _savedSigDataUrl;
+  document.getElementById('sigPreviewTxt').style.display='none';
+  const img=document.getElementById('sigPreviewImg');
+  img.src=sigDataUrl; img.style.display='block';
+  closeSig();
+}
+function toggleSigZoom(){
+  const inner = document.querySelector('#sigModal > div');
+  const btn = document.getElementById('sigZoomBtn');
+  const zoomed = inner.dataset.zoomed === '1';
+  if(zoomed){
+    inner.style.maxWidth = '420px';
+    inner.dataset.zoomed = '0';
+    btn.innerHTML = '🔍 Ampliar';
+  } else {
+    inner.style.maxWidth = 'min(94vw, 760px)';
+    inner.dataset.zoomed = '1';
+    btn.innerHTML = '🔎 Reduzir';
+  }
 }
 function closeSig(){document.getElementById('sigModal').style.display='none'}
 
@@ -4172,6 +4239,7 @@ function useSig(){
     document.getElementById('sigPreviewTxt').style.display='none';
     const img=document.getElementById('sigPreviewImg');
     img.src=sigDataUrl; img.style.display='block';
+    _saveSignatureForReuse(sigDataUrl);
   } else {
     const txt=document.getElementById('sigTyped').value||'';
     if(!txt){closeSig();return}
@@ -5071,10 +5139,21 @@ window._renameHistPdf = _renameHistPdf;
     </div>
 
     <!-- Search -->
-    <div style="background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:9px;margin-bottom:12px">
+    <div style="background:rgba(255,255,255,.07);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:9px;margin-bottom:10px">
       <span style="font-size:15px;opacity:.45">🔍</span>
       <input id="histSearch" type="text" placeholder="Buscar por nome, CPF ou módulo..." oninput="renderHistList()"
         style="background:none;border:none;outline:none;color:#fff;font-size:13px;width:100%;font-family:Inter,sans-serif" autocomplete="off">
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <div style="flex:1;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px">
+        <div style="font-size:9.5px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px">De</div>
+        <input id="histDateFrom" type="date" onchange="renderHistList()" style="background:none;border:none;outline:none;color:#fff;font-size:12.5px;width:100%;font-family:Inter,sans-serif;color-scheme:dark" autocomplete="off">
+      </div>
+      <div style="flex:1;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px">
+        <div style="font-size:9.5px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px">Até</div>
+        <input id="histDateTo" type="date" onchange="renderHistList()" style="background:none;border:none;outline:none;color:#fff;font-size:12.5px;width:100%;font-family:Inter,sans-serif;color-scheme:dark" autocomplete="off">
+      </div>
+      <button onclick="document.getElementById('histDateFrom').value='';document.getElementById('histDateTo').value='';renderHistList()" style="padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#9ca3af;font-size:11px;cursor:pointer;white-space:nowrap">Limpar</button>
     </div>
 
     <!-- Filter tabs -->
@@ -5496,8 +5575,12 @@ function renderHistList(){
 
   let hist = _getHist();
   const q = (document.getElementById('histSearch')||{value:''}).value.toLowerCase();
+  const dFrom = (document.getElementById('histDateFrom')||{value:''}).value;
+  const dTo = (document.getElementById('histDateTo')||{value:''}).value;
   if(_histFilter !== 'ALL') hist = hist.filter(h=>h.type===_histFilter);
   if(q) hist = hist.filter(h=>(h.nome||'').toLowerCase().includes(q)||(h.cpf||'').includes(q)||(h.cat||'').toLowerCase().includes(q));
+  if(dFrom) hist = hist.filter(h=> new Date(h.createdAt) >= new Date(dFrom+'T00:00:00'));
+  if(dTo) hist = hist.filter(h=> new Date(h.createdAt) <= new Date(dTo+'T23:59:59'));
 
   // Stats
   const all = _getHist();
@@ -5702,6 +5785,16 @@ function renderHistList(){
       <div id="profEmail" style="font-size:13px;color:#9ca3af;margin-top:3px">—</div>
     </div>
     <div id="profViewMode">
+      <div id="profProgressCard" style="display:none;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px 18px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+          <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.06em">Perfil</div>
+          <div id="profProgressPct" style="font-size:12px;color:#9ca3af;font-weight:700">0%</div>
+        </div>
+        <div style="background:rgba(255,255,255,.08);border-radius:999px;height:8px;overflow:hidden;margin-bottom:8px">
+          <div id="profProgressBar" style="height:100%;width:0%;background:linear-gradient(135deg,#4ade80,#22c55e);border-radius:999px;transition:width .4s"></div>
+        </div>
+        <div id="profProgressMsg" style="font-size:11.5px;color:#9ca3af"></div>
+      </div>
       <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;margin-bottom:14px">
         <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px">Dados cadastrais</div>
         <div style="margin-bottom:12px"><div style="font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Nome</div><div id="profNameView" style="font-size:14px;color:#fff;font-weight:600;margin-top:3px">—</div></div>
@@ -5795,8 +5888,10 @@ async function _loadProfileData(){
   var nome  = sess.nome || '—';
   var email = sess.email || '—';
   var tel   = '—';
+  var user  = null;
   try{
-    const {data:user} = await _supa.from('users').select('nome,tel').eq('email', sess.email).maybeSingle();
+    const r = await _supa.from('users').select('nome,tel,cpf,assinatura_salva').eq('email', sess.email).maybeSingle();
+    user = r.data;
     if(user){ nome = user.nome || nome; tel = user.tel || '—'; }
   }catch(_){}
   var n1 = document.getElementById('profName'),
@@ -5809,6 +5904,35 @@ async function _loadProfileData(){
   if(e1) e1.textContent = email;
   if(e2) e2.textContent = email;
   if(t1) t1.textContent = tel;
+  _renderProfileProgress(user);
+}
+
+// ── Progresso de cadastro gamificado ──
+function _renderProfileProgress(user){
+  const card = document.getElementById('profProgressCard');
+  if(!card) return;
+  const itens = [
+    { ok: true, label: 'Nome cadastrado' }, // obrigatório no cadastro, sempre ok
+    { ok: !!(user && user.tel), label: 'Telefone', falta: 'Adicione seu telefone' },
+    { ok: !!(user && user.cpf), label: 'CPF', falta: 'Complete seu CPF' },
+    { ok: !!(user && user.assinatura_salva), label: 'Assinatura salva', falta: 'Salve uma assinatura reaproveitável' },
+  ];
+  const feitos = itens.filter(i=>i.ok).length;
+  const pct = Math.round((feitos/itens.length)*100);
+  const bar = document.getElementById('profProgressBar');
+  const pctEl = document.getElementById('profProgressPct');
+  const msgEl = document.getElementById('profProgressMsg');
+  if(bar) bar.style.width = pct+'%';
+  if(pctEl) pctEl.textContent = pct+'%';
+  if(msgEl){
+    if(pct >= 100){
+      msgEl.textContent = '🎉 Perfil completo!';
+    } else {
+      const faltando = itens.find(i=>!i.ok);
+      msgEl.textContent = 'Falta: ' + (faltando ? faltando.falta : '');
+    }
+  }
+  card.style.display = 'block';
 }
 
 async function openEditProfile(){
@@ -8395,9 +8519,15 @@ window.atGerar = async function(){
         var c=document.getElementById(ss[i]);
         c.classList.add('act'); c.querySelector('.ldot').classList.add('act');
         lf.style.width=pct[i]+'%';
+        var _atTr=document.getElementById('atTempoRestante');
+        if(_atTr){
+          var restante=Math.max(1, Math.round((ss.length-i)*0.65));
+          _atTr.textContent = i < ss.length-1 ? ('mais ~'+restante+'s') : 'quase lá…';
+        }
         i++;
         setTimeout(res, 500+Math.random()*300);
       } else {
+        var _atTr2=document.getElementById('atTempoRestante'); if(_atTr2) _atTr2.textContent='';
         res();
       }
     });

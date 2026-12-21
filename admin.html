@@ -119,10 +119,16 @@ td .muted{color:var(--mt);font-size:12px}
 .modal-h h2{font-size:16px}
 .modal-b{padding:16px;overflow:auto}
 .modal-f{padding:12px 16px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px}
-.kv div:nth-child(odd){color:var(--mt);font-weight:600}
-.kv div{word-break:break-word}
-.section-t{font-size:12px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+.modal-head{display:flex;align-items:center;gap:14px;padding:18px 20px 16px;background:linear-gradient(180deg,var(--g3),transparent)}
+.modal-head .avatar{width:52px;height:52px;font-size:17px}
+.modal-head h2{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.modal-head .sub{color:var(--mt);font-size:12.5px;margin-top:2px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;font-size:13px}
+.kv-item{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 11px}
+.kv-item .k{color:var(--mt);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.kv-item .v{word-break:break-word;font-weight:600}
+.section-t{font-size:11px;font-weight:800;color:var(--mt);text-transform:uppercase;letter-spacing:.07em;margin:18px 0 9px;display:flex;align-items:center;gap:8px}
+.section-t::after{content:"";flex:1;height:1px;background:var(--bd)}
 
 /* ── Toast ── */
 .toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:60;width:min(92vw,420px)}
@@ -407,21 +413,24 @@ tbody tr:hover{background:#f8fafb}
 <!-- Modais -->
 <div class="overlay hidden" id="mUser">
   <div class="modal">
-    <div class="modal-h"><h2 id="mUserTitle">Usuário</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-h" style="justify-content:flex-end;padding-bottom:0;border-bottom:none"><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-head" id="mUserHead"></div>
     <div class="modal-b" id="mUserBody"></div>
     <div class="modal-f" id="mUserFoot"></div>
   </div>
 </div>
 <div class="overlay hidden" id="mDoc">
   <div class="modal">
-    <div class="modal-h"><h2>Detalhes do documento</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-h" style="justify-content:flex-end;padding-bottom:0;border-bottom:none"><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-head" id="mDocHead"></div>
     <div class="modal-b" id="mDocBody"></div>
     <div class="modal-f" id="mDocFoot"></div>
   </div>
 </div>
 <div class="overlay hidden" id="mCnh">
   <div class="modal">
-    <div class="modal-h"><h2 id="mCnhTitle">Conta CNH</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-h" style="justify-content:flex-end;padding-bottom:0;border-bottom:none"><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-head" id="mCnhHead"></div>
     <div class="modal-b" id="mCnhBody"></div>
     <div class="modal-f" id="mCnhFoot"></div>
   </div>
@@ -484,6 +493,16 @@ function avatar(name, sub){
 function nameCell(name, sub){
   return `<div class="namecell">${avatar(name, sub)}<div><div class="name">${esc(name || '—')}</div>${sub ? `<div class="muted">${esc(sub)}</div>` : ''}</div></div>`;
 }
+function modalHead(name, sub){
+  const label = String(name || sub || '?').trim();
+  const initials = label.split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase() || '?';
+  let h = 0; for (let i=0;i<label.length;i++) h = (h*31 + label.charCodeAt(i)) >>> 0;
+  const hue = AVATAR_HUES[h % AVATAR_HUES.length];
+  return `
+    <span class="avatar" style="width:52px;height:52px;font-size:18px;background:hsl(${hue} 55% 94%);color:hsl(${hue} 45% 32%)">${esc(initials)}</span>
+    <div><h2>${esc(name || '—')}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>`;
+}
+function kvItem(k, v){ return `<div class="kv-item"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`; }
 function fmtDT(iso){ if(!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
 function fmtD(iso){ if(!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('pt-BR'); }
 function fmtCpf(c){ const d = String(c||'').replace(/\D/g,''); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4') : (c || '—'); }
@@ -756,19 +775,19 @@ async function loadUserKv(u){
 function userDocs(u){ return S.docs.filter(d => d.user_email && d.user_email === u.email); }
 
 function openUser(u){
-  $('mUserTitle').textContent = u.nome || u.email || 'Usuário';
+  $('mUserHead').innerHTML = modalHead(u.nome || u.email, u.email && u.nome ? u.email : (u.tel || ''));
   const docs = userDocs(u).slice(0, 6);
   $('mUserBody').innerHTML = `
     <div class="kv">
-      <div>Nome</div><div>${esc(u.nome || '—')}</div>
-      <div>E-mail</div><div>${esc(u.email || '—')}</div>
-      <div>Telefone</div><div>${esc(u.tel || '—')}</div>
-      <div>Cidade / UF</div><div>${esc([u.city, u.region].filter(Boolean).join(' / ') || '—')}</div>
-      <div>IP</div><div>${esc(u.ip || '—')}</div>
-      <div>Cadastro</div><div>${fmtDT(u.registered_at)}</div>
-      <div>Último acesso</div><div>${fmtDT(u.last_seen)}</div>
-      <div>Documentos</div><div>${S.docCount[u.email] || 0}</div>
-      <div>Situação</div><div>${statusPill(u)}</div>
+      ${kvItem('Nome', esc(u.nome || '—'))}
+      ${kvItem('E-mail', esc(u.email || '—'))}
+      ${kvItem('Telefone', esc(u.tel || '—'))}
+      ${kvItem('Cidade / UF', esc([u.city, u.region].filter(Boolean).join(' / ') || '—'))}
+      ${kvItem('IP', esc(u.ip || '—'))}
+      ${kvItem('Cadastro', fmtDT(u.registered_at))}
+      ${kvItem('Último acesso', fmtDT(u.last_seen))}
+      ${kvItem('Documentos', S.docCount[u.email] || 0)}
+      ${kvItem('Situação', statusPill(u))}
     </div>
     <div class="section-t">Últimos documentos</div>
     ${docs.length ? `<table><tbody>${docs.map(d => `
@@ -902,18 +921,19 @@ function openDoc(d){
   const extra = Object.keys(p).filter(k => !SENSITIVE_KEYS.includes(k)).map(k => {
     const v = p[k];
     const shown = (v === null || v === undefined || v === '') ? '—' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
-    return `<div>${esc(k)}</div><div>${esc(shown.slice(0, 300))}</div>`;
+    return kvItem(k, esc(shown.slice(0, 300)));
   }).join('');
+  $('mDocHead').innerHTML = modalHead(d.nome, [d.cat, fmtDT(d.created_at)].filter(Boolean).join(' · '));
   $('mDocBody').innerHTML = `
     <div class="kv">
-      <div>Titular</div><div>${esc(d.nome || '—')}</div>
-      <div>CPF</div><div>${esc(fmtCpf(d.cpf || d.user_key))}</div>
-      <div>Tipo</div><div>${esc(d.type === 'FINAL' ? 'Final' : (d.type || '—'))}</div>
-      <div>Categoria</div><div>${esc(d.cat || '—')}</div>
-      <div>Estado</div><div>${esc(d.est || '—')}</div>
-      <div>Origem</div><div>${esc(d.source || '—')}</div>
-      <div>Gerado em</div><div>${fmtDT(d.created_at)}</div>
-      <div>Usuário</div><div>${esc(d.user_email || '—')}</div>
+      ${kvItem('Titular', esc(d.nome || '—'))}
+      ${kvItem('CPF', esc(fmtCpf(d.cpf || d.user_key)))}
+      ${kvItem('Tipo', esc(d.type === 'FINAL' ? 'Final' : (d.type || '—')))}
+      ${kvItem('Categoria', esc(d.cat || '—'))}
+      ${kvItem('Estado', esc(d.est || '—'))}
+      ${kvItem('Origem', esc(d.source || '—'))}
+      ${kvItem('Gerado em', fmtDT(d.created_at))}
+      ${kvItem('Usuário', esc(d.user_email || '—'))}
     </div>
     ${extra ? `<div class="section-t">Dados do documento</div><div class="kv">${extra}</div>` : ''}
     <div class="notice info">Senhas e imagens são ocultadas por segurança e não aparecem neste painel.</div>`;
@@ -986,28 +1006,28 @@ async function openCnhAsset(path, label){
 }
 
 function openCnh(a){
-  $('mCnhTitle').textContent = a.nome || fmtCpf(a.cpf_raw) || 'Conta CNH';
+  $('mCnhHead').innerHTML = modalHead(a.nome || fmtCpf(a.cpf_raw), fmtCpf(a.cpf_raw));
   const docs = cnhDocsOf(a.cpf_raw).slice(0, 6);
   $('mCnhBody').innerHTML = `
     <div class="kv">
-      <div>Nome</div><div>${esc(a.nome || '—')}</div>
-      <div>CPF</div><div>${esc(fmtCpf(a.cpf_raw))}</div>
-      <div>RG</div><div>${esc(a.rg || '—')}</div>
-      <div>Nascimento</div><div>${esc(a.nasc || '—')}</div>
-      <div>Nacionalidade</div><div>${esc(a.nac || '—')}</div>
-      <div>Pai</div><div>${esc(a.pai || '—')}</div>
-      <div>Mãe</div><div>${esc(a.mae || '—')}</div>
-      <div>Categoria</div><div>${esc(a.cat || '—')}</div>
-      <div>Estado (UF)</div><div>${esc(a.est || '—')}</div>
-      <div>Tipo</div><div>${esc(a.tipo || '—')}</div>
-      <div>Registro</div><div>${esc(a.reg || '—')}</div>
-      <div>1ª habilitação</div><div>${esc(a.dh || '—')}</div>
-      <div>Validade</div><div>${esc(a.dv || '—')}</div>
-      <div>E-mail vinculado</div><div>${esc(a.user_email || '—')}</div>
-      <div>Situação do login</div><div>${(() => { const u = S.users.find(x => x.email === a.user_email); return u ? statusPill(u) : '<span class="pill gray">Sem conta</span>'; })()}</div>
-      <div>Conta CNH (acesso ao app)</div><div>${a.blocked_at ? '<span class="pill off">Bloqueada pelo painel</span>' : '<span class="pill ok">Ativa</span>'}${a.blocked_at ? '<div class="muted">desde ' + fmtDT(a.blocked_at) + '</div>' : ''}</div>
-      <div>Criada em</div><div>${fmtDT(a.created_at)}</div>
-      <div>Atualizada em</div><div>${fmtDT(a.updated_at)}</div>
+      ${kvItem('Nome', esc(a.nome || '—'))}
+      ${kvItem('CPF', esc(fmtCpf(a.cpf_raw)))}
+      ${kvItem('RG', esc(a.rg || '—'))}
+      ${kvItem('Nascimento', esc(a.nasc || '—'))}
+      ${kvItem('Nacionalidade', esc(a.nac || '—'))}
+      ${kvItem('Pai', esc(a.pai || '—'))}
+      ${kvItem('Mãe', esc(a.mae || '—'))}
+      ${kvItem('Categoria', esc(a.cat || '—'))}
+      ${kvItem('Estado (UF)', esc(a.est || '—'))}
+      ${kvItem('Tipo', esc(a.tipo || '—'))}
+      ${kvItem('Registro', esc(a.reg || '—'))}
+      ${kvItem('1ª habilitação', esc(a.dh || '—'))}
+      ${kvItem('Validade', esc(a.dv || '—'))}
+      ${kvItem('E-mail vinculado', esc(a.user_email || '—'))}
+      ${kvItem('Situação do login', (() => { const u = S.users.find(x => x.email === a.user_email); return u ? statusPill(u) : '<span class="pill gray">Sem conta</span>'; })())}
+      ${kvItem('Conta CNH (acesso ao app)', (a.blocked_at ? '<span class="pill off">Bloqueada pelo painel</span>' : '<span class="pill ok">Ativa</span>') + (a.blocked_at ? '<div class="muted">desde ' + fmtDT(a.blocked_at) + '</div>' : ''))}
+      ${kvItem('Criada em', fmtDT(a.created_at))}
+      ${kvItem('Atualizada em', fmtDT(a.updated_at))}
     </div>
     <div class="section-t">Foto, assinatura e QR salvos</div>
     <div class="actions">

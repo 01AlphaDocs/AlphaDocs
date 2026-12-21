@@ -993,6 +993,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       // Avisos só no login/cadastro de verdade, não no login automático
       // (sessão já salva, a pessoa só reabriu o site/atualizou a página).
       if(!isAutoLogin) setTimeout(()=>_showAvisos(), 600);
+      if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
     },400);
   }
 
@@ -3320,6 +3321,7 @@ async function downloadFinal(){
     // Mark as used AFTER successful download
     _markCurrentAsUsed();
     _checkDuplicateState();
+    if(typeof _rascunhoApagar === 'function') _rascunhoApagar('cnh');
 
     // ── Atualiza o viewer de prévia para mostrar o documento final (sem marca d'água) ──
     (async function _updateViewerToFinal(){
@@ -5244,6 +5246,110 @@ function openModule(id){
     document.getElementById('cnh-wrap').style.display='block';
   }
 }
+
+// ── MODO RASCUNHO ── autosave + restauração de formulários em andamento ──
+const _RASCUNHO_WRAP = { cnh: 'cnh-wrap', laudo: 'atestado-wrap' };
+const _RASCUNHO_DEBOUNCE = {};
+function _rascunhoEmail(){
+  try{
+    const sess = JSON.parse(_adStore.get('ad_sess')||'null');
+    return sess && sess.email;
+  }catch(e){ return null; }
+}
+function _rascunhoCampos(modulo){
+  const wrap = document.getElementById(_RASCUNHO_WRAP[modulo]);
+  if(!wrap) return {};
+  const campos = {};
+  wrap.querySelectorAll('input[id], select[id], textarea[id]').forEach(el=>{
+    if(el.type === 'password' || el.type === 'file') return;
+    if(el.type === 'checkbox' || el.type === 'radio') campos[el.id] = el.checked;
+    else campos[el.id] = el.value;
+  });
+  return campos;
+}
+async function _rascunhoSalvar(modulo){
+  try{
+    const email = _rascunhoEmail();
+    if(!email) return;
+    const dados = _rascunhoCampos(modulo);
+    if(!Object.keys(dados).length) return;
+    await _supa.from('rascunhos').upsert({ user_email: email, modulo, dados, updated_at: new Date().toISOString() }, { onConflict: 'user_email,modulo' });
+  }catch(e){}
+}
+function _rascunhoAgendar(modulo){
+  clearTimeout(_RASCUNHO_DEBOUNCE[modulo]);
+  _RASCUNHO_DEBOUNCE[modulo] = setTimeout(()=>_rascunhoSalvar(modulo), 1500);
+}
+function _rascunhoAplicar(modulo, dados){
+  const wrap = document.getElementById(_RASCUNHO_WRAP[modulo]);
+  if(!wrap || !dados) return;
+  Object.keys(dados).forEach(id=>{
+    let el;
+    try{ el = wrap.querySelector('#'+CSS.escape(id)); }catch(e){ el = null; }
+    if(!el) return;
+    if(el.type === 'checkbox' || el.type === 'radio') el.checked = !!dados[id];
+    else el.value = dados[id];
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+    el.dispatchEvent(new Event('change', {bubbles:true}));
+  });
+}
+async function _rascunhoApagar(modulo){
+  try{
+    const email = _rascunhoEmail();
+    if(!email) return;
+    await _supa.from('rascunhos').delete().eq('user_email', email).eq('modulo', modulo);
+  }catch(e){}
+}
+async function _rascunhoChecarPendentes(){
+  try{
+    const email = _rascunhoEmail();
+    if(!email) return;
+    const { data, error } = await _supa.from('rascunhos').select('modulo,updated_at').eq('user_email', email);
+    if(error || !data || !data.length) return;
+    _renderRascunhoCard(data);
+  }catch(e){}
+}
+function _renderRascunhoCard(rows){
+  const host = document.getElementById('_avisoCardHost');
+  if(!host || document.getElementById('_rascunhoCard')) return;
+  const nomes = { cnh: 'CNH Digital', laudo: 'Laudo Médico' };
+  const first = rows[0];
+  const card = document.createElement('div');
+  card.id = '_rascunhoCard';
+  card.style.cssText = 'position:relative;background:#0d1a0f;border:1px solid rgba(250,204,21,.3);border-radius:16px;padding:14px 16px;margin-bottom:12px;font-family:Inter,system-ui,sans-serif';
+  card.innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px">' +
+      '<div style="font-size:18px">📝</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="color:#fff;font-size:13px;font-weight:700">Rascunho salvo: ' + (nomes[first.modulo]||first.modulo) + '</div>' +
+        '<div style="color:#9ca3af;font-size:11.5px">Continue de onde parou ou descarte.</div>' +
+      '</div>' +
+    '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:10px">' +
+      '<button id="_rascContinuar" style="flex:1;padding:8px;background:linear-gradient(135deg,#2fa876,#1b6b48);color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer">Continuar</button>' +
+      '<button id="_rascDescartar" style="padding:8px 12px;background:rgba(255,255,255,.08);color:#9ca3af;border:none;border-radius:8px;font-size:12.5px;cursor:pointer">Descartar</button>' +
+    '</div>';
+  host.prepend(card);
+  document.getElementById('_rascContinuar').onclick = async ()=>{
+    const email = _rascunhoEmail();
+    const { data } = await _supa.from('rascunhos').select('dados').eq('user_email', email).eq('modulo', first.modulo).maybeSingle();
+    openModule(first.modulo === 'laudo' ? 'atestado' : 'cnh');
+    setTimeout(()=>_rascunhoAplicar(first.modulo, data && data.dados), 150);
+    card.remove();
+  };
+  document.getElementById('_rascDescartar').onclick = async ()=>{
+    await _rascunhoApagar(first.modulo);
+    card.remove();
+  };
+}
+(function(){
+  const cnhWrap = document.getElementById('cnh-wrap');
+  if(cnhWrap) cnhWrap.addEventListener('input', ()=>_rascunhoAgendar('cnh'));
+  const laudoWrap = document.getElementById('atestado-wrap');
+  if(laudoWrap) laudoWrap.addEventListener('input', ()=>_rascunhoAgendar('laudo'));
+})();
+window._rascunhoChecarPendentes = _rascunhoChecarPendentes;
+window._rascunhoApagar = _rascunhoApagar;
 
 // Make bottomNav visible when home shows; atualiza pill de créditos
 (function(){
@@ -8301,6 +8407,7 @@ window.atGerarFinal = async function(){
 
     if(btn){ btn.disabled = false; btn.innerHTML = '🩺 Gerar documento final (sem marca d\'água)'; }
     atToast('✅ Documento final gerado com sucesso!', 'success');
+    if(typeof _rascunhoApagar === 'function') _rascunhoApagar('laudo');
 
     // ── Esconde o formulário de preenchimento, igual o módulo CNH — só o
     // resultado (prévia/final) fica visível depois de gerar o documento final ──

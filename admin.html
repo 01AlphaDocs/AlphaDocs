@@ -264,6 +264,7 @@ tbody tr:hover{background:#f8fafb}
       <span class="sub" id="lastSync"></span>
       <button class="btn btn-ghost btn-sm" id="backupBtn">📦 Backup</button>
       <button class="btn btn-ghost btn-sm" id="backupsAutoBtn">🗓️ Backups automáticos</button>
+      <button class="btn btn-ghost btn-sm" id="desbloquearCpfBtn">🔓 Desbloquear CPF</button>
       <button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Atualizar</button>
     </header>
 
@@ -962,6 +963,21 @@ async function loadBackupsAuto(){
   });
 }
 $('backupsAutoBtn').addEventListener('click', () => { openM('mBackupsAuto'); loadBackupsAuto(); });
+
+// ── Desbloquear CPF (quando um profissional já gerou documento final com
+// esse CPF por engano e precisa gerar de novo) — só admin consegue, via RPC. ──
+$('desbloquearCpfBtn').addEventListener('click', async () => {
+  const cpfRaw = prompt('CPF a desbloquear (só números):');
+  if (!cpfRaw) return;
+  const cpf = cpfRaw.replace(/\D/g, '');
+  if (cpf.length !== 11) { toast('CPF inválido.', 'error'); return; }
+  const modulo = prompt('Módulo: digite "cnh" ou "laudo"', 'cnh');
+  if (!modulo || !['cnh', 'laudo'].includes(modulo.trim().toLowerCase())) { toast('Módulo inválido.', 'error'); return; }
+  const { error } = await sb.rpc('cpf_doc_final_desbloquear', { p_cpf: cpf, p_modulo: modulo.trim().toLowerCase() });
+  if (error) { toast('Erro ao desbloquear: ' + error.message, 'error'); return; }
+  logAction('cpf_desbloquear', 'cpf', cpf, 'módulo: ' + modulo);
+  toast('CPF desbloqueado — o profissional já consegue gerar o documento final de novo.', 'ok');
+});
 
 // ── Busca global (um campo só acha usuário, documento ou conta CNH) ──
 function _globalSearchRun(){
@@ -1881,6 +1897,7 @@ const ACTION_LABELS = {
   cnh_bloquear: 'Bloqueou conta CNH', cnh_desbloquear: 'Desbloqueou conta CNH', cnh_apagar: 'Apagou conta CNH',
   credito_ajustar: 'Ajustou créditos',
   backup_exportar: 'Exportou backup',
+  cpf_desbloquear: 'Desbloqueou CPF para novo documento',
 };
 function renderLog(){
   const q = ($('fLogSearch').value || '').trim().toLowerCase();

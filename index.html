@@ -3254,7 +3254,7 @@ async function gP(){
     document.getElementById('pvsec').style.display='block';
     document.getElementById('pvsec').scrollIntoView({behavior:'smooth'});
     await renderPdfToCanvas(pdfBytes);
-    await _checkDuplicateState(); // lock button if data already used
+    // Prévia nunca é bloqueada por CPF duplicado — só o documento final checa isso.
     // Save preview to history (com pdfBytes para download persistente)
     _compressPhoto(photoUrl || '').then(async function(thumb){
       // _saveHistEntry já grava pdfBytes em window._pdfCache[savedId] internamente —
@@ -3410,64 +3410,30 @@ function dlPDFPrevia(){
 
 
 // ── DUPLICATE PROTECTION (servidor, não mais localStorage) ──
-// Antes o controle vivia só no localStorage (alphadocs_used_v1), então era
-// por navegador/aparelho: trocar de navegador, usar aba anônima ou limpar o
-// cache "liberava" gerar de novo o mesmo documento sem passar pelo bloqueio.
-// Agora fica em public.doc_fingerprints, por conta (user_email) — vale em
-// qualquer aparelho que a pessoa usar, e só é limpo pelo próprio botão
-// "Desbloquear" (mesma lógica de antes, só que gravada no servidor).
-function _docFingerprint(){
-  const g = id => (document.getElementById(id)||{value:''}).value.trim().replace(/\D/g,'');
-  const cpf = g('cpf'), reg = g('reg'), esp = g('esp');
-  return [cpf, reg, esp].join('|');
-}
-function _fingerprintSessEmail(){
-  try{ const sess = JSON.parse(_adStore.get('ad_sess')||'null'); return sess && sess.email; }catch(_){ return null; }
-}
-async function _markCurrentAsUsed(){
-  const fp = _docFingerprint();
-  if(!fp.replace(/\|/g,'')) return;
-  const email = _fingerprintSessEmail();
-  if(!email) return;
-  try{ await _supa.from('doc_fingerprints').insert({ user_email: email, fingerprint: fp, modulo: 'cnh' }); }catch(e){}
-}
-async function _currentIsUsed(){
-  const fp = _docFingerprint();
-  if(!fp.replace(/\|/g,'')) return false;
-  const email = _fingerprintSessEmail();
-  if(!email) return false;
+// Bloqueio por CPF já usado em documento FINAL — vale pra qualquer
+// profissional (global, via RPC no servidor), só pro módulo CNH, e só na
+// geração do documento FINAL. A prévia nunca chama isso e nunca bloqueia.
+async function _cpfJaTemDocFinal(modulo, cpfFieldId){
+  const cpf = (document.getElementById(cpfFieldId||'cpf')||{value:''}).value.trim().replace(/\D/g,'');
+  if(!cpf) return false;
   try{
-    const { data } = await _supa.from('doc_fingerprints').select('fingerprint').eq('user_email', email).eq('fingerprint', fp).maybeSingle();
+    const { data } = await _supa.rpc('cpf_doc_final_existe', { p_cpf: cpf, p_modulo: modulo });
     return !!data;
   }catch(e){ return false; }
 }
-async function _desbloquearFingerprintAtual(){
-  const fp = _docFingerprint();
-  const email = _fingerprintSessEmail();
-  if(!email) return;
-  try{ await _supa.from('doc_fingerprints').delete().eq('user_email', email).eq('fingerprint', fp); }catch(e){}
-}
-window._desbloquearFingerprintAtual = _desbloquearFingerprintAtual;
-
-// Called on every preview generation — locks btn if already used
-async function _checkDuplicateState(){
-  // Em modo edição, nunca bloqueia o botão de gerar final
-  if(await _currentIsUsed() && !window._editingHistId){
-    const btn = document.getElementById('dlBtn');
-    if(btn){
-      btn.disabled = true;
-      btn.style.background = '#6b2d2d';
-      btn.innerHTML = '🚫 Documento já foi gerado com estes dados';
-    }
-  }
+async function _marcarCpfDocFinal(modulo, cpfFieldId){
+  const cpf = (document.getElementById(cpfFieldId||'cpf')||{value:''}).value.trim().replace(/\D/g,'');
+  if(!cpf) return;
+  try{ await _supa.rpc('cpf_doc_final_marcar', { p_cpf: cpf, p_modulo: modulo }); }catch(e){}
 }
 
 async function downloadFinal(){
   const btn = document.getElementById('dlBtn');
   if(!pdfBytes){ showToast('Gere a prévia primeiro.'); return; }
 
-  // Block if already generated — permite regerar em modo edição (histórico)
-  if(await _currentIsUsed() && !window._editingHistId){
+  // Bloqueia gerar outro documento final com um CPF que já tem um gerado —
+  // permite regerar em modo edição (histórico), já que ali é o mesmo documento.
+  if(!window._editingHistId && await _cpfJaTemDocFinal('cnh')){
     _showDuplicateModal();
     return;
   }
@@ -3512,9 +3478,8 @@ async function downloadFinal(){
       a.click();
       setTimeout(()=>a.remove(), 1500);
     }catch(_){}
-    // Mark as used AFTER successful download
-    await _markCurrentAsUsed();
-    await _checkDuplicateState();
+    // Marca o CPF como "documento final já gerado" (módulo CNH) DEPOIS do download
+    await _marcarCpfDocFinal('cnh');
     if(typeof _rascunhoApagar === 'function') _rascunhoApagar('cnh');
 
     // ── Atualiza o viewer de prévia para mostrar o documento final (sem marca d'água) ──
@@ -3622,10 +3587,8 @@ async function downloadFinal(){
     })();
     _finalDocGenerated = true;
     // ── CORREÇÃO BUG: botão travado em "Gerando…" ──
-    // _checkDuplicateState() só atualiza o botão se _currentIsUsed() retornar true.
-    // Se localStorage estiver cheio, _saveUsedSet() falha silenciosamente (catch vazio)
-    // e o fingerprint não é salvo → _currentIsUsed() retorna false → botão fica preso.
-    // Solução: sempre atualizar o botão explicitamente após sucesso, sem depender do check.
+    // Sempre esconde o botão explicitamente após sucesso, sem depender de
+    // nenhum check assíncrono de duplicidade (que pode falhar silenciosamente).
     try{
       if(btn){ btn.style.display = 'none'; }
     }catch(_){}
@@ -3865,7 +3828,6 @@ function _showDuplicateModal(){
   // Show inline message below the button instead of popup
   const g = id => (document.getElementById(id)||{value:''}).value.trim();
   const cpfVal = g('cpf') || '—';
-  const regVal = g('reg') || '—';
 
   const existing = document.getElementById('dupMsgInline');
   if(existing) existing.remove();
@@ -3873,7 +3835,9 @@ function _showDuplicateModal(){
   const msg = document.createElement('div');
   msg.id = 'dupMsgInline';
   msg.style.cssText = 'margin-top:12px;background:#2d1515;border:1.5px solid #7b2d2d;border-radius:12px;padding:14px 16px;font-family:Inter,sans-serif;font-size:13px;color:#f8a0a0;line-height:1.6';
-  msg.innerHTML = `🚫 <strong>Documento já gerado</strong> — CPF <strong>${cpfVal}</strong> · Registro <strong>${regVal}</strong>.<br>Para evitar duplicidade, o bloqueio vale pra sua conta em qualquer aparelho.<br><br><button onclick="(async function(){await _desbloquearFingerprintAtual();var m=document.getElementById('dupMsgInline');if(m)m.remove();var b=document.getElementById('dlBtn');if(b){b.disabled=false;b.style.background='#1565c0';b.innerHTML='🪪 Gerar documento final (sem marca d\\'água)';}})();" style="margin-top:4px;padding:8px 18px;background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:999px;font-family:Inter,sans-serif;font-size:12px;font-weight:700;cursor:pointer">🔓 Desbloquear e gerar novamente</button>`;
+  // Bloqueio global (vale pra qualquer profissional) e sem autodesbloqueio —
+  // é um controle antifraude, só o admin consegue liberar pelo painel.
+  msg.innerHTML = `🚫 <strong>Já existe um documento final gerado com o CPF ${cpfVal}</strong>.<br>Pra evitar emissão duplicada, esse CPF fica bloqueado pra qualquer profissional. Se for engano, fale com o suporte.`;
 
   const btn = document.getElementById('dlBtn');
   if(btn && btn.parentNode){
@@ -5929,11 +5893,6 @@ function renderHistList(){
           <input id="profEditTel" type="tel" inputmode="tel" maxlength="15" oninput="maskTel(this)" placeholder="(00) 90000-0000" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'" autocomplete="off">
         </div>
         <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">CPF</label>
-          <input id="profEditCpf" type="text" inputmode="numeric" maxlength="14" oninput="maskCpf(this)" placeholder="000.000.000-00" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'" autocomplete="off">
-          <div style="font-size:11px;color:#6b7280;margin-top:6px">Seu próprio CPF (do profissional), usado só pra identificar sua conta — não é o CPF do documento que você gera.</div>
-        </div>
-        <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
           <div id="profEditEmailView" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#9ca3af;box-sizing:border-box">—</div>
           <div style="font-size:11px;color:#6b7280;margin-top:6px">O e-mail de login não pode ser alterado por aqui. Fale com o suporte se precisar trocar.</div>
@@ -6009,7 +5968,7 @@ async function _loadProfileData(){
   var tel   = '—';
   var user  = null;
   try{
-    const r = await _supa.from('users').select('nome,tel,cpf').eq('email', sess.email).maybeSingle();
+    const r = await _supa.from('users').select('nome,tel').eq('email', sess.email).maybeSingle();
     user = r.data;
     if(user){ nome = user.nome || nome; tel = user.tel || '—'; }
   }catch(_){}
@@ -6035,7 +5994,6 @@ function _renderProfileProgress(user){
   const itens = [
     { ok: true, label: 'Nome cadastrado' }, // obrigatório no cadastro, sempre ok
     { ok: !!(user && user.tel), label: 'Telefone', falta: 'Adicione seu telefone' },
-    { ok: !!(user && user.cpf), label: 'CPF', falta: 'Complete seu CPF' },
   ];
   const feitos = itens.filter(i=>i.ok).length;
   const pct = Math.round((feitos/itens.length)*100);
@@ -6059,21 +6017,18 @@ async function openEditProfile(){
   var sess = _getLoggedUser();
   var nome = sess.nome || '';
   var tel  = '';
-  var cpf  = '';
   try{
-    const {data:user} = await _supa.from('users').select('nome,tel,cpf').eq('email', sess.email).maybeSingle();
-    if(user){ nome = user.nome || nome; tel = user.tel || ''; cpf = user.cpf || ''; }
+    const {data:user} = await _supa.from('users').select('nome,tel').eq('email', sess.email).maybeSingle();
+    if(user){ nome = user.nome || nome; tel = user.tel || ''; }
   }catch(_){}
   var ne = document.getElementById('profEditNome'),
       te = document.getElementById('profEditTel'),
-      ce = document.getElementById('profEditCpf'),
       ev = document.getElementById('profEditEmailView'),
       se = document.getElementById('profEditSenha'),
       er = document.getElementById('profEditErr'),
       inf = document.getElementById('profEditInfo');
   if(ne) ne.value = nome;
   if(te) te.value = tel;
-  if(ce) ce.value = cpf;
   if(ev) ev.textContent = sess.email || '—';
   if(se) se.value = '';
   if(er) er.style.display = 'none';
@@ -6092,7 +6047,6 @@ async function saveProfile(){
   if(!sess) return;
   var nome  = document.getElementById('profEditNome').value.trim();
   var tel   = document.getElementById('profEditTel').value.trim();
-  var cpf   = document.getElementById('profEditCpf').value.trim();
   var senha = document.getElementById('profEditSenha').value;
   var errEl = document.getElementById('profEditErr');
   var infEl = document.getElementById('profEditInfo');
@@ -6100,17 +6054,13 @@ async function saveProfile(){
   infEl.style.display = 'none';
   if(!nome){ errEl.textContent='Informe o nome.'; errEl.style.display='block'; return; }
   if(tel && !_telValido(tel)){ errEl.textContent='Telefone inválido. Confira o DDD e o número.'; errEl.style.display='block'; return; }
-  if(cpf && !_cpfValido(cpf)){ errEl.textContent='CPF inválido. Confira os números digitados.'; errEl.style.display='block'; return; }
   if(senha && senha.length < 6){ errEl.textContent='Senha deve ter no mínimo 6 caracteres.'; errEl.style.display='block'; return; }
-  // E-mail de login não é editável por aqui — só nome, telefone, CPF e senha.
-  var cpfDigits = cpf ? cpf.replace(/\D/g,'') : null;
-  var update = { nome, tel: tel || null, cpf: cpfDigits };
+  // E-mail de login não é editável por aqui — só nome, telefone e senha.
+  var update = { nome, tel: tel || null };
   try{
     const {error} = await _supa.from('users').update(update).eq('email', sess.email);
     if(error){
-      // Constraint UNIQUE no banco (users_cpf_unique) barra CPF repetido entre contas.
-      const cpfDuplicado = /duplicate key|unique constraint|users_cpf_unique/i.test(error.message||'');
-      errEl.textContent = cpfDuplicado ? 'Esse CPF já está cadastrado em outra conta.' : ('Erro ao salvar: '+error.message);
+      errEl.textContent = 'Erro ao salvar: '+error.message;
       errEl.style.display='block';
       _logSystemError('perfil_salvar', error.message, 'user: '+sess.email);
       return;
@@ -8690,8 +8640,30 @@ window.atDlPrevia = function(){
   atDownloadBytes(window._atPreviewBytes, nome.replace(/\.pdf$/i,'')+'_PREVIA.pdf');
 };
 
+// Mesmo controle do módulo CNH: bloqueia gerar outro documento final com um
+// CPF que já tem um gerado — global (qualquer profissional), só no final,
+// nunca na prévia.
+function _atShowDuplicateMsg(){
+  const cpfVal = (document.getElementById('atCpf')||{value:''}).value.trim() || '—';
+  const existing = document.getElementById('atDupMsgInline');
+  if(existing) existing.remove();
+  const msg = document.createElement('div');
+  msg.id = 'atDupMsgInline';
+  msg.style.cssText = 'margin-top:12px;background:#2d1515;border:1.5px solid #7b2d2d;border-radius:12px;padding:14px 16px;font-family:Inter,sans-serif;font-size:13px;color:#f8a0a0;line-height:1.6';
+  msg.innerHTML = `🚫 <strong>Já existe um documento final gerado com o CPF ${cpfVal}</strong>.<br>Pra evitar emissão duplicada, esse CPF fica bloqueado pra qualquer profissional. Se for engano, fale com o suporte.`;
+  const btn = document.getElementById('atDlBtn');
+  if(btn && btn.parentNode){
+    btn.parentNode.insertBefore(msg, btn.nextSibling);
+    msg.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+}
+
 window.atGerarFinal = async function(){
   var btn = document.getElementById('atDlBtn');
+  if(!window._editingHistId && await _cpfJaTemDocFinal('laudo', 'atCpf')){
+    _atShowDuplicateMsg();
+    return;
+  }
   if(btn){ btn.disabled = true; btn.textContent = '⏳ Gerando documento final…'; }
   try{
     var bytes = await atBuildPdf(false);
@@ -8730,6 +8702,7 @@ window.atGerarFinal = async function(){
 
     if(btn){ btn.disabled = false; btn.innerHTML = '🩺 Gerar documento final (sem marca d\'água)'; }
     atToast('✅ Documento final gerado com sucesso!', 'success');
+    await _marcarCpfDocFinal('laudo', 'atCpf');
     if(typeof _rascunhoApagar === 'function') _rascunhoApagar('laudo');
 
     // ── Esconde o formulário de preenchimento, igual o módulo CNH — só o

@@ -87,6 +87,9 @@ h1,h2,h3{margin:0}
 
 /* ── Tables ── */
 .tbl-wrap{overflow-x:auto}
+.tbl-wrap.scroll{max-height:560px;overflow-y:auto}
+.tbl-wrap.scroll th{position:sticky;top:0;z-index:1}
+.pill.cat{background:var(--blbg);color:var(--bl)}
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle;white-space:nowrap}
 th{font-size:12px;color:var(--mt);font-weight:700;background:#fafcfb}
@@ -278,7 +281,7 @@ tbody tr:hover{background:#f8fafb}
               </select>
             </div>
           </div>
-          <div class="tbl-wrap"><table>
+          <div class="tbl-wrap scroll"><table>
             <thead><tr><th>Usuário</th><th>Cidade / UF</th><th>Último acesso</th><th>Documentos</th><th>Status</th><th></th></tr></thead>
             <tbody id="usersBody"></tbody>
           </table></div>
@@ -300,8 +303,8 @@ tbody tr:hover{background:#f8fafb}
               </select>
             </div>
           </div>
-          <div class="tbl-wrap"><table>
-            <thead><tr><th>Data</th><th>Titular</th><th>CPF</th><th>Tipo</th><th>Usuário</th><th></th></tr></thead>
+          <div class="tbl-wrap scroll"><table>
+            <thead><tr><th>Data</th><th>Titular</th><th>Categoria</th><th>CPF</th><th>Tipo</th><th>Usuário</th><th></th></tr></thead>
             <tbody id="docsBody"></tbody>
           </table></div>
         </div>
@@ -335,13 +338,18 @@ tbody tr:hover{background:#f8fafb}
       <section id="v-cnh" style="display:none;flex-direction:column;gap:16px">
         <div class="card">
           <div class="card-b">
-            <p class="explain">Titulares com documento final emitido. Cada linha é uma CNH com a última versão do documento. <b>Ver documentos</b> mostra tudo desse titular; <b>PDF</b> baixa o último arquivo gerado. Clientes banidos ou pausados aparecem marcados.</p>
+            <p class="explain">Contas da conta "CNH do Brasil", vindas direto da tabela <b>cnh_accounts</b> (não só dos documentos gerados). <b>Detalhes</b> mostra a ficha completa e a foto/assinatura salvas. <b>Documentos</b> mostra o histórico desse CPF. <b>Apagar conta</b> remove a conta CNH (a pessoa não consegue mais entrar no app CNH do Brasil com esse CPF/senha).</p>
             <div class="filters">
               <input class="input" id="fCnhSearch" placeholder="Buscar por nome ou CPF">
+              <select class="select" id="fCnhStatus">
+                <option value="">Todas as contas</option>
+                <option value="withacc">Com acesso vinculado</option>
+                <option value="noacc">Sem conta de login</option>
+              </select>
             </div>
           </div>
-          <div class="tbl-wrap"><table>
-            <thead><tr><th>Titular</th><th>CPF</th><th>Categoria</th><th>Estado</th><th>Documentos</th><th>Último</th><th>Acesso</th><th></th></tr></thead>
+          <div class="tbl-wrap scroll"><table>
+            <thead><tr><th>Titular</th><th>CPF</th><th>Categoria / UF</th><th>Criada em</th><th>Atualizada em</th><th>Acesso</th><th>Documentos</th><th></th></tr></thead>
             <tbody id="cnhBody"></tbody>
           </table></div>
         </div>
@@ -400,6 +408,13 @@ tbody tr:hover{background:#f8fafb}
     <div class="modal-h"><h2>Detalhes do documento</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
     <div class="modal-b" id="mDocBody"></div>
     <div class="modal-f" id="mDocFoot"></div>
+  </div>
+</div>
+<div class="overlay hidden" id="mCnh">
+  <div class="modal">
+    <div class="modal-h"><h2 id="mCnhTitle">Conta CNH</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" id="mCnhBody"></div>
+    <div class="modal-f" id="mCnhFoot"></div>
   </div>
 </div>
 <div class="overlay hidden" id="mAdj">
@@ -526,17 +541,20 @@ $('logoutBtn').addEventListener('click', async () => {
 
 // ── Dados ──
 async function loadAll(){
-  const [u, d, w, px, lg] = await Promise.all([
+  const [u, d, w, px, lg, cnh] = await Promise.all([
     sb.from('users').select('*').limit(5000),
     sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(5000),
     sb.from('wallets').select('*').limit(5000),
     sb.from('pix_charges').select('*').order('created_at', { ascending: false }).limit(1000),
     sb.from('credit_ledger').select('*').order('created_at', { ascending: false }).limit(200),
+    sb.from('cnh_accounts').select('*').order('updated_at', { ascending: false }).limit(5000),
   ]);
   const firstErr = [u, d].map(r => r.error).find(Boolean);
   if (firstErr) { toast('Erro ao carregar dados: ' + (firstErr.message || 'desconhecido'), 'error'); return; }
   S.wallets = w.error ? [] : (w.data || []);
   S.pix = px.error ? [] : (px.data || []);
+  S.cnhAccounts = cnh.error ? [] : (cnh.data || []);
+  if (cnh.error) toast('Não foi possível carregar as contas CNH do Brasil: ' + cnh.error.message, 'error');
   S.ledger = lg.error ? [] : (lg.data || []);
   if (w.error || px.error || lg.error) toast('Alguns dados de créditos não carregaram. Verifique as permissões (supabase_admin_setup e alphadocs_credits_setup).', 'error');
   S.users = (u.data || []).slice().sort((a,b) => ts(b.registered_at) - ts(a.registered_at));
@@ -547,6 +565,7 @@ async function loadAll(){
   $('cUsers').textContent = S.users.length;
   $('cDocs').textContent = S.docs.length;
   $('cWallets').textContent = S.wallets.length;
+  $('cCnh').textContent = S.cnhAccounts.length;
   $('cPix').textContent = S.pix.filter(p => p.status === 'pending').length;
   $('cBanned').textContent = S.users.filter(u => statusOf(u) !== 'active').length;
   renderView();
@@ -707,12 +726,12 @@ function openUser(u){
       <div>Situação</div><div>${statusPill(u)}</div>
     </div>
     <div class="section-t">Últimos documentos</div>
-    <div class="section-t">Dados guardados no app</div>
-    <div id="mUserKv" class="muted" style="color:var(--mt);font-size:13px">Carregando…</div>
-        ${docs.length ? `<table><tbody>${docs.map(d => `
+    ${docs.length ? `<table><tbody>${docs.map(d => `
       <tr><td>${esc(d.nome || '—')}<div class="muted">${esc(d.cat || '')} · ${fmtDT(d.created_at)}</div></td>
       <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td></tr>`).join('')}</tbody></table>`
       : '<div class="muted" style="color:var(--mt)">Este usuário ainda não gerou documentos.</div>'}
+    <div class="section-t">Dados guardados no app</div>
+    <div id="mUserKv" class="muted" style="color:var(--mt);font-size:13px">Carregando…</div>
   `;
   loadUserKv(u);
   $('mUserFoot').innerHTML = `
@@ -786,7 +805,8 @@ function renderDocs(){
   $('docsBody').innerHTML = S.shownDocs.length ? S.shownDocs.map((d, i) => `
     <tr>
       <td class="muted">${fmtDT(d.created_at)}</td>
-      <td><div class="name">${esc(d.nome || '—')}</div><div class="muted">${esc(d.cat || '')}</div></td>
+      <td><div class="name">${esc(d.nome || '—')}</div></td>
+      <td>${d.cat ? '<span class="pill cat">' + esc(d.cat) + '</span>' : '<span class="muted">—</span>'}</td>
       <td>${esc(fmtCpf(d.cpf || d.user_key))}</td>
       <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td>
       <td>${esc(d.user_email || '—')}</td>
@@ -794,7 +814,7 @@ function renderDocs(){
         <button class="btn btn-ghost btn-sm" data-act="ddetail" data-i="${i}">Detalhes</button>
         <button class="btn btn-info btn-sm" data-act="pdf" data-i="${i}">PDF</button>
       </div></td>
-    </tr>`).join('') : `<tr><td colspan="6" class="empty"><div class="ic">📄</div>Nenhum documento encontrado com esses filtros.</td></tr>`;
+    </tr>`).join('') : `<tr><td colspan="7" class="empty"><div class="ic">📄</div>Nenhum documento encontrado com esses filtros.</td></tr>`;
   $('docsCount').textContent = `${S.shownDocs.length} de ${S.docs.length} documentos`;
 }
 ['fDocSearch','fDocType'].forEach(id => { $(id).addEventListener('input', renderDocs); $(id).addEventListener('change', renderDocs); });
@@ -840,50 +860,118 @@ async function openPdf(d){
   window.open(data.signedUrl, '_blank', 'noopener');
 }
 
-// ── CNH do Brasil (titulares com documento final) ──
+// ── CNH do Brasil (contas reais da tabela cnh_accounts, vinculadas ao painel) ──
 let _cnhRows = [];
+function cnhDocsOf(cpfRaw){ return S.docs.filter(d => d.type === 'FINAL' && String(d.user_key||d.cpf||'').replace(/\D/g,'') === cpfRaw); }
 function renderCnh(){
   const q = $('fCnhSearch').value.trim().toLowerCase();
-  const byCpf = {};
-  S.docs.filter(d => d.type === 'FINAL' && d.user_key).forEach(d => {
-    const k = String(d.user_key);
-    const g = byCpf[k] || (byCpf[k] = { cpf: k, nome: d.nome || '', cat: d.cat || '', est: d.est || '', email: d.user_email || '', count: 0, last: null });
-    g.count++;
-    if (!g.last) { g.last = d; }             // docs já vêm do mais novo para o mais antigo
-    if (!g.nome && d.nome) g.nome = d.nome;
-  });
-  _cnhRows = Object.values(byCpf)
-    .filter(g => !q || (g.nome || '').toLowerCase().includes(q) || g.cpf.includes(q.replace(/\D/g, '')))
-    .sort((a, b) => ts(b.last && b.last.created_at) - ts(a.last && a.last.created_at));
+  const qDigits = q.replace(/\D/g, '');
+  const accSt = $('fCnhStatus').value;
+  _cnhRows = S.cnhAccounts.filter(a => {
+    if (!q) return true;
+    return (a.nome || '').toLowerCase().includes(q) || (qDigits && a.cpf_raw.includes(qDigits));
+  }).filter(a => {
+    if (!accSt) return true;
+    const has = S.users.some(x => x.email === a.user_email);
+    return accSt === 'withacc' ? has : !has;
+  }).sort((a, b) => ts(b.updated_at) - ts(a.updated_at));
   const access = email => {
     const u = S.users.find(x => x.email === email);
     if (!u) return '<span class="pill gray">Sem conta</span>';
     return statusPill(u);
   };
-  $('cnhBody').innerHTML = _cnhRows.length ? _cnhRows.map((g, i) => `
+  $('cnhBody').innerHTML = _cnhRows.length ? _cnhRows.map((a, i) => `
     <tr>
-      <td><div class="name">${esc(g.nome || '—')}</div><div class="muted">${esc(g.email || '')}</div></td>
-      <td>${esc(fmtCpf(g.cpf))}</td>
-      <td>${esc(g.cat || '—')}</td>
-      <td>${esc(g.est || '—')}</td>
-      <td>${g.count}</td>
-      <td class="muted">${g.last ? fmtDT(g.last.created_at) : '—'}</td>
-      <td>${access(g.email)}</td>
+      <td><div class="name">${esc(a.nome || '—')}</div><div class="muted">${esc(a.user_email || '')}</div></td>
+      <td>${esc(fmtCpf(a.cpf_raw))}</td>
+      <td>${esc(a.cat || '—')}${a.est ? ' / ' + esc(a.est) : ''}</td>
+      <td class="muted">${fmtDT(a.created_at)}</td>
+      <td class="muted">${fmtDT(a.updated_at)}</td>
+      <td>${access(a.user_email)}</td>
+      <td>${cnhDocsOf(a.cpf_raw).length}</td>
       <td><div class="actions">
-        <button class="btn btn-ghost btn-sm" data-act="cnhdocs" data-i="${i}">Ver documentos</button>
-        <button class="btn btn-info btn-sm" data-act="cnhpdf" data-i="${i}">PDF</button>
+        <button class="btn btn-ghost btn-sm" data-act="cnhdetail" data-i="${i}">Detalhes</button>
+        <button class="btn btn-danger btn-sm" data-act="cnhdel" data-i="${i}">Apagar conta</button>
       </div></td>
-    </tr>`).join('') : `<tr><td colspan="8" class="empty"><div class="ic">🪪</div>Nenhuma CNH emitida ainda.</td></tr>`;
-  $('cnhCount').textContent = `${_cnhRows.length} titulares`;
-  $('cCnh').textContent = Object.keys(byCpf).length;
+    </tr>`).join('') : `<tr><td colspan="8" class="empty"><div class="ic">🪪</div>Nenhuma conta CNH do Brasil encontrada.</td></tr>`;
+  $('cnhCount').textContent = `${_cnhRows.length} de ${S.cnhAccounts.length} contas`;
 }
 $('fCnhSearch').addEventListener('input', renderCnh);
+$('fCnhStatus').addEventListener('change', renderCnh);
 $('cnhBody').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const g = _cnhRows[+b.dataset.i]; if (!g) return;
-  if (b.dataset.act === 'cnhdocs') { $('fDocSearch').value = g.cpf; $('fDocType').value = ''; showView('docs'); }
-  if (b.dataset.act === 'cnhpdf') { if (g.last) openPdf(g.last); }
+  const a = _cnhRows[+b.dataset.i]; if (!a) return;
+  if (b.dataset.act === 'cnhdetail') openCnh(a);
+  if (b.dataset.act === 'cnhdel') askDeleteCnh(a);
 });
+
+async function openCnhAsset(path, label){
+  if (!path) { toast('Sem ' + label + ' salva para essa conta.', 'error'); return; }
+  const { data, error } = await sb.storage.from('pdfs').createSignedUrl(path, 300);
+  if (error || !data || !data.signedUrl) { toast(label + ' não encontrada no armazenamento.', 'error'); return; }
+  window.open(data.signedUrl, '_blank', 'noopener');
+}
+
+function openCnh(a){
+  $('mCnhTitle').textContent = a.nome || fmtCpf(a.cpf_raw) || 'Conta CNH';
+  const docs = cnhDocsOf(a.cpf_raw).slice(0, 6);
+  $('mCnhBody').innerHTML = `
+    <div class="kv">
+      <div>Nome</div><div>${esc(a.nome || '—')}</div>
+      <div>CPF</div><div>${esc(fmtCpf(a.cpf_raw))}</div>
+      <div>RG</div><div>${esc(a.rg || '—')}</div>
+      <div>Nascimento</div><div>${esc(a.nasc || '—')}</div>
+      <div>Nacionalidade</div><div>${esc(a.nac || '—')}</div>
+      <div>Pai</div><div>${esc(a.pai || '—')}</div>
+      <div>Mãe</div><div>${esc(a.mae || '—')}</div>
+      <div>Categoria</div><div>${esc(a.cat || '—')}</div>
+      <div>Estado (UF)</div><div>${esc(a.est || '—')}</div>
+      <div>Tipo</div><div>${esc(a.tipo || '—')}</div>
+      <div>Registro</div><div>${esc(a.reg || '—')}</div>
+      <div>1ª habilitação</div><div>${esc(a.dh || '—')}</div>
+      <div>Validade</div><div>${esc(a.dv || '—')}</div>
+      <div>E-mail vinculado</div><div>${esc(a.user_email || '—')}</div>
+      <div>Situação do login</div><div>${(() => { const u = S.users.find(x => x.email === a.user_email); return u ? statusPill(u) : '<span class="pill gray">Sem conta</span>'; })()}</div>
+      <div>Criada em</div><div>${fmtDT(a.created_at)}</div>
+      <div>Atualizada em</div><div>${fmtDT(a.updated_at)}</div>
+    </div>
+    <div class="section-t">Foto, assinatura e QR salvos</div>
+    <div class="actions">
+      <button class="btn btn-ghost btn-sm" id="mCnhPhoto">📷 Ver foto</button>
+      <button class="btn btn-ghost btn-sm" id="mCnhSig">✍️ Ver assinatura</button>
+      <button class="btn btn-ghost btn-sm" id="mCnhQr">▦ Ver QR</button>
+    </div>
+    <div class="section-t">Últimos documentos deste CPF</div>
+    ${docs.length ? `<table><tbody>${docs.map(d => `
+      <tr><td>${esc(d.nome || '—')}<div class="muted">${esc(d.cat || '')} · ${fmtDT(d.created_at)}</div></td>
+      <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="muted" style="color:var(--mt)">Nenhum documento registrado para este CPF.</div>'}
+  `;
+  $('mCnhPhoto').onclick = () => openCnhAsset(a.photo_url, 'foto');
+  $('mCnhSig').onclick = () => openCnhAsset(a.sig_url, 'assinatura');
+  $('mCnhQr').onclick = () => openCnhAsset(a.qr_url, 'QR');
+  $('mCnhFoot').innerHTML = `
+    <button class="btn btn-ghost" data-close>Fechar</button>
+    <button class="btn btn-info" id="mCnhDocs">Ver todos os documentos</button>
+    <button class="btn btn-danger" id="mCnhDel">Apagar conta</button>`;
+  $('mCnhDocs').onclick = () => { closeM('mCnh'); $('fDocSearch').value = a.cpf_raw; $('fDocType').value = ''; showView('docs'); };
+  $('mCnhDel').onclick = () => { closeM('mCnh'); askDeleteCnh(a); };
+  openM('mCnh');
+}
+
+function askDeleteCnh(a){
+  confirmBox(
+    'Apagar conta CNH',
+    `Apagar a conta "CNH do Brasil" de ${a.nome || fmtCpf(a.cpf_raw)}? A pessoa não vai mais conseguir entrar nesse app com o CPF/senha atuais. Os documentos já gerados continuam no histórico.`,
+    'Apagar', true,
+    async () => {
+      const { error } = await sb.from('cnh_accounts').delete().eq('cpf_raw', a.cpf_raw);
+      if (error) { toast('Erro ao apagar: ' + error.message, 'error'); return; }
+      toast('Conta CNH apagada', 'ok');
+      await loadAll();
+    }
+  );
+}
 
 // ── Créditos ──
 const fmtBRL = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

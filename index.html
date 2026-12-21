@@ -7284,7 +7284,9 @@ window._atEditHistEntry = function(id){
     setTimeout(function(){
       var s = function(fieldId, val){ var el=document.getElementById(fieldId); if(el && val!==undefined) el.value = val||''; };
       s('atNome', p.nome); s('atCpf', p.cpf); s('atNasc', p.nasc); s('atMae', p.mae);
-      s('atEndereco', p.endereco); s('atCidade', p.cidade); s('atDataLaudo', p.dataLaudo); s('atHorario', p.horario);
+      s('atEndereco', p.endereco); s('atCidade', p.cidade);
+      // Data/horário do laudo NÃO são restaurados do histórico — ficam com o valor
+      // real de agora que o openModule('atestado') já preencheu, nunca o antigo salvo.
       s('atNProntuario', p.nProntuario); s('atNAtendimento', p.nAtendimento);
       s('atDoenca', p.doenca); s('atCid', p.cid); s('atFinalidade', p.finalidade); s('atTexto', p.texto); s('atSintomas', p.sintomas);
       if(typeof atSyncCidBusca==='function') atSyncCidBusca();
@@ -7829,54 +7831,40 @@ async function atBuildPdf(watermark){
     // gancho pequeno que cruza por cima, saindo da ponta direita. É isso que aparece
     // de verdade nos documentos Unimed, não onda nem garrancho cheio de bico.
     function lerp(a,b,t){ return a+(b-a)*t; }
-    // Não é uma elipse fechada e perfeita — é a mão desenhando duas passadas de caneta que
-    // se cruzam nas pontas e continuam um pouco além do cruzamento antes de levantar
-    // (overshoot), exatamente como no documento real: as pontas não terminam limpas,
-    // ficam rabinhos/cruzamentos saindo dos dois lados.
-    function genLenteAssinatura(width, height){
-      var lx=-width/2, rx=width/2;
-      var ly=(rnd()-0.5)*3, ry=ly+(rnd()-0.5)*4;
-      var midY=(ly+ry)/2;
-      var topBulge = height*(0.9+rnd()*0.3);
-      var botBulge = height*(0.9+rnd()*0.3);
-      var oshL1=3+rnd()*4, oshR1=3+rnd()*4, oshR2=3+rnd()*4, oshL2=3+rnd()*4;
-      // passada de cima: entra um pouco antes de Lx, arca pra cima, sai um pouco depois de Rx
-      var s1x=lx-oshL1, s1y=ly+(rnd()-0.5)*4;
-      var e1x=rx+oshR1, e1y=ry+(rnd()-0.5)*4;
-      var top = 'M '+s1x.toFixed(1)+' '+s1y.toFixed(1)
-        +' C '+lerp(s1x,lx,0.5).toFixed(1)+' '+lerp(s1y,ly,0.5).toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1)
-        +' C '+lerp(lx,rx,0.3).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+lerp(lx,rx,0.7).toFixed(1)+' '+(midY-topBulge).toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1)
-        +' C '+lerp(rx,e1x,0.5).toFixed(1)+' '+lerp(ry,e1y,0.5).toFixed(1)+' '+e1x.toFixed(1)+' '+e1y.toFixed(1)+' '+e1x.toFixed(1)+' '+e1y.toFixed(1);
-      // passada de baixo: entra um pouco antes de Rx, arca pra baixo, sai um pouco depois de Lx
-      var s2x=rx+oshR2, s2y=ry+(rnd()-0.5)*4;
-      var e2x=lx-oshL2, e2y=ly+(rnd()-0.5)*4;
-      var bot = 'M '+s2x.toFixed(1)+' '+s2y.toFixed(1)
-        +' C '+lerp(s2x,rx,0.5).toFixed(1)+' '+lerp(s2y,ry,0.5).toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1)+' '+rx.toFixed(1)+' '+ry.toFixed(1)
-        +' C '+lerp(rx,lx,0.3).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lerp(rx,lx,0.7).toFixed(1)+' '+(midY+botBulge).toFixed(1)+' '+lx.toFixed(1)+' '+ly.toFixed(1)
-        +' C '+lerp(lx,e2x,0.5).toFixed(1)+' '+lerp(ly,e2y,0.5).toFixed(1)+' '+e2x.toFixed(1)+' '+e2y.toFixed(1)+' '+e2x.toFixed(1)+' '+e2y.toFixed(1);
-      return {top:top, bot:bot, rx:rx, ry:ry};
+    // Assinatura de verdade: UM TRAÇO SÓ, desenhado com caneta (stroke fino,
+    // sem preenchimento) — igual a uma assinatura real manuscrita, não uma
+    // silhueta preenchida. Curva suave sem bicos via spline de Catmull-Rom
+    // passando por um conjunto de pontos (laço + ondas cursivas + rabo/flourish).
+    function catmullSvgPath(pts){
+      var n = pts.length;
+      function get(i){ i = Math.max(0, Math.min(n-1, i)); return pts[i]; }
+      var d = 'M '+pts[0][0].toFixed(2)+' '+pts[0][1].toFixed(2)+' ';
+      for (var i=0;i<n-1;i++){
+        var p0=get(i-1), p1=get(i), p2=get(i+1), p3=get(i+2);
+        var c1x = p1[0] + (p2[0]-p0[0])/6, c1y = p1[1] + (p2[1]-p0[1])/6;
+        var c2x = p2[0] - (p3[0]-p1[0])/6, c2y = p2[1] - (p3[1]-p1[1])/6;
+        d += 'C '+c1x.toFixed(2)+' '+c1y.toFixed(2)+' '+c2x.toFixed(2)+' '+c2y.toFixed(2)+' '+p2[0].toFixed(2)+' '+p2[1].toFixed(2)+' ';
+      }
+      return d;
     }
+    // Dois estilos distintos de punho, cada médico sempre sorteia o mesmo:
+    // (1) laço ascendente + 3 ondas cursivas + rabo comprido inclinado pra cima
+    // (2) nó/garatuja inicial baixa + 2 ondas + traço reto curto no final
+    var _SIG_WAYPOINTS = [
+      [[0,0],[-6,13],[-15,22],[-12,33],[2,37],[15,31],[19,19],[11,7],[-1,2],
+       [9,-3],[21,2],[29,-5],[38,2],[47,-7],[60,-5],[76,-11],[94,-16],[112,-22]],
+      [[0,0],[-8,6],[-14,-2],[-8,-10],[2,-9],[8,-1],[2,6],
+       [10,-6],[18,2],[26,-8],[34,2],[42,-6],[52,0],[64,-2],[76,-2]]
+    ];
     (function(){
-      // duas lentes sobrepostas, cruzando feito um 8 — igual a referência real, que
-      // não é um laço só: são duas passadas de caneta diferentes se cruzando.
-      var lente = genLenteAssinatura(98, 13);
-      page.drawSvgPath(lente.top, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.7});
-      page.drawSvgPath(lente.bot, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.7});
-      var lente2 = genLenteAssinatura(84, 12);
-      var rot2 = degrees(ang + (rnd()<0.5?1:-1)*(16+rnd()*10));
-      var dx2 = 14+rnd()*8, dy2 = -2+rnd()*5;
-      page.drawSvgPath(lente2.top, {x:px+dx2*Math.cos(rad)-dy2*Math.sin(rad), y:py+dx2*Math.sin(rad)+dy2*Math.cos(rad), rotate: rot2, borderColor:TXT, borderWidth:1.5});
-      page.drawSvgPath(lente2.bot, {x:px+dx2*Math.cos(rad)-dy2*Math.sin(rad), y:py+dx2*Math.sin(rad)+dy2*Math.cos(rad), rotate: rot2, borderColor:TXT, borderWidth:1.5});
-      // gancho pequeno: sai perto da ponta direita, sobe, e cruza de volta por cima do laço —
-      // o floreio que aparece na referência saindo por cima da lente.
-      var hx = lente.rx, hy = lente.ry;
-      var h1x = hx-4+rnd()*4, h1y = hy-14-rnd()*5;
-      var h2x = hx+7+rnd()*5, h2y = hy-6-rnd()*4;
-      var hex = hx-2+rnd()*8, hey = hy-9-rnd()*4;
-      var hook = 'M '+hx.toFixed(1)+' '+hy.toFixed(1)
-        +' C '+(hx-2).toFixed(1)+' '+(hy-9).toFixed(1)+' '+h1x.toFixed(1)+' '+h1y.toFixed(1)+' '+h1x.toFixed(1)+' '+h1y.toFixed(1)
-        +' C '+(h1x+5).toFixed(1)+' '+(h1y+1).toFixed(1)+' '+h2x.toFixed(1)+' '+h2y.toFixed(1)+' '+hex.toFixed(1)+' '+hey.toFixed(1);
-      page.drawSvgPath(hook, {x:px, y:py, rotate: rot, borderColor:TXT, borderWidth:1.5});
+      var pick = Math.floor(rnd()*_SIG_WAYPOINTS.length);
+      var sigPath = catmullSvgPath(_SIG_WAYPOINTS[pick]);
+      // leve variação própria por médico: escala, ângulo e espessura da caneta —
+      // nunca duas assinaturas idênticas de pixel a pixel
+      var sc = 1.55+rnd()*0.55;
+      var rot2 = degrees(ang + (rnd()-0.5)*6);
+      var penW = 0.85+rnd()*0.35;
+      page.drawSvgPath(sigPath, {x:px, y:py, rotate: rot2, scale:sc, borderColor:TXT, borderWidth:penW});
     })();
   })();
 
@@ -7889,6 +7877,22 @@ async function atBuildPdf(watermark){
   put(medico.nome, 267, 1070, {size:9});
   erase(596,1058,660,1070);
   put(medico.crm?medico.crm.replace(/^CRM\s*/i,':'):':—', 599, 1070, {size:9});
+
+  // ── Selo "assinado digitalmente ICP-Brasil" — essa linha vinha fixa (presa) na
+  // arte de base do template, sempre com o mesmo nome/data de 2024. Apaga e
+  // redesenha com o nome do médico real e o carimbo de data/hora de agora.
+  (function(){
+    var crmDigits = (medico.crm||'').replace(/\D/g,'') || atRnd(8);
+    var dd = String(agora.getDate()).padStart(2,'0');
+    var mm = String(agora.getMonth()+1).padStart(2,'0');
+    var yyyy = agora.getFullYear();
+    var hh = String(agora.getHours()).padStart(2,'0');
+    var mi = String(agora.getMinutes()).padStart(2,'0');
+    var dataStr = dd+'/'+mm+'/'+yyyy;
+    var selo = (medico.nome||'').toUpperCase()+':'+crmDigits+', AC CNDL RFB v3, '+crmDigits+', '+dataStr+hh+':'+mi+' BRT '+dataStr;
+    erase(18, 746, 500, 762);
+    page.drawText(selo, {x:20, y:H-759, size:7.2, font:font, color:TXT});
+  })();
 
   if(watermark){
     var wmTxt = 'PRÉVIA';

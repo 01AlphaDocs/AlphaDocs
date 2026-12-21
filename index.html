@@ -663,6 +663,17 @@ const SUPA_URL = 'https://bfxyoqvgdufhalvsdepn.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmeHlvcXZnZHVmaGFsdnNkZXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTk2OTYsImV4cCI6MjExMTI5NTY5Nn0.l0nWj6JZIKshRXCpk_qYyByndH2bB8asFYWJKDm3iQ8';
 const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 
+// Log best-effort de falhas reais (PDF que não gerou, histórico que não salvou
+// etc.) pro admin ver na "visão rápida" do painel — nunca trava o fluxo do cliente.
+function _logSystemError(tipo, mensagem, detalhe){
+  try{
+    let email = null;
+    try{ const sess = JSON.parse(_adStore.get('ad_sess')||'null'); email = sess && sess.email; }catch(_){}
+    _supa.from('system_errors').insert({ origem: 'app', tipo, mensagem: String(mensagem||'').slice(0,500), user_email: email, detalhe: detalhe ? String(detalhe).slice(0,2000) : null }).then(()=>{}, ()=>{});
+  }catch(e){}
+}
+window._logSystemError = _logSystemError;
+
 // ── Armazenamento do AlphaDocs: 100% Supabase (tabela app_kv), zero localStorage ──
 // Nada é gravado no disco do navegador. O único estado que sobrevive fora do Supabase
 // é um cache em memória (RAM da aba) que se perde ao fechar/recarregar a página —
@@ -976,10 +987,43 @@ window.addEventListener('pagehide', () => _adStore.flush());
       const usado = (row && row.qtd) || 0;
       if(usado >= limite){ _limiteAlertPrevia(limite); return false; }
       await _supa.from('preview_usage').upsert({ user_email: email, dia: hoje, qtd: usado + 1 }, { onConflict: 'user_email,dia' });
+      _updatePreviaStatus();
       return true;
     }catch(e){ return true; } // falha de rede/servidor não deve travar o usuário
   }
   window._checkPreviaLimite = _checkPreviaLimite;
+
+  // ── Indicador "mais X prévias livres, renova em Xh" no banner da home ──
+  function _horasAteMeiaNoite(){
+    const agora = new Date();
+    const meiaNoite = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()+1, 0, 0, 0);
+    const ms = meiaNoite - agora;
+    const h = Math.ceil(ms / (1000*60*60));
+    return Math.max(h, 1);
+  }
+  async function _updatePreviaStatus(){
+    const el = document.getElementById('_previaStatusLine');
+    if(!el) return;
+    try{
+      const sess = JSON.parse(_adStore.get('ad_sess')||'null');
+      const email = sess && sess.email;
+      if(!email){ el.textContent = ''; return; }
+      const { data: u } = await _supa.from('users').select('previa_limite_diario').eq('email', email).maybeSingle();
+      const limite = (u && u.previa_limite_diario != null) ? u.previa_limite_diario : 3;
+      if(limite <= 0){ el.textContent = '🔓 Prévias sem limite liberadas para sua conta'; return; }
+      const hoje = new Date().toISOString().slice(0,10);
+      const { data: row } = await _supa.from('preview_usage').select('qtd').eq('user_email', email).eq('dia', hoje).maybeSingle();
+      const usado = (row && row.qtd) || 0;
+      const restantes = Math.max(limite - usado, 0);
+      const horas = _horasAteMeiaNoite();
+      if(restantes > 0){
+        el.textContent = `🔄 Mais ${restantes} prévia${restantes===1?'':'s'} livre${restantes===1?'':'s'} hoje · renova em ${horas}h`;
+      } else {
+        el.textContent = `⏳ Limite de hoje atingido · renova em ${horas}h`;
+      }
+    }catch(e){ el.textContent = ''; }
+  }
+  window._updatePreviaStatus = _updatePreviaStatus;
 
   function enterApp(nome, isAutoLogin){
     const screen=document.getElementById('authScreen');
@@ -994,6 +1038,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       // (sessão já salva, a pessoa só reabriu o site/atualizou a página).
       if(!isAutoLogin) setTimeout(()=>_showAvisos(), 600);
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
+      _updatePreviaStatus();
     },400);
   }
 
@@ -1214,6 +1259,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
     <div style="background:linear-gradient(135deg,var(--g1),var(--g2) 60%,#043d26);border-radius:var(--rad);padding:16px 18px;margin-bottom:24px;border:1px solid rgba(74,222,128,.25);box-shadow:var(--glow)">
       <div style="font-size:13px;font-weight:700;color:#eafff2;margin-bottom:3px">∞ Prévias ilimitadas ativas</div>
       <div style="font-size:12px;color:#c3f5dc">Preencha e visualize antes de baixar.</div>
+      <div id="_previaStatusLine" style="font-size:11.5px;color:#c3f5dc;margin-top:6px;opacity:.85"></div>
     </div>
   </div>
   <!-- Avisos (card inline, preenchido por _showAvisos / _renderAvisoBanner) -->
@@ -3438,6 +3484,7 @@ async function downloadFinal(){
   } catch(e){
     clearTimeout(_safetyTimer);
     showToast('Erro ao gerar documento final: ' + e.message);
+    _logSystemError('pdf_final_cnh', e && e.message, e && e.stack);
     _btnRestore();
   }
 }
@@ -3562,7 +3609,7 @@ async function _saveHistEntry(type, photoUrlArg, pdfBytesArg, fixedEntryId){
     await _loadHistFromServer();
     try{ const _ch=new BroadcastChannel('alphadocs_live'); _ch.postMessage({type:'docGenerated', label:(type==='FINAL'?'Doc final':'Prévia')+' gerado'}); _ch.close(); }catch(_){}
     return savedId;
-  }catch(e){ console.warn('_saveHistEntry err:', e); window._lastHistSaveError=(e&&e.message)||String(e); return null; }
+  }catch(e){ console.warn('_saveHistEntry err:', e); window._lastHistSaveError=(e&&e.message)||String(e); _logSystemError('hist_save_cnh', window._lastHistSaveError, e && e.stack); return null; }
 }
 
 // Loads CNH do Brasil in a hidden iframe with #transfer= payload so its localStorage
@@ -5674,6 +5721,12 @@ function renderHistList(){
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Telefone</label>
           <input id="profEditTel" type="tel" inputmode="tel" maxlength="15" oninput="maskTel(this)" placeholder="(00) 90000-0000" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'" autocomplete="off">
         </div>
+        <div style="margin-bottom:14px">
+          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
+          <input id="profEditEmail" type="email" placeholder="seu@email.com" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'" autocomplete="off">
+          <div style="font-size:11px;color:#6b7280;margin-top:6px">Ao trocar, enviamos um link de confirmação pro novo e-mail. Seu login continua no e-mail atual até você confirmar.</div>
+        </div>
+        <div id="profEditInfo" style="display:none;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);border-radius:8px;padding:10px 13px;font-size:12px;color:#4ade80;margin-bottom:14px"></div>
         <div style="margin-bottom:4px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nova senha <span style="color:#6b7280;font-size:10px;text-transform:none">(em branco = manter atual)</span></label>
           <div style="position:relative">
@@ -5768,12 +5821,16 @@ async function openEditProfile(){
   }catch(_){}
   var ne = document.getElementById('profEditNome'),
       te = document.getElementById('profEditTel'),
+      ee = document.getElementById('profEditEmail'),
       se = document.getElementById('profEditSenha'),
-      er = document.getElementById('profEditErr');
+      er = document.getElementById('profEditErr'),
+      inf = document.getElementById('profEditInfo');
   if(ne) ne.value = nome;
   if(te) te.value = tel;
+  if(ee) ee.value = sess.email || '';
   if(se) se.value = '';
   if(er) er.style.display = 'none';
+  if(inf) inf.style.display = 'none';
   document.getElementById('profViewMode').style.display = 'none';
   document.getElementById('profEditMode').style.display = 'block';
 }
@@ -5788,11 +5845,18 @@ async function saveProfile(){
   if(!sess) return;
   var nome  = document.getElementById('profEditNome').value.trim();
   var tel   = document.getElementById('profEditTel').value.trim();
+  var email = (document.getElementById('profEditEmail').value || '').trim().toLowerCase();
   var senha = document.getElementById('profEditSenha').value;
   var errEl = document.getElementById('profEditErr');
+  var infEl = document.getElementById('profEditInfo');
   errEl.style.display = 'none';
+  infEl.style.display = 'none';
   if(!nome){ errEl.textContent='Informe o nome.'; errEl.style.display='block'; return; }
   if(senha && senha.length < 6){ errEl.textContent='Senha deve ter no mínimo 6 caracteres.'; errEl.style.display='block'; return; }
+  var emailMudou = email && email !== (sess.email||'').toLowerCase();
+  if(emailMudou && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    errEl.textContent='E-mail inválido.'; errEl.style.display='block'; return;
+  }
   var update = { nome };
   if(tel) update.tel = tel;
   try{
@@ -5804,15 +5868,29 @@ async function saveProfile(){
       const {error: pErr} = await _supa.auth.updateUser({ password: senha });
       if(pErr){ errEl.textContent='Perfil salvo, mas a senha não foi alterada: '+pErr.message; errEl.style.display='block'; return; }
     }
+    // Troca de e-mail: pede confirmação de verdade pelo Supabase Auth.
+    // O e-mail em public.users e em todas as outras tabelas (histórico,
+    // créditos etc.) só é atualizado depois que a pessoa clicar no link
+    // de confirmação — um gatilho no banco cuida disso automaticamente.
+    if(emailMudou){
+      const {error: emErr} = await _supa.auth.updateUser({ email: email });
+      if(emErr){ errEl.textContent='Perfil salvo, mas não foi possível solicitar a troca de e-mail: '+emErr.message; errEl.style.display='block'; return; }
+      infEl.textContent = '📩 Enviamos um link de confirmação para ' + email + '. Seu login continua em ' + sess.email + ' até você confirmar.';
+      infEl.style.display = 'block';
+    }
   }catch(e){
     errEl.textContent='Erro de conexão.'; errEl.style.display='block'; return;
   }
   sess.nome = nome;
   _adStore.set('ad_sess', JSON.stringify(sess));
-  cancelEditProfile();
+  if(!emailMudou){
+    cancelEditProfile();
+  } else {
+    document.getElementById('profEditSenha').value = '';
+  }
   _loadProfileData();
   if (typeof window.showToast === 'function') {
-    window.showToast('Perfil atualizado!', 'success');
+    window.showToast(emailMudou ? 'Perfil atualizado! Confira seu e-mail para confirmar a troca.' : 'Perfil atualizado!', 'success');
   }
 }
 
@@ -7474,7 +7552,7 @@ async function atSaveHistEntry(type, pdfBytes, fixedEntryId){
     if(typeof _loadHistFromServer === 'function') await _loadHistFromServer();
     if(typeof renderHistList === 'function'){ try{ renderHistList(); }catch(_){} }
     return savedId;
-  }catch(e){ console.warn('atSaveHistEntry err:', e); window._lastHistSaveError=(e&&e.message)||String(e); return null; }
+  }catch(e){ console.warn('atSaveHistEntry err:', e); window._lastHistSaveError=(e&&e.message)||String(e); _logSystemError('hist_save_laudo', window._lastHistSaveError, e && e.stack); return null; }
 }
 
 window.atDlHistPdf = function(id){
@@ -8424,6 +8502,7 @@ window.atGerarFinal = async function(){
     console.error(e);
     if(btn){ btn.disabled = false; btn.innerHTML = '🩺 Gerar documento final (sem marca d\'água)'; }
     atToast('Erro ao gerar o documento final.', 'error');
+    _logSystemError('pdf_final_laudo', e && e.message, e && e.stack);
   }
 };
 

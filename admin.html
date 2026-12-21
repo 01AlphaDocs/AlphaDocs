@@ -285,6 +285,10 @@ tbody tr:hover{background:#f8fafb}
             <div class="tbl-wrap"><table><tbody id="dashDocs"></tbody></table></div>
           </div>
         </div>
+        <div class="card">
+          <div class="card-h"><h2>Visão rápida</h2><span class="sub">Últimas 5 falhas reais do sistema (avisos, PDFs, histórico)</span></div>
+          <div class="card-b" id="visaoRapida"></div>
+        </div>
       </section>
 
       <!-- Usuários -->
@@ -608,7 +612,7 @@ const SENSITIVE_KEYS = ['senha','pdfB64','photoUrl','sigDataUrl','password','pas
 
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
-const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], adminLog: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
+const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], adminLog: [], systemErrors: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
 
 // ── Log de auditoria ──
 // Toda ação de admin que muda dado de cliente passa por aqui, pra ficar
@@ -620,6 +624,17 @@ async function logAction(action, alvoTipo, alvo, detalhe){
       action, alvo_tipo: alvoTipo, alvo: alvo || null, detalhe: detalhe || null,
     });
   }catch(e){ /* nunca trava a ação principal por causa do log */ }
+}
+
+// Falhas reais (aviso que não salvou, ajuste de crédito que deu erro etc.)
+// vão pra cá, pra aparecer na "visão rápida" do dashboard.
+async function logSystemError(tipo, mensagem, detalhe){
+  try{
+    await sb.from('system_errors').insert({
+      origem: 'admin', tipo, mensagem: String(mensagem||'').slice(0,500),
+      user_email: (S.admin && S.admin.email) || null, detalhe: detalhe ? String(detalhe).slice(0,2000) : null,
+    });
+  }catch(e){}
 }
 
 // ── Utilidades ──
@@ -723,7 +738,7 @@ $('logoutBtn').addEventListener('click', async () => {
 
 // ── Dados ──
 async function loadAll(){
-  const [u, d, w, px, lg, cnh, av, alog, pv, vt] = await Promise.all([
+  const [u, d, w, px, lg, cnh, av, alog, pv, vt, se] = await Promise.all([
     sb.from('users').select('*').limit(5000),
     sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(5000),
     sb.from('wallets').select('*').limit(5000),
@@ -734,6 +749,7 @@ async function loadAll(){
     sb.from('admin_log').select('*').order('created_at', { ascending: false }).limit(300),
     sb.from('preview_usage').select('*').eq('dia', new Date().toISOString().slice(0,10)).limit(5000),
     sb.from('aviso_votos').select('*').order('created_at', { ascending: false }).limit(500),
+    sb.from('system_errors').select('*').order('created_at', { ascending: false }).limit(5),
   ]);
   const firstErr = [u, d].map(r => r.error).find(Boolean);
   if (firstErr) { toast('Erro ao carregar dados: ' + (firstErr.message || 'desconhecido'), 'error'); return; }
@@ -746,6 +762,7 @@ async function loadAll(){
   S.adminLog = alog.error ? [] : (alog.data || []);
   S.previaUsageHoje = pv.error ? [] : (pv.data || []);
   S.avisoVotos = vt.error ? [] : (vt.data || []);
+  S.systemErrors = se.error ? [] : (se.data || []);
   if (w.error || px.error || lg.error) toast('Alguns dados de créditos não carregaram. Verifique as permissões (supabase_admin_setup e alphadocs_credits_setup).', 'error');
   S.users = (u.data || []).slice().sort((a,b) => ts(b.registered_at) - ts(a.registered_at));
   S.docs = (d.data || []).slice().sort((a,b) => ts(b.created_at) - ts(a.created_at));
@@ -961,6 +978,37 @@ function renderDashboard(){
     <tr><td><div class="name">${esc(d.nome || '—')}</div><div class="muted">${esc(d.cat || '')} · ${fmtDT(d.created_at)}</div></td>
     <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td></tr>`).join('')
     : `<tr><td class="empty">Nenhum documento ainda.</td></tr>`;
+
+  renderVisaoRapida();
+}
+
+// ── Visão rápida: últimos erros/falhas reais do sistema ──
+const SYS_ERROR_LABELS = {
+  pdf_final_cnh: 'PDF final (CNH) não gerou',
+  pdf_final_laudo: 'PDF final (Laudo) não gerou',
+  hist_save_cnh: 'Histórico (CNH) não salvou',
+  hist_save_laudo: 'Histórico (Laudo) não salvou',
+  aviso_salvar: 'Aviso não salvou',
+  previa_limite_salvar: 'Limite de prévias não salvou',
+  user_flag_salvar: 'Ação de usuário não salvou',
+};
+function renderVisaoRapida(){
+  const box = $('visaoRapida');
+  if (!box) return;
+  const errs = S.systemErrors || [];
+  if (!errs.length) {
+    box.innerHTML = `<div class="explain" style="padding:14px 0 2px">✅ Nenhuma falha registrada recentemente.</div>`;
+    return;
+  }
+  box.innerHTML = errs.map(e => `
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)">
+      <div style="font-size:16px">⚠️</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13px">${esc(SYS_ERROR_LABELS[e.tipo] || e.tipo)}</div>
+        <div class="muted" style="font-size:12px;word-break:break-word">${esc(e.mensagem || '—')}</div>
+        <div class="muted" style="font-size:11px;margin-top:2px">${fmtDT(e.created_at)}${e.user_email ? ' · ' + esc(e.user_email) : ''} · ${e.origem === 'admin' ? 'painel' : 'app do cliente'}</div>
+      </div>
+    </div>`).join('');
 }
 
 // ── Usuários ──
@@ -1106,7 +1154,7 @@ $('previaOk').addEventListener('click', async () => {
   const raw = $('previaLimite').value.trim();
   const val = raw === '' ? null : Math.max(0, parseInt(raw, 10) || 0);
   const { error } = await sb.from('users').update({ previa_limite_diario: val }).eq('email', u.email);
-  if (error) { $('previaErr').textContent = 'Erro ao salvar: ' + error.message; $('previaErr').classList.remove('hidden'); return; }
+  if (error) { $('previaErr').textContent = 'Erro ao salvar: ' + error.message; $('previaErr').classList.remove('hidden'); logSystemError('previa_limite_salvar', error.message, 'user: '+u.email); return; }
   u.previa_limite_diario = val;
   logAction('previa_limite', 'usuario', u.email, 'novo limite: ' + (val == null ? 'padrão (3)' : (val <= 0 ? 'sem limite' : val)));
   toast('Limite de prévias atualizado!', 'ok');
@@ -1161,7 +1209,7 @@ function askPause(u){
 }
 async function setUserFlag(u, column, value, okMsg){
   const { data, error } = await sb.from('users').update({ [column]: value }).eq('email', u.email).select('email');
-  if (error) { toast('Erro: ' + error.message, 'error'); alert('Erro ao salvar: ' + error.message); return; }
+  if (error) { toast('Erro: ' + error.message, 'error'); alert('Erro ao salvar: ' + error.message); logSystemError('user_flag_salvar', error.message, column+'='+value+' user: '+u.email); return; }
   if (!data || data.length === 0) {
     const msg = 'Nenhuma conta foi alterada. Verifique se o cliente tem conta de login vinculada (coluna user_id) e as permissões da tabela users.';
     toast(msg, 'error'); alert(msg); return;
@@ -1665,7 +1713,7 @@ $('avSalvar').addEventListener('click', async () => {
     row.created_by = (S.admin && S.admin.email) || null;
     ({ error } = await sb.from('avisos').insert(row));
   }
-  if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return; }
+  if (error) { toast('Erro ao salvar: ' + error.message, 'error'); logSystemError('aviso_salvar', error.message, 'titulo: '+row.titulo); return; }
   logAction(_avisoEditId ? 'aviso_editar' : 'aviso_criar', 'aviso', row.titulo, '');
   toast('Aviso salvo!', 'ok');
   closeM('mAviso');

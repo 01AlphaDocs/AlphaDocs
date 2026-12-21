@@ -3426,14 +3426,38 @@ async function _cpfJaTemDocFinal(modulo, cpfFieldId){
   const cpf = (document.getElementById(cpfFieldId||'cpf')||{value:''}).value.trim().replace(/\D/g,'');
   if(!cpf) return false;
   try{
-    const { data } = await _supa.rpc('cpf_doc_final_existe', { p_cpf: cpf, p_modulo: modulo });
+    const { data, error } = await _supa.rpc('cpf_doc_final_existe', { p_cpf: cpf, p_modulo: modulo });
+    if(error) throw error;
     return !!data;
-  }catch(e){ return false; }
+  }catch(e){
+    if(typeof _logSystemError === 'function') _logSystemError('cpf_doc_final_existe', (e&&e.message)||String(e), modulo+'|'+cpf);
+    return false;
+  }
 }
 async function _marcarCpfDocFinal(modulo, cpfFieldId){
   const cpf = (document.getElementById(cpfFieldId||'cpf')||{value:''}).value.trim().replace(/\D/g,'');
   if(!cpf) return;
-  try{ await _supa.rpc('cpf_doc_final_marcar', { p_cpf: cpf, p_modulo: modulo }); }catch(e){}
+  // No iOS o clique que abre a gaveta "Salvar arquivo" às vezes derruba uma
+  // requisição em andamento ("Load failed") — mesmo problema já visto em
+  // _saveHistEntry/_saveToCNHv2. Sem retry aqui, o CPF nunca era marcado e o
+  // bloqueio de documento duplicado nunca entrava em vigor. Tenta 1x, e se
+  // falhar espera 1.5s e tenta de novo; loga se as duas falharem.
+  let ok = false;
+  try{
+    const { error } = await _supa.rpc('cpf_doc_final_marcar', { p_cpf: cpf, p_modulo: modulo });
+    ok = !error;
+    if(error) throw error;
+  }catch(e){
+    await new Promise(r=>setTimeout(r, 1500));
+    try{
+      const { error } = await _supa.rpc('cpf_doc_final_marcar', { p_cpf: cpf, p_modulo: modulo });
+      ok = !error;
+      if(error) throw error;
+    }catch(e2){
+      if(typeof _logSystemError === 'function') _logSystemError('cpf_doc_final_marcar', (e2&&e2.message)||String(e2), modulo+'|'+cpf);
+    }
+  }
+  return ok;
 }
 
 async function downloadFinal(){
@@ -3509,7 +3533,7 @@ async function downloadFinal(){
           await renderPdfToCanvas(cleanBytes);
           pvsec.scrollIntoView({behavior:'smooth', block:'nearest'});
         }
-      }catch(e){ console.warn('[Final viewer update]', e); }
+      }catch(e){ console.warn('[Final viewer update]', e); if(typeof _logSystemError==='function') _logSystemError('pdf_final_preview_viewer', (e&&e.message)||String(e), null); }
     })();
 
     // ── Captura síncronamente antes de qualquer await/then ──
@@ -8707,7 +8731,7 @@ window.atGerarFinal = async function(){
         await atRenderPdfToCanvas(bytes);
         pvsec.scrollIntoView({behavior:'smooth', block:'nearest'});
       }
-    }catch(e){ console.warn('[Final viewer update]', e); }
+    }catch(e){ console.warn('[Final viewer update]', e); if(typeof _logSystemError==='function') _logSystemError('pdf_final_preview_viewer', (e&&e.message)||String(e), null); }
 
     if(btn){ btn.disabled = false; btn.innerHTML = '🩺 Gerar documento final (sem marca d\'água)'; }
     atToast('✅ Documento final gerado com sucesso!', 'success');

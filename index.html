@@ -5857,11 +5857,10 @@ async function saveProfile(){
   if(emailMudou && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
     errEl.textContent='E-mail inválido.'; errEl.style.display='block'; return;
   }
-  var update = { nome };
-  if(tel) update.tel = tel;
+  var update = { nome, tel: tel || null };
   try{
     const {error} = await _supa.from('users').update(update).eq('email', sess.email);
-    if(error){ errEl.textContent='Erro ao salvar. Tente novamente.'; errEl.style.display='block'; return; }
+    if(error){ errEl.textContent='Erro ao salvar o telefone/nome: '+error.message; errEl.style.display='block'; _logSystemError('perfil_salvar', error.message, 'user: '+sess.email); return; }
     // Senha nunca é gravada em public.users — essa é a senha real de login do
     // AlphaDocs, então a troca passa pelo Supabase Auth de verdade.
     if(senha){

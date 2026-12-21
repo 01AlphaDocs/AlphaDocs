@@ -503,6 +503,22 @@ tbody tr:hover{background:#f8fafb}
     </div>
   </div>
 </div>
+<div class="overlay hidden" id="mPrevia">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-h"><h2>Limite de prévias/dia</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b">
+      <p id="previaUser" style="margin:0 0 4px;font-weight:600"></p>
+      <p class="muted" style="margin:0 0 14px;color:var(--mt)">Quantas prévias grátis esse cliente pode gerar por dia. Deixe em branco para usar o padrão do sistema (3).</p>
+      <div class="field"><label for="previaLimite">Limite diário</label><input class="input" id="previaLimite" type="number" min="0" step="1" placeholder="Padrão: 3"><div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">0 = sem limite (prévias ilimitadas para este cliente)</div></div>
+      <div id="previaErr" class="notice err hidden"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" id="previaReset">Zerar uso de hoje</button>
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn" id="previaOk">Salvar</button>
+    </div>
+  </div>
+</div>
 <div class="overlay hidden" id="mConfirm">
   <div class="modal" style="max-width:420px">
     <div class="modal-h"><h2 id="cTitle">Confirmar</h2></div>
@@ -845,7 +861,7 @@ function openUser(u){
       ${kvItem('Último acesso', fmtDT(u.last_seen))}
       ${kvItem('Documentos', S.docCount[u.email] || 0)}
       ${kvItem('Situação', statusPill(u))}
-      ${kvItem('Limite de prévias/dia', (u.previa_limite_diario == null ? '3 (padrão)' : (u.previa_limite_diario <= 0 ? 'Sem limite' : u.previa_limite_diario)))}
+      ${kvItem('Limite de prévias/dia', `${u.previa_limite_diario == null ? '3 (padrão)' : (u.previa_limite_diario <= 0 ? 'Sem limite' : u.previa_limite_diario)} <button class="btn btn-ghost btn-sm" id="mUserPrevia" style="margin-left:8px;padding:2px 10px">Editar</button>`)}
     </div>
     <div class="section-t">Últimos documentos</div>
     ${docs.length ? `<table><tbody>${docs.map(d => `
@@ -864,8 +880,37 @@ function openUser(u){
   if ($('mPause')) $('mPause').onclick = () => { closeM('mUser'); askPause(u); };
   $('mBan').onclick = () => { closeM('mUser'); askBan(u); };
   $('mAllDocs').onclick = () => { closeM('mUser'); $('fDocSearch').value = u.email; $('fDocType').value = ''; showView('docs'); };
+  if ($('mUserPrevia')) $('mUserPrevia').onclick = () => openPreviaModal(u);
   openM('mUser');
 }
+
+let _previaUser = null;
+function openPreviaModal(u){
+  _previaUser = u;
+  $('previaUser').textContent = u.nome || u.email;
+  $('previaLimite').value = (u.previa_limite_diario == null) ? '' : u.previa_limite_diario;
+  $('previaErr').classList.add('hidden');
+  openM('mPrevia');
+}
+$('previaOk').addEventListener('click', async () => {
+  const u = _previaUser; if (!u) return;
+  const raw = $('previaLimite').value.trim();
+  const val = raw === '' ? null : Math.max(0, parseInt(raw, 10) || 0);
+  const { error } = await sb.from('users').update({ previa_limite_diario: val }).eq('email', u.email);
+  if (error) { $('previaErr').textContent = 'Erro ao salvar: ' + error.message; $('previaErr').classList.remove('hidden'); return; }
+  u.previa_limite_diario = val;
+  toast('Limite de prévias atualizado!', 'ok');
+  closeM('mPrevia');
+  await loadAll();
+  openUser(u);
+});
+$('previaReset').addEventListener('click', async () => {
+  const u = _previaUser; if (!u) return;
+  const hoje = new Date().toISOString().slice(0, 10);
+  const { error } = await sb.from('preview_usage').update({ qtd: 0 }).eq('user_email', u.email).eq('dia', hoje);
+  if (error) { $('previaErr').textContent = 'Erro ao zerar: ' + error.message; $('previaErr').classList.remove('hidden'); return; }
+  toast('Uso de hoje zerado!', 'ok');
+});
 
 function confirmBox(title, msg, btnText, danger, fn){
   $('cTitle').textContent = title;

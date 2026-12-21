@@ -263,6 +263,7 @@ tbody tr:hover{background:#f8fafb}
       </div>
       <span class="sub" id="lastSync"></span>
       <button class="btn btn-ghost btn-sm" id="backupBtn">📦 Backup</button>
+      <button class="btn btn-ghost btn-sm" id="backupsAutoBtn">🗓️ Backups automáticos</button>
       <button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Atualizar</button>
     </header>
 
@@ -558,6 +559,17 @@ tbody tr:hover{background:#f8fafb}
     </div>
   </div>
 </div>
+
+<div class="overlay hidden" id="mBackupsAuto">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h"><h2>Backups automáticos</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b">
+      <div class="hint" style="font-size:12px;color:var(--mt);margin-bottom:12px">Gerado sozinho todo dia às 03h (sem precisar clicar em nada). Guardado num espaço privado — só admin consegue baixar.</div>
+      <div id="backupsAutoList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="modal-f"><button class="btn btn-ghost" data-close>Fechar</button></div>
+  </div>
+</div>
 <div class="overlay hidden" id="mAvisoVotos">
   <div class="modal" style="max-width:480px">
     <div class="modal-h"><h2>Resultado da enquete</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
@@ -725,18 +737,42 @@ async function enterApp(session){
   if (S.timer) clearInterval(S.timer);
   S.timer = setInterval(loadAll, REFRESH_MS);
 }
+// ── Rate limit de login (mesma infra do app do cliente: public.auth_attempts via RPC) ──
+function _rlMsg(seconds){
+  const min = Math.max(1, Math.ceil((seconds||900)/60));
+  return `⏳ Muitas tentativas. Tente novamente em ${min} minuto${min===1?'':'s'}.`;
+}
+async function _rlCheck(chave){
+  try{ const {data} = await sb.rpc('rate_limit_check', {p_chave: chave}); return data || {blocked:false}; }
+  catch(e){ return {blocked:false}; }
+}
+async function _rlFail(chave){
+  try{ const {data} = await sb.rpc('rate_limit_register_failure', {p_chave: chave}); return data || {blocked:false}; }
+  catch(e){ return {blocked:false}; }
+}
+async function _rlSuccess(chave){
+  try{ await sb.rpc('rate_limit_register_success', {p_chave: chave}); }catch(e){}
+}
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = $('lBtn'), err = $('lErr');
   err.classList.add('hidden');
+  const email = $('lEmail').value.trim().toLowerCase();
+  const rl = await _rlCheck(email);
+  if(rl.blocked){ showLoginErr(_rlMsg(rl.retry_after_seconds)); return; }
   btn.disabled = true; btn.textContent = 'Entrando…';
   try {
-    const { data, error } = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim(), password: $('lPass').value });
-    if (error || !data.session) { showLoginErr('E-mail ou senha incorretos.'); return; }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: $('lPass').value });
+    if (error || !data.session) {
+      const f = await _rlFail(email);
+      showLoginErr(f.blocked ? _rlMsg(f.retry_after_seconds) : 'E-mail ou senha incorretos.');
+      return;
+    }
     if (!(await checkAdmin(data.session.user.id))) {
       await sb.auth.signOut();
       return;
     }
+    await _rlSuccess(email);
     $('lPass').value = '';
     enterApp(data.session);
   } catch (ex) {
@@ -900,6 +936,32 @@ document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', (
 $('burger').addEventListener('click', () => $('side').classList.toggle('open'));
 $('refreshBtn').addEventListener('click', async () => { await loadAll(); toast('Dados atualizados', 'ok'); });
 $('backupBtn').addEventListener('click', exportBackup);
+
+// ── Backups automáticos (gerados 1x/dia por um cron no Supabase, sem
+// precisar de ninguém clicar — ficam guardados no Storage privado 'backups') ──
+async function loadBackupsAuto(){
+  const list = $('backupsAutoList');
+  list.innerHTML = '<div class="hint" style="font-size:12px;color:var(--mt)">Carregando…</div>';
+  const { data, error } = await sb.storage.from('backups').list('', { sortBy: { column: 'created_at', order: 'desc' }, limit: 30 });
+  if (error) { list.innerHTML = `<div class="hint" style="font-size:12px;color:#ef4444">Erro ao listar: ${esc(error.message)}</div>`; return; }
+  if (!data || !data.length) { list.innerHTML = '<div class="hint" style="font-size:12px;color:var(--mt)">Nenhum backup automático ainda — o primeiro roda hoje às 03h.</div>'; return; }
+  list.innerHTML = data.map(f => {
+    const tam = f.metadata && f.metadata.size ? (f.metadata.size / 1024).toFixed(0) + ' KB' : '';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:rgba(0,0,0,.03);border-radius:10px">
+      <div><div style="font-size:13px;font-weight:700">${esc(f.name)}</div><div class="hint" style="font-size:11px;color:var(--mt)">${tam}</div></div>
+      <button class="btn btn-sm btn-info" data-backup-file="${esc(f.name)}">⬇️ Baixar</button>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('[data-backup-file]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const nome = btn.dataset.backupFile;
+      const { data: signed, error: sErr } = await sb.storage.from('backups').createSignedUrl(nome, 60);
+      if (sErr || !signed) { toast('Erro ao gerar link: ' + (sErr && sErr.message), 'error'); return; }
+      window.open(signed.signedUrl, '_blank');
+    });
+  });
+}
+$('backupsAutoBtn').addEventListener('click', () => { openM('mBackupsAuto'); loadBackupsAuto(); });
 
 // ── Busca global (um campo só acha usuário, documento ou conta CNH) ──
 function _globalSearchRun(){

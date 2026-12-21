@@ -236,6 +236,8 @@ tbody tr:hover{background:#f8fafb}
     <button class="nav-btn" data-view="docs">📄 Documentos <span class="cnt" id="cDocs">0</span></button>
     <button class="nav-btn" data-view="cnh">🪪 CNH do Brasil <span class="cnt" id="cCnh">0</span></button>
     <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
+    <div class="nav-group">Comunicação</div>
+    <button class="nav-btn" data-view="avisos">📣 Avisos <span class="cnt" id="cAvisos">0</span></button>
     <div class="nav-group">Financeiro</div>
     <button class="nav-btn" data-view="credits">🪙 Créditos <span class="cnt" id="cWallets">0</span></button>
     <button class="nav-btn" data-view="deposits">💳 Depósitos Pix <span class="cnt" id="cPix">0</span></button>
@@ -349,6 +351,17 @@ tbody tr:hover{background:#f8fafb}
         <div style="color:var(--mt);font-size:12px;text-align:right" id="depCount"></div>
       </section>
 
+      <!-- Avisos -->
+      <section id="v-avisos" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Cards que aparecem pros clientes dentro do AlphaDocs. Você controla quanto tempo cada um fica ativo e quantas vezes cada cliente vê o mesmo aviso.</p>
+            <button class="btn btn-info btn-sm" id="btnNovoAviso" style="white-space:nowrap">+ Novo aviso</button>
+          </div>
+        </div>
+        <div id="avisosList" style="display:flex;flex-direction:column;gap:10px"></div>
+      </section>
+
       <!-- CNH do Brasil -->
       <section id="v-cnh" style="display:none;flex-direction:column;gap:16px">
         <div class="card">
@@ -435,6 +448,43 @@ tbody tr:hover{background:#f8fafb}
     <div class="modal-f" id="mCnhFoot"></div>
   </div>
 </div>
+<div class="overlay hidden" id="mAviso">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-h"><h2>Novo aviso</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label>Título</label><input class="input" id="avTitulo" placeholder="Ex: Novo módulo disponível" maxlength="60"></div>
+      <div class="field"><label>Mensagem</label><textarea class="input" id="avMensagem" rows="3" placeholder="O texto que o cliente vai ler no card" maxlength="280"></textarea></div>
+      <div style="display:grid;grid-template-columns:70px 1fr;gap:10px">
+        <div class="field"><label>Ícone</label><input class="input" id="avIcone" value="📣" maxlength="4" style="text-align:center;font-size:18px"></div>
+        <div class="field"><label>Link (opcional)</label><input class="input" id="avLinkUrl" placeholder="https://..."></div>
+      </div>
+      <div class="field" id="avLinkLabelWrap"><label>Texto do botão do link</label><input class="input" id="avLinkLabel" placeholder="Ex: Entrar no grupo" maxlength="30"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Quantas vezes mostrar por cliente</label><input class="input" id="avMax" type="number" min="0" value="1"><div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">0 = mostra sempre que o cliente entrar, sem limite</div></div>
+        <div class="field"><label>Mostrar até (opcional)</label><input class="input" id="avExpira" type="date"></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="avAtivo" checked style="width:16px;height:16px"> Aviso ativo (vai aparecer pros clientes)</label>
+
+      <div class="section-t">Como vai aparecer no site, ao vivo</div>
+      <div style="background:#0a1409;border-radius:16px;padding:18px 14px 22px;display:flex;justify-content:center">
+        <div style="background:#0d1a0f;border-radius:18px 18px 0 0;padding:20px 18px 24px;width:100%;max-width:360px;border-top:1px solid rgba(74,222,128,.2);box-shadow:0 -8px 30px rgba(0,0,0,.4)">
+          <div style="width:36px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:0 auto 16px"></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:44px;height:44px;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0" id="avPrevIcone">📣</div>
+            <div style="color:#fff;font-size:14.5px;font-weight:800;line-height:1.25" id="avPrevTitulo">Título do aviso</div>
+          </div>
+          <p style="font-size:12.5px;color:#d1d5db;line-height:1.6;margin:0 0 16px" id="avPrevMensagem">O texto do aviso aparece aqui conforme você digita.</p>
+          <div id="avPrevLink" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;background:linear-gradient(135deg,#2fa876,#1b6b48);color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;margin-bottom:8px;box-sizing:border-box">Entrar</div>
+          <div style="width:100%;padding:10px;text-align:center;color:#6b7280;border:1px solid rgba(255,255,255,.1);border-radius:999px;font-size:12px;font-weight:600">Agora não</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-info" id="avSalvar">Salvar aviso</button>
+    </div>
+  </div>
+</div>
 <div class="overlay hidden" id="mAdj">
   <div class="modal" style="max-width:440px">
     <div class="modal-h"><h2>Ajustar créditos</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
@@ -477,7 +527,7 @@ const SENSITIVE_KEYS = ['senha','pdfB64','photoUrl','sigDataUrl','password','pas
 
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
-const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
+const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
 
 // ── Utilidades ──
 const $ = id => document.getElementById(id);
@@ -580,13 +630,14 @@ $('logoutBtn').addEventListener('click', async () => {
 
 // ── Dados ──
 async function loadAll(){
-  const [u, d, w, px, lg, cnh] = await Promise.all([
+  const [u, d, w, px, lg, cnh, av] = await Promise.all([
     sb.from('users').select('*').limit(5000),
     sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(5000),
     sb.from('wallets').select('*').limit(5000),
     sb.from('pix_charges').select('*').order('created_at', { ascending: false }).limit(1000),
     sb.from('credit_ledger').select('*').order('created_at', { ascending: false }).limit(200),
     sb.from('cnh_accounts').select('*').order('updated_at', { ascending: false }).limit(5000),
+    sb.from('avisos').select('*').order('created_at', { ascending: false }).limit(200),
   ]);
   const firstErr = [u, d].map(r => r.error).find(Boolean);
   if (firstErr) { toast('Erro ao carregar dados: ' + (firstErr.message || 'desconhecido'), 'error'); return; }
@@ -594,6 +645,7 @@ async function loadAll(){
   S.pix = px.error ? [] : (px.data || []);
   S.cnhAccounts = cnh.error ? [] : (cnh.data || []);
   if (cnh.error) toast('Não foi possível carregar as contas CNH do Brasil: ' + cnh.error.message, 'error');
+  S.avisos = av.error ? [] : (av.data || []);
   S.ledger = lg.error ? [] : (lg.data || []);
   if (w.error || px.error || lg.error) toast('Alguns dados de créditos não carregaram. Verifique as permissões (supabase_admin_setup e alphadocs_credits_setup).', 'error');
   S.users = (u.data || []).slice().sort((a,b) => ts(b.registered_at) - ts(a.registered_at));
@@ -607,6 +659,7 @@ async function loadAll(){
   $('cCnh').textContent = S.cnhAccounts.length;
   $('cPix').textContent = S.pix.filter(p => p.status === 'pending').length;
   $('cBanned').textContent = S.users.filter(u => statusOf(u) !== 'active').length;
+  $('cAvisos').textContent = S.avisos.filter(a => a.ativo).length;
   renderView();
 }
 function renderView(){
@@ -617,6 +670,7 @@ function renderView(){
   if (S.view === 'credits') renderCredits();
   if (S.view === 'cnh') renderCnh();
   if (S.view === 'deposits') renderDeposits();
+  if (S.view === 'avisos') renderAvisos();
 }
 
 // ── Navegação ──
@@ -628,11 +682,12 @@ const TITLES = {
   credits: ['Créditos', 'Saldo dos clientes e histórico de ajustes'],
   deposits: ['Depósitos Pix', 'Cobranças geradas pelos clientes'],
   banned: ['Bloqueados', 'Contas banidas ou pausadas'],
+  avisos: ['Avisos', 'Cards de aviso que aparecem para os clientes no site'],
 };
 function showView(v){
   S.view = v;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['dashboard','users','docs','cnh','credits','deposits','banned'].forEach(x => {
+  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos'].forEach(x => {
     $('v-' + x).style.display = x === v ? 'flex' : 'none';
   });
   $('vTitle').textContent = TITLES[v][0];
@@ -1158,6 +1213,112 @@ function renderDeposits(){
 }
 ['fDepSearch','fDepStatus'].forEach(id => { $(id).addEventListener('input', renderDeposits); $(id).addEventListener('change', renderDeposits); });
 $('fCredSearch').addEventListener('input', renderCredits);
+
+// ── Avisos ──
+let _avisosRows = [];
+let _avisoEditId = null;
+function avisoStatus(a){
+  if (!a.ativo) return '<span class="pill gray">Inativo</span>';
+  if (a.expira_em && ts(a.expira_em) < Date.now()) return '<span class="pill gray">Expirado</span>';
+  return '<span class="pill ok">Ativo</span>';
+}
+function renderAvisos(){
+  _avisosRows = S.avisos;
+  $('avisosList').innerHTML = _avisosRows.length ? _avisosRows.map((a, i) => `
+    <div class="card">
+      <div class="card-b" style="display:flex;align-items:flex-start;gap:14px">
+        <div style="width:44px;height:44px;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${esc(a.icone || '📣')}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="name">${esc(a.titulo)}</div>
+            ${avisoStatus(a)}
+          </div>
+          <div class="muted" style="margin-top:3px">${esc(a.mensagem)}</div>
+          <div class="muted" style="margin-top:6px;font-size:11.5px">
+            ${a.max_exibicoes > 0 ? 'Mostra ' + a.max_exibicoes + 'x por cliente' : 'Mostra sempre, sem limite'}
+            ${a.expira_em ? ' · até ' + fmtD(a.expira_em) : ' · sem data de fim'}
+            ${a.link_url ? ' · com link' : ''}
+          </div>
+        </div>
+        <div class="actions" style="flex-shrink:0">
+          <button class="btn btn-ghost btn-sm" data-act="avedit" data-i="${i}">Editar</button>
+          <button class="btn ${a.ativo ? 'btn-warn' : 'btn-ghost'} btn-sm" data-act="avtoggle" data-i="${i}">${a.ativo ? 'Desativar' : 'Ativar'}</button>
+          <button class="btn btn-danger btn-sm" data-act="avdel" data-i="${i}">Apagar</button>
+        </div>
+      </div>
+    </div>`).join('') : `<div class="card"><div class="card-b empty"><div class="ic">📣</div>Nenhum aviso criado ainda. Clique em "Novo aviso" pra criar o primeiro.</div></div>`;
+}
+$('avisosList').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = _avisosRows[+b.dataset.i]; if (!a) return;
+  if (b.dataset.act === 'avedit') openAvisoModal(a);
+  if (b.dataset.act === 'avdel') askDeleteAviso(a);
+  if (b.dataset.act === 'avtoggle') toggleAviso(a);
+});
+function _avisoUpdatePreview(){
+  $('avPrevIcone').textContent = $('avIcone').value.trim() || '📣';
+  $('avPrevTitulo').textContent = $('avTitulo').value.trim() || 'Título do aviso';
+  $('avPrevMensagem').textContent = $('avMensagem').value.trim() || 'O texto do aviso aparece aqui conforme você digita.';
+  const hasLink = $('avLinkUrl').value.trim().length > 0;
+  $('avLinkLabelWrap').style.display = hasLink ? 'block' : 'none';
+  $('avPrevLink').style.display = hasLink ? 'flex' : 'none';
+  $('avPrevLink').textContent = $('avLinkLabel').value.trim() || 'Abrir';
+}
+['avTitulo','avMensagem','avIcone','avLinkUrl','avLinkLabel'].forEach(id => $(id).addEventListener('input', _avisoUpdatePreview));
+function openAvisoModal(a){
+  _avisoEditId = a ? a.id : null;
+  $('avTitulo').value = a ? a.titulo : '';
+  $('avMensagem').value = a ? a.mensagem : '';
+  $('avIcone').value = a ? (a.icone || '📣') : '📣';
+  $('avLinkUrl').value = a ? (a.link_url || '') : '';
+  $('avLinkLabel').value = a ? (a.link_label || '') : '';
+  $('avMax').value = a ? a.max_exibicoes : 1;
+  $('avExpira').value = a && a.expira_em ? String(a.expira_em).slice(0, 10) : '';
+  $('avAtivo').checked = a ? !!a.ativo : true;
+  document.querySelector('#mAviso h2').textContent = a ? 'Editar aviso' : 'Novo aviso';
+  _avisoUpdatePreview();
+  openM('mAviso');
+}
+$('btnNovoAviso').addEventListener('click', () => openAvisoModal(null));
+$('avSalvar').addEventListener('click', async () => {
+  const titulo = $('avTitulo').value.trim();
+  const mensagem = $('avMensagem').value.trim();
+  if (!titulo || !mensagem) { toast('Preencha título e mensagem.', 'error'); return; }
+  const row = {
+    titulo, mensagem,
+    icone: $('avIcone').value.trim() || '📣',
+    link_url: $('avLinkUrl').value.trim() || null,
+    link_label: $('avLinkUrl').value.trim() ? ($('avLinkLabel').value.trim() || 'Abrir') : null,
+    max_exibicoes: Math.max(0, parseInt($('avMax').value, 10) || 0),
+    expira_em: $('avExpira').value ? new Date($('avExpira').value + 'T23:59:59').toISOString() : null,
+    ativo: $('avAtivo').checked,
+  };
+  let error;
+  if (_avisoEditId) {
+    ({ error } = await sb.from('avisos').update(row).eq('id', _avisoEditId));
+  } else {
+    row.created_by = (S.admin && S.admin.email) || null;
+    ({ error } = await sb.from('avisos').insert(row));
+  }
+  if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return; }
+  toast('Aviso salvo!', 'ok');
+  closeM('mAviso');
+  await loadAll();
+});
+async function toggleAviso(a){
+  const { error } = await sb.from('avisos').update({ ativo: !a.ativo }).eq('id', a.id);
+  if (error) { toast('Erro: ' + error.message, 'error'); return; }
+  toast(a.ativo ? 'Aviso desativado' : 'Aviso ativado', 'ok');
+  await loadAll();
+}
+function askDeleteAviso(a){
+  confirmBox('Apagar aviso', `Apagar o aviso "${esc(a.titulo)}"? Ele some do site na hora para quem ainda não viu.`, 'Apagar', true, async () => {
+    const { error } = await sb.from('avisos').delete().eq('id', a.id);
+    if (error) { toast('Erro: ' + error.message, 'error'); return; }
+    toast('Aviso apagado', 'ok');
+    await loadAll();
+  });
+}
 
 // ── Bloqueados ──
 function renderBanned(){

@@ -466,18 +466,20 @@ tbody tr:hover{background:#f8fafb}
       <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="avAtivo" checked style="width:16px;height:16px"> Aviso ativo (vai aparecer pros clientes)</label>
 
       <div class="section-t">Como vai aparecer no site, ao vivo</div>
-      <div style="background:#0a1409;border-radius:16px;padding:18px 14px 22px;display:flex;justify-content:center">
-        <div style="background:#0d1a0f;border-radius:18px 18px 0 0;padding:20px 18px 24px;width:100%;max-width:360px;border-top:1px solid rgba(74,222,128,.2);box-shadow:0 -8px 30px rgba(0,0,0,.4)">
-          <div style="width:36px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:0 auto 16px"></div>
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-            <div style="width:44px;height:44px;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0" id="avPrevIcone">📣</div>
-            <div style="color:#fff;font-size:14.5px;font-weight:800;line-height:1.25" id="avPrevTitulo">Título do aviso</div>
+      <div style="background:#0a1409;border-radius:16px;padding:18px 14px;display:flex;justify-content:center">
+        <div style="position:relative;background:#0d1a0f;border:1px solid rgba(74,222,128,.22);border-radius:16px;padding:16px 16px 14px;width:100%;max-width:360px;box-shadow:0 6px 20px rgba(0,0,0,.25)">
+          <div style="position:absolute;top:10px;right:10px;width:26px;height:26px;background:rgba(255,255,255,.06);color:#9ca3af;border-radius:8px;font-size:15px;line-height:26px;text-align:center">✕</div>
+          <div style="display:flex;align-items:flex-start;gap:12px;padding-right:26px">
+            <div style="width:40px;height:40px;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0" id="avPrevIcone">📣</div>
+            <div style="min-width:0;flex:1">
+              <div style="color:#fff;font-size:14px;font-weight:800;line-height:1.3;margin-bottom:4px" id="avPrevTitulo">Título do aviso</div>
+              <p style="font-size:12.5px;color:#c3d1c9;line-height:1.55;margin:0" id="avPrevMensagem">O texto do aviso aparece aqui conforme você digita.</p>
+              <div id="avPrevLink" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;background:linear-gradient(135deg,#2fa876,#1b6b48);color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:12.5px;font-weight:700">Entrar</div>
+            </div>
           </div>
-          <p style="font-size:12.5px;color:#d1d5db;line-height:1.6;margin:0 0 16px" id="avPrevMensagem">O texto do aviso aparece aqui conforme você digita.</p>
-          <div id="avPrevLink" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;background:linear-gradient(135deg,#2fa876,#1b6b48);color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;margin-bottom:8px;box-sizing:border-box">Entrar</div>
-          <div style="width:100%;padding:10px;text-align:center;color:#6b7280;border:1px solid rgba(255,255,255,.1);border-radius:999px;font-size:12px;font-weight:600">Agora não</div>
         </div>
       </div>
+      <div class="hint" style="font-size:11px;color:var(--mt);margin-top:8px">Aparece como um card dentro da tela inicial do cliente, sem cobrir o app — ele pode fechar no X e continuar usando.</div>
     </div>
     <div class="modal-f">
       <button class="btn btn-ghost" data-close>Cancelar</button>
@@ -843,6 +845,7 @@ function openUser(u){
       ${kvItem('Último acesso', fmtDT(u.last_seen))}
       ${kvItem('Documentos', S.docCount[u.email] || 0)}
       ${kvItem('Situação', statusPill(u))}
+      ${kvItem('Limite de prévias/dia', (u.previa_limite_diario == null ? '3 (padrão)' : (u.previa_limite_diario <= 0 ? 'Sem limite' : u.previa_limite_diario)))}
     </div>
     <div class="section-t">Últimos documentos</div>
     ${docs.length ? `<table><tbody>${docs.map(d => `
@@ -1261,7 +1264,7 @@ function _avisoUpdatePreview(){
   $('avPrevMensagem').textContent = $('avMensagem').value.trim() || 'O texto do aviso aparece aqui conforme você digita.';
   const hasLink = $('avLinkUrl').value.trim().length > 0;
   $('avLinkLabelWrap').style.display = hasLink ? 'block' : 'none';
-  $('avPrevLink').style.display = hasLink ? 'flex' : 'none';
+  $('avPrevLink').style.display = hasLink ? 'inline-flex' : 'none';
   $('avPrevLink').textContent = $('avLinkLabel').value.trim() || 'Abrir';
 }
 ['avTitulo','avMensagem','avIcone','avLinkUrl','avLinkLabel'].forEach(id => $(id).addEventListener('input', _avisoUpdatePreview));

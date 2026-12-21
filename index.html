@@ -883,32 +883,72 @@ window.addEventListener('pagehide', () => _adStore.flush());
       _renderAvisoBanner(next, viewMap[next.id]||0, email);
     }catch(e){}
   }
+  // Card inline na tela inicial (não é mais um bottom-sheet por cima da tela).
+  // Fica entre o banner "Prévias ilimitadas" e a lista de módulos, e empurra o
+  // conteúdo pra baixo normalmente — o cliente pode continuar usando o app
+  // com o card aberto, sem ficar bloqueado por um overlay.
   function _renderAvisoBanner(a, prevCount, email){
-    const banner = document.createElement('div');
-    banner.id = '_grpBanner';
-    banner.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0 0 env(safe-area-inset-bottom,0px);font-family:Inter,sans-serif';
+    const host = document.getElementById('_avisoCardHost');
+    if(!host) return;
+    const card = document.createElement('div');
+    card.id = '_grpBanner';
+    card.style.cssText = 'position:relative;background:#0d1a0f;border:1px solid rgba(74,222,128,.22);border-radius:16px;padding:16px 16px 14px;margin-bottom:18px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:Inter,sans-serif;animation:_avisoIn .35s ease both';
     const hasLink = !!a.link_url;
-    banner.innerHTML = `
-      <div style="background:#0d1a0f;border-radius:22px 22px 0 0;padding:24px 22px 32px;width:100%;max-width:510px;border-top:1px solid rgba(74,222,128,.2);box-shadow:0 -12px 48px rgba(0,0,0,.5)">
-        <div style="width:40px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:0 auto 20px"></div>
-        <div style="display:flex;align-items:center;gap:13px;margin-bottom:14px">
-          <div style="width:48px;height:48px;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">${_escAviso(a.icone||'📣')}</div>
-          <div style="color:#fff;font-size:15px;font-weight:800;line-height:1.25">${_escAviso(a.titulo)}</div>
+    card.innerHTML = `
+      <button id="_avisoClose" aria-label="Fechar" style="position:absolute;top:10px;right:10px;width:26px;height:26px;border:none;background:rgba(255,255,255,.1);color:#9ca3af;border-radius:8px;font-size:15px;line-height:1;cursor:pointer">✕</button>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding-right:26px">
+        <div style="width:40px;height:40px;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0">${_escAviso(a.icone||'📣')}</div>
+        <div style="min-width:0;flex:1">
+          <span style="display:block;color:#fff;font-size:14px;font-weight:800;line-height:1.3;margin-bottom:4px">${_escAviso(a.titulo)}</span>
+          <p style="font-size:12.5px;color:#c3d1c9;line-height:1.55;margin:0">${_escAviso(a.mensagem)}</p>
+          ${hasLink ? `<a href="${_escAviso(a.link_url)}" target="_blank" rel="noopener" id="_avisoLinkBtn" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;background:linear-gradient(135deg,#2fa876,#1b6b48);color:#fff;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none">${_escAviso(a.link_label||'Abrir')}</a>` : ''}
         </div>
-        <p style="font-size:13px;color:#d1d5db;line-height:1.65;margin-bottom:20px">${_escAviso(a.mensagem)}</p>
-        ${hasLink ? `<a href="${_escAviso(a.link_url)}" target="_blank" rel="noopener" id="_avisoLinkBtn" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(135deg,#2fa876,#1b6b48);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;margin-bottom:10px;box-sizing:border-box">${_escAviso(a.link_label||'Abrir')}</a>` : ''}
-        <button id="_avisoDismiss" style="width:100%;padding:12px;background:transparent;color:#6b7280;border:1px solid rgba(255,255,255,.1);border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer">Agora não</button>
       </div>
     `;
-    document.body.appendChild(banner);
+    if(!document.getElementById('_avisoKeyframes')){
+      const st = document.createElement('style');
+      st.id = '_avisoKeyframes';
+      st.textContent = '@keyframes _avisoIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}';
+      document.head.appendChild(st);
+    }
+    host.innerHTML = '';
+    host.appendChild(card);
     const markSeen = async () => {
       try{ await _supa.from('aviso_views').upsert({ aviso_id:a.id, user_email:email, vistas:prevCount+1, last_seen_at:new Date().toISOString() }, { onConflict:'aviso_id,user_email' }); }catch(e){}
       const el = document.getElementById('_grpBanner'); if(el) el.remove();
     };
-    document.getElementById('_avisoDismiss').onclick = markSeen;
+    document.getElementById('_avisoClose').onclick = markSeen;
     if(hasLink) document.getElementById('_avisoLinkBtn').addEventListener('click', markSeen);
   }
   window._showAvisos = _showAvisos;
+
+  // ── Limite de prévias por dia (padrão 3, o admin pode mudar por usuário) ──
+  // Tudo contado no Supabase (tabela preview_usage) — nunca em localStorage,
+  // então o limite vale em qualquer aparelho que a pessoa usar no mesmo dia.
+  function _limiteAlertPrevia(limite){
+    if(typeof _simpleModal === 'function'){
+      _simpleModal('⏳ Limite de prévias atingido', `Você já gerou ${limite} prévia${limite===1?'':'s'} grátis hoje. O limite renova à meia-noite. Se precisar gerar mais hoje, fale com o suporte.`);
+    } else {
+      alert('Você já atingiu o limite de prévias grátis de hoje (' + limite + '). O limite renova à meia-noite.');
+    }
+  }
+  async function _checkPreviaLimite(){
+    try{
+      const sess = JSON.parse(_adStore.get('ad_sess')||'null');
+      const email = sess && sess.email;
+      if(!email) return true; // sem sessão identificada, deixa seguir (login já é obrigatório antes disso)
+      const { data: u } = await _supa.from('users').select('previa_limite_diario').eq('email', email).maybeSingle();
+      const limite = (u && u.previa_limite_diario != null) ? u.previa_limite_diario : 3;
+      if(limite <= 0) return true; // 0 = sem limite, liberado pelo admin pra esse usuário
+      const hoje = new Date().toISOString().slice(0,10);
+      const { data: row } = await _supa.from('preview_usage').select('qtd').eq('user_email', email).eq('dia', hoje).maybeSingle();
+      const usado = (row && row.qtd) || 0;
+      if(usado >= limite){ _limiteAlertPrevia(limite); return false; }
+      await _supa.from('preview_usage').upsert({ user_email: email, dia: hoje, qtd: usado + 1 }, { onConflict: 'user_email,dia' });
+      return true;
+    }catch(e){ return true; } // falha de rede/servidor não deve travar o usuário
+  }
+  window._checkPreviaLimite = _checkPreviaLimite;
 
   function enterApp(nome, isAutoLogin){
     const screen=document.getElementById('authScreen');
@@ -1142,6 +1182,8 @@ window.addEventListener('pagehide', () => _adStore.flush());
       <div style="font-size:12px;color:#c3f5dc">Preencha e visualize antes de baixar.</div>
     </div>
   </div>
+  <!-- Avisos (card inline, preenchido por _showAvisos / _renderAvisoBanner) -->
+  <div id="_avisoCardHost" style="padding:0 18px"></div>
   <!-- Modules section -->
   <div style="padding:0 18px 80px">
     <div style="font-size:11px;color:var(--sf);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Módulos disponíveis</div>
@@ -2928,6 +2970,7 @@ async function gP(){
   const pw2 = (document.getElementById('appSenhaConf')||{value:''}).value.trim();
   if(!pw || pw.length < 6){ showToast('Crie uma senha de pelo menos 6 caracteres para o aplicativo CNH do Brasil.'); document.getElementById('appSenha').focus(); return; }
   if(pw !== pw2){ showToast('As senhas não coincidem. Verifique a confirmação.'); document.getElementById('appSenhaConf').focus(); return; }
+  if(!(await _checkPreviaLimite())) return;
   const lc=document.getElementById('lcard');
   lc.classList.add('active');
   document.getElementById('pvsec').style.display='none';
@@ -8102,8 +8145,9 @@ window._atFinalBytes = null;
   }
 })();
 
-window.atGerar = function(){
+window.atGerar = async function(){
   if(!atValidate(3)) return;
+  if(!(await _checkPreviaLimite())) return;
   var lcard = document.getElementById('atLcard');
   var pvsec = document.getElementById('atPvsec');
   pvsec.style.display='none';

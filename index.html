@@ -300,6 +300,14 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 :root[data-theme="light"] #authScreen [style*="background:rgba(255,255,255,.08)"]{
   background:rgba(0,0,0,.06)!important;
 }
+/* explicação do que o site faz + rótulos dos campos + chips de módulo */
+:root[data-theme="light"] #authScreen .auth-tagline{color:#4a5e53!important}
+:root[data-theme="light"] #authScreen .auth-label{color:#4a5e53!important}
+:root[data-theme="light"] #authScreen .doc-chip{background:#eaf6f0!important}
+:root[data-theme="light"] #authScreen .doc-chip .ser{color:#5a7a68!important}
+:root[data-theme="light"] #authScreen .doc-chip .lbl{color:#2f4038!important}
+:root[data-theme="light"] #authScreen .doc-chip .lbl b{color:#111a14!important}
+:root[data-theme="light"] #authScreen::before{opacity:.35}
 
 /* ── CORREÇÕES TEMA CLARO: branco sobre branco ── */
 /* 1. Botão ferramentas (hamburger) — fundo .08 não coberto pelas regras .06/.07 existentes */
@@ -522,28 +530,46 @@ window.showToast = function(msg, type){
 
 <!-- ══ AUTH SCREEN ══ -->
 <div id="authScreen" style="position:fixed;inset:0;background:#0a1409;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 20px 40px;font-family:'Inter',sans-serif;overflow-y:auto">
+  <style>
+    /* Textura de papel de segurança — linhas finas em diagonal, como o fundo
+       guilhoché de um documento oficial. É decoração proposital pro tema do
+       site (documentos), não um gradiente genérico. */
+    #authScreen::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.5;
+      background-image:repeating-linear-gradient(118deg,transparent 0 26px,rgba(74,222,128,.05) 26px 27px,transparent 27px 52px,rgba(74,222,128,.025) 52px 53px)}
+    .doc-chip{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:9px;background:rgba(74,222,128,.05);border-left:3px solid #2fa876}
+    .doc-chip .ser{font-family:'Courier New',monospace;font-size:10px;letter-spacing:.03em;color:#5f8f76;white-space:nowrap}
+    .doc-chip .lbl{font-size:12.5px;color:#d9e8df;line-height:1.4}
+    .doc-chip .lbl b{color:#fff;font-weight:600}
+    .auth-field label{display:block;font-size:12.5px;color:#9fc3ab;margin-bottom:6px}
+    @keyframes authSpin{to{transform:rotate(360deg)}}
+  </style>
 
   <!-- Splash de checagem de sessão — evita "piscar" a tela de login antes do auto-login resolver -->
-  <div id="authSplash" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+  <div id="authSplash" style="display:flex;flex-direction:column;align-items:center;gap:14px;position:relative">
     <div style="font-size:28px;font-weight:900;letter-spacing:-.04em">
       <span style="background:linear-gradient(135deg,#4ade80,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
     </div>
     <div style="width:28px;height:28px;border-radius:50%;border:3px solid rgba(74,222,128,.2);border-top-color:#4ade80;animation:authSpin .7s linear infinite"></div>
   </div>
-  <style>@keyframes authSpin{to{transform:rotate(360deg)}}</style>
 
-  <div id="authFormWrap" style="width:100%;max-width:400px;display:none">
+  <div id="authFormWrap" style="width:100%;max-width:400px;display:none;position:relative">
 
-    <!-- Logo -->
-    <div style="text-align:center;margin-bottom:32px">
-      <div style="font-size:28px;font-weight:900;letter-spacing:-.04em;margin-bottom:8px">
+    <!-- Logo + o que o site faz, em termos concretos (não um slogan genérico) -->
+    <div style="text-align:center;margin-bottom:22px">
+      <div style="font-size:28px;font-weight:900;letter-spacing:-.04em;margin-bottom:10px">
         <span style="background:linear-gradient(135deg,#4ade80,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
       </div>
-      <p style="font-size:13px;color:#9ca3af">Acesse sua conta para continuar</p>
+      <p class="auth-tagline" style="font-size:13.5px;color:#c3d9ca;line-height:1.5;max-width:320px;margin:0 auto">Você preenche os dados do cliente, confere a prévia na hora e gera o documento final em PDF — sem precisar de design ou sistema próprio.</p>
+    </div>
+
+    <!-- O que dá pra gerar aqui, em concreto — não ícones genéricos -->
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:22px">
+      <div class="doc-chip"><span class="ser">01·CNH</span><span class="lbl"><b>CNH Digital</b> com foto, assinatura e QR Code, modelo SENATRAN</span></div>
+      <div class="doc-chip"><span class="ser">02·LAUDO</span><span class="lbl"><b>Laudo médico</b> Unimed, com CID e texto já pronto</span></div>
     </div>
 
     <!-- Tabs -->
-    <div style="display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:24px;border:1px solid rgba(255,255,255,.08)">
+    <div style="display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:22px;border:1px solid rgba(255,255,255,.08)">
       <button id="tabLoginBtn" onclick="authTab('login')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:#1b4332;color:#4ade80">Entrar</button>
       <button id="tabCadBtn" onclick="authTab('cad')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:#9ca3af">Cadastrar</button>
     </div>
@@ -552,13 +578,13 @@ window.showToast = function(msg, type){
     <div id="loginPanel" style="display:block">
       <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px">
         <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
+          <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">E-mail</label>
           <input id="loginEmail" type="email" inputmode="email" placeholder="seuemail@exemplo.com" autocomplete="email"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:20px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
+          <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Senha</label>
           <div style="position:relative">
             <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password"
               style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
@@ -568,8 +594,8 @@ window.showToast = function(msg, type){
           </div>
         </div>
         <div id="loginErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doLogin()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
-          Entrar →
+        <button onclick="doLogin()" style="width:100%;padding:14px;background:#1f7a52;color:#fff;border:none;border-top:2px solid #4ade80;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+          Entrar
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:#4ade80;cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
@@ -579,26 +605,26 @@ window.showToast = function(msg, type){
     <div id="cadPanel" style="display:none">
       <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px">
         <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nome completo</label>
+          <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Nome completo</label>
           <input id="cadNome" type="text" placeholder="Seu nome completo" autocomplete="name"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
+          <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">E-mail</label>
           <input id="cadEmail" type="email" inputmode="email" placeholder="seuemail@exemplo.com" autocomplete="email"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Telefone</label>
+          <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Telefone</label>
           <input id="cadTel" type="tel" inputmode="tel" placeholder="(00) 90000-0000" maxlength="15" autocomplete="tel"
             oninput="maskTel(this)"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .15s"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
         </div>
         <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Senha</label>
+          <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Senha</label>
           <div style="position:relative">
             <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
               style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
@@ -613,15 +639,15 @@ window.showToast = function(msg, type){
           </div>
         </div>
         <div style="margin-bottom:20px">
-          <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Confirmar senha</label>
+          <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Confirmar senha</label>
           <input id="cadConf" type="password" placeholder="Repita a senha" autocomplete="new-password"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
             onfocus="this.style.borderColor='#4ade80'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
             onkeydown="if(event.key==='Enter')doCad()">
         </div>
         <div id="cadErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doCad()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
-          Criar conta →
+        <button onclick="doCad()" style="width:100%;padding:14px;background:#1f7a52;color:#fff;border:none;border-top:2px solid #4ade80;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+          Criar conta
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Já tem conta? <span onclick="authTab('login')" style="color:#4ade80;cursor:pointer;font-weight:600">Entrar</span></p>

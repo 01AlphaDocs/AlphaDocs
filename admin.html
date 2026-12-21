@@ -238,6 +238,8 @@ tbody tr:hover{background:#f8fafb}
     <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
     <div class="nav-group">Comunicação</div>
     <button class="nav-btn" data-view="avisos">📣 Avisos <span class="cnt" id="cAvisos">0</span></button>
+    <div class="nav-group">Sistema</div>
+    <button class="nav-btn" data-view="log">🗒️ Atividade</button>
     <div class="nav-group">Financeiro</div>
     <button class="nav-btn" data-view="credits">🪙 Créditos <span class="cnt" id="cWallets">0</span></button>
     <button class="nav-btn" data-view="deposits">💳 Depósitos Pix <span class="cnt" id="cPix">0</span></button>
@@ -255,6 +257,10 @@ tbody tr:hover{background:#f8fafb}
         <div class="sub" id="vSub">Visão geral do AlphaDocs</div>
       </div>
       <div class="spacer"></div>
+      <div style="position:relative;width:260px">
+        <input class="input" id="globalSearch" placeholder="🔎 Buscar cliente, documento, CNH…" autocomplete="off" style="width:100%">
+        <div id="globalSearchResults" class="hidden" style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card,#fff);border:1px solid rgba(0,0,0,.1);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);max-height:360px;overflow:auto;z-index:50"></div>
+      </div>
       <span class="sub" id="lastSync"></span>
       <button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Atualizar</button>
     </header>
@@ -264,6 +270,9 @@ tbody tr:hover{background:#f8fafb}
       <!-- Painel -->
       <section id="v-dashboard" class="content" style="padding:0;gap:16px">
         <p class="explain">Resumo do AlphaDocs. Os números se atualizam sozinhos a cada minuto; use <b>Atualizar</b> para ver na hora.</p>
+        <div style="font-size:11px;color:var(--mt);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:4px">Hoje</div>
+        <div class="stats" id="statsHoje"></div>
+        <div style="font-size:11px;color:var(--mt);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:4px">No total</div>
         <div class="stats" id="stats"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="dashGrid">
           <div class="card">
@@ -360,6 +369,22 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div id="avisosList" style="display:flex;flex-direction:column;gap:10px"></div>
+      </section>
+
+      <!-- Atividade / log de auditoria -->
+      <section id="v-log" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Registro das ações feitas no painel: quem baniu, pausou, mudou limite, editou aviso, ajustou crédito etc. Só leitura — não dá pra apagar, pra manter a trilha confiável.</p>
+            <input class="input" id="fLogSearch" placeholder="Buscar por admin, ação ou alvo" style="max-width:280px">
+          </div>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap scroll"><table>
+            <thead><tr><th>Quando</th><th>Admin</th><th>Ação</th><th>Alvo</th><th>Detalhe</th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table></div>
+        </div>
       </section>
 
       <!-- CNH do Brasil -->
@@ -482,9 +507,10 @@ tbody tr:hover{background:#f8fafb}
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div class="field"><label>Quantas vezes mostrar por cliente</label><input class="input" id="avMax" type="number" min="0" value="1"><div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">0 = mostra sempre que o cliente entrar, sem limite</div></div>
+        <div class="field"><label>Mostrar a partir de (opcional)</label><input class="input" id="avInicia" type="date"><div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">Vazio = já fica valendo assim que ativar</div></div>
         <div class="field"><label>Mostrar até (opcional)</label><input class="input" id="avExpira" type="date"></div>
       </div>
+      <div class="field"><label>Quantas vezes mostrar por cliente</label><input class="input" id="avMax" type="number" min="0" value="1"><div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">0 = mostra sempre que o cliente entrar, sem limite</div></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="avAtivo" checked style="width:16px;height:16px"> Aviso ativo (vai aparecer pros clientes)</label>
 
       <div class="section-t">Como vai aparecer no site, ao vivo</div>
@@ -581,7 +607,19 @@ const SENSITIVE_KEYS = ['senha','pdfB64','photoUrl','sigDataUrl','password','pas
 
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
-const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
+const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], adminLog: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
+
+// ── Log de auditoria ──
+// Toda ação de admin que muda dado de cliente passa por aqui, pra ficar
+// rastreável quem fez o quê (com mais de um admin usando o painel).
+async function logAction(action, alvoTipo, alvo, detalhe){
+  try{
+    await sb.from('admin_log').insert({
+      admin_email: (S.admin && S.admin.email) || null,
+      action, alvo_tipo: alvoTipo, alvo: alvo || null, detalhe: detalhe || null,
+    });
+  }catch(e){ /* nunca trava a ação principal por causa do log */ }
+}
 
 // ── Utilidades ──
 const $ = id => document.getElementById(id);
@@ -684,7 +722,7 @@ $('logoutBtn').addEventListener('click', async () => {
 
 // ── Dados ──
 async function loadAll(){
-  const [u, d, w, px, lg, cnh, av] = await Promise.all([
+  const [u, d, w, px, lg, cnh, av, alog, pv, vt] = await Promise.all([
     sb.from('users').select('*').limit(5000),
     sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(5000),
     sb.from('wallets').select('*').limit(5000),
@@ -692,6 +730,9 @@ async function loadAll(){
     sb.from('credit_ledger').select('*').order('created_at', { ascending: false }).limit(200),
     sb.from('cnh_accounts').select('*').order('updated_at', { ascending: false }).limit(5000),
     sb.from('avisos').select('*').order('created_at', { ascending: false }).limit(200),
+    sb.from('admin_log').select('*').order('created_at', { ascending: false }).limit(300),
+    sb.from('preview_usage').select('*').eq('dia', new Date().toISOString().slice(0,10)).limit(5000),
+    sb.from('aviso_votos').select('*').order('created_at', { ascending: false }).limit(500),
   ]);
   const firstErr = [u, d].map(r => r.error).find(Boolean);
   if (firstErr) { toast('Erro ao carregar dados: ' + (firstErr.message || 'desconhecido'), 'error'); return; }
@@ -701,6 +742,9 @@ async function loadAll(){
   if (cnh.error) toast('Não foi possível carregar as contas CNH do Brasil: ' + cnh.error.message, 'error');
   S.avisos = av.error ? [] : (av.data || []);
   S.ledger = lg.error ? [] : (lg.data || []);
+  S.adminLog = alog.error ? [] : (alog.data || []);
+  S.previaUsageHoje = pv.error ? [] : (pv.data || []);
+  S.avisoVotos = vt.error ? [] : (vt.data || []);
   if (w.error || px.error || lg.error) toast('Alguns dados de créditos não carregaram. Verifique as permissões (supabase_admin_setup e alphadocs_credits_setup).', 'error');
   S.users = (u.data || []).slice().sort((a,b) => ts(b.registered_at) - ts(a.registered_at));
   S.docs = (d.data || []).slice().sort((a,b) => ts(b.created_at) - ts(a.created_at));
@@ -725,6 +769,7 @@ function renderView(){
   if (S.view === 'cnh') renderCnh();
   if (S.view === 'deposits') renderDeposits();
   if (S.view === 'avisos') renderAvisos();
+  if (S.view === 'log') renderLog();
 }
 
 // ── Navegação ──
@@ -737,25 +782,86 @@ const TITLES = {
   deposits: ['Depósitos Pix', 'Cobranças geradas pelos clientes'],
   banned: ['Bloqueados', 'Contas banidas ou pausadas'],
   avisos: ['Avisos', 'Cards de aviso que aparecem para os clientes no site'],
+  log: ['Atividade', 'Registro de ações feitas pelos administradores no painel'],
 };
 function showView(v){
   S.view = v;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos'].forEach(x => {
+  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','log'].forEach(x => {
     $('v-' + x).style.display = x === v ? 'flex' : 'none';
   });
   $('vTitle').textContent = TITLES[v][0];
   $('vSub').textContent = TITLES[v][1];
   $('side').classList.remove('open');
+  if ($('globalSearchResults')) $('globalSearchResults').classList.add('hidden');
   renderView();
 }
 document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
 $('burger').addEventListener('click', () => $('side').classList.toggle('open'));
 $('refreshBtn').addEventListener('click', async () => { await loadAll(); toast('Dados atualizados', 'ok'); });
 
+// ── Busca global (um campo só acha usuário, documento ou conta CNH) ──
+function _globalSearchRun(){
+  const q = $('globalSearch').value.trim().toLowerCase();
+  const box = $('globalSearchResults');
+  if (q.length < 2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const hitUsers = S.users.filter(u =>
+    String(u.nome||'').toLowerCase().includes(q) || String(u.email||'').toLowerCase().includes(q) || String(u.tel||'').toLowerCase().includes(q)
+  ).slice(0, 5);
+  const hitDocs = S.docs.filter(d =>
+    String(d.nome||'').toLowerCase().includes(q) || String(d.cpf||'').toLowerCase().includes(q) || String(d.user_email||'').toLowerCase().includes(q)
+  ).slice(0, 5);
+  const hitCnh = S.cnhAccounts.filter(a =>
+    String(a.nome||'').toLowerCase().includes(q) || String(a.cpf_raw||'').toLowerCase().includes(q) || String(a.user_email||'').toLowerCase().includes(q)
+  ).slice(0, 5);
+  const rows = [];
+  hitUsers.forEach((u,i) => rows.push(`<div class="gs-row" data-kind="user" data-i="${i}"><b>👤 ${esc(u.nome||u.email)}</b><div class="muted" style="font-size:11.5px">${esc(u.email||'')} · cliente</div></div>`));
+  hitDocs.forEach((d,i) => rows.push(`<div class="gs-row" data-kind="doc" data-i="${i}"><b>📄 ${esc(d.nome||'—')}</b><div class="muted" style="font-size:11.5px">${esc(d.cat||'')} · ${d.type === 'FINAL' ? 'final' : 'prévia'} · documento</div></div>`));
+  hitCnh.forEach((a,i) => rows.push(`<div class="gs-row" data-kind="cnh" data-i="${i}"><b>🪪 ${esc(a.nome||fmtCpf(a.cpf_raw))}</b><div class="muted" style="font-size:11.5px">${esc(fmtCpf(a.cpf_raw))} · CNH do Brasil</div></div>`));
+  box.innerHTML = rows.length ? rows.join('') : '<div style="padding:12px 14px" class="muted">Nada encontrado.</div>';
+  box.querySelectorAll('.gs-row').forEach(el => el.style.cssText = 'padding:10px 14px;border-bottom:1px solid rgba(0,0,0,.06);cursor:pointer');
+  box.classList.remove('hidden');
+  box.dataset.users = JSON.stringify(hitUsers.map((u,i)=>i));
+  box._hitUsers = hitUsers; box._hitDocs = hitDocs; box._hitCnh = hitCnh;
+}
+$('globalSearch').addEventListener('input', _globalSearchRun);
+$('globalSearch').addEventListener('focus', _globalSearchRun);
+$('globalSearchResults').addEventListener('click', e => {
+  const row = e.target.closest('.gs-row'); if (!row) return;
+  const box = $('globalSearchResults');
+  const i = +row.dataset.i;
+  if (row.dataset.kind === 'user') { showView('users'); openUser(box._hitUsers[i]); }
+  if (row.dataset.kind === 'doc') { showView('docs'); openDoc(box._hitDocs[i]); }
+  if (row.dataset.kind === 'cnh') { showView('cnh'); openCnh(box._hitCnh[i]); }
+  box.classList.add('hidden');
+  $('globalSearch').value = '';
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#globalSearch') && !e.target.closest('#globalSearchResults')) $('globalSearchResults').classList.add('hidden');
+});
+
 // ── Painel ──
 function renderDashboard(){
-  const now = Date.now(), week = 7 * 24 * 3600 * 1000;
+  const now = Date.now(), week = 7 * 24 * 3600 * 1000, day = 24 * 3600 * 1000;
+  const cadastrosHoje = S.users.filter(u => now - ts(u.registered_at) < day).length;
+  const docsHoje = S.docs.filter(d => now - ts(d.created_at) < day);
+  const finaisHoje = docsHoje.filter(d => d.type === 'FINAL').length;
+  const previasHoje = docsHoje.filter(d => d.type === 'PREVIA').length;
+  const bloqueadosHoje = (S.previaUsageHoje || []).filter(p => {
+    const u = S.users.find(x => x.email === p.user_email);
+    const limite = (u && u.previa_limite_diario != null) ? u.previa_limite_diario : 3;
+    return limite > 0 && p.qtd >= limite;
+  }).length;
+  const votosHoje = (S.avisoVotos || []).filter(v => now - ts(v.created_at) < day).length;
+  const cardsHoje = [
+    ['Cadastros hoje', cadastrosHoje, 'novas contas'],
+    ['Documentos hoje', finaisHoje + previasHoje, finaisHoje + ' finais · ' + previasHoje + ' prévias'],
+    ['Travados no limite', bloqueadosHoje, 'bateram o limite de prévias hoje'],
+    ['Votos em enquete', votosHoje, 'hoje'],
+  ];
+  $('statsHoje').innerHTML = cardsHoje.map(([k,v,d]) =>
+    `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');
+
   const online = S.users.filter(isOnline).length;
   const banned = S.users.filter(u => statusOf(u) === 'banned').length;
   const paused = S.users.filter(u => statusOf(u) === 'paused').length;
@@ -935,6 +1041,7 @@ $('previaOk').addEventListener('click', async () => {
   const { error } = await sb.from('users').update({ previa_limite_diario: val }).eq('email', u.email);
   if (error) { $('previaErr').textContent = 'Erro ao salvar: ' + error.message; $('previaErr').classList.remove('hidden'); return; }
   u.previa_limite_diario = val;
+  logAction('previa_limite', 'usuario', u.email, 'novo limite: ' + (val == null ? 'padrão (3)' : (val <= 0 ? 'sem limite' : val)));
   toast('Limite de prévias atualizado!', 'ok');
   closeM('mPrevia');
   await loadAll();
@@ -945,6 +1052,7 @@ $('previaReset').addEventListener('click', async () => {
   const hoje = new Date().toISOString().slice(0, 10);
   const { error } = await sb.from('preview_usage').update({ qtd: 0 }).eq('user_email', u.email).eq('dia', hoje);
   if (error) { $('previaErr').textContent = 'Erro ao zerar: ' + error.message; $('previaErr').classList.remove('hidden'); return; }
+  logAction('previa_reset', 'usuario', u.email, '');
   toast('Uso de hoje zerado!', 'ok');
 });
 
@@ -991,6 +1099,8 @@ async function setUserFlag(u, column, value, okMsg){
     const msg = 'Nenhuma conta foi alterada. Verifique se o cliente tem conta de login vinculada (coluna user_id) e as permissões da tabela users.';
     toast(msg, 'error'); alert(msg); return;
   }
+  const actionKey = column === 'banned_at' ? (value ? 'ban' : 'unban') : (value ? 'pause' : 'unpause');
+  logAction(actionKey, 'usuario', u.email, u.nome || '');
   toast(okMsg, 'ok');
   await loadAll();
 }
@@ -1205,6 +1315,7 @@ function askBlockCnh(a){
     async () => {
       const { error } = await sb.from('cnh_accounts').update({ blocked_at: blocking ? new Date().toISOString() : null }).eq('cpf_raw', a.cpf_raw);
       if (error) { toast('Erro: ' + error.message, 'error'); return; }
+      logAction(blocking ? 'cnh_bloquear' : 'cnh_desbloquear', 'cnh', a.nome || fmtCpf(a.cpf_raw), '');
       toast(blocking ? 'Conta CNH bloqueada' : 'Conta CNH desbloqueada', 'ok');
       await loadAll();
     }
@@ -1219,6 +1330,7 @@ function askDeleteCnh(a){
     async () => {
       const { error } = await sb.from('cnh_accounts').delete().eq('cpf_raw', a.cpf_raw);
       if (error) { toast('Erro ao apagar: ' + error.message, 'error'); return; }
+      logAction('cnh_apagar', 'cnh', a.nome || fmtCpf(a.cpf_raw), '');
       toast('Conta CNH apagada', 'ok');
       await loadAll();
     }
@@ -1270,6 +1382,7 @@ $('adjOk').addEventListener('click', async () => {
   try {
     const { error } = await sb.rpc('admin_adjust_credits', { p_email: _adjW.user_email, p_delta: delta, p_reason: reason });
     if (error) { err.textContent = error.message.includes('negativo') ? 'O saldo ficaria negativo.' : 'Não foi possível ajustar: ' + error.message; err.classList.remove('hidden'); return; }
+    logAction('credito_ajustar', 'usuario', _adjW.user_email, (delta > 0 ? '+' : '') + delta + ' — ' + reason);
     closeM('mAdj');
     toast('Saldo ajustado em ' + (delta > 0 ? '+' : '') + delta, 'ok');
     await loadAll();
@@ -1306,6 +1419,7 @@ let _avOpcoes = []; // opções da enquete sendo editada
 function avisoStatus(a){
   if (!a.ativo) return '<span class="pill gray">Inativo</span>';
   if (a.expira_em && ts(a.expira_em) < Date.now()) return '<span class="pill gray">Expirado</span>';
+  if (a.inicia_em && ts(a.inicia_em) > Date.now()) return '<span class="pill gray">Agendado</span>';
   return '<span class="pill ok">Ativo</span>';
 }
 function renderAvisos(){
@@ -1324,6 +1438,7 @@ function renderAvisos(){
           ${a.tipo === 'enquete' ? `<div class="muted" style="margin-top:4px;font-size:11.5px">Opções: ${(a.opcoes || []).map(o => esc(o)).join(' · ')}</div>` : ''}
           <div class="muted" style="margin-top:6px;font-size:11.5px">
             ${a.max_exibicoes > 0 ? 'Mostra ' + a.max_exibicoes + 'x por cliente' : 'Mostra sempre, sem limite'}
+            ${a.inicia_em ? ' · a partir de ' + fmtD(a.inicia_em) : ''}
             ${a.expira_em ? ' · até ' + fmtD(a.expira_em) : ' · sem data de fim'}
             ${a.link_url ? ' · com link' : ''}
             ${a.botao_ok ? ' · com botão de confirmação' : ''}
@@ -1433,6 +1548,7 @@ function openAvisoModal(a){
   $('avBotaoOkLabel').value = a ? (a.botao_ok_label || '') : '';
   $('avBotaoOkLabelWrap').style.display = $('avBotaoOk').checked ? 'block' : 'none';
   $('avMax').value = a ? a.max_exibicoes : 1;
+  $('avInicia').value = a && a.inicia_em ? String(a.inicia_em).slice(0, 10) : '';
   $('avExpira').value = a && a.expira_em ? String(a.expira_em).slice(0, 10) : '';
   $('avAtivo').checked = a ? !!a.ativo : true;
   _avOpcoes = (a && Array.isArray(a.opcoes) && a.opcoes.length) ? a.opcoes.slice() : ['', ''];
@@ -1454,6 +1570,7 @@ $('avSalvar').addEventListener('click', async () => {
       icone: $('avIcone').value.trim() || '🗳️',
       link_url: null, link_label: null, botao_ok: false, botao_ok_label: null,
       max_exibicoes: Math.max(0, parseInt($('avMax').value, 10) || 0),
+      inicia_em: $('avInicia').value ? new Date($('avInicia').value + 'T00:00:00').toISOString() : null,
       expira_em: $('avExpira').value ? new Date($('avExpira').value + 'T23:59:59').toISOString() : null,
       ativo: $('avAtivo').checked,
     };
@@ -1469,6 +1586,7 @@ $('avSalvar').addEventListener('click', async () => {
       botao_ok: !hasLink && $('avBotaoOk').checked,
       botao_ok_label: (!hasLink && $('avBotaoOk').checked) ? ($('avBotaoOkLabel').value.trim() || 'Entendi') : null,
       max_exibicoes: Math.max(0, parseInt($('avMax').value, 10) || 0),
+      inicia_em: $('avInicia').value ? new Date($('avInicia').value + 'T00:00:00').toISOString() : null,
       expira_em: $('avExpira').value ? new Date($('avExpira').value + 'T23:59:59').toISOString() : null,
       ativo: $('avAtivo').checked,
     };
@@ -1481,6 +1599,7 @@ $('avSalvar').addEventListener('click', async () => {
     ({ error } = await sb.from('avisos').insert(row));
   }
   if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return; }
+  logAction(_avisoEditId ? 'aviso_editar' : 'aviso_criar', 'aviso', row.titulo, '');
   toast('Aviso salvo!', 'ok');
   closeM('mAviso');
   await loadAll();
@@ -1488,6 +1607,7 @@ $('avSalvar').addEventListener('click', async () => {
 async function toggleAviso(a){
   const { error } = await sb.from('avisos').update({ ativo: !a.ativo }).eq('id', a.id);
   if (error) { toast('Erro: ' + error.message, 'error'); return; }
+  logAction(a.ativo ? 'aviso_desativar' : 'aviso_ativar', 'aviso', a.titulo, '');
   toast(a.ativo ? 'Aviso desativado' : 'Aviso ativado', 'ok');
   await loadAll();
 }
@@ -1495,6 +1615,7 @@ function askDeleteAviso(a){
   confirmBox('Apagar aviso', `Apagar o aviso "${esc(a.titulo)}"? Ele some do site na hora para quem ainda não viu.`, 'Apagar', true, async () => {
     const { error } = await sb.from('avisos').delete().eq('id', a.id);
     if (error) { toast('Erro: ' + error.message, 'error'); return; }
+    logAction('aviso_apagar', 'aviso', a.titulo, '');
     toast('Aviso apagado', 'ok');
     await loadAll();
   });
@@ -1525,6 +1646,33 @@ async function openAvisoVotos(a){
   }).join('') || '<div class="muted" style="color:var(--mt)">Nenhuma opção cadastrada.</div>';
   $('avVotosTotal').textContent = total + ' voto' + (total === 1 ? '' : 's') + ' no total';
 }
+
+// ── Atividade (log de auditoria) ──
+const ACTION_LABELS = {
+  ban: 'Baniu', unban: 'Desbaniu', pause: 'Pausou', unpause: 'Reativou',
+  previa_limite: 'Mudou limite de prévias', previa_reset: 'Zerou uso de prévias do dia',
+  aviso_criar: 'Criou aviso', aviso_editar: 'Editou aviso', aviso_apagar: 'Apagou aviso',
+  aviso_ativar: 'Ativou aviso', aviso_desativar: 'Desativou aviso',
+  cnh_bloquear: 'Bloqueou conta CNH', cnh_desbloquear: 'Desbloqueou conta CNH', cnh_apagar: 'Apagou conta CNH',
+  credito_ajustar: 'Ajustou créditos',
+};
+function renderLog(){
+  const q = ($('fLogSearch').value || '').trim().toLowerCase();
+  const rows = S.adminLog.filter(l => !q ||
+    String(l.admin_email||'').toLowerCase().includes(q) ||
+    String(l.action||'').toLowerCase().includes(q) ||
+    String(l.alvo||'').toLowerCase().includes(q) ||
+    String(l.detalhe||'').toLowerCase().includes(q));
+  $('logBody').innerHTML = rows.length ? rows.map(l => `
+    <tr>
+      <td class="muted">${fmtDT(l.created_at)}</td>
+      <td>${esc(l.admin_email || '—')}</td>
+      <td>${esc(ACTION_LABELS[l.action] || l.action)}</td>
+      <td class="muted">${esc(l.alvo || '—')}</td>
+      <td class="muted">${esc(l.detalhe || '')}</td>
+    </tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhuma ação registrada ainda.</td></tr>`;
+}
+$('fLogSearch').addEventListener('input', renderLog);
 
 // ── Bloqueados ──
 function renderBanned(){

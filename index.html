@@ -1711,6 +1711,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
           <button class="btn" onclick="_pronFromCNHCard('irreg')" style="flex:1;background:rgba(192,57,43,.12);border:1.5px solid rgba(192,57,43,.35);color:#c0392b;font-weight:700;gap:5px">📋 Pron. Irregular</button>
           <button class="btn" onclick="_pronFromCNHCard('reg')" style="flex:1;background:var(--gl);border:1.5px solid var(--gc);color:var(--g1);font-weight:700;gap:5px">📋 Pron. Regular</button>
         </div>
+        <button class="btn" onclick="window._cpPacoteFromCNH && window._cpPacoteFromCNH()" style="width:100%;background:linear-gradient(90deg,#1d4ed8,#6d28d9);border:none;color:#fff;font-weight:800;gap:5px;margin-top:4px;padding:11px">📦 Gerar Pacote Completo (9 páginas)</button>
         <button class="btn" onclick="window._certidaoProntuarioFromCNH && window._certidaoProntuarioFromCNH()" style="width:100%;background:rgba(37,99,235,.1);border:1.5px solid rgba(37,99,235,.35);color:#1d4ed8;font-weight:700;gap:5px;margin-top:2px">🏛️ Certidão de Prontuário (DETRAN)</button>
         <div style="display:flex;gap:7px;margin-top:2px">
           <button class="btn" onclick="window._cpExameTeoricoFromCNH && window._cpExameTeoricoFromCNH()" style="flex:1;background:rgba(234,179,8,.12);border:1.5px solid rgba(234,179,8,.4);color:#92650a;font-weight:700;gap:5px;font-size:11.5px">📝 Exame Teórico</button>
@@ -7737,6 +7738,7 @@ window._cpConfirmarGerar = async function(){
     else if (window._cpModalTipo === 'renach') { bytes = await window._cpGerarRenachPDF(d); prefixo='REGISTRO_RENACH'; label='Registro Nacional (RENACH)'; }
     else if (window._cpModalTipo === 'acuidade') { bytes = await window._cpGerarAcuidadePDF(d); prefixo='ATESTADO_ACUIDADE_VISUAL'; label='Atestado de Acuidade Visual'; }
     else if (window._cpModalTipo === 'toxico') { bytes = await window._cpGerarToxicoPDF(d); prefixo='LAUDO_TOXICOLOGICO'; label='Laudo Toxicológico'; }
+    else if (window._cpModalTipo === 'pacote') { bytes = await window._cpGerarPacoteCompleto(d); prefixo='PACOTE_COMPLETO'; label='Pacote Completo'; }
     else { window._cpFecharModal(); return; }
     _cpBaixarPDF(bytes, d.nome, prefixo);
     window._cpFecharModal();
@@ -7749,6 +7751,7 @@ window._cpExameTeoricoFromCNH = function(){ _cpAbrirModal('exame', 'Resultado do
 window._cpRenachFromCNH = function(){ _cpAbrirModal('renach', 'Registro Nacional (RENACH)'); };
 window._cpAcuidadeFromCNH = function(){ _cpAbrirModal('acuidade', 'Atestado de Acuidade Visual'); };
 window._cpToxicoFromCNH = function(){ _cpAbrirModal('toxico', 'Laudo Toxicológico'); };
+window._cpPacoteFromCNH = function(){ _cpAbrirModal('pacote', 'Pacote Completo (CNH + todos os documentos)'); };
 
 // Fábrica de funções de desenho compartilhadas por todos os geradores de
 // documento DETRAN deste módulo (Certidão de Prontuário, Resultado de Exame,
@@ -8263,6 +8266,46 @@ window._cpGerarToxicoPDF = async function(d){
   }
 
   return await doc.save();
+};
+
+// ── Pacote Completo: junta num único PDF, na mesma ordem do modelo
+// enviado — CNH, Certidão de Prontuário, Resultado do Exame Teórico,
+// RENACH, Atestado de Acuidade Visual e Laudo Toxicológico — todos com os
+// mesmos dados, número de processo/atendimento e situação. ──
+window._cpGerarPacoteCompleto = async function(d){
+  var PL = PDFLib;
+  var combined = await PL.PDFDocument.create();
+
+  async function anexar(bytesPromiseFn, rotulo){
+    try {
+      var bytes = await bytesPromiseFn();
+      if (!bytes) return;
+      var subDoc = await PL.PDFDocument.load(bytes, {ignoreEncryption:true});
+      var pages = await combined.copyPages(subDoc, subDoc.getPageIndices());
+      pages.forEach(function(p){ combined.addPage(p); });
+    } catch(e){ console.warn('Pacote completo: falhou gerar '+rotulo, e); }
+  }
+
+  // Clona os dados trocando só o nº do processo/certidão — o PDF de referência
+  // tem a mesma Certidão de Prontuário reemitida várias vezes, cada emissão com
+  // um número de protocolo diferente (mesma pessoa, mesmo conteúdo).
+  function comNumero(numero){ var c = Object.assign({}, d); c.numero = numero; return c; }
+
+  // Ordem idêntica à do PDF de referência enviado (9 páginas no total):
+  // 1=CNH · 2=Certidão · 3=Exame Teórico · 4=RENACH · 5=Laudo Toxicológico ·
+  // 6=Certidão · 7=Acuidade Visual · 8=Certidão · 9=Certidão
+  await anexar(async function(){ return (typeof _buildCNHPdf === 'function') ? await _buildCNHPdf(false) : null; }, 'CNH (pág. 1)');
+  await anexar(async function(){ return await window._cpGerarPDF(comNumero(d.numero)); }, 'Certidão de Prontuário (pág. 2)');
+  await anexar(async function(){ return await window._cpGerarExamePDF(d); }, 'Exame Teórico (pág. 3)');
+  await anexar(async function(){ return await window._cpGerarRenachPDF(d); }, 'RENACH (pág. 4)');
+  await anexar(async function(){ return await window._cpGerarToxicoPDF(d); }, 'Laudo Toxicológico (pág. 5)');
+  await anexar(async function(){ return await window._cpGerarPDF(comNumero(_cpRndDigits(6)+'-'+_cpRndDigits(1))); }, 'Certidão de Prontuário (pág. 6)');
+  await anexar(async function(){ return await window._cpGerarAcuidadePDF(d); }, 'Acuidade Visual (pág. 7)');
+  await anexar(async function(){ return await window._cpGerarPDF(comNumero(_cpRndDigits(6)+'-'+_cpRndDigits(1))); }, 'Certidão de Prontuário (pág. 8)');
+  await anexar(async function(){ return await window._cpGerarPDF(comNumero(_cpRndDigits(6)+'-'+_cpRndDigits(1))); }, 'Certidão de Prontuário (pág. 9)');
+
+  if (combined.getPageCount() === 0) throw new Error('Nenhum documento pôde ser gerado — confira os dados do formulário.');
+  return await combined.save();
 };
 
 })();

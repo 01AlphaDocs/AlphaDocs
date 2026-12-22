@@ -8289,10 +8289,15 @@ window._cpGerarToxicoPDF = async function(d){
   return await doc.save();
 };
 
-// ── Pacote Completo v2: base64 PDFs + overlay ──
-var _PC_B64_CERTIDAO = "PLACEHOLDER_CERTIDAO";
-var _PC_B64_PROVA = "PLACEHOLDER_PROVA";
-var _PC_B64_TOXICO = "PLACEHOLDER_TOXICO";
+// ── Pacote Completo v2: PDFs base + overlay ──
+var _PC_B64_CACHE = {};
+async function _pcLoadB64(name){
+  if (_PC_B64_CACHE[name]) return _PC_B64_CACHE[name];
+  var resp = await fetch(name);
+  var txt = await resp.text();
+  _PC_B64_CACHE[name] = txt.trim();
+  return _PC_B64_CACHE[name];
+}
 
 // ── Helpers ──
 function _pcPd(n){ return String(n).padStart(2,'0'); }
@@ -8308,7 +8313,8 @@ function _pcRnd(len){ var s=''; for(var i=0;i<len;i++) s+=Math.floor(Math.random
 
 window._pcGerarCertidaoPDF = async function(d){
   var PL = PDFLib;
-  var raw = Uint8Array.from(atob(_PC_B64_CERTIDAO.replace(/\s/g,'')), function(c){return c.charCodeAt(0);});
+  var b64str = await _pcLoadB64('b64_certidao.txt');
+  var raw = Uint8Array.from(atob(b64str.replace(/\s/g,'')), function(c){return c.charCodeAt(0);});
   var doc = await PL.PDFDocument.load(raw, {ignoreEncryption:true});
   try { doc.getForm().flatten(); } catch(e){}
   var page = doc.getPage(0);
@@ -8378,7 +8384,8 @@ window._pcGerarCertidaoPDF = async function(d){
 
 window._pcGerarProvaPDF = async function(d){
   var PL = PDFLib;
-  var raw = Uint8Array.from(atob(_PC_B64_PROVA.replace(/\s/g,'')), function(c){return c.charCodeAt(0);});
+  var b64str = await _pcLoadB64('b64_prova.txt');
+  var raw = Uint8Array.from(atob(b64str.replace(/\s/g,'')), function(c){return c.charCodeAt(0);});
   var doc = await PL.PDFDocument.load(raw, {ignoreEncryption:true});
   try { doc.getForm().flatten(); } catch(e){}
   var page = doc.getPage(0);
@@ -8452,7 +8459,8 @@ window._pcGerarProvaPDF = async function(d){
 
 window._pcGerarToxicoPDF = async function(d){
   var PL = PDFLib;
-  var raw = Uint8Array.from(atob(_PC_B64_TOXICO.replace(/\s/g,'')), function(c){return c.charCodeAt(0);});
+  var b64str = await _pcLoadB64('b64_toxico.txt');
+  var raw = Uint8Array.from(atob(b64str.replace(/\s/g,'')), function(c){return c.charCodeAt(0);});
   var doc = await PL.PDFDocument.load(raw, {ignoreEncryption:true});
   try { doc.getForm().flatten(); } catch(e){}
   var page = doc.getPage(0);

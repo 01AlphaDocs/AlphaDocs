@@ -1075,6 +1075,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
   }
   async function _updatePreviaStatus(){
     const el = document.getElementById('_previaStatusLine');
+    const titleEl = document.getElementById('_previaBannerTitle');
     if(!el) return;
     try{
       const sess = JSON.parse(_adStore.get('ad_sess')||'null');
@@ -1082,7 +1083,14 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(!email){ el.textContent = ''; return; }
       const { data: u } = await _supa.from('users').select('previa_limite_diario').eq('email', email).maybeSingle();
       const limite = (u && u.previa_limite_diario != null) ? u.previa_limite_diario : 3;
-      if(limite <= 0){ el.textContent = '🔓 Prévias sem limite liberadas para sua conta'; return; }
+      if(limite <= 0){
+        el.textContent = '🔓 Prévias sem limite liberadas para sua conta';
+        if(titleEl) titleEl.textContent = '∞ Prévias ilimitadas ativas';
+        return;
+      }
+      // Limite real (não "ilimitadas") — igual ao que _checkPreviaLimite() de fato aplica,
+      // pra não prometer algo que o sistema não cumpre.
+      if(titleEl) titleEl.textContent = limite + ' prévia' + (limite===1?'':'s') + ' grátis por dia';
       const hoje = new Date().toISOString().slice(0,10);
       const { data: row } = await _supa.from('preview_usage').select('qtd').eq('user_email', email).eq('dia', hoje).maybeSingle();
       const usado = (row && row.qtd) || 0;
@@ -1368,7 +1376,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
     </div>
     <!-- Banner -->
     <div style="background:linear-gradient(135deg,var(--g1),var(--g2) 60%,#043d26);border-radius:var(--rad);padding:16px 18px;margin-bottom:24px;border:1px solid rgba(74,222,128,.25);box-shadow:var(--glow)">
-      <div style="font-size:13px;font-weight:700;color:#eafff2;margin-bottom:3px">∞ Prévias ilimitadas ativas</div>
+      <div id="_previaBannerTitle" style="font-size:13px;font-weight:700;color:#eafff2;margin-bottom:3px">Prévias grátis disponíveis</div>
       <div style="font-size:12px;color:#c3f5dc">Preencha e visualize antes de baixar.</div>
       <div id="_previaStatusLine" style="font-size:11.5px;color:#c3f5dc;margin-top:6px;opacity:.85"></div>
     </div>

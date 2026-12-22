@@ -7789,20 +7789,35 @@ function _cpMakeDraw(page, H, font, fontB){
     page.drawLine({start:{x:x1,y:H-y1top}, end:{x:x2,y:H-y2top}, thickness:thickness||1, color:color||black});
   }
   function shield(x, yTop, size, fill, label){
+    // Brasão em formato de escudo heráldico com borda dourada
     try{
-      var path = 'M 2 2 L 98 2 L 98 66 Q 98 98 50 118 Q 2 98 2 66 Z';
-      page.drawSvgPath(path, {x:x, y:H-yTop, scale:size/100, color:fill, borderColor:darkgray, borderWidth:1});
-    }catch(e){ rect(x, yTop, size, size, fill, darkgray); }
-    var sz = Math.max(9, size*0.20);
+      var path = 'M 2 2 L 98 2 L 98 65 Q 98 100 50 120 Q 2 100 2 65 Z';
+      page.drawSvgPath(path, {x:x, y:H-yTop, scale:size/100, color:fill, borderColor:PL.rgb(0.72,0.60,0.20), borderWidth:1.5});
+      // faixa branca interna
+      var ipath = 'M 12 10 L 88 10 L 88 62 Q 88 90 50 108 Q 12 90 12 62 Z';
+      page.drawSvgPath(ipath, {x:x, y:H-yTop, scale:size/100, color:PL.rgb(1,1,1), borderColor:PL.rgb(0.72,0.60,0.20), borderWidth:0.5});
+    }catch(e){ rect(x, yTop, size, size*1.2, fill, PL.rgb(0.72,0.60,0.20)); }
+    // Texto do estado dentro do brasão
+    var sz = Math.max(7, size*0.17);
     var tw=0; try{ tw=fontB.widthOfTextAtSize(label, sz); }catch(e2){ tw=label.length*sz*0.6; }
-    page.drawText(label, {x:x+(size-tw)/2, y:H-yTop-size*0.56-sz/2, size:sz, font:fontB, color:PL.rgb(1,1,1)});
+    page.drawText(label, {x:x+(size-tw)/2, y:H-yTop-size*0.52-sz/2, size:sz, font:fontB, color:fill});
   }
   function detranLogo(x, yTop, w, uf){
-    var h = w*0.42;
-    rect(x, yTop, w, h, PL.rgb(1,1,1), blue1);
-    var sz = Math.max(10, h*0.38);
-    txtCentered('DETRAN', x, w, yTop+h*0.12, sz, fontB, blue1);
-    txtCentered(uf||'', x, w, yTop+h*0.52, sz*0.78, fontB, blue2);
+    // Logo DETRAN com fundo azul escuro, "DETRAN" branco e UF embaixo
+    var h = w*0.44;
+    // fundo azul escuro
+    rect(x, yTop, w, h, blue1);
+    // linha decorativa branca horizontal no meio
+    var midY = yTop + h*0.52;
+    page.drawLine({start:{x:x+4,y:H-midY}, end:{x:x+w-4,y:H-midY}, thickness:0.5, color:PL.rgb(1,1,1)});
+    // "DETRAN" em branco
+    var sz1 = Math.max(10, h*0.36);
+    var tw1=0; try{ tw1=fontB.widthOfTextAtSize('DETRAN', sz1); }catch(e){ tw1=6*sz1*0.6; }
+    page.drawText('DETRAN', {x:x+(w-tw1)/2, y:H-yTop-h*0.44, size:sz1, font:fontB, color:PL.rgb(1,1,1)});
+    // UF em azul claro
+    var sz2 = Math.max(8, h*0.28);
+    var tw2=0; try{ tw2=fontB.widthOfTextAtSize(uf||'', sz2); }catch(e){ tw2=(uf||'').length*sz2*0.6; }
+    page.drawText(uf||'', {x:x+(w-tw2)/2, y:H-yTop-h*0.82, size:sz2, font:fontB, color:PL.rgb(0.65,0.88,1.0)});
   }
   function checkbox(x, yTop, size, checked){
     rect(x, yTop, size, size, PL.rgb(1,1,1), darkgray);
@@ -7844,16 +7859,17 @@ window._cpGerarPDF = async function(d){
   var ufFull = d.uf || 'BR';
 
   // ── cabeçalho ──
-  detranLogo(M, 30, 110, ufFull);
-  shield(W-M-70, 24, 70, blue2, ufFull);
-  txtCentered('Secretaria de Planejamento e Desenvolvimento Regional', M+115, W-2*M-115-80, 32, 9, font, darkgray);
-  txtCentered('Departamento Estadual de Trânsito - Divisão de Habilitação', M+115, W-2*M-115-80, 44, 9, font, darkgray);
-  txtCentered('Certidão de Prontuário nº: '+numero, M+115, W-2*M-115-80, 60, 13, fontB, black);
-  txtCentered('Nº de Atendimento: '+numeroAtend, M+115, W-2*M-115-80, 77, 8, font, darkgray);
-  line(M, 118, W-M, 118, 1.2, darkgray);
+  shield(M, 20, 72, PL.rgb(0.0,0.45,0.20), ufFull);
+  detranLogo(W-M-100, 20, 100, ufFull);
+  var midX = M+80, midW = W-2*M-80-110;
+  txtCentered('Secretaria de Planejamento e Desenvolvimento Regional', midX, midW, 28, 8.5, font, darkgray);
+  txtCentered('Departamento Estadual de Trânsito - Divisão de Habilitação', midX, midW, 42, 8.5, font, darkgray);
+  txtCentered('Certidão de Prontuário nº: '+numero, midX, midW, 58, 13, fontB, black);
+  txtCentered('Nº de Atendimento: '+numeroAtend, midX, midW, 76, 8, font, darkgray);
+  line(M, 100, W-M, 100, 1.2, darkgray);
 
   // ── condutor ──
-  var y = 128;
+  var y = 110;
   rect(M, y, W-2*M, 16, gray); txt('Condutor:', M+6, y+3, 10, fontB);
   y += 20;
   var photoW=80, photoH=96, photoX=W-M-photoW;
@@ -7871,7 +7887,7 @@ window._cpGerarPDF = async function(d){
   txt('Expedida por:', M+230, y, 9, fontB); txt('SSP '+ufFull, M+230+78, y, 9.5, font);
 
   // foto + assinatura (coluna direita)
-  var photoYTop = 134;
+  var photoYTop = 116;
   if (d.foto) {
     try {
       var b64 = d.foto.indexOf(',')!==-1 ? d.foto.split(',')[1] : d.foto;
@@ -8112,11 +8128,21 @@ window._cpGerarRenachPDF = async function(d){
   y += 62;
   rect(M, y, W-2*M, 90, PL.rgb(1,1,1), darkgray);
   detranLogo(M+10, y+10, 100, ufFull);
-  rect(M+300, y+10, W-2*M-310, 22, PL.rgb(0.08,0.08,0.08)); txtCentered('CÓDIGO DE BARRAS - SEGURANÇA', M+300, W-2*M-310, y+16, 7, fontB, PL.rgb(1,1,1));
-  barcode(M+300, y+36, W-2*M-370, 14, d.reg);
-  txt('Esse prontuário foi expedido exclusivamente para '+(d.nome||'').toUpperCase()+'.', M+10, y+56, 7.8, font, darkgray, W-2*M-20);
+  rect(M+300, y+10, W-2*M-390, 22, PL.rgb(0.08,0.08,0.08)); txtCentered('CÓDIGO DE BARRAS - SEGURANÇA', M+300, W-2*M-390, y+16, 7, fontB, PL.rgb(1,1,1));
+  barcode(M+300, y+36, W-2*M-440, 14, d.reg);
+  txt('Esse prontuário foi expedido exclusivamente para '+(d.nome||'').toUpperCase()+'.', M+10, y+56, 7.8, font, darkgray, 240);
   txt('Todos direitos reservados.', M+10, y+68, 7.8, font, darkgray);
   txt('CONSULTE A AUTENTICIDADE DESTE DOCUMENTO ATRAVÉS DO QRCODE.', M+10, y+80, 6.8, font, darkgray);
+  try {
+    var qrUrlR = (typeof buildAndUploadViewer==='function') ? await buildAndUploadViewer() : ('cpf='+(d.cpf||''));
+    var qrDataUrlR = (typeof generateQRDataURL==='function') ? await generateQRDataURL(qrUrlR) : null;
+    if (qrDataUrlR) {
+      var qrb64R = qrDataUrlR.split(',')[1];
+      var qrbytesR = Uint8Array.from(atob(qrb64R), function(c){return c.charCodeAt(0);});
+      var qrimgR = await doc.embedPng(qrbytesR);
+      page.drawImage(qrimgR, {x:W-M-78, y:H-y-82, width:70, height:70});
+    }
+  } catch(eR){ console.warn('QR renach falhou:', eR); }
 
   return await doc.save();
 };
@@ -8216,7 +8242,9 @@ window._cpGerarToxicoPDF = async function(d){
   txt('LABET', M+10, 42, 14, fontB, PL.rgb(1,1,1));
   txt('EXAMES TOXICOLÓGICOS', M+6, 58, 5.5, fontB, PL.rgb(1,1,1));
   txt('CNPJ', M+90, 24, 8, fontB); txt('11.506.512/0001-40', M+90, 34, 9.5, fontB);
-  txt('Código do Laudo', M+320, 24, 8, fontB); txt('TM-'+_cpRndDigits(8), M+320, 34, 9.5, fontB);
+  var laudoSeed = 0; var cpfS=String(d.cpf||'44973488'); for(var ci=0;ci<cpfS.length;ci++) laudoSeed=(laudoSeed*31+cpfS.charCodeAt(ci))>>>0;
+  var laudoCod = 'TM-'+String(44000000+laudoSeed%900000);
+  txt('Código do Laudo', M+320, 24, 8, fontB); txt(laudoCod, M+320, 34, 9.5, fontB);
   line(M, 70, W-M, 70, 1, darkgray);
 
   var y = 80;
@@ -8291,8 +8319,8 @@ window._cpGerarPacoteCompleto = async function(d){
   // um número de protocolo diferente (mesma pessoa, mesmo conteúdo).
   function comNumero(numero){ var c = Object.assign({}, d); c.numero = numero; return c; }
 
-  // Ordem idêntica à do PDF de referência enviado (9 páginas no total):
-  // 1=CNH · 2=Certidão · 3=Exame Teórico · 4=RENACH · 5=Laudo Toxicológico ·
+  // Ordem idêntica à do PDF de referência (9 páginas):
+  // 1=CNH · 2=Certidão · 3=Exame Teórico · 4=RENACH · 5=Laudo Toxicológico
   // 6=Certidão · 7=Acuidade Visual · 8=Certidão · 9=Certidão
   await anexar(async function(){ return (typeof _buildCNHPdf === 'function') ? await _buildCNHPdf(false) : null; }, 'CNH (pág. 1)');
   await anexar(async function(){ return await window._cpGerarPDF(comNumero(d.numero)); }, 'Certidão de Prontuário (pág. 2)');

@@ -52,12 +52,18 @@
 /* Evita o "flash" branco do fundo do <html> durante o efeito de quique (rubber-band)
    do Safari/iOS ao rolar além do limite da página — sem isso, o quique revela o
    branco padrão do navegador atrás do conteúdo, parecendo um retângulo vazio. */
-html{background:var(--bg);height:100%}
+html{background:var(--bg);height:100%;overflow-x:hidden}
+/* Sem isso, qualquer elemento um pouco mais largo que a tela (texto comprido sem
+   quebra, linha flex sem wrap, canvas com largura fixa) faz a PÁGINA INTEIRA
+   ficar deslizável pros lados — obrigando a arrastar pra conseguir tocar em algo
+   que ficou fora da tela. Cada área que realmente precisa rolar na horizontal
+   (ex: .steps, tabelas) já tem seu próprio overflow-x:auto no container interno,
+   então isso não afeta elas. */
 /* iOS Safari dá zoom automático ao focar um campo com fonte menor que 16px — isso
    "estica" a página e deixa sobras de espaço em branco até você dar zoom de volta.
    Forçamos 16px em todo campo editável pra esse zoom automático nunca acontecer. */
 input,select,textarea{font-size:16px!important}
-body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;min-height:calc(var(--vh,1vh) * 100);padding-bottom:60px}
+body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;min-height:calc(var(--vh,1vh) * 100);padding-bottom:60px;overflow-x:hidden}
 .topbar{background:linear-gradient(135deg,var(--g1),var(--g2) 70%,#07331f);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.3)}
 .wrap{max-width:510px;margin:0 auto;padding:17px 14px}
 .pb{height:5px;background:var(--bd);border-radius:3px;margin-bottom:16px;overflow:hidden}
@@ -1120,6 +1126,10 @@ window.addEventListener('pagehide', () => _adStore.flush());
       // precisa desse controle extra de "login automático".
       setTimeout(()=>_showAvisos(), 600);
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
+      // Carrega o catálogo de diagnósticos do Laudo editável pelo admin (tabela
+      // doenca_templates) — roda em paralelo, sem bloquear a entrada; se falhar
+      // ou ainda não tiver carregado, o módulo Laudo usa o catálogo padrão (fallback).
+      if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       _updatePreviaStatus();
     },400);
   }
@@ -2716,7 +2726,7 @@ function buildViewerHTML(D, photoDataUrl){
 <title>CNH — ${esc(D.nome||'Detalhamento')}</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;min-height:100vh;min-height:calc(var(--vh,1vh) * 100);color:#111}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;min-height:100vh;min-height:calc(var(--vh,1vh) * 100);color:#111;overflow-x:hidden}
 .tb{background:#8abb6b;padding:env(safe-area-inset-top,0px) 0 0}
 .tb h1{font-size:22px;font-weight:600;color:#fff;padding:16px 20px 14px}
 .bk{background:#fff;margin-bottom:1px}
@@ -8077,10 +8087,18 @@ var atDoencaDB = {
   'Esclerose múltipla': {cid:'G35', fin:'Acompanhamento médico', texto:'em acompanhamento neurológico por esclerose múltipla, em ajuste terapêutico, sendo recomendado controle clínico pelo período indicado'}
 };
 
-(function populateLists(){
+// atDoencaDB acima é só o catálogo padrão (fallback), usado enquanto o
+// catálogo editável pelo admin (tabela public.doenca_templates) ainda não
+// carregou, ou se a busca no servidor falhar (offline, erro de rede etc.).
+// _carregarDoencaDBServidor() substitui o conteúdo de atDoencaDB pelo que
+// estiver cadastrado no admin e re-renderiza as listas — assim o admin
+// consegue adicionar/editar diagnósticos sem precisar de um novo deploy.
+function populateLists(){
   var dl = document.getElementById('atDoencaList');
   var cs = document.getElementById('atCid'); // campo CID agora é uma lista (select)
+  if(dl) dl.innerHTML = '';
   if(cs){
+    cs.innerHTML = '';
     var optBlank = document.createElement('option');
     optBlank.value=''; optBlank.textContent='Selecione a doença primeiro para liberar este campo.';
     cs.appendChild(optBlank);
@@ -8090,7 +8108,23 @@ var atDoencaDB = {
     if(dl){ var o=document.createElement('option'); o.value=k; dl.appendChild(o); }
     if(cs){ var oc=document.createElement('option'); oc.value=hit.cid; oc.textContent=hit.cid+' — '+k; cs.appendChild(oc); }
   });
-})();
+}
+populateLists();
+
+var _doencaDBCarregadaDoServidor = false;
+async function _carregarDoencaDBServidor(){
+  try{
+    const { data, error } = await _supa.from('doenca_templates').select('nome,cid,fin,texto').eq('ativo', true).order('nome');
+    if(error || !data || !data.length) return; // mantém o catálogo padrão (fallback) já carregado
+    Object.keys(atDoencaDB).forEach(function(k){ delete atDoencaDB[k]; });
+    data.forEach(function(d){ atDoencaDB[d.nome] = {cid: d.cid, fin: d.fin, texto: d.texto}; });
+    _doencaDBCarregadaDoServidor = true;
+    populateLists();
+  }catch(e){
+    if(typeof _logSystemError === 'function') _logSystemError('doenca_db_carregar', (e&&e.message)||String(e), '');
+  }
+}
+window._carregarDoencaDBServidor = _carregarDoencaDBServidor;
 
 // Busca ao vivo dentro da lista de CIDs. O <select id="atCid"> fica oculto e
 // guarda só o valor atual (compatibilidade com o resto do código); quem o

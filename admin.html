@@ -17,7 +17,11 @@
   --sh-lg:0 4px 10px rgba(16,24,40,.04),0 10px 28px rgba(16,24,40,.07);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow-x:hidden}
+/* Sem isso, qualquer elemento um pouco mais largo que a tela (tabela sem
+   quebra, linha de filtros, modal) faz a PÁGINA INTEIRA ficar deslizável
+   pros lados, em vez de só a tabela rolar dentro do seu próprio .tbl-wrap
+   (que já tem overflow-x:auto e continua funcionando normalmente). */
 body{font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.brand{font-family:"Plus Jakarta Sans",Inter,sans-serif}
 button,input,select{font:inherit}
@@ -238,6 +242,8 @@ tbody tr:hover{background:#f8fafb}
     <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
     <div class="nav-group">Comunicação</div>
     <button class="nav-btn" data-view="avisos">📣 Avisos <span class="cnt" id="cAvisos">0</span></button>
+    <div class="nav-group">Conteúdo</div>
+    <button class="nav-btn" data-view="doencas">🩺 Diagnósticos (Laudo) <span class="cnt" id="cDoencas">0</span></button>
     <div class="nav-group">Sistema</div>
     <button class="nav-btn" data-view="log">🗒️ Atividade</button>
     <div class="nav-group">Financeiro</div>
@@ -376,6 +382,26 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div id="avisosList" style="display:flex;flex-direction:column;gap:10px"></div>
+      </section>
+
+      <!-- Diagnósticos do módulo Laudo -->
+      <section id="v-doencas" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Lista de doenças/CID/texto sugerido que aparece pro profissional no módulo Laudo Médico. Editar aqui atualiza na hora pra todo mundo, sem precisar mexer no código.</p>
+            <button class="btn btn-info btn-sm" id="btnNovaDoenca" style="white-space:nowrap">+ Novo diagnóstico</button>
+          </div>
+          <div class="filters">
+            <input class="input" id="fDoencaSearch" placeholder="Buscar por nome ou CID">
+          </div>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap scroll"><table>
+            <thead><tr><th>Nome</th><th>CID</th><th>Finalidade</th><th>Situação</th><th></th></tr></thead>
+            <tbody id="doencasBody"></tbody>
+          </table></div>
+        </div>
+        <div style="color:var(--mt);font-size:12px;text-align:right" id="doencasCount"></div>
       </section>
 
       <!-- Atividade / log de auditoria -->
@@ -561,6 +587,23 @@ tbody tr:hover{background:#f8fafb}
   </div>
 </div>
 
+<div class="overlay hidden" id="mDoenca">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-h"><h2>Novo diagnóstico</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label>Nome da doença</label><input class="input" id="dcNome" placeholder="Ex: Lombalgia" maxlength="120"></div>
+      <div class="field"><label>CID</label><input class="input" id="dcCid" placeholder="Ex: M54.5" maxlength="20"></div>
+      <div class="field"><label>Finalidade</label><input class="input" id="dcFin" placeholder="Ex: Afastamento do trabalho" maxlength="80"></div>
+      <div class="field"><label>Texto sugerido no laudo</label><textarea class="input" id="dcTexto" rows="4" placeholder="Texto que entra no corpo do laudo"></textarea></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="dcAtivo" checked style="width:16px;height:16px"> Ativo (aparece na lista do profissional)</label>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-info" id="dcSalvar">Salvar diagnóstico</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay hidden" id="mBackupsAuto">
   <div class="modal" style="max-width:480px">
     <div class="modal-h"><h2>Backups automáticos</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
@@ -642,7 +685,7 @@ const SENSITIVE_KEYS = ['senha','pdfB64','photoUrl','sigDataUrl','password','pas
 
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
-const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], adminLog: [], systemErrors: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
+const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], adminLog: [], systemErrors: [], doencas: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
 
 // ── Log de auditoria ──
 // Toda ação de admin que muda dado de cliente passa por aqui, pra ficar
@@ -792,7 +835,7 @@ $('logoutBtn').addEventListener('click', async () => {
 
 // ── Dados ──
 async function loadAll(){
-  const [u, d, w, px, lg, cnh, av, alog, pv, vt, se] = await Promise.all([
+  const [u, d, w, px, lg, cnh, av, alog, pv, vt, se, dz] = await Promise.all([
     sb.from('users').select('*').limit(5000),
     sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(5000),
     sb.from('wallets').select('*').limit(5000),
@@ -804,6 +847,7 @@ async function loadAll(){
     sb.from('preview_usage').select('*').eq('dia', new Date().toISOString().slice(0,10)).limit(5000),
     sb.from('aviso_votos').select('*').order('created_at', { ascending: false }).limit(500),
     sb.from('system_errors').select('*').order('created_at', { ascending: false }).limit(5),
+    sb.from('doenca_templates').select('*').order('nome', { ascending: true }).limit(2000),
   ]);
   const firstErr = [u, d].map(r => r.error).find(Boolean);
   if (firstErr) { toast('Erro ao carregar dados: ' + (firstErr.message || 'desconhecido'), 'error'); return; }
@@ -817,6 +861,9 @@ async function loadAll(){
   S.previaUsageHoje = pv.error ? [] : (pv.data || []);
   S.avisoVotos = vt.error ? [] : (vt.data || []);
   S.systemErrors = se.error ? [] : (se.data || []);
+  S.doencas = dz.error ? [] : (dz.data || []);
+  if (dz.error) toast('Não foi possível carregar o catálogo de diagnósticos: ' + dz.error.message, 'error');
+  $('cDoencas').textContent = S.doencas.length;
   if (w.error || px.error || lg.error) toast('Alguns dados de créditos não carregaram. Verifique as permissões (supabase_admin_setup e alphadocs_credits_setup).', 'error');
   S.users = (u.data || []).slice().sort((a,b) => ts(b.registered_at) - ts(a.registered_at));
   S.docs = (d.data || []).slice().sort((a,b) => ts(b.created_at) - ts(a.created_at));
@@ -907,6 +954,7 @@ function renderView(){
   if (S.view === 'deposits') renderDeposits();
   if (S.view === 'avisos') renderAvisos();
   if (S.view === 'log') renderLog();
+  if (S.view === 'doencas') renderDoencas();
 }
 
 // ── Navegação ──
@@ -919,12 +967,13 @@ const TITLES = {
   deposits: ['Depósitos Pix', 'Cobranças geradas pelos clientes'],
   banned: ['Bloqueados', 'Contas banidas ou pausadas'],
   avisos: ['Avisos', 'Cards de aviso que aparecem para os clientes no site'],
+  doencas: ['Diagnósticos (Laudo)', 'Catálogo de doenças/CID/texto sugerido no módulo Laudo Médico'],
   log: ['Atividade', 'Registro de ações feitas pelos administradores no painel'],
 };
 function showView(v){
   S.view = v;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','log'].forEach(x => {
+  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','doencas','log'].forEach(x => {
     $('v-' + x).style.display = x === v ? 'flex' : 'none';
   });
   $('vTitle').textContent = TITLES[v][0];
@@ -1086,6 +1135,7 @@ const SYS_ERROR_LABELS = {
   aviso_salvar: 'Aviso não salvou',
   previa_limite_salvar: 'Limite de prévias não salvou',
   user_flag_salvar: 'Ação de usuário não salvou',
+  doenca_salvar: 'Diagnóstico não salvou',
 };
 function renderVisaoRapida(){
   const box = $('visaoRapida');
@@ -1888,6 +1938,85 @@ async function openAvisoVotos(a){
   $('avVotosTotal').textContent = total + ' voto' + (total === 1 ? '' : 's') + ' no total';
 }
 
+// ── Diagnósticos do módulo Laudo (tabela doenca_templates, substitui o
+// dicionário fixo atDoencaDB que ficava hardcoded no index.html) ──
+let _doencaEditId = null;
+let _doencasRows = [];
+function renderDoencas(){
+  const q = $('fDoencaSearch').value.trim().toLowerCase();
+  _doencasRows = S.doencas.filter(d => {
+    if (!q) return true;
+    return (d.nome || '').toLowerCase().includes(q) || (d.cid || '').toLowerCase().includes(q);
+  });
+  $('doencasBody').innerHTML = _doencasRows.length ? _doencasRows.map((d, i) => `
+    <tr>
+      <td>${esc(d.nome)}</td>
+      <td>${esc(d.cid)}</td>
+      <td class="muted">${esc(d.fin)}</td>
+      <td>${d.ativo ? '<span class="pill ok">Ativo</span>' : '<span class="pill off">Inativo</span>'}</td>
+      <td><div class="actions">
+        <button class="btn btn-ghost btn-sm" data-act="dzedit" data-i="${i}">Editar</button>
+        <button class="btn ${d.ativo ? 'btn-warn' : 'btn-ghost'} btn-sm" data-act="dztoggle" data-i="${i}">${d.ativo ? 'Desativar' : 'Ativar'}</button>
+        <button class="btn btn-danger btn-sm" data-act="dzdel" data-i="${i}">Apagar</button>
+      </div></td>
+    </tr>`).join('') : `<tr><td colspan="5" class="empty"><div class="ic">🩺</div>Nenhum diagnóstico encontrado.</td></tr>`;
+  $('doencasCount').textContent = `${_doencasRows.length} de ${S.doencas.length} diagnósticos`;
+}
+$('fDoencaSearch').addEventListener('input', renderDoencas);
+$('doencasBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const d = _doencasRows[+b.dataset.i]; if (!d) return;
+  if (b.dataset.act === 'dzedit') openDoencaModal(d);
+  if (b.dataset.act === 'dzdel') askDeleteDoenca(d);
+  if (b.dataset.act === 'dztoggle') toggleDoenca(d);
+});
+function openDoencaModal(d){
+  _doencaEditId = d ? d.id : null;
+  $('dcNome').value = d ? d.nome : '';
+  $('dcCid').value = d ? d.cid : '';
+  $('dcFin').value = d ? d.fin : '';
+  $('dcTexto').value = d ? d.texto : '';
+  $('dcAtivo').checked = d ? !!d.ativo : true;
+  document.querySelector('#mDoenca h2').textContent = d ? 'Editar diagnóstico' : 'Novo diagnóstico';
+  openM('mDoenca');
+}
+$('btnNovaDoenca').addEventListener('click', () => openDoencaModal(null));
+$('dcSalvar').addEventListener('click', async () => {
+  const nome = $('dcNome').value.trim();
+  const cid = $('dcCid').value.trim();
+  const fin = $('dcFin').value.trim();
+  const texto = $('dcTexto').value.trim();
+  if (!nome || !cid || !fin || !texto) { toast('Preencha nome, CID, finalidade e texto.', 'error'); return; }
+  const row = { nome, cid, fin, texto, ativo: $('dcAtivo').checked };
+  let error;
+  if (_doencaEditId) {
+    ({ error } = await sb.from('doenca_templates').update(row).eq('id', _doencaEditId));
+  } else {
+    ({ error } = await sb.from('doenca_templates').insert(row));
+  }
+  if (error) { toast('Erro ao salvar: ' + error.message, 'error'); logSystemError('doenca_salvar', error.message, 'nome: '+row.nome); return; }
+  logAction(_doencaEditId ? 'doenca_editar' : 'doenca_criar', 'doenca', row.nome, '');
+  toast('Diagnóstico salvo!', 'ok');
+  closeM('mDoenca');
+  await loadAll();
+});
+async function toggleDoenca(d){
+  const { error } = await sb.from('doenca_templates').update({ ativo: !d.ativo }).eq('id', d.id);
+  if (error) { toast('Erro: ' + error.message, 'error'); return; }
+  logAction(d.ativo ? 'doenca_desativar' : 'doenca_ativar', 'doenca', d.nome, '');
+  toast(d.ativo ? 'Diagnóstico desativado' : 'Diagnóstico ativado', 'ok');
+  await loadAll();
+}
+function askDeleteDoenca(d){
+  confirmBox('Apagar diagnóstico', `Apagar "${esc(d.nome)}"? Ele some da lista de sugestões do profissional na hora.`, 'Apagar', true, async () => {
+    const { error } = await sb.from('doenca_templates').delete().eq('id', d.id);
+    if (error) { toast('Erro: ' + error.message, 'error'); return; }
+    logAction('doenca_apagar', 'doenca', d.nome, '');
+    toast('Diagnóstico apagado', 'ok');
+    await loadAll();
+  });
+}
+
 // ── Atividade (log de auditoria) ──
 const ACTION_LABELS = {
   ban: 'Baniu', unban: 'Desbaniu', pause: 'Pausou', unpause: 'Reativou',
@@ -1898,6 +2027,8 @@ const ACTION_LABELS = {
   credito_ajustar: 'Ajustou créditos',
   backup_exportar: 'Exportou backup',
   cpf_desbloquear: 'Desbloqueou CPF para novo documento',
+  doenca_criar: 'Criou diagnóstico', doenca_editar: 'Editou diagnóstico', doenca_apagar: 'Apagou diagnóstico',
+  doenca_ativar: 'Ativou diagnóstico', doenca_desativar: 'Desativou diagnóstico',
 };
 function renderLog(){
   const q = ($('fLogSearch').value || '').trim().toLowerCase();

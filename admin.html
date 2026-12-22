@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --g1:#0f6e4f;--g2:#12916b;--g3:#e6f6ef;
+  --g1:#1a3a8a;--g2:#2563eb;--g3:#eef2ff;
   --bg:#f5f7f9;--cd:#ffffff;--tx:#14181c;--mt:#667085;--bd:#e5e9ee;
-  --ok:#0f8a52;--okbg:#e6f6ee;--dg:#d92d20;--dgbg:#fdeceb;--am:#b54708;--ambg:#fff6e8;--bl:#2563eb;--blbg:#eaf0fe;
-  --accent:#12916b;--accent2:#2dd4a8;
+  --ok:#2563eb;--okbg:#eef2ff;--dg:#d92d20;--dgbg:#fdeceb;--am:#b54708;--ambg:#fff6e8;--bl:#2563eb;--blbg:#eaf0fe;
+  --accent:#2563eb;--accent2:#60a5fa;
   --rad:14px;--rs:9px;--sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
   --sh-lg:0 4px 10px rgba(16,24,40,.04),0 10px 28px rgba(16,24,40,.07);
 }
@@ -42,7 +42,7 @@ h1,h2,h3{margin:0}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:12px;font-weight:600;color:var(--mt)}
 .input,.select{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--bd);border-radius:var(--rs);background:#fff;color:var(--tx);outline:none}
-.input:focus,.select:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(45,106,79,.15)}
+.input:focus,.select:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .btn{min-height:40px;padding:8px 14px;border:1px solid transparent;border-radius:var(--rs);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--g1);color:#fff;white-space:nowrap}
 .btn:hover{filter:brightness(1.06)}
 .btn:disabled{opacity:.55;cursor:default}
@@ -588,12 +588,12 @@ tbody tr:hover{background:#f8fafb}
         <div style="position:relative;background:#0d1a0f;border:1px solid rgba(74,222,128,.22);border-radius:16px;padding:16px 16px 14px;width:100%;max-width:360px;box-shadow:0 6px 20px rgba(0,0,0,.25)">
           <div style="position:absolute;top:10px;right:10px;width:26px;height:26px;background:rgba(255,255,255,.06);color:#9ca3af;border-radius:8px;font-size:15px;line-height:26px;text-align:center">✕</div>
           <div style="display:flex;align-items:flex-start;gap:12px;padding-right:26px">
-            <div style="width:40px;height:40px;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0" id="avPrevIcone">📣</div>
+            <div style="width:40px;height:40px;background:linear-gradient(135deg,#60a5fa,#1e4fbc);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0" id="avPrevIcone">📣</div>
             <div style="min-width:0;flex:1">
               <div style="color:#fff;font-size:14px;font-weight:800;line-height:1.3;margin-bottom:4px" id="avPrevTitulo">Título do aviso</div>
               <p style="font-size:12.5px;color:#c3d1c9;line-height:1.55;margin:0" id="avPrevMensagem">O texto do aviso aparece aqui conforme você digita.</p>
               <div id="avPrevOpcoes" style="display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>
-              <div id="avPrevLink" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;background:linear-gradient(135deg,#2fa876,#1b6b48);color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:12.5px;font-weight:700">Entrar</div>
+              <div id="avPrevLink" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;background:linear-gradient(135deg,#60a5fa,#1e4fbc);color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:12.5px;font-weight:700">Entrar</div>
             </div>
           </div>
         </div>
@@ -1770,7 +1770,7 @@ function renderAvisos(){
   $('avisosList').innerHTML = _avisosRows.length ? _avisosRows.map((a, i) => `
     <div class="card">
       <div class="card-b" style="display:flex;align-items:flex-start;gap:14px">
-        <div style="width:44px;height:44px;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${esc(a.icone || '📣')}</div>
+        <div style="width:44px;height:44px;background:linear-gradient(135deg,#60a5fa,#1e4fbc);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${esc(a.icone || '📣')}</div>
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <div class="name">${esc(a.titulo)}</div>
@@ -2010,7 +2010,7 @@ async function openAvisoVotos(a){
           <span>${esc(opcao)}</span><span class="muted" style="color:var(--mt);font-weight:500">${n} (${pct}%)</span>
         </div>
         <div style="height:8px;border-radius:5px;background:rgba(0,0,0,.06);overflow:hidden">
-          <div style="height:100%;width:${pct}%;background:linear-gradient(135deg,#2fa876,#1b6b48);border-radius:5px"></div>
+          <div style="height:100%;width:${pct}%;background:linear-gradient(135deg,#60a5fa,#1e4fbc);border-radius:5px"></div>
         </div>
       </div>`;
   }).join('') || '<div class="muted" style="color:var(--mt)">Nenhuma opção cadastrada.</div>';

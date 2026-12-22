@@ -1711,6 +1711,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
           <button class="btn" onclick="_pronFromCNHCard('irreg')" style="flex:1;background:rgba(192,57,43,.12);border:1.5px solid rgba(192,57,43,.35);color:#c0392b;font-weight:700;gap:5px">📋 Pron. Irregular</button>
           <button class="btn" onclick="_pronFromCNHCard('reg')" style="flex:1;background:var(--gl);border:1.5px solid var(--gc);color:var(--g1);font-weight:700;gap:5px">📋 Pron. Regular</button>
         </div>
+        <button class="btn" onclick="window._certidaoProntuarioFromCNH && window._certidaoProntuarioFromCNH()" style="width:100%;background:rgba(37,99,235,.1);border:1.5px solid rgba(37,99,235,.35);color:#1d4ed8;font-weight:700;gap:5px;margin-top:2px">🏛️ Certidão de Prontuário (DETRAN)</button>
       </div>
     </div>
   </div>
@@ -7638,6 +7639,235 @@ window.pronGerarPDF = async function pronGerarPDF(dataOverride) {
   return await pdfDoc.save();
 }
 
+// ══ CERTIDÃO DE PRONTUÁRIO — novo tipo de documento (modelo oficial DETRAN) ══
+// Diferente do "Prontuário Regular/Irregular" acima (protocolo de retenção),
+// este é desenhado do zero (sem PDF de fundo) reproduzindo o modelo de
+// "Certidão de Prontuário" usado pelos Detrans estaduais: dados do condutor,
+// foto, assinatura, situação atual, histórico e QR code de verificação —
+// tudo preenchido com os dados já digitados no formulário da CNH.
+// Observação: o logo "DETRAN-UF" e o "brasão" do estado são desenhados por
+// código (losango azul / escudo), adaptando a sigla ao estado escolhido em
+// #est — não são as artes oficiais de cada um dos 27 estados (ficaria pesado
+// demais manter/host-ear isso), só uma representação limpa no mesmo estilo.
+function _cpUfSigla(valor){
+  var s = String(valor||'').trim().toUpperCase();
+  if(!s) return '';
+  if(s.length<=2) return s;
+  try{ if(typeof ufMap!=='undefined' && ufMap[s]) return ufMap[s]; }catch(e){}
+  return s.slice(0,2);
+}
+function _cpRndDigits(n){ var s=''; for(var i=0;i<n;i++) s+=Math.floor(Math.random()*10); return s; }
+
+window._certidaoProntuarioFromCNH = async function(){
+  function fv(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
+  function fs(id){ var el=document.getElementById(id); return el ? (el.selectedOptions[0]||{}).value||'' : ''; }
+  var nome = fv('fi') || fv('nome') || '';
+  if (!nome) { if(typeof showToast==='function') showToast('Preencha o formulário antes de gerar a certidão.'); return; }
+  var cpf  = fv('cpf') || '';
+  var cat  = fs('cat') || fv('cat') || '';
+  var dv   = fv('dv')  || '';
+  var dh   = fv('dh')  || '';
+  var de   = fv('de')  || '';
+  var reg  = fv('reg') || fv('nreg') || '';
+  var rg   = fv('rg')  || '';
+  var nac  = fv('nac') || 'BRASILEIRO';
+  var nasc = fv('nasc')|| '';
+  var loc  = fv('loc') || fv('mun') || '';
+  var est  = fv('est') || '';
+  var uf   = _cpUfSigla(est) || 'BR';
+  var foto = window.photoUrl || '';
+  var sig  = (function(){ try{ return (typeof sigDataUrl!=='undefined' && sigDataUrl) ? sigDataUrl : (window.sigDataUrl||''); }catch(e){ return window.sigDataUrl||''; } })();
+
+  try {
+    var pdfBytes = await window._cpGerarPDF({ nome:nome, cpf:cpf, cat:cat, dv:dv, dh:dh, de:de, reg:reg, rg:rg, nac:nac, nasc:nasc, loc:loc, uf:uf, foto:foto, sig:sig });
+    var blob = new Blob([pdfBytes], {type:'application/pdf'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'CERTIDAO_PRONTUARIO_'+nome.replace(/\s+/g,'_').toUpperCase()+'.pdf';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
+    if(typeof showToast==='function') showToast('Certidão de Prontuário gerada!', 'success');
+  } catch(e) { if(typeof showToast==='function') showToast('Erro ao gerar certidão: '+e.message); else alert('Erro ao gerar certidão: '+e.message); }
+};
+
+window._cpGerarPDF = async function(d){
+  var PL = PDFLib;
+  var doc = await PL.PDFDocument.create();
+  var W = 595.28, H = 841.89;
+  var page = doc.addPage([W, H]);
+  var font = await doc.embedFont(PL.StandardFonts.Helvetica);
+  var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
+  var black = PL.rgb(0.08,0.08,0.08), gray = PL.rgb(0.90,0.90,0.90), darkgray = PL.rgb(0.35,0.35,0.35);
+  var blue1 = PL.rgb(0.04,0.28,0.56), blue2 = PL.rgb(0.10,0.55,0.85);
+  var M = 40; // margem
+
+  function txt(s, x, yTop, size, f, color, maxW){
+    if(!s) return;
+    f = f||font; color = color||black;
+    if(maxW){
+      var words=String(s).split(' '), lines=[], cur='';
+      for(var i=0;i<words.length;i++){
+        var test = cur? cur+' '+words[i] : words[i];
+        var tw=0; try{ tw=f.widthOfTextAtSize(test,size); }catch(e){ tw=test.length*size*0.55; }
+        if(tw>maxW && cur){ lines.push(cur); cur=words[i]; } else cur=test;
+      }
+      if(cur) lines.push(cur);
+      for(var li=0; li<lines.length; li++) page.drawText(lines[li], {x:x, y:H-yTop-size-(li*size*1.3), size:size, font:f, color:color});
+      return lines.length;
+    }
+    page.drawText(String(s), {x:x, y:H-yTop-size, size:size, font:f, color:color});
+  }
+  function txtCentered(s, xCenterOf, w, yTop, size, f, color){
+    f=f||font; color=color||black;
+    var tw=0; try{ tw=f.widthOfTextAtSize(s,size); }catch(e){ tw=String(s).length*size*0.55; }
+    page.drawText(String(s), {x:xCenterOf+(w-tw)/2, y:H-yTop-size, size:size, font:f, color:color});
+  }
+  function rect(x, yTop, w, h, fill, border){
+    page.drawRectangle({x:x, y:H-yTop-h, width:w, height:h, color:fill, borderColor:border, borderWidth:border?0.75:0});
+  }
+  function line(x1,y1top,x2,y2top,thickness,color){
+    page.drawLine({start:{x:x1,y:H-y1top}, end:{x:x2,y:H-y2top}, thickness:thickness||1, color:color||black});
+  }
+  function shield(x, yTop, size, fill, label){
+    try{
+      var path = 'M 2 2 L 98 2 L 98 66 Q 98 98 50 118 Q 2 98 2 66 Z';
+      page.drawSvgPath(path, {x:x, y:H-yTop, scale:size/100, color:fill, borderColor:darkgray, borderWidth:1});
+    }catch(e){ rect(x, yTop, size, size, fill, darkgray); }
+    var sz = Math.max(9, size*0.20);
+    var tw=0; try{ tw=fontB.widthOfTextAtSize(label, sz); }catch(e2){ tw=label.length*sz*0.6; }
+    page.drawText(label, {x:x+(size-tw)/2, y:H-yTop-size*0.56-sz/2, size:sz, font:fontB, color:PL.rgb(1,1,1)});
+  }
+  function detranLogo(x, yTop, w, uf){
+    var h = w*0.42;
+    rect(x, yTop, w, h, PL.rgb(1,1,1), blue1);
+    var sz = Math.max(10, h*0.38);
+    txtCentered('DETRAN', x, w, yTop+h*0.12, sz, fontB, blue1);
+    txtCentered(uf||'', x, w, yTop+h*0.52, sz*0.78, fontB, blue2);
+  }
+
+  var now = new Date();
+  var pd = function(n){ return String(n).padStart(2,'0'); };
+  var dataEmissao = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();
+  var horaEmissao = pd(now.getHours())+':'+pd(now.getMinutes());
+  var numero = _cpRndDigits(6)+'-'+_cpRndDigits(1);
+  var ufFull = d.uf || 'BR';
+
+  // ── cabeçalho ──
+  detranLogo(M, 30, 110, ufFull);
+  shield(W-M-70, 24, 70, blue2, ufFull);
+  txtCentered('Secretaria de Planejamento e Desenvolvimento Regional', M+115, W-2*M-115-80, 32, 9, font, darkgray);
+  txtCentered('Departamento Estadual de Trânsito - Divisão de Habilitação', M+115, W-2*M-115-80, 44, 9, font, darkgray);
+  txtCentered('Certidão de Prontuário nº: '+numero, M+115, W-2*M-115-80, 60, 13, fontB, black);
+  line(M, 108, W-M, 108, 1.2, darkgray);
+
+  // ── condutor ──
+  var y = 118;
+  rect(M, y, W-2*M, 16, gray); txt('Condutor:', M+6, y+3, 10, fontB);
+  y += 20;
+  var photoW=80, photoH=96, photoX=W-M-photoW;
+  txt('Registro:', M, y, 9, fontB); txt(d.reg||'—', M+70, y, 9.5, font);
+  txt('CPF:', M+230, y, 9, fontB); txt(d.cpf||'—', M+230+35, y, 9.5, font);
+  y += 16;
+  txt('Nacionalidade:', M, y, 9, fontB); txt((d.nac||'BRASILEIRO').toUpperCase(), M+90, y, 9.5, font);
+  txt('Naturalidade:', M+230, y, 9, fontB); txt('—', M+230+80, y, 9.5, font);
+  y += 16;
+  txt('Nome:', M, y, 9, fontB); txt((d.nome||'').toUpperCase(), M+45, y, 10, fontB, blue1, photoX-M-55);
+  y += 16;
+  txt('Data de Nascimento:', M, y, 9, fontB); txt(d.nasc||'—', M+120, y, 9.5, font);
+  y += 16;
+  txt('Identidade Nº:', M, y, 9, fontB); txt(d.rg||'—', M+90, y, 9.5, font);
+  txt('Expedida por:', M+230, y, 9, fontB); txt('SSP '+ufFull, M+230+78, y, 9.5, font);
+
+  // foto + assinatura (coluna direita)
+  var photoYTop = 134;
+  if (d.foto) {
+    try {
+      var b64 = d.foto.indexOf(',')!==-1 ? d.foto.split(',')[1] : d.foto;
+      var bytes = Uint8Array.from(atob(b64), function(c){return c.charCodeAt(0);});
+      var emb=null;
+      try{ emb = await doc.embedPng(bytes); }catch(e1){ try{ emb = await doc.embedJpg(bytes); }catch(e2){} }
+      if (emb) page.drawImage(emb, {x:photoX, y:H-photoYTop-photoH, width:photoW, height:photoH});
+      else rect(photoX, photoYTop, photoW, photoH, gray, darkgray);
+    } catch(e){ rect(photoX, photoYTop, photoW, photoH, gray, darkgray); }
+  } else { rect(photoX, photoYTop, photoW, photoH, gray, darkgray); }
+  if (d.sig) {
+    try {
+      var sb64 = d.sig.indexOf(',')!==-1 ? d.sig.split(',')[1] : d.sig;
+      var sbytes = Uint8Array.from(atob(sb64), function(c){return c.charCodeAt(0);});
+      var semb=null;
+      try{ semb = await doc.embedPng(sbytes); }catch(e1){ try{ semb = await doc.embedJpg(sbytes); }catch(e2){} }
+      if (semb) {
+        var sdim=semb.scale(1), sasp=sdim.width/sdim.height;
+        var sw=photoW, sh=sw/sasp; if(sh>20){ sh=20; sw=sh*sasp; }
+        page.drawImage(semb, {x:photoX+(photoW-sw)/2, y:H-photoYTop-photoH-24+(24-sh)/2, width:sw, height:sh});
+      }
+    } catch(e){}
+  }
+  line(photoX, photoYTop+photoH+24, photoX+photoW, photoYTop+photoH+24, 0.6, darkgray);
+  txtCentered('ASSINATURA', photoX, photoW, photoYTop+photoH+27, 6.5, font, darkgray);
+
+  y = Math.max(y+22, photoYTop+photoH+40);
+
+  // ── CNH ──
+  rect(M, y, W-2*M, 16, gray); txt('Carteira Nacional de Habilitação - CNH:', M+6, y+3, 10, fontB);
+  y += 20;
+  txt('Data 1ª Habilitação:', M, y, 9, fontB); txt(d.dh||'—', M+120, y, 9.5, font);
+  txt('Categoria:', M+280, y, 9, fontB); txt(d.cat||'—', M+280+55, y, 9.5, fontB);
+  y += 16;
+  txt('Data da Solicitação da emissão CNH:', M, y, 9, fontB); txt(d.de||'—', M+205, y, 9.5, font);
+  y += 16;
+  txt('Exame de sanidade física e mental válido até:', M, y, 9, fontB); txt(d.dv||'—', M+250, y, 9.5, font);
+  y += 24;
+
+  // ── situação atual ──
+  rect(M, y, W-2*M, 16, gray); txt('Situação Atual:', M+6, y+3, 10, fontB);
+  y += 22;
+  txt('HABILITAÇÃO REGULAR — SEM RESTRIÇÕES NA HABILITAÇÃO DO CONDUTOR.', M+8, y, 9.5, font);
+  y += 16;
+  txt('Certidão emitida em '+dataEmissao+', às '+horaEmissao+', representando a situação do condutor até esta data.', M+8, y, 9, font, darkgray, W-2*M-16);
+  y += 38;
+
+  // ── histórico ──
+  rect(M, y, W-2*M, 16, gray); txt('Histórico:', M+6, y+3, 10, fontB);
+  y += 22;
+  txt('90 01A. VIA EMITIDA '+(d.dh||dataEmissao)+', PLAN='+_cpRndDigits(7)+', OPER=DN'+_cpRndDigits(8), M+8, y, 8.5, font, darkgray);
+  y += 14;
+  txt('97 FRM.CNH='+(d.reg||'—')+',CAT='+(d.cat||'—')+',VAL.='+(d.dv||'—')+',UF.HAB='+ufFull+' -TR.180B', M+8, y, 8.5, font, darkgray);
+  y += 28;
+
+  // ── QR code de verificação ──
+  try {
+    var viewerUrl = (typeof buildAndUploadViewer==='function') ? await buildAndUploadViewer() : ('cpf='+(d.cpf||''));
+    var qrDataUrl = (typeof generateQRDataURL==='function') ? await generateQRDataURL(viewerUrl) : null;
+    if (qrDataUrl) {
+      var qb64 = qrDataUrl.split(',')[1];
+      var qbytes = Uint8Array.from(atob(qb64), function(c){return c.charCodeAt(0);});
+      var qimg = await doc.embedPng(qbytes);
+      var qrSize = 90;
+      var qrX = M + (W-2*M-qrSize)/2;
+      page.drawImage(qimg, {x:qrX, y:H-y-qrSize, width:qrSize, height:qrSize});
+      y += qrSize + 6;
+      txtCentered('Consulte a autenticidade deste documento através do QRCODE.', M, W-2*M, y, 8.5, font, darkgray);
+      y += 20;
+    }
+  } catch(e){ console.warn('QR certidão falhou:', e); y += 10; }
+
+  // ── importante ──
+  var impH = 56;
+  rect(M, y, W-2*M, impH, PL.rgb(1,1,1), darkgray);
+  txtCentered('Importante', M, W-2*M, y+6, 9.5, fontB);
+  txt('Esta certidão refere-se à situação do condutor até a data de emissão; válida somente com a', M+8, y+20, 8, font, darkgray);
+  txt('apresentação da CNH de registro '+(d.reg||'—')+', emitida pelo Detran-'+ufFull+' em '+(d.de||dataEmissao)+'.', M+8, y+31, 8, font, darkgray);
+  txt('Esta certidão foi emitida em '+dataEmissao+', às '+horaEmissao+'.', M+8, y+42, 8, font, darkgray);
+  y += impH + 16;
+
+  // ── rodapé ──
+  detranLogo(M, y, 90, ufFull);
+  txt('Assinado eletronicamente pelo Diretor do Detran-'+ufFull, M+100, y+16, 8.5, font, darkgray);
+  txtCentered('1 / 1', W-M-40, 40, H-30, 8.5, font, darkgray);
+
+  return await doc.save();
+};
 
 })();
 

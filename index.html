@@ -5612,9 +5612,20 @@ function _renderRascunhoCard(row, host){
 }
 (function(){
   const cnhWrap = document.getElementById('cnh-wrap');
-  if(cnhWrap) cnhWrap.addEventListener('input', ()=>_rascunhoAgendar('cnh'));
+  if(cnhWrap) cnhWrap.addEventListener('input', ()=>{
+    _rascunhoAgendar('cnh');
+    // Qualquer edição no formulário depois de já ter visto a prévia invalida
+    // a prévia antiga — exige gerar uma nova prévia (com os dados atuais)
+    // antes de liberar o documento final de novo. Sem isso dava pra editar um
+    // campo depois da prévia e gerar o final direto, sem nunca ver o resultado
+    // daquela edição.
+    if(!window._editingHistId){ try{ pdfBytes = null; }catch(e){} }
+  });
   const laudoWrap = document.getElementById('atestado-wrap');
-  if(laudoWrap) laudoWrap.addEventListener('input', ()=>_rascunhoAgendar('laudo'));
+  if(laudoWrap) laudoWrap.addEventListener('input', ()=>{
+    _rascunhoAgendar('laudo');
+    if(!window._editingHistId){ window._atPreviewBytes = null; }
+  });
 })();
 window._rascunhoChecarPendentes = _rascunhoChecarPendentes;
 window._rascunhoMostrarSeExistir = _rascunhoMostrarSeExistir;
@@ -8725,6 +8736,7 @@ function _atShowDuplicateMsg(){
 
 window.atGerarFinal = async function(){
   var btn = document.getElementById('atDlBtn');
+  if(!window._atPreviewBytes){ atToast('Gere a prévia primeiro.', 'error'); return; }
   if(!window._editingHistId && await _cpfJaTemDocFinal('laudo', 'atCpf')){
     _atShowDuplicateMsg();
     return;

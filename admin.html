@@ -17,11 +17,16 @@
   --sh-lg:0 4px 10px rgba(16,24,40,.04),0 10px 28px rgba(16,24,40,.07);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow-x:hidden}
+html{overflow-x:hidden}
+html,body{margin:0;height:100%}
 /* Sem isso, qualquer elemento um pouco mais largo que a tela (tabela sem
    quebra, linha de filtros, modal) faz a PÁGINA INTEIRA ficar deslizável
    pros lados, em vez de só a tabela rolar dentro do seu próprio .tbl-wrap
-   (que já tem overflow-x:auto e continua funcionando normalmente). */
+   (que já tem overflow-x:auto e continua funcionando normalmente).
+   IMPORTANTE: fica só no <html>, nunca no <body> — no Safari/iOS, overflow-x
+   no <body> corta (clipa) os elementos position:fixed (o menu lateral .side
+   no modo mobile usa position:fixed pra deslizar de fora da tela), fazendo
+   o botão de menu sumir/parar de funcionar no celular. */
 body{font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.brand{font-family:"Plus Jakarta Sans",Inter,sans-serif}
 button,input,select{font:inherit}
@@ -240,6 +245,7 @@ tbody tr:hover{background:#f8fafb}
     <button class="nav-btn" data-view="docs">📄 Documentos <span class="cnt" id="cDocs">0</span></button>
     <button class="nav-btn" data-view="cnh">🪪 CNH do Brasil <span class="cnt" id="cCnh">0</span></button>
     <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
+    <button class="nav-btn" data-view="ipshare">🔎 Contas por IP <span class="cnt" id="cIpShare">0</span></button>
     <div class="nav-group">Comunicação</div>
     <button class="nav-btn" data-view="avisos">📣 Avisos <span class="cnt" id="cAvisos">0</span></button>
     <div class="nav-group">Conteúdo</div>
@@ -445,6 +451,14 @@ tbody tr:hover{background:#f8fafb}
       <!-- Créditos -->
       <section id="v-credits" style="display:none;flex-direction:column;gap:16px">
         <div class="card">
+          <div class="card-h"><h2>Preço do crédito</h2><span class="sub">Vale para todo depósito novo feito pelo cliente</span></div>
+          <div class="card-b" style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+            <div class="field" style="max-width:160px"><label>R$ por crédito</label><input class="input" id="fPrecoCredito" type="number" min="0.01" step="0.01" placeholder="1.00"></div>
+            <button class="btn btn-info" id="btnSalvarPrecoCredito">Salvar preço</button>
+            <p class="explain" style="margin:0;flex:1 1 260px">Hoje 1 crédito = 1 documento final. Mudar aqui muda quantos créditos o cliente recebe por real depositado a partir de agora (não afeta créditos que ele já tem).</p>
+          </div>
+        </div>
+        <div class="card">
           <div class="card-h"><h2>Saldo dos clientes</h2><span class="sub">Ajustes ficam registrados no histórico abaixo</span></div>
           <div class="card-b" style="padding-bottom:0">
             <p class="explain">Adicione ou remova créditos de um cliente. Sempre informe o motivo: ele aparece no histórico e não pode ser apagado.</p>
@@ -473,6 +487,20 @@ tbody tr:hover{background:#f8fafb}
           <div class="tbl-wrap"><table>
             <thead><tr><th>Usuário</th><th>Situação</th><th>Desde</th><th></th></tr></thead>
             <tbody id="bannedBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- Contas por IP -->
+      <section id="v-ipshare" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b">
+            <p class="explain">Agrupa contas que já fizeram login a partir do mesmo IP. Útil pra identificar quem cria várias contas pra ganhar prévia grátis de novo, ou possível fraude. IPs dinâmicos/redes compartilhadas (Wi-Fi público, 4G de operadora, família na mesma casa) também caem aqui — nem todo grupo é fraude, use como pista, não como prova.</p>
+            <div class="filters"><input class="input" id="fIpSearch" placeholder="Buscar por IP ou e-mail"></div>
+          </div>
+          <div class="tbl-wrap" style="margin-top:12px"><table>
+            <thead><tr><th>IP</th><th>Contas</th><th>Usuários</th></tr></thead>
+            <tbody id="ipShareBody"></tbody>
           </table></div>
         </div>
       </section>
@@ -835,7 +863,7 @@ $('logoutBtn').addEventListener('click', async () => {
 
 // ── Dados ──
 async function loadAll(){
-  const [u, d, w, px, lg, cnh, av, alog, pv, vt, se, dz] = await Promise.all([
+  const [u, d, w, px, lg, cnh, av, alog, pv, vt, se, dz, st] = await Promise.all([
     sb.from('users').select('*').limit(5000),
     sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(5000),
     sb.from('wallets').select('*').limit(5000),
@@ -848,6 +876,7 @@ async function loadAll(){
     sb.from('aviso_votos').select('*').order('created_at', { ascending: false }).limit(500),
     sb.from('system_errors').select('*').order('created_at', { ascending: false }).limit(5),
     sb.from('doenca_templates').select('*').order('nome', { ascending: true }).limit(2000),
+    sb.from('app_settings').select('*').limit(100),
   ]);
   const firstErr = [u, d].map(r => r.error).find(Boolean);
   if (firstErr) { toast('Erro ao carregar dados: ' + (firstErr.message || 'desconhecido'), 'error'); return; }
@@ -864,6 +893,10 @@ async function loadAll(){
   S.doencas = dz.error ? [] : (dz.data || []);
   if (dz.error) toast('Não foi possível carregar o catálogo de diagnósticos: ' + dz.error.message, 'error');
   $('cDoencas').textContent = S.doencas.length;
+  S.settings = {};
+  (st.error ? [] : (st.data || [])).forEach(row => { S.settings[row.key] = row.value; });
+  S.precoCredito = Number(S.settings.credito_valor_reais) || 1;
+  if ($('fPrecoCredito') && document.activeElement !== $('fPrecoCredito')) $('fPrecoCredito').value = S.precoCredito;
   if (w.error || px.error || lg.error) toast('Alguns dados de créditos não carregaram. Verifique as permissões (supabase_admin_setup e alphadocs_credits_setup).', 'error');
   S.users = (u.data || []).slice().sort((a,b) => ts(b.registered_at) - ts(a.registered_at));
   S.docs = (d.data || []).slice().sort((a,b) => ts(b.created_at) - ts(a.created_at));
@@ -877,7 +910,21 @@ async function loadAll(){
   $('cPix').textContent = S.pix.filter(p => p.status === 'pending').length;
   $('cBanned').textContent = S.users.filter(u => statusOf(u) !== 'active').length;
   $('cAvisos').textContent = S.avisos.filter(a => a.ativo).length;
+  $('cIpShare').textContent = _ipGroups().length;
   renderView();
+}
+
+// Agrupa usuários por IP de login; só interessa IP com 2+ contas diferentes.
+function _ipGroups(){
+  const byIp = {};
+  S.users.forEach(u => {
+    const ip = (u.ip || '').trim();
+    if (!ip) return;
+    (byIp[ip] = byIp[ip] || []).push(u);
+  });
+  return Object.keys(byIp).map(ip => ({ ip, users: byIp[ip] }))
+    .filter(g => g.users.length > 1)
+    .sort((a, b) => b.users.length - a.users.length);
 }
 
 // ── Backup / exportação com um clique ──
@@ -955,6 +1002,7 @@ function renderView(){
   if (S.view === 'avisos') renderAvisos();
   if (S.view === 'log') renderLog();
   if (S.view === 'doencas') renderDoencas();
+  if (S.view === 'ipshare') renderIpShare();
 }
 
 // ── Navegação ──
@@ -968,12 +1016,13 @@ const TITLES = {
   banned: ['Bloqueados', 'Contas banidas ou pausadas'],
   avisos: ['Avisos', 'Cards de aviso que aparecem para os clientes no site'],
   doencas: ['Diagnósticos (Laudo)', 'Catálogo de doenças/CID/texto sugerido no módulo Laudo Médico'],
+  ipshare: ['Contas por IP', 'Contas diferentes que já logaram do mesmo IP'],
   log: ['Atividade', 'Registro de ações feitas pelos administradores no painel'],
 };
 function showView(v){
   S.view = v;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','doencas','log'].forEach(x => {
+  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','doencas','ipshare','log'].forEach(x => {
     $('v-' + x).style.display = x === v ? 'flex' : 'none';
   });
   $('vTitle').textContent = TITLES[v][0];
@@ -1252,24 +1301,39 @@ function userDocs(u){ return S.docs.filter(d => d.user_email && d.user_email ===
 function openUser(u){
   $('mUserHead').innerHTML = modalHead(u.nome || u.email, u.email && u.nome ? u.email : (u.tel || ''));
   const docs = userDocs(u).slice(0, 6);
+  const wallet = S.wallets.find(w => w.user_email === u.email);
+  const saldo = wallet ? wallet.balance : 0;
+  const pixHist = S.pix.filter(p => p.user_email === u.email).slice(0, 5);
+  const acoesAdmin = S.adminLog.filter(l => l.alvo === u.email).slice(0, 8);
+  const ipIrmaos = S.users.filter(x => x.email !== u.email && u.ip && x.ip === u.ip);
   $('mUserBody').innerHTML = `
     <div class="kv">
       ${kvItem('Nome', esc(u.nome || '—'))}
       ${kvItem('E-mail', esc(u.email || '—'))}
       ${kvItem('Telefone', esc(u.tel || '—'))}
       ${kvItem('Cidade / UF', esc([u.city, u.region].filter(Boolean).join(' / ') || '—'))}
-      ${kvItem('IP', esc(u.ip || '—'))}
+      ${kvItem('IP', esc(u.ip || '—') + (ipIrmaos.length ? ` <span class="pill warn" title="${esc(ipIrmaos.map(x=>x.email).join(', '))}">⚠️ +${ipIrmaos.length} conta(s) no mesmo IP</span>` : ''))}
       ${kvItem('Cadastro', fmtDT(u.registered_at))}
       ${kvItem('Último acesso', fmtDT(u.last_seen))}
       ${kvItem('Documentos', S.docCount[u.email] || 0)}
       ${kvItem('Situação', statusPill(u))}
       ${kvItem('Limite de prévias/dia', `${u.previa_limite_diario == null ? '3 (padrão)' : (u.previa_limite_diario <= 0 ? 'Sem limite' : u.previa_limite_diario)} <button class="btn btn-ghost btn-sm" id="mUserPrevia" style="margin-left:8px;padding:2px 10px">Editar</button>`)}
+      ${kvItem('Saldo de créditos', `<b>${saldo}</b> ${saldo === 1 ? 'crédito' : 'créditos'} <span class="muted">(${fmtBRL(Math.round(saldo * (S.precoCredito||1) * 100))})</span>`)}
     </div>
     <div class="section-t">Últimos documentos</div>
     ${docs.length ? `<table><tbody>${docs.map(d => `
       <tr><td>${esc(d.nome || '—')}<div class="muted">${esc(d.cat || '')} · ${fmtDT(d.created_at)}</div></td>
       <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td></tr>`).join('')}</tbody></table>`
       : '<div class="muted" style="color:var(--mt)">Este usuário ainda não gerou documentos.</div>'}
+    <div class="section-t">Depósitos Pix</div>
+    ${pixHist.length ? `<table><tbody>${pixHist.map(p => `
+      <tr><td>${fmtDT(p.created_at)}<div class="muted">${esc(fmtBRL(p.valor_cents))} · ${esc(p.creditos)} créditos</div></td>
+      <td>${p.status === 'paid' ? '<span class="pill ok">Pago</span>' : p.status === 'expired' ? '<span class="pill gray">Expirado</span>' : '<span class="pill warn">Pendente</span>'}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="muted" style="color:var(--mt)">Nenhum depósito ainda.</div>'}
+    <div class="section-t">Ações de admins sobre este cliente</div>
+    ${acoesAdmin.length ? `<table><tbody>${acoesAdmin.map(l => `
+      <tr><td>${esc(ACTION_LABELS[l.action] || l.action)}<div class="muted">${fmtDT(l.created_at)} · ${esc(l.admin_email || '—')}${l.detalhe ? ' · ' + esc(l.detalhe) : ''}</div></td></tr>`).join('')}</tbody></table>`
+      : '<div class="muted" style="color:var(--mt)">Nenhuma ação de admin registrada sobre este cliente.</div>'}
     <div class="section-t">Dados guardados no app</div>
     <div id="mUserKv" class="muted" style="color:var(--mt);font-size:13px">Carregando…</div>
   `;
@@ -1611,7 +1675,7 @@ function renderCredits(){
     <tr>
       <td>${esc(w.user_email)}</td>
       <td><b>${esc(w.balance)}</b> ${w.balance === 1 ? 'crédito' : 'créditos'}</td>
-      <td class="muted">${fmtBRL(w.balance * 100)}</td>
+      <td class="muted">${fmtBRL(Math.round(w.balance * S.precoCredito * 100))}</td>
       <td><button class="btn btn-ghost btn-sm" data-act="adj" data-i="${i}">Ajustar</button></td>
     </tr>`).join('') : `<tr><td colspan="4" class="empty"><div class="ic">🪙</div>Nenhum saldo encontrado. Os saldos aparecem quando um cliente gera um Pix.</td></tr>`;
   $('credBody').onclick = e => {
@@ -1627,6 +1691,21 @@ function renderCredits(){
       <td class="muted">${esc(l.admin_email || 'sistema')}</td>
     </tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhuma movimentação ainda.</td></tr>`;
 }
+$('btnSalvarPrecoCredito').addEventListener('click', async () => {
+  const v = Number($('fPrecoCredito').value);
+  if (!v || v <= 0) { toast('Informe um valor de crédito maior que zero.', 'error'); return; }
+  const btn = $('btnSalvarPrecoCredito'); btn.disabled = true;
+  try {
+    const { error } = await sb.from('app_settings').upsert({
+      key: 'credito_valor_reais', value: String(v), updated_by: (S.admin && S.admin.email) || null
+    }, { onConflict: 'key' });
+    if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return; }
+    logAction('preco_credito_alterar', 'config', 'credito_valor_reais', 'R$ ' + v.toFixed(2) + ' por crédito');
+    toast('Preço do crédito atualizado!', 'ok');
+    await loadAll();
+  } finally { btn.disabled = false; }
+});
+
 let _adjW = null;
 function openAdj(w){
   _adjW = w;
@@ -2029,6 +2108,7 @@ const ACTION_LABELS = {
   cpf_desbloquear: 'Desbloqueou CPF para novo documento',
   doenca_criar: 'Criou diagnóstico', doenca_editar: 'Editou diagnóstico', doenca_apagar: 'Apagou diagnóstico',
   doenca_ativar: 'Ativou diagnóstico', doenca_desativar: 'Desativou diagnóstico',
+  preco_credito_alterar: 'Mudou preço do crédito',
 };
 function renderLog(){
   const q = ($('fLogSearch').value || '').trim().toLowerCase();
@@ -2070,6 +2150,24 @@ $('bannedBody').addEventListener('click', e => {
   if (b.dataset.act === 'ban') askBan(u);
   if (b.dataset.act === 'pause') askPause(u);
 });
+
+function renderIpShare(){
+  const q = ($('fIpSearch').value || '').trim().toLowerCase();
+  const groups = _ipGroups().filter(g => !q || g.ip.toLowerCase().includes(q) || g.users.some(u => (u.email || '').toLowerCase().includes(q)));
+  $('ipShareBody').innerHTML = groups.length ? groups.map((g, i) => `
+    <tr>
+      <td><code>${esc(g.ip)}</code></td>
+      <td><b>${g.users.length}</b></td>
+      <td>${g.users.map((u, j) => `<button class="btn btn-ghost btn-sm" data-gi="${i}" data-ui="${j}" style="margin:2px">${esc(u.email || u.nome || '—')}${statusOf(u) !== 'active' ? ' 🚫' : ''}</button>`).join('')}</td>
+    </tr>`).join('') : `<tr><td colspan="3" class="empty"><div class="ic">✅</div>${q ? 'Nada encontrado.' : 'Nenhum IP com mais de uma conta até agora.'}</td></tr>`;
+  $('ipShareBody').onclick = e => {
+    const b = e.target.closest('[data-gi]'); if (!b) return;
+    const g = groups[+b.dataset.gi]; if (!g) return;
+    const u = g.users[+b.dataset.ui]; if (!u) return;
+    showView('users'); openUser(u);
+  };
+}
+$('fIpSearch').addEventListener('input', renderIpShare);
 
 // ── Inicialização ──
 (async function init(){

@@ -58,12 +58,17 @@ html{background:var(--bg);height:100%;overflow-x:hidden}
    ficar deslizável pros lados — obrigando a arrastar pra conseguir tocar em algo
    que ficou fora da tela. Cada área que realmente precisa rolar na horizontal
    (ex: .steps, tabelas) já tem seu próprio overflow-x:auto no container interno,
-   então isso não afeta elas. */
+   então isso não afeta elas.
+   IMPORTANTE: esse overflow-x:hidden fica só no <html>, nunca no <body> — no
+   Safari/iOS, colocar overflow-x:hidden no <body> corta (clipa) todo elemento
+   position:fixed (bottom nav, menu lateral, modais, toasts), porque o body
+   passa a ser tratado como a área de rolagem em vez da viewport. Foi exatamente
+   isso que sumiu com funções depois da primeira tentativa dessa correção. */
 /* iOS Safari dá zoom automático ao focar um campo com fonte menor que 16px — isso
    "estica" a página e deixa sobras de espaço em branco até você dar zoom de volta.
    Forçamos 16px em todo campo editável pra esse zoom automático nunca acontecer. */
 input,select,textarea{font-size:16px!important}
-body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;min-height:calc(var(--vh,1vh) * 100);padding-bottom:60px;overflow-x:hidden}
+body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;min-height:calc(var(--vh,1vh) * 100);padding-bottom:60px}
 .topbar{background:linear-gradient(135deg,var(--g1),var(--g2) 70%,#07331f);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.3)}
 .wrap{max-width:510px;margin:0 auto;padding:17px 14px}
 .pb{height:5px;background:var(--bd);border-radius:3px;margin-bottom:16px;overflow:hidden}
@@ -1130,6 +1135,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       // doenca_templates) — roda em paralelo, sem bloquear a entrada; se falhar
       // ou ainda não tiver carregado, o módulo Laudo usa o catálogo padrão (fallback).
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
+      if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
       _updatePreviaStatus();
     },400);
   }
@@ -1451,6 +1457,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
     <div style="font-size:11px;opacity:.65">Gerador — modelo nacional SENATRAN</div>
   </div>
   <button id="exBtn" onclick="fillExample()" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 12px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">✦ Exemplo</button>
+  <button id="exClearBtn" onclick="limparExemplo()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 10px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0" title="Apaga tudo que foi preenchido no formulário">🗑️</button>
 </div>
 </div>
 
@@ -1835,8 +1842,22 @@ window.addEventListener('pagehide', () => _adStore.flush());
 // ═══════════════════════════════════════
 // Pix e créditos passam pela Edge Function 'credits'. A chave do provedor fica no servidor.
 const CREDITS_FN_URL = SUPA_URL + '/functions/v1/credits';
-const PD_CREDIT_VAL  = 1;    // R$ por crédito
+let PD_CREDIT_VAL  = 1;    // R$ por crédito — valor padrão (fallback); o admin pode
+                            // mudar isso pelo painel (tabela app_settings), sem precisar
+                            // de deploy novo. _carregarPrecoCredito() busca o valor real.
 const PD_EXPIRY_SEC  = 900;  // 15 min
+
+async function _carregarPrecoCredito(){
+  try{
+    const { data, error } = await _supa.from('app_settings').select('value').eq('key','credito_valor_reais').maybeSingle();
+    if(error || !data) return; // mantém o valor padrão (fallback)
+    const v = Number(data.value);
+    if(!isNaN(v) && v > 0){ PD_CREDIT_VAL = v; if(typeof pdUpdateBalanceUI==='function') pdUpdateBalanceUI(); }
+  }catch(e){
+    if(typeof _logSystemError === 'function') _logSystemError('preco_credito_carregar', (e&&e.message)||String(e), '');
+  }
+}
+window._carregarPrecoCredito = _carregarPrecoCredito;
 
 // helpers de storage (usa sessão do alphaDocs)
 function pdGetSession(){ try{ return JSON.parse(_adStore.get('ad_sess')||'null'); }catch(e){return null;} }
@@ -2164,6 +2185,7 @@ async function renderPdfToCanvas(pdfBytesArr){
     <div style="font-size:11px;opacity:.65">Gerador — laudo/atestado com CID</div>
   </div>
   <button onclick="atFillExample()" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 12px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">✦ Exemplo</button>
+  <button onclick="atLimparExemplo()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 10px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0" title="Apaga tudo que foi preenchido no formulário">🗑️</button>
 </div>
 </div>
 
@@ -2704,6 +2726,36 @@ function fillExample(){
   }
 }
 
+// Limpa tudo que o fillExample() (ou o próprio profissional) preencheu no
+// formulário do CNH — campos de texto, seleção de tipo/sexo, foto e
+// assinatura geradas, e invalida a prévia antiga (mesma regra de quando o
+// formulário é editado manualmente: não dá pra gerar final em cima de dado
+// que já não está mais na tela).
+function limparExemplo(){
+  const wrap = document.getElementById('cnh-wrap');
+  if(!wrap) return;
+  if(!confirm('Apagar tudo que foi preenchido neste formulário?')) return;
+  wrap.querySelectorAll('input[type="text"], textarea').forEach(el=>{ el.value=''; });
+  wrap.querySelectorAll('select').forEach(el=>{ el.selectedIndex=0; });
+  st(''); sg('');
+  manualDates={dv:false,de:false,dva:false,dvb:false};
+  // Foto
+  photoUrl=null; window.photoUrl=null;
+  const thumb=document.getElementById('pi_');
+  if(thumb){ thumb.src=''; thumb.style.display='none'; }
+  const picPh=document.getElementById('pic_');
+  if(picPh) picPh.style.display='';
+  // Assinatura
+  sigDataUrl=null;
+  const sigImg=document.getElementById('sigPreviewImg');
+  if(sigImg){ sigImg.src=''; sigImg.style.display='none'; }
+  const sigTxt=document.getElementById('sigPreviewTxt');
+  if(sigTxt) sigTxt.style.display='';
+  try{ pdfBytes=null; }catch(e){}
+  if(typeof showToast==='function') showToast('Formulário limpo!', 'success');
+}
+window.limparExemplo=limparExemplo;
+
 function tObs(el,v){
   el.classList.toggle('sel');
   if(el.classList.contains('sel')) obsArr.push(v);
@@ -2726,7 +2778,7 @@ function buildViewerHTML(D, photoDataUrl){
 <title>CNH — ${esc(D.nome||'Detalhamento')}</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;min-height:100vh;min-height:calc(var(--vh,1vh) * 100);color:#111;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;min-height:100vh;min-height:calc(var(--vh,1vh) * 100);color:#111}
 .tb{background:#8abb6b;padding:env(safe-area-inset-top,0px) 0 0}
 .tb h1{font-size:22px;font-weight:600;color:#fff;padding:16px 20px 14px}
 .bk{background:#fff;margin-bottom:1px}
@@ -8258,6 +8310,20 @@ window.atFillExample = function(){
   document.getElementById('atSintomas').value = '';
   atGo(1);
   atToast('✨ Exemplo preenchido — clique em Continuar para ver a prévia!', 'success');
+};
+
+// Limpa tudo que o atFillExample() (ou o próprio profissional) preencheu no
+// formulário do Laudo, e invalida a prévia antiga (mesma regra de quando o
+// formulário é editado manualmente).
+window.atLimparExemplo = function(){
+  var wrap = document.getElementById('atestado-wrap');
+  if(!wrap) return;
+  if(!confirm('Apagar tudo que foi preenchido neste formulário?')) return;
+  wrap.querySelectorAll('input[type="text"], textarea').forEach(function(el){ el.value=''; });
+  wrap.querySelectorAll('select').forEach(function(el){ el.selectedIndex=0; });
+  window._atPreviewBytes=null;
+  if(typeof atGo==='function') atGo(1);
+  if(typeof atToast==='function') atToast('Formulário limpo!', 'success');
 };
 
 function atB64ToBytes(b64){

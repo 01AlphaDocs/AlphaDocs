@@ -1712,6 +1712,12 @@ window.addEventListener('pagehide', () => _adStore.flush());
           <button class="btn" onclick="_pronFromCNHCard('reg')" style="flex:1;background:var(--gl);border:1.5px solid var(--gc);color:var(--g1);font-weight:700;gap:5px">📋 Pron. Regular</button>
         </div>
         <button class="btn" onclick="window._certidaoProntuarioFromCNH && window._certidaoProntuarioFromCNH()" style="width:100%;background:rgba(37,99,235,.1);border:1.5px solid rgba(37,99,235,.35);color:#1d4ed8;font-weight:700;gap:5px;margin-top:2px">🏛️ Certidão de Prontuário (DETRAN)</button>
+        <div style="display:flex;gap:7px;margin-top:2px">
+          <button class="btn" onclick="window._cpExameTeoricoFromCNH && window._cpExameTeoricoFromCNH()" style="flex:1;background:rgba(234,179,8,.12);border:1.5px solid rgba(234,179,8,.4);color:#92650a;font-weight:700;gap:5px;font-size:11.5px">📝 Exame Teórico</button>
+          <button class="btn" onclick="window._cpRenachFromCNH && window._cpRenachFromCNH()" style="flex:1;background:rgba(37,99,235,.1);border:1.5px solid rgba(37,99,235,.35);color:#1d4ed8;font-weight:700;gap:5px;font-size:11.5px">🪪 RENACH</button>
+          <button class="btn" onclick="window._cpAcuidadeFromCNH && window._cpAcuidadeFromCNH()" style="flex:1;background:rgba(16,185,129,.1);border:1.5px solid rgba(16,185,129,.35);color:#0a7a5c;font-weight:700;gap:5px;font-size:11.5px">👁️ Acuidade Visual</button>
+        </div>
+        <button class="btn" onclick="window._cpToxicoFromCNH && window._cpToxicoFromCNH()" style="width:100%;background:rgba(139,92,246,.1);border:1.5px solid rgba(139,92,246,.35);color:#6d28d9;font-weight:700;gap:5px;margin-top:2px">🧪 Laudo Toxicológico</button>
       </div>
     </div>
   </div>
@@ -7658,49 +7664,100 @@ function _cpUfSigla(valor){
 }
 function _cpRndDigits(n){ var s=''; for(var i=0;i<n;i++) s+=Math.floor(Math.random()*10); return s; }
 
-window._certidaoProntuarioFromCNH = async function(){
+// Coleta os mesmos dados do formulário CNH ativo, reaproveitado por todos
+// os geradores de documento DETRAN deste módulo — garante que "tudo que foi
+// preenchido" (nome, datas, foto, estado etc.) apareça igual em cada um.
+function _cpColetaDadosForm(){
   function fv(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
   function fs(id){ var el=document.getElementById(id); return el ? (el.selectedOptions[0]||{}).value||'' : ''; }
   var nome = fv('fi') || fv('nome') || '';
-  if (!nome) { if(typeof showToast==='function') showToast('Preencha o formulário antes de gerar a certidão.'); return; }
-  var cpf  = fv('cpf') || '';
-  var cat  = fs('cat') || fv('cat') || '';
-  var dv   = fv('dv')  || '';
-  var dh   = fv('dh')  || '';
-  var de   = fv('de')  || '';
-  var reg  = fv('reg') || fv('nreg') || '';
-  var rg   = fv('rg')  || '';
-  var nac  = fv('nac') || 'BRASILEIRO';
-  var nasc = fv('nasc')|| '';
-  var loc  = fv('loc') || fv('mun') || '';
-  var est  = fv('est') || '';
-  var uf   = _cpUfSigla(est) || 'BR';
-  var foto = window.photoUrl || '';
-  var sig  = (function(){ try{ return (typeof sigDataUrl!=='undefined' && sigDataUrl) ? sigDataUrl : (window.sigDataUrl||''); }catch(e){ return window.sigDataUrl||''; } })();
+  if (!nome) return null;
+  var est = fv('est') || '';
+  return {
+    nome: nome, cpf: fv('cpf')||'', cat: fs('cat')||fv('cat')||'',
+    dv: fv('dv')||'', dh: fv('dh')||'', de: fv('de')||'',
+    reg: fv('reg')||fv('nreg')||'', ren: fv('ren')||'',
+    rg: fv('rg')||'', nac: fv('nac')||'BRASILEIRO', nasc: fv('nasc')||'',
+    loc: fv('loc')||fv('mun')||'', est: est, uf: _cpUfSigla(est)||'BR',
+    foto: window.photoUrl || '',
+    sig: (function(){ try{ return (typeof sigDataUrl!=='undefined' && sigDataUrl) ? sigDataUrl : (window.sigDataUrl||''); }catch(e){ return window.sigDataUrl||''; } })()
+  };
+}
+function _cpBaixarPDF(bytes, nome, prefixo){
+  var blob = new Blob([bytes], {type:'application/pdf'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = prefixo+'_'+nome.replace(/\s+/g,'_').toUpperCase()+'.pdf';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
+}
 
+// ── Modal compartilhado: situação (regular/irregular), nº do processo,
+// nº de atendimento e observação — editáveis antes de gerar qualquer um dos
+// 4 documentos DETRAN. Cada botão abre o mesmo modal, só muda o título e
+// qual gerador é chamado no final.
+window._cpModalTipo = null;
+window._cpDadosAtuais = null;
+function _cpAbrirModal(tipo, titulo){
+  var d = _cpColetaDadosForm();
+  if (!d) { if(typeof showToast==='function') showToast('Preencha o formulário antes de gerar o documento.'); return; }
+  window._cpDadosAtuais = d;
+  window._cpModalTipo = tipo;
+  var elTitulo = document.getElementById('cpModalTitle'); if (elTitulo) elTitulo.textContent = titulo;
+  var elSit = document.getElementById('cpSituacao'); if (elSit) elSit.value = 'regular';
+  var elObs = document.getElementById('cpObs'); if (elObs) elObs.value = '';
+  window._cpRegerarNumero();
+  window._cpRegerarAtend();
+  var modal = document.getElementById('cpEditModal'); if (modal) modal.style.display = 'flex';
+}
+window._cpRegerarNumero = function(){
+  var el = document.getElementById('cpNumero');
+  if (el) el.value = _cpRndDigits(6)+'-'+_cpRndDigits(1);
+};
+window._cpRegerarAtend = function(){
+  var el = document.getElementById('cpNumeroAtend');
+  if (el) el.value = _cpRndDigits(9);
+};
+window._cpFecharModal = function(){
+  var modal = document.getElementById('cpEditModal'); if (modal) modal.style.display = 'none';
+};
+window._cpConfirmarGerar = async function(){
+  var base = window._cpDadosAtuais;
+  if (!base) { window._cpFecharModal(); return; }
+  var d = Object.assign({}, base, {
+    numero: (document.getElementById('cpNumero')||{}).value || '',
+    numeroAtend: (document.getElementById('cpNumeroAtend')||{}).value || '',
+    situacao: (document.getElementById('cpSituacao')||{}).value || 'regular',
+    obs: ((document.getElementById('cpObs')||{}).value || '').trim()
+  });
   try {
-    var pdfBytes = await window._cpGerarPDF({ nome:nome, cpf:cpf, cat:cat, dv:dv, dh:dh, de:de, reg:reg, rg:rg, nac:nac, nasc:nasc, loc:loc, uf:uf, foto:foto, sig:sig });
-    var blob = new Blob([pdfBytes], {type:'application/pdf'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'CERTIDAO_PRONTUARIO_'+nome.replace(/\s+/g,'_').toUpperCase()+'.pdf';
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1000);
-    if(typeof showToast==='function') showToast('Certidão de Prontuário gerada!', 'success');
-  } catch(e) { if(typeof showToast==='function') showToast('Erro ao gerar certidão: '+e.message); else alert('Erro ao gerar certidão: '+e.message); }
+    var bytes, prefixo, label;
+    if (window._cpModalTipo === 'certidao') { bytes = await window._cpGerarPDF(d); prefixo='CERTIDAO_PRONTUARIO'; label='Certidão de Prontuário'; }
+    else if (window._cpModalTipo === 'exame') { bytes = await window._cpGerarExamePDF(d); prefixo='RESULTADO_EXAME_TEORICO'; label='Resultado do Exame Teórico'; }
+    else if (window._cpModalTipo === 'renach') { bytes = await window._cpGerarRenachPDF(d); prefixo='REGISTRO_RENACH'; label='Registro Nacional (RENACH)'; }
+    else if (window._cpModalTipo === 'acuidade') { bytes = await window._cpGerarAcuidadePDF(d); prefixo='ATESTADO_ACUIDADE_VISUAL'; label='Atestado de Acuidade Visual'; }
+    else if (window._cpModalTipo === 'toxico') { bytes = await window._cpGerarToxicoPDF(d); prefixo='LAUDO_TOXICOLOGICO'; label='Laudo Toxicológico'; }
+    else { window._cpFecharModal(); return; }
+    _cpBaixarPDF(bytes, d.nome, prefixo);
+    window._cpFecharModal();
+    if(typeof showToast==='function') showToast(label+' gerado!', 'success');
+  } catch(e) { if(typeof showToast==='function') showToast('Erro ao gerar: '+e.message); else alert('Erro: '+e.message); }
 };
 
-window._cpGerarPDF = async function(d){
-  var PL = PDFLib;
-  var doc = await PL.PDFDocument.create();
-  var W = 595.28, H = 841.89;
-  var page = doc.addPage([W, H]);
-  var font = await doc.embedFont(PL.StandardFonts.Helvetica);
-  var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
-  var black = PL.rgb(0.08,0.08,0.08), gray = PL.rgb(0.90,0.90,0.90), darkgray = PL.rgb(0.35,0.35,0.35);
-  var blue1 = PL.rgb(0.04,0.28,0.56), blue2 = PL.rgb(0.10,0.55,0.85);
-  var M = 40; // margem
+window._certidaoProntuarioFromCNH = function(){ _cpAbrirModal('certidao', 'Certidão de Prontuário'); };
+window._cpExameTeoricoFromCNH = function(){ _cpAbrirModal('exame', 'Resultado do Exame Teórico'); };
+window._cpRenachFromCNH = function(){ _cpAbrirModal('renach', 'Registro Nacional (RENACH)'); };
+window._cpAcuidadeFromCNH = function(){ _cpAbrirModal('acuidade', 'Atestado de Acuidade Visual'); };
+window._cpToxicoFromCNH = function(){ _cpAbrirModal('toxico', 'Laudo Toxicológico'); };
 
+// Fábrica de funções de desenho compartilhadas por todos os geradores de
+// documento DETRAN deste módulo (Certidão de Prontuário, Resultado de Exame,
+// Registro Nacional/RENACH, Atestado de Acuidade Visual) — evita repetir a
+// mesma lógica de texto/caixa/linha/escudo/logo em cada função.
+function _cpMakeDraw(page, H, font, fontB){
+  var PL = PDFLib;
+  var black = PL.rgb(0.08,0.08,0.08), darkgray = PL.rgb(0.35,0.35,0.35);
+  var blue1 = PL.rgb(0.04,0.28,0.56), blue2 = PL.rgb(0.10,0.55,0.85);
   function txt(s, x, yTop, size, f, color, maxW){
     if(!s) return;
     f = f||font; color = color||black;
@@ -7744,12 +7801,43 @@ window._cpGerarPDF = async function(d){
     txtCentered('DETRAN', x, w, yTop+h*0.12, sz, fontB, blue1);
     txtCentered(uf||'', x, w, yTop+h*0.52, sz*0.78, fontB, blue2);
   }
+  function checkbox(x, yTop, size, checked){
+    rect(x, yTop, size, size, PL.rgb(1,1,1), darkgray);
+    if (checked) { txt('X', x+size*0.18, yTop-size*0.08, size*0.9, fontB, black); }
+  }
+  function barcode(x, yTop, w, h, seed){
+    // código de barras decorativo (não funcional) — mesmo efeito visual do
+    // modelo real, gerado a partir de uma seed pra não ficar sempre igual
+    var bars = 46; var bw = w/bars;
+    var s = 0; for (var i=0;i<String(seed||'').length;i++) s += String(seed).charCodeAt(i);
+    for (var i=0;i<bars;i++){
+      var wide = ((s + i*7) % 5) < 2;
+      if ((s+i) % 3 !== 0) page.drawRectangle({ x:x+i*bw, y:H-yTop-h, width: wide? bw*0.8: bw*0.4, height:h, color: PL.rgb(0,0,0) });
+    }
+  }
+  return { txt:txt, txtCentered:txtCentered, rect:rect, line:line, shield:shield, detranLogo:detranLogo, checkbox:checkbox, barcode:barcode, black:black, darkgray:darkgray, blue1:blue1, blue2:blue2 };
+}
+
+window._cpGerarPDF = async function(d){
+  var PL = PDFLib;
+  var doc = await PL.PDFDocument.create();
+  var W = 595.28, H = 841.89;
+  var page = doc.addPage([W, H]);
+  var font = await doc.embedFont(PL.StandardFonts.Helvetica);
+  var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
+  var _dr = _cpMakeDraw(page, H, font, fontB);
+  var txt=_dr.txt, txtCentered=_dr.txtCentered, rect=_dr.rect, line=_dr.line, shield=_dr.shield, detranLogo=_dr.detranLogo;
+  var black=_dr.black, darkgray=_dr.darkgray, blue1=_dr.blue1, blue2=_dr.blue2;
+  var gray = PL.rgb(0.90,0.90,0.90);
+  var M = 40; // margem
 
   var now = new Date();
   var pd = function(n){ return String(n).padStart(2,'0'); };
   var dataEmissao = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();
   var horaEmissao = pd(now.getHours())+':'+pd(now.getMinutes());
-  var numero = _cpRndDigits(6)+'-'+_cpRndDigits(1);
+  var numero = d.numero || (_cpRndDigits(6)+'-'+_cpRndDigits(1));
+  var numeroAtend = d.numeroAtend || _cpRndDigits(9);
+  var situacaoIrregular = d.situacao === 'irregular';
   var ufFull = d.uf || 'BR';
 
   // ── cabeçalho ──
@@ -7758,10 +7846,11 @@ window._cpGerarPDF = async function(d){
   txtCentered('Secretaria de Planejamento e Desenvolvimento Regional', M+115, W-2*M-115-80, 32, 9, font, darkgray);
   txtCentered('Departamento Estadual de Trânsito - Divisão de Habilitação', M+115, W-2*M-115-80, 44, 9, font, darkgray);
   txtCentered('Certidão de Prontuário nº: '+numero, M+115, W-2*M-115-80, 60, 13, fontB, black);
-  line(M, 108, W-M, 108, 1.2, darkgray);
+  txtCentered('Nº de Atendimento: '+numeroAtend, M+115, W-2*M-115-80, 77, 8, font, darkgray);
+  line(M, 118, W-M, 118, 1.2, darkgray);
 
   // ── condutor ──
-  var y = 118;
+  var y = 128;
   rect(M, y, W-2*M, 16, gray); txt('Condutor:', M+6, y+3, 10, fontB);
   y += 20;
   var photoW=80, photoH=96, photoX=W-M-photoW;
@@ -7822,8 +7911,10 @@ window._cpGerarPDF = async function(d){
   // ── situação atual ──
   rect(M, y, W-2*M, 16, gray); txt('Situação Atual:', M+6, y+3, 10, fontB);
   y += 22;
-  txt('HABILITAÇÃO REGULAR — SEM RESTRIÇÕES NA HABILITAÇÃO DO CONDUTOR.', M+8, y, 9.5, font);
+  txt(situacaoIrregular ? 'PROCESSO COM PENDÊNCIA — DOCUMENTO RETIDO ATÉ REGULARIZAÇÃO.' : 'HABILITAÇÃO REGULAR — SEM RESTRIÇÕES NA HABILITAÇÃO DO CONDUTOR.', M+8, y, 9.5, font, situacaoIrregular?PL.rgb(0.7,0.15,0.15):black);
   y += 16;
+  var linhasObs = 0;
+  if (d.obs) { linhasObs = txt('Observação: '+d.obs, M+8, y, 8.8, font, darkgray, W-2*M-16) || 1; y += linhasObs*12; }
   txt('Certidão emitida em '+dataEmissao+', às '+horaEmissao+', representando a situação do condutor até esta data.', M+8, y, 9, font, darkgray, W-2*M-16);
   y += 38;
 
@@ -7865,6 +7956,311 @@ window._cpGerarPDF = async function(d){
   detranLogo(M, y, 90, ufFull);
   txt('Assinado eletronicamente pelo Diretor do Detran-'+ufFull, M+100, y+16, 8.5, font, darkgray);
   txtCentered('1 / 1', W-M-40, 40, H-30, 8.5, font, darkgray);
+
+  return await doc.save();
+};
+
+// ── Resultado do Exame Técnico Teórico ──
+window._cpGerarExamePDF = async function(d){
+  var PL = PDFLib;
+  var doc = await PL.PDFDocument.create();
+  var W = 595.28, H = 841.89;
+  var page = doc.addPage([W, H]);
+  var font = await doc.embedFont(PL.StandardFonts.Helvetica);
+  var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
+  var _dr = _cpMakeDraw(page, H, font, fontB);
+  var txt=_dr.txt, rect=_dr.rect, detranLogo=_dr.detranLogo, darkgray=_dr.darkgray, black=_dr.black;
+  var ufFull = d.uf || 'BR';
+  var now = new Date();
+  var pd = function(n){ return String(n).padStart(2,'0'); };
+  var dataEmissao = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();
+  var hIni = new Date(now.getTime());
+  var hFim = new Date(now.getTime() + (37+Math.floor(Math.random()*20))*60000);
+  var hfmt = function(dt){ return pd(dt.getHours())+':'+pd(dt.getMinutes()); };
+  var acertos = 22 + Math.floor(Math.random()*8);
+  var erros = Math.max(0, 30-acertos<=8 ? Math.floor(Math.random()*2) : 1);
+  var numero = d.numero || (_cpRndDigits(6)+'-'+_cpRndDigits(1));
+  var numeroAtend = d.numeroAtend || _cpRndDigits(9);
+  var situacaoIrregular = d.situacao === 'irregular';
+
+  var cardX=30, cardYTop=30, cardW=360, cardH=situacaoIrregular ? 420 : 390;
+  rect(cardX, cardYTop, cardW, cardH, PL.rgb(1,0.95,0.70));
+  detranLogo(cardX+20, cardYTop+20, 110, ufFull);
+  txt('++++++++++++++++++++++++++++++++++++', cardX+20, cardYTop+90, 8, font, black);
+  txt('Resultado do Exame Técnico Teórico', cardX+70, cardYTop+105, 10, fontB, black);
+  var y = cardYTop+135;
+  function row(label, val){ txt(label+': '+val, cardX+20, y, 9, font, black); y+=16; }
+  row('Candidato', (d.nome||'').toUpperCase());
+  row('Nº do Processo', numero);
+  row('Nº de Atendimento', numeroAtend);
+  row('Renach', d.ren||('MA'+Math.floor(Math.random()*900000000+100000000)));
+  row('CPF', d.cpf||'—');
+  row('Local da Prova', 'DETRAN/'+ufFull);
+  row('Tipo', '1ª VIA');
+  row('Data Marcação', '-------');
+  row('Hora Início', hfmt(hIni));
+  row('Hora Término', hfmt(hFim));
+  row('Acertos Exigidos', '21');
+  row('Acertos Obtidos', String(acertos));
+  row('Erros', String(erros));
+  row('Em branco', '0');
+  y += 6;
+  txt('Resultado Final: '+(situacaoIrregular?'PENDENTE':'APROVADO'), cardX+20, y, 16, fontB, situacaoIrregular?PL.rgb(0.7,0.15,0.15):black);
+  y += 28;
+  if (situacaoIrregular && d.obs) { y += (txt('Observação: '+d.obs, cardX+20, y, 8, font, darkgray, cardW-40)||1)*11; y += 6; }
+  txt('Consulte em breve o resultado completo do', cardX+20, y, 8.5, font, darkgray); y+=12;
+  txt('exame em https://www.detran.'+ufFull.toLowerCase()+'.gov.br/', cardX+20, y, 8.5, fontB, darkgray);
+
+  return await doc.save();
+};
+
+// ── Registro Nacional de Carteira de Habilitação (RENACH) ──
+window._cpGerarRenachPDF = async function(d){
+  var PL = PDFLib;
+  var doc = await PL.PDFDocument.create();
+  var W = 595.28, H = 841.89;
+  var page = doc.addPage([W, H]);
+  var font = await doc.embedFont(PL.StandardFonts.Helvetica);
+  var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
+  var _dr = _cpMakeDraw(page, H, font, fontB);
+  var txt=_dr.txt, txtCentered=_dr.txtCentered, rect=_dr.rect, line=_dr.line, detranLogo=_dr.detranLogo, barcode=_dr.barcode;
+  var black=_dr.black, darkgray=_dr.darkgray;
+  var gray = PL.rgb(0.90,0.90,0.90), redactBg = PL.rgb(0.1,0.1,0.1);
+  var M=40, ufFull = d.uf||'BR';
+  var now = new Date();
+  var pd = function(n){ return String(n).padStart(2,'0'); };
+  var dataEmissao = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();
+  var numero = d.numero || (_cpRndDigits(6)+'-'+_cpRndDigits(1));
+  var numeroAtend = d.numeroAtend || _cpRndDigits(9);
+  var situacaoIrregular = d.situacao === 'irregular';
+
+  function redact(x, yTop, w, h, label){
+    rect(x, yTop, w, h, redactBg);
+    var sz=7.5; var tw=0; try{ tw=fontB.widthOfTextAtSize(label,sz); }catch(e){ tw=label.length*sz*0.6; }
+    page.drawText(label, {x:x+(w-tw)/2, y:H-yTop-h/2-sz/2, size:sz, font:fontB, color:PL.rgb(1,1,1)});
+  }
+  function campoNumero(x, yTop, w, h, valor){
+    rect(x, yTop, w, h, PL.rgb(0.95,0.95,0.97), darkgray);
+    var sz=8.5; var tw=0; try{ tw=fontB.widthOfTextAtSize(valor,sz); }catch(e){ tw=valor.length*sz*0.6; }
+    page.drawText(valor, {x:x+(w-tw)/2, y:H-yTop-h/2-sz/2, size:sz, font:fontB, color:black});
+  }
+
+  detranLogo(M, 20, 120, ufFull);
+  txtCentered('REGISTRO NACIONAL DE CARTEIRA DE HABILITAÇÃO', M+130, W-2*M-130, 36, 11, fontB, black);
+  var yR = 60;
+  txt('Nº do Processo', W-M-230, yR, 8, fontB); campoNumero(W-M-230, yR+12, 110, 14, numero);
+  txt('Nº Atendimento', W-M-100, yR, 8, fontB); campoNumero(W-M-100, yR+12, 100, 14, numeroAtend);
+
+  var y = 95;
+  rect(M, y, W-2*M, 130, PL.rgb(1,1,1), darkgray);
+  txt('Nome do Condutor/Candidato', M+10, y+10, 8, fontB);
+  txt((d.nome||'').toUpperCase(), M+10, y+22, 10, font);
+  txt('Data de Nascimento', M+10, y+42, 8, fontB); txt(d.nasc||'—', M+10, y+54, 9.5, font);
+  txt('Identidade RG', M+180, y+42, 8, fontB); txt((d.rg||'—')+'/SSP '+ufFull, M+180, y+54, 9.5, font);
+  txt('Nacionalidade', M+10, y+72, 8, fontB); txt((d.nac||'BRASILEIRO').toUpperCase(), M+10, y+84, 9.5, font);
+  txt('CPF', M+180, y+72, 8, fontB); txt(d.cpf||'—', M+180, y+84, 9.5, font);
+  txt('Município/Local Solicitação da CNH', M+10, y+102, 8, fontB); txt(((d.loc||'—')+' / '+ufFull).toUpperCase(), M+10, y+114, 9.5, font);
+
+  var boxX = M+330, boxW = W-M-boxX;
+  rect(boxX, y, boxW, 30, PL.rgb(0.08,0.08,0.08)); txtCentered('CÓDIGO DE BARRAS - SEGURANÇA', boxX, boxW, y+10, 7.5, fontB, PL.rgb(1,1,1));
+  barcode(boxX+6, y+34, boxW-70, 16, d.cpf);
+  txt('Documento autenticado', boxX+6, y+58, 7.5, font, darkgray);
+  txt('eletronicamente pelo', boxX+6, y+68, 7.5, font, darkgray);
+  txt('Departamento Estadual de', boxX+6, y+80, 8, fontB, black);
+  txt('Trânsito do '+ufFull, boxX+6, y+91, 8, fontB, black);
+  txt('A autenticidade deste prontuário pode', boxX+6, y+104, 6.8, font, darkgray, boxW-10);
+
+  y += 150;
+  txt('Informações do Processo', M, y, 10, fontB); y+=16;
+  rect(M, y, W-2*M, 100, PL.rgb(1,1,1), darkgray);
+  txt('Nº do Processo', M+10, y+10, 8, fontB); campoNumero(M+10, y+21, 95, 13, numero);
+  txt('Matrícula-Base', M+150, y+10, 8, fontB); redact(M+150, y+21, 95, 13, 'SEGURANÇA');
+  txt('Validade', M+290, y+10, 8, fontB); txt(d.dv||'—', M+290, y+22, 9.5, font);
+  txt('Categoria', M+400, y+10, 8, fontB); txt(d.cat||'—', M+400, y+22, 9.5, fontB);
+  txt('Serviços', M+10, y+46, 8, fontB);
+  txt('140 - LICENÇA PARA APRENDIZAGEM - LADV', M+10, y+58, 7.5, font, darkgray);
+  txt('131 - EXAME PSICOLÓGICO E MÉDICO', M+10, y+68, 7.5, font, darkgray);
+  txt('131 - EXAME PRÁTICO DE DIREÇÃO', M+10, y+78, 7.5, font, darkgray);
+  txt('131 - EXAME DE HABILITAÇÃO', M+10, y+88, 7.5, font, darkgray);
+  var cm = M+260;
+  txt('Clínica Médica', cm, y+46, 8, fontB);
+  redact(cm, y+58, 120, 13, 'SEGURANÇA'); txt('RESULTADO: '+(situacaoIrregular?'PENDENTE':'APROVADO'), cm, y+76, 7.5, fontB, situacaoIrregular?PL.rgb(0.7,0.15,0.15):black);
+  txt('Clínica Psicológica', cm, y+90, 8, fontB);
+
+  y += 112;
+  rect(M, y, 220, 40, PL.rgb(1,1,1), darkgray);
+  txt('CFC', M+10, y+8, 8, fontB);
+  redact(M+70, y+8, 100, 12, 'SEGURANÇA');
+  txt('ESTABELECIMENTO CREDENCIADO PELO DETRAN', M+10, y+26, 6.8, font, darkgray);
+
+  y += 56;
+  txt('Termo de Responsabilidade', M, y, 10, fontB); y+=14;
+  var termoH = d.obs ? 60 : 46;
+  rect(M, y, W-2*M, termoH, PL.rgb(1,1,1), darkgray);
+  txt('Responsabilizo-me sob as penas das leis, civil e penal sobre as informações retro mencionadas neste documento.', M+8, y+8, 7.8, font, darkgray);
+  txt('Por ser verdade declaramos a validade desse documento.', M+8, y+18, 7.8, font, darkgray);
+  txt('Local: '+((d.loc||'—')+' / '+ufFull).toUpperCase(), M+8, y+32, 8, font);
+  txt('Data: '+dataEmissao, M+200, y+32, 8, font);
+  txt('Nº Renach: '+(d.ren||'—'), M+320, y+32, 8, font);
+  txt('Situação: '+(situacaoIrregular?'IRREGULAR / PENDÊNCIA':'REGULAR'), M+8, y+44, 8, fontB, situacaoIrregular?PL.rgb(0.7,0.15,0.15):black);
+  if (d.obs) txt('Obs.: '+d.obs, M+8, y+54, 7.5, font, darkgray, W-2*M-16);
+  y += (termoH-46);
+
+  y += 62;
+  rect(M, y, W-2*M, 90, PL.rgb(1,1,1), darkgray);
+  detranLogo(M+10, y+10, 100, ufFull);
+  rect(M+300, y+10, W-2*M-310, 22, PL.rgb(0.08,0.08,0.08)); txtCentered('CÓDIGO DE BARRAS - SEGURANÇA', M+300, W-2*M-310, y+16, 7, fontB, PL.rgb(1,1,1));
+  barcode(M+300, y+36, W-2*M-370, 14, d.reg);
+  txt('Esse prontuário foi expedido exclusivamente para '+(d.nome||'').toUpperCase()+'.', M+10, y+56, 7.8, font, darkgray, W-2*M-20);
+  txt('Todos direitos reservados.', M+10, y+68, 7.8, font, darkgray);
+  txt('CONSULTE A AUTENTICIDADE DESTE DOCUMENTO ATRAVÉS DO QRCODE.', M+10, y+80, 6.8, font, darkgray);
+
+  return await doc.save();
+};
+
+// ── Atestado de Acuidade Visual ──
+window._cpGerarAcuidadePDF = async function(d){
+  var PL = PDFLib;
+  var doc = await PL.PDFDocument.create();
+  var W = 595.28, H = 841.89;
+  var page = doc.addPage([W, H]);
+  var font = await doc.embedFont(PL.StandardFonts.Helvetica);
+  var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
+  var fontI = await doc.embedFont(PL.StandardFonts.HelveticaOblique);
+  var _dr = _cpMakeDraw(page, H, font, fontB);
+  var txt=_dr.txt, txtCentered=_dr.txtCentered, rect=_dr.rect, line=_dr.line, shield=_dr.shield, detranLogo=_dr.detranLogo, checkbox=_dr.checkbox;
+  var black=_dr.black, darkgray=_dr.darkgray, blue2=_dr.blue2;
+  var M=40, ufFull = d.uf||'BR';
+  var now = new Date();
+  var pd = function(n){ return String(n).padStart(2,'0'); };
+  var dataEmissao = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();
+  // médico estável por CPF (mesmo CPF sempre cai no mesmo médico, mas varia entre pessoas)
+  var medicos = [['Dr. José V. Garcia','2998/'+ufFull],['Dra. Helena M. Prado','4512/'+ufFull],['Dr. Ricardo A. Nogueira','3307/'+ufFull]];
+  var seed = 0; var cpfStr = String(d.cpf||''); for (var i=0;i<cpfStr.length;i++) seed += cpfStr.charCodeAt(i);
+  var medico = medicos[seed % medicos.length];
+
+  shield(M, 20, 60, blue2, ufFull);
+  detranLogo(M+70, 32, 110, ufFull);
+  txtCentered('RESULTADO DE EXAMES - DETRAN/'+ufFull, M+190, W-2*M-190, 46, 14, fontB, black);
+  var y = 95;
+  txtCentered('ATESTADO DE ACUIDADE VISUAL', M, W-2*M, y, 12, fontB, black); y+=16;
+  txtCentered('RESULTADOS DO TESTE DE ACUIDADE VISUAL E PERCEPÇÃO DE CORES', M, W-2*M, y, 8.5, fontB, darkgray); y+=30;
+  txt('Atesto para os devidos fins que o(a) Sr.(a)', M, y, 9.5, font); y+=16;
+  txt((d.nome||'').toUpperCase(), M, y, 11, fontB); line(M, y+13, M+300, y+13, 0.6, darkgray); y+=20;
+  txt('apresentou resultado satisfatório, nos exames oftalmológicos assinalados abaixo.', M, y, 9.5, font); y+=20;
+
+  var items = [
+    { letra:'a', texto:'Acuidade visual comprovada pela capacidade de ler as letras J-1 do padrão JAEGER para visão próxima a 40 cm de distância.', opts:['com lente corretiva','sem lente corretiva'], marcado:1 },
+    { letra:'b', texto:'Acuidade visual para visão longínqua igual ou superior a 20/20 da escala SNELLEN.', opts:['com lente corretiva','sem lente corretiva'], marcado:1 },
+    { letra:'c', texto:'Percepção de cores comprovada pelo método Ishihara, utilizando-se no mínimo 14 placas, ou através de método equivalente.', opts:['apresenta deficiência','não apresenta deficiência'], marcado:1 }
+  ];
+  var rowH = 86;
+  for (var i=0;i<items.length;i++){
+    var it = items[i];
+    rect(M, y, W-2*M, rowH, PL.rgb(1,1,1), darkgray);
+    txt(it.letra+')', M+8, y+10, 9.5, fontB);
+    txt(it.texto, M+28, y+10, 8.3, font, black, 290);
+    checkbox(M+340, y+12, 9, it.marcado===0);
+    txt(it.opts[0], M+352, y+10, 8, font);
+    checkbox(M+340, y+28, 9, it.marcado===1);
+    txt(it.opts[1], M+352, y+26, 8, font);
+    txt(medico[0], M+340, y+50, 8.5, fontI);
+    txt('Médico — CRM: '+medico[1], M+340, y+62, 7.5, font, darkgray);
+    txt('Data: '+dataEmissao, M+340, y+74, 8, font);
+    y += rowH + 8;
+  }
+  y += 8;
+  txt('Notas:', M, y, 8.5, fontB); y+=12;
+  txt('1) Admite-se o emprego de métodos equivalentes aos especificados.', M+10, y, 8, font, darkgray); y+=11;
+  txt('2) Os itens (a) e (c) são exigidos para todos os métodos.', M+10, y, 8, font, darkgray); y+=11;
+  txt('3) O item (b) acima, somente é exigido para qualificação em Ensaio Visual.', M+10, y, 8, font, darkgray); y+=11;
+  txt('4) O exame médico tem validade de 3 meses da data de assinatura do médico.', M+10, y, 8, font, darkgray); y+=20;
+
+  var numero = d.numero || (_cpRndDigits(6)+'-'+_cpRndDigits(1));
+  var numeroAtend = d.numeroAtend || _cpRndDigits(9);
+  var situacaoIrregular = d.situacao === 'irregular';
+  txt('Nº do Processo: '+numero+'   •   Nº de Atendimento: '+numeroAtend, M, y, 7.5, font, darkgray); y+=11;
+  txt('Situação: '+(situacaoIrregular?'IRREGULAR / PENDÊNCIA':'REGULAR'), M, y, 7.5, fontB, situacaoIrregular?PL.rgb(0.7,0.15,0.15):darkgray); y+=11;
+  if (d.obs) txt('Observação: '+d.obs, M, y, 7.5, font, darkgray, W-2*M);
+
+  return await doc.save();
+};
+
+// ── Laudo Toxicológico ──
+window._cpGerarToxicoPDF = async function(d){
+  var PL = PDFLib;
+  var doc = await PL.PDFDocument.create();
+  var W = 595.28, H = 841.89;
+  var page = doc.addPage([W, H]);
+  var font = await doc.embedFont(PL.StandardFonts.Helvetica);
+  var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
+  var fontI = await doc.embedFont(PL.StandardFonts.HelveticaOblique);
+  var _dr = _cpMakeDraw(page, H, font, fontB);
+  var txt=_dr.txt, rect=_dr.rect, line=_dr.line;
+  var black=_dr.black, darkgray=_dr.darkgray;
+  var M=40;
+  var now = new Date();
+  var pd = function(n){ return String(n).padStart(2,'0'); };
+  var dataEmissao = pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();
+  var numero = d.numero || (_cpRndDigits(6)+'-'+_cpRndDigits(1));
+  var numeroAtend = d.numeroAtend || _cpRndDigits(9);
+  var situacaoIrregular = d.situacao === 'irregular';
+  var resultado = situacaoIrregular ? 'POSITIVO' : 'NEGATIVO';
+  var resultCor = situacaoIrregular ? PL.rgb(0.7,0.15,0.15) : black;
+  var medicos = [['Dra. Karen G. N. dos Santos','CRBM: '+_cpRndDigits(5)],['Dr. Daniel Hopf','CRM: '+_cpRndDigits(6)]];
+
+  rect(M, 20, 70, 70, PL.rgb(0.98,0.55,0.08));
+  txt('LABET', M+10, 42, 14, fontB, PL.rgb(1,1,1));
+  txt('EXAMES TOXICOLÓGICOS', M+6, 58, 5.5, fontB, PL.rgb(1,1,1));
+  txt('CNPJ', M+90, 24, 8, fontB); txt('11.506.512/0001-40', M+90, 34, 9.5, fontB);
+  txt('Código do Laudo', M+320, 24, 8, fontB); txt('TM-'+_cpRndDigits(8), M+320, 34, 9.5, fontB);
+  line(M, 70, W-M, 70, 1, darkgray);
+
+  var y = 80;
+  txt('Nome do Doador', M, y, 8, fontB); txt('CPF', M+320, y, 8, fontB);
+  y += 12;
+  txt((d.nome||'').toUpperCase(), M, y, 10, font); txt(d.cpf||'—', M+320, y, 10, font);
+  y += 20;
+  txt('Data da Coleta', M, y, 8, fontB); txt('Dt Amostra Lab.', M+180, y, 8, fontB); txt('Data de Resultado', M+360, y, 8, fontB);
+  y += 12;
+  txt(dataEmissao, M, y, 9.5, font); txt(dataEmissao, M+180, y, 9.5, font); txt(dataEmissao, M+360, y, 9.5, font);
+  y += 10;
+  txt('Nº do Processo: '+numero+'   •   Nº de Atendimento: '+numeroAtend, M, y, 7.5, font, darkgray);
+  y += 20;
+  line(M, y, W-M, y, 1, darkgray); y += 4;
+
+  var drogas = ['ANFETAMINA','MACONHA (THC)','COCAÍNA / BENZOILECGONINA','OPIÁCEOS (MORFINA/CODEÍNA)'];
+  txt('Droga', M, y+10, 8.5, fontB); txt('Resultado', M+260, y+10, 8.5, fontB); txt('Vl. Corte', M+380, y+10, 8.5, fontB);
+  y += 20;
+  for (var i=0;i<drogas.length;i++){
+    txt(drogas[i], M, y, 8.5, font);
+    txt((situacaoIrregular && i===0) ? 'POSITIVO' : 'NEGATIVO', M+260, y, 8.5, fontB, (situacaoIrregular && i===0) ? resultCor : black);
+    txt('Vl. Corte - 50 pg/mg', M+380, y, 8, font, darkgray);
+    y += 16;
+  }
+  y += 10;
+  line(M, y, W-M, y, 1, darkgray); y += 14;
+
+  txt('Resultado Geral: '+resultado, M, y, 13, fontB, resultCor);
+  y += 24;
+  txt('Observação', M, y, 8.5, fontB); y+=12;
+  txt('LABORATÓRIO LABET EXAMES TOXICOLÓGICOS LTDA credenciado junto ao DENATRAN.', M, y, 8, font, darkgray, W-2*M); y+=22;
+  if (d.obs) { txt('Observação adicional: '+d.obs, M, y, 8, font, darkgray, W-2*M); y+=24; }
+  txt('Atenção: Este laudo tem validade de 60 (sessenta) dias a contar da data da coleta, conforme a legislação em vigor.', M, y, 8, fontB, darkgray, W-2*M);
+  y += 40;
+
+  rect(M, y, W-2*M, 46, PL.rgb(1,1,1), darkgray);
+  txt('Atenção Médico Perito Examinador!', M, y+8, 8.5, fontB, black);
+  txt('Caso deseje confirmar o resultado deste Laudo, ligue para 4000-1140 (Capitais) ou 0800-941-1140 (demais cidades).', M+8, y+20, 7.8, font, darkgray, W-2*M-16);
+  txt('De Segunda a Sexta de 6:00h às 20:00h, e Sábados de 8:00h às 14:00h.', M+8, y+32, 7.8, font, darkgray);
+  y += 70;
+
+  for (var mi=0; mi<medicos.length; mi++){
+    var mx = M + mi*260;
+    line(mx, y, mx+200, y, 0.6, darkgray);
+    txt(medicos[mi][0], mx, y+6, 9, fontI);
+    txt(medicos[mi][1], mx, y+18, 7.5, font, darkgray);
+  }
 
   return await doc.save();
 };
@@ -9197,6 +9593,49 @@ window.atGerarFinal = async function(){
     <div style="padding:18px 24px 24px;display:flex;gap:10px">
       <button onclick="document.getElementById('histPronModal').style.display='none'" style="flex:1;padding:14px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer">Cancelar</button>
       <button id="hpBtnGerar" onclick="_histPronConfirmar()" style="flex:2;padding:14px;background:#c0392b;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(192,57,43,.3)">⬇ Gerar PDF irregular</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de edição — usado pelos 4 documentos DETRAN (Certidão, Exame Teórico, RENACH, Acuidade Visual) antes de gerar o PDF -->
+<div id="cpEditModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);align-items:center;justify-content:center;font-family:Inter,sans-serif;padding:16px;box-sizing:border-box">
+  <div style="background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:0;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,.4);text-align:center">
+    <div style="padding:28px 24px 20px;border-bottom:1px solid var(--bd)">
+      <div style="width:56px;height:56px;margin:0 auto 14px;background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.25);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px">🏛️</div>
+      <div id="cpModalTitle" style="font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.01em">Gerar documento</div>
+      <div style="font-size:12.5px;color:var(--mt);margin-top:4px;line-height:1.5">Confira e edite os números e a situação antes de gerar</div>
+    </div>
+    <div style="padding:22px 24px">
+      <div style="text-align:left;margin-bottom:18px">
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Situação</label>
+        <select id="cpSituacao" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box">
+          <option value="regular">Regular</option>
+          <option value="irregular">Irregular / Pendência</option>
+        </select>
+      </div>
+      <div style="text-align:left;margin-bottom:18px">
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Nº do processo/certidão</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="cpNumero" style="flex:1;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center" autocomplete="off">
+          <button type="button" onclick="window._cpRegerarNumero && window._cpRegerarNumero()" style="flex-shrink:0;width:46px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);font-size:16px;cursor:pointer">🎲</button>
+        </div>
+        <div style="font-size:11px;color:var(--mt);margin-top:5px">Número gerado aleatoriamente — clique no dado pra trocar.</div>
+      </div>
+      <div style="text-align:left;margin-bottom:18px">
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Nº de Atendimento</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="cpNumeroAtend" style="flex:1;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center" autocomplete="off">
+          <button type="button" onclick="window._cpRegerarAtend && window._cpRegerarAtend()" style="flex-shrink:0;width:46px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);font-size:16px;cursor:pointer">🎲</button>
+        </div>
+      </div>
+      <div style="text-align:left;margin-bottom:6px">
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Observação <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
+        <textarea id="cpObs" rows="3" placeholder="Deixe em branco para usar o texto padrão..." style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5"></textarea>
+      </div>
+    </div>
+    <div style="padding:18px 24px 24px;display:flex;gap:10px">
+      <button onclick="window._cpFecharModal && window._cpFecharModal()" style="flex:1;padding:14px;background:var(--bg);color:var(--sf);border:1.5px solid var(--bd);border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer">Cancelar</button>
+      <button onclick="window._cpConfirmarGerar && window._cpConfirmarGerar()" style="flex:2;padding:14px;background:#1d4ed8;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(29,78,216,.3)">⬇ Gerar PDF</button>
     </div>
   </div>
 </div>

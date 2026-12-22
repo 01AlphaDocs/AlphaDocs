@@ -585,7 +585,7 @@ tbody tr:hover{background:#f8fafb}
 
       <div class="section-t">Como vai aparecer no site, ao vivo</div>
       <div id="avPrevCardWrap" style="background:#0a1409;border-radius:16px;padding:18px 14px;display:flex;justify-content:center">
-        <div style="position:relative;background:#0d1a0f;border:1px solid rgba(74,222,128,.22);border-radius:16px;padding:16px 16px 14px;width:100%;max-width:360px;box-shadow:0 6px 20px rgba(0,0,0,.25)">
+        <div style="position:relative;background:#0c1222;border:1px solid rgba(96,165,250,.22);border-radius:16px;padding:16px 16px 14px;width:100%;max-width:360px;box-shadow:0 6px 20px rgba(0,0,0,.25)">
           <div style="position:absolute;top:10px;right:10px;width:26px;height:26px;background:rgba(255,255,255,.06);color:#9ca3af;border-radius:8px;font-size:15px;line-height:26px;text-align:center">✕</div>
           <div style="display:flex;align-items:flex-start;gap:12px;padding-right:26px">
             <div style="width:40px;height:40px;background:linear-gradient(135deg,#60a5fa,#1e4fbc);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0" id="avPrevIcone">📣</div>
@@ -599,11 +599,11 @@ tbody tr:hover{background:#f8fafb}
         </div>
       </div>
       <div id="avPrevPopupWrap" class="hidden" style="background:#0a1409;border-radius:16px;padding:18px 14px;display:flex;justify-content:center">
-        <div style="background:linear-gradient(145deg,#0d2416,#1b4332);border:1.5px solid rgba(74,222,128,.35);border-radius:24px;padding:30px 24px;width:100%;max-width:320px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.55)">
+        <div style="background:linear-gradient(145deg,#0c1a3a,#1e3a5f);border:1.5px solid rgba(96,165,250,.35);border-radius:24px;padding:30px 24px;width:100%;max-width:320px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.55)">
           <div style="font-size:44px;margin-bottom:12px" id="avPrevPopupIcone">✅</div>
           <div style="font-size:17px;font-weight:800;color:#fff;margin-bottom:8px" id="avPrevPopupTitulo">Título do aviso</div>
           <div style="font-size:12.5px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:18px" id="avPrevPopupMensagem">O texto do aviso aparece aqui conforme você digita.</div>
-          <div style="width:100%;padding:12px;background:#22c55e;color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700" id="avPrevPopupBotao">OK, entendi 👍</div>
+          <div style="width:100%;padding:12px;background:#3b82f6;color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:13px;font-weight:700" id="avPrevPopupBotao">OK, entendi 👍</div>
         </div>
       </div>
       <div class="hint" style="font-size:11px;color:var(--mt);margin-top:8px" id="avPrevHint">Aparece como um card dentro da tela inicial do cliente, sem cobrir o app — ele pode fechar no X e continuar usando.</div>
@@ -1885,7 +1885,7 @@ function _avisoUpdatePreview(){
   if (_avisoTipo === 'enquete') {
     const opcoes = _avOpcoes.filter(o => o.trim());
     $('avPrevOpcoes').innerHTML = (opcoes.length ? opcoes : ['Opção 1', 'Opção 2']).map(o => `
-      <div style="padding:9px 12px;border:1px solid rgba(74,222,128,.3);border-radius:10px;color:#eafff2;font-size:12.5px;font-weight:600">${esc(o)}</div>`).join('');
+      <div style="padding:9px 12px;border:1px solid rgba(96,165,250,.3);border-radius:10px;color:#eafff2;font-size:12.5px;font-weight:600">${esc(o)}</div>`).join('');
     $('avPrevOpcoes').style.display = 'flex';
     $('avPrevLink').style.display = 'none';
     return;

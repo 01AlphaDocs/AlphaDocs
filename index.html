@@ -8858,19 +8858,16 @@ window._pcGerarCnhLimpaPDF = async function(d){
   // ── u39 FILIAÇÃO MÃE (textX:287.3 textY:372.4 sz:5.8) ──
   txt(mae||'', 287.3, 372.4, 5.8, fontB);
 
-  // ── u21 ESPELHO SIDEBAR SUPERIOR ──
-  // Campo editor: x:40.9 y:405.4 w:167.7 h:19 rot:270°
-  // Texto editor: textX:130 textY:345.14 sz:17.5
-  // Com rotação, usar campo convertido: x=campo.x+campo.h/2, y=H-campo.y
+  // ── ESPELHO SIDEBAR SUPERIOR ──
+  // +1 up, +10 right, rot 90° (cima pra baixo)
   if(esp){
-    page.drawText(esp, {x:40.9+(19/2), y:H-405.4, size:17.5, font:fontB, color:black, rotate:PL.degrees(270)});
+    page.drawText(esp, {x:140, y:350.04, size:17.5, font:fontB, color:black, rotate:PL.degrees(90)});
   }
 
-  // ── u40 ESPELHO SIDEBAR INFERIOR ──
-  // Campo editor: x:40 y:737.3 w:167.7 h:19 rot:270°
-  // Texto editor: textX:129.1 textY:13.24 sz:17.5
+  // ── ESPELHO SIDEBAR INFERIOR ──
+  // +1 up, +10 right, rot 90° (cima pra baixo)
   if(esp){
-    page.drawText(esp, {x:40+(19/2), y:H-737.3, size:17.5, font:fontB, color:black, rotate:PL.degrees(270)});
+    page.drawText(esp, {x:140, y:14.74, size:17.5, font:fontB, color:black, rotate:PL.degrees(90)});
   }
 
   // ── TABELA DE CATEGORIAS (textX/textY, sz:4.9) ──

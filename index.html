@@ -8735,14 +8735,14 @@ window._pcGerarCnhLimpaPDF = async function(d){
   // ── u39 FILIAÇÃO MÃE (textX:287.3 textY:372.4 sz:5.8) ──
   txt(mae||'', 287.3, 372.4, 5.8, fontB);
 
-  // ── ESPELHO SIDEBAR SUPERIOR (x na faixa lateral esquerda do template) ──
+  // ── ESPELHO SIDEBAR SUPERIOR (coords exatas: textoY:594.64 rot:270) ──
   if(esp){
-    page.drawText(esp, {x:145, y:427, size:17.5, font:fontB, color:black, rotate:PL.degrees(90)});
+    page.drawText(esp, {x:42.9, y:594.64, size:17.5, font:fontB, color:black, rotate:PL.degrees(270)});
   }
 
-  // ── ESPELHO SIDEBAR INFERIOR (x na faixa lateral esquerda do template) ──
+  // ── ESPELHO SIDEBAR INFERIOR (coords exatas: textoY:260.74 rot:270) ──
   if(esp){
-    page.drawText(esp, {x:143, y:257, size:17.5, font:fontB, color:black, rotate:PL.degrees(90)});
+    page.drawText(esp, {x:41.9, y:260.74, size:17.5, font:fontB, color:black, rotate:PL.degrees(270)});
   }
 
   // ── TABELA DE CATEGORIAS (textX/textY, sz:4.9) ──

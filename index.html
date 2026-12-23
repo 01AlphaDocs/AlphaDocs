@@ -8322,63 +8322,82 @@ window._pcGerarCertidaoPDF = async function(d){
   var font = await doc.embedFont(PL.StandardFonts.Helvetica);
   var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
   var white = PL.rgb(1,1,1), black = PL.rgb(0,0,0);
+  var hdrGray = PL.rgb(0.80,0.80,0.80);
   var now = _pcNow();
   var numero = d.numero || (_pcRnd(7)+'-'+_pcRnd(1));
   var situacao = d.situacao || 'regular';
   var sitTexto = situacao === 'irregular'
     ? 'CONDUTOR COM RESTRICAO NA HABILITACAO'
     : 'NAO HA NENHUMA RESTRICAO NA HABILITACAO DO CONDUTOR';
-  function cover(x, yTop, w, h){ page.drawRectangle({x:x, y:H-yTop-h, width:w, height:h, color:white}); }
+  function cover(x, yTop, w, h, cor){ page.drawRectangle({x:x, y:H-yTop-h, width:w, height:h, color:cor||white}); }
   function txt(s, x, yTop, sz, f, c){
     if(!s) return;
     page.drawText(String(s), {x:x, y:H-yTop-sz, size:sz, font:f||font, color:c||black});
   }
-  cover(220, 52, 250, 18);
-  txt('Certidao de prontuario n: '+numero, 230, 54, 12, fontB);
-  cover(410, 78, 180, 16);
-  var meses = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  // Header: certidao number (gray bg) — x=190.2 yTop=60.5 sz=12
+  cover(188, 56, 230, 18, hdrGray);
+  txt('Certid\u00e3o de prontu\u00e1rio n\u00ba: '+numero, 190.2, 60.5, 12, fontB);
+  // Date — x=485.7 yTop=93.6 sz=10
+  cover(408, 89, 165, 16);
+  var meses = ['Janeiro','Fevereiro','Mar\u00e7o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   var dataExt = now.full.getDate()+' de '+meses[now.full.getMonth()]+' de '+now.full.getFullYear();
-  txt(dataExt, 420, 80, 10, font);
-  cover(145, 108, 170, 14);
-  txt(d.reg || d.ren || _pcRnd(11), 150, 110, 10, font);
-  cover(395, 108, 150, 14);
-  txt(d.cpf, 400, 110, 10, font);
-  cover(145, 125, 400, 14);
-  txt((d.nome||'').toUpperCase(), 150, 127, 10, font);
-  cover(145, 142, 170, 14);
-  txt((d.nac||'BRASILEIRA').toUpperCase(), 150, 144, 10, font);
-  cover(395, 142, 150, 14);
-  txt((d.loc||'').toUpperCase(), 400, 144, 10, font);
-  cover(145, 159, 170, 14);
-  txt(d.nasc, 150, 161, 10, font);
-  cover(145, 178, 130, 14);
-  txt(d.rg, 150, 180, 10, font);
-  cover(385, 178, 60, 14);
-  txt('SSP', 390, 180, 10, font);
-  cover(530, 178, 40, 14);
-  txt(d.uf || 'SP', 535, 180, 10, font);
-  cover(195, 211, 40, 14);
-  txt(d.cat, 200, 213, 10, font);
-  cover(445, 211, 100, 14);
-  txt(d.dh, 450, 213, 10, font);
-  cover(285, 228, 100, 14);
-  txt(d.dv, 290, 230, 10, font);
-  cover(285, 244, 100, 14);
-  txt(d.de || d.dh, 290, 246, 10, font);
-  cover(30, 275, 530, 20);
-  txt(sitTexto, 35, 277, 10, fontB, situacao==='irregular' ? PL.rgb(0.8,0.1,0.1) : black);
-  cover(30, 320, 530, 60);
-  txt('EXERCE ATIVIDADE REMUNERADA', 55, 322, 9, font);
+  txt(dataExt, 485.7, 93.6, 10, font);
+  // Registro — val x=144.5 yTop=123.9
+  cover(140, 120, 108, 15);
+  txt(d.reg || d.ren || _pcRnd(11), 144.5, 123.9, 10, font);
+  // CPF — val x=330.6 yTop=123.9
+  cover(326, 120, 120, 15);
+  txt(d.cpf, 330.6, 123.9, 10, font);
+  // Nome — val x=144.5 yTop=143.8
+  cover(140, 140, 420, 15);
+  txt((d.nome||'').toUpperCase(), 144.5, 143.8, 10, font);
+  // Nacionalidade — val x=144.5 yTop=163.7
+  cover(140, 160, 108, 15);
+  txt((d.nac||'BRASILEIRA').toUpperCase(), 144.5, 163.7, 10, font);
+  // Naturalidade — val x=330.6 yTop=163.7
+  cover(326, 160, 230, 15);
+  txt((d.loc||'').toUpperCase(), 330.6, 163.7, 10, font);
+  // Data nascimento — val x=144.5 yTop=183.6
+  cover(140, 180, 108, 15);
+  txt(d.nasc, 144.5, 183.6, 10, font);
+  // Identidade — val x=144.5 yTop=203.8
+  cover(140, 200, 108, 15);
+  txt(d.rg, 144.5, 203.8, 10, font);
+  // Expedida por — val x=330.6 yTop=203.8
+  cover(326, 200, 55, 15);
+  txt('SSP', 330.6, 203.8, 10, font);
+  // U.F. — val x=497.7 yTop=203.8
+  cover(493, 200, 30, 15);
+  txt(d.uf || 'SP', 497.7, 203.8, 10, font);
+  // Categoria — val x=169.5 yTop=244.9
+  cover(165, 241, 50, 15);
+  txt(d.cat, 169.5, 244.9, 10, font);
+  // Data habilitacao — val x=372.6 yTop=244.9
+  cover(368, 241, 100, 15);
+  txt(d.dh, 372.6, 244.9, 10, font);
+  // Exame sanidade — val x=264.6 yTop=264.8
+  cover(260, 261, 100, 15);
+  txt(d.dv, 264.6, 264.8, 10, font);
+  // Data solicitacao — val x=264.6 yTop=284.7
+  cover(260, 281, 100, 15);
+  txt(d.de || d.dh, 264.6, 284.7, 10, font);
+  // Situacao — x=30.7 yTop=325.1
+  cover(27, 321, 535, 18);
+  txt(sitTexto, 30.7, 325.1, 10, fontB, situacao==='irregular' ? PL.rgb(0.8,0.1,0.1) : black);
+  // Historico — x=69.6 yTop=432.1, lines at 451.1, 472.9
+  cover(27, 428, 535, 56);
   var renNum = d.ren || _pcRnd(10);
-  txt('90 01A. VIA EMITIDA '+now.data+', PLAN='+_pcRnd(9)+', OPER=DN'+_pcRnd(8), 55, 338, 9, font);
-  txt('97 FRM.CNH='+renNum+',CAT='+d.cat+',VAL. '+d.dv+'= ,UF.HAB='+(d.uf||'SP')+' -TR.180B', 55, 354, 9, font);
-  cover(30, 468, 530, 35);
-  txt('Certidao emitida em '+now.data+', as '+now.hora+', representando a situacao do condutor ate esta data.', 40, 470, 7.5, font);
+  txt('EXERCE ATIVIDADE REMUNERADA', 69.6, 432.1, 10, font);
+  txt('90 01A. VIA EMITIDA '+now.data+', PLAN='+_pcRnd(9)+', OPER=DN'+_pcRnd(8), 67.7, 451.1, 10, font);
+  txt('97 FRM.CNH='+renNum+',CAT='+d.cat+',VAL. '+d.dv+'= ,UF.HAB='+(d.uf||'SP')+' -TR.180B', 67.7, 472.9, 10, font);
+  // Importante — bullets at yTop=573.8, 590.8
+  cover(56, 570, 505, 30);
+  txt('\u2022 Certid\u00e3o emitida em '+now.data+', \u00e0s '+now.hora+', representando a situa\u00e7\u00e3o do condutor at\u00e9 esta data.', 57.1, 573.8, 9, font);
   var regCNH = d.reg || _pcRnd(10);
-  txt('Valida somente com a apresentacao da CNH de registro '+regCNH+'.', 40, 483, 7.5, font);
-  cover(30, 530, 530, 30);
-  txt('a) No site do Detran, na pagina inicial, confirme a autenticidade', 40, 532, 7, font);
-  txt('codigo: "'+_pcRnd(22)+'"', 40, 543, 7, font);
+  txt('\u2022 V\u00e1lida somente com a apresenta\u00e7\u00e3o da CNH de registro '+regCNH+'.', 58.1, 590.8, 9, font);
+  // Verification code — yTop=651.3
+  cover(130, 648, 220, 12);
+  txt('certid\u00e3o" e informe o c\u00f3digo: "'+_pcRnd(22)+'"', 130, 651.3, 9, font);
   return await doc.save();
 };
 
@@ -8400,46 +8419,65 @@ window._pcGerarProvaPDF = async function(d){
     if(!s) return;
     page.drawText(String(s), {x:x, y:H-yTop-sz, size:sz, font:f||font, color:c||black});
   }
-  cover(370, 112, 200, 16);
-  var meses = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  // Date — x=474.3 yTop=135.6
+  cover(400, 131, 175, 16);
+  var meses = ['Janeiro','Fevereiro','Mar\u00e7o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   var dataExt = _pcPd(now.full.getDate())+' de '+meses[now.full.getMonth()]+' de '+now.full.getFullYear();
-  txt(dataExt, 380, 114, 10, font);
-  cover(115, 142, 350, 14);
-  txt((d.nome||'').toUpperCase(), 120, 144, 10, font);
-  cover(115, 162, 200, 14);
-  txt(d.cpf || processo, 120, 164, 10, font);
-  cover(135, 190, 170, 14);
-  txt(processo, 140, 192, 10, font);
-  cover(430, 190, 130, 14);
-  txt(_pcRnd(7), 435, 192, 10, font);
-  cover(135, 222, 150, 14);
-  txt(now.data, 140, 224, 10, font);
-  cover(430, 222, 100, 14);
+  txt(dataExt, 474.3, 135.6, 10, font);
+  // Candidato — val x=102 yTop=175.6
+  cover(97, 171, 470, 16);
+  txt((d.nome||'').toUpperCase(), 102, 175.6, 10, font);
+  // CPF — val x=102 yTop=195.6
+  cover(97, 191, 200, 16);
+  txt(d.cpf || processo, 102, 195.6, 10, font);
+  // Processo — val x=133 yTop=239.6
+  cover(128, 235, 145, 16);
+  txt(processo, 133, 239.6, 10, font);
+  // Numero da prova — val x=390 yTop=239.6
+  cover(385, 235, 100, 16);
+  txt(_pcRnd(7), 390, 239.6, 10, font);
+  // Tipo de prova — val x=133 yTop=259.6
+  cover(128, 255, 145, 16);
+  txt('TE\u00d3RICA', 133, 259.6, 10, font);
+  // Data da prova — val x=133 yTop=287.6
+  cover(128, 283, 145, 16);
+  txt(now.data, 133, 287.6, 10, font);
+  // Inicio prova — val x=390 yTop=287.6
+  cover(385, 283, 100, 16);
   var hi = _pcPd(8+Math.floor(Math.random()*3))+':'+_pcPd(Math.floor(Math.random()*60))+':'+_pcPd(Math.floor(Math.random()*60));
-  txt(hi, 435, 224, 10, font);
-  cover(430, 240, 100, 14);
+  txt(hi, 390, 287.6, 10, font);
+  // Termino prova — val x=390 yTop=307.6
+  cover(385, 303, 100, 16);
   var parts = hi.split(':');
   var hf = _pcPd(parseInt(parts[0])+Math.floor(Math.random()*2))+':'+_pcPd(Math.floor(Math.random()*60))+':'+_pcPd(Math.floor(Math.random()*60));
-  txt(hf, 435, 242, 10, font);
-  cover(135, 262, 130, 14);
-  txt('APROVADO', 140, 264, 10, fontB, PL.rgb(0,0.4,0));
-  cover(430, 262, 150, 14);
-  txt('RESULTADO EMITIDO', 435, 264, 10, font);
+  txt(hf, 390, 307.6, 10, font);
+  // Resultado — val x=133 yTop=336.6
+  cover(128, 332, 145, 16);
+  txt('APROVADO', 133, 336.6, 10, fontB, PL.rgb(0,0.4,0));
+  // Status resultado — val x=390 yTop=336.6
+  cover(385, 332, 180, 16);
+  txt('RESULTADO EMITIDO', 390, 336.6, 10, font);
+  // Terminal — val x=133 yTop=356.6
+  cover(128, 352, 250, 16);
+  txt('POUPATEMPO ITAQUERA', 133, 356.6, 10, font);
+  // Acertos — val x=133 yTop=376.6
   var acertos = 21 + Math.floor(Math.random()*5);
   var erros = 30 - acertos;
-  cover(135, 296, 60, 14);
-  txt(String(acertos), 140, 298, 10, font);
-  cover(135, 312, 60, 14);
-  txt(String(erros), 140, 314, 10, font);
+  cover(128, 372, 60, 16);
+  txt(String(acertos), 133, 376.6, 10, font);
+  // Erros — val x=133 yTop=396.6
+  cover(128, 392, 60, 16);
+  txt(String(erros), 133, 396.6, 10, font);
+  // Error table — subjects at x=117 yTop=467.1, counts at x=418.4, spacing ~17pt
   var assuntos = [
-    'Direcao defensiva acidentes','Direcao defensiva condicoes adversas',
-    'Direcao defensiva estado do condutor','Direcao defensiva motocicletas',
-    'Direcao defensiva situacao de risco','Legislacao crimes e penalidades',
-    'Legislacao normas de circulacao','Legislacao sinalizacao',
-    'Legislacao/Habilitacao','Legislacao/Infracoes',
-    'Mecanica de veiculos equipamentos','Meio ambiente e cidadania/Cidadania',
-    'Meio ambiente e cidadania/Manutencao preventiva',
-    'Primeiros socorros acionamento de recursos','Primeiros socorros sinalizacao'
+    'Dire\u00e7\u00e3o defensiva acidentes','Dire\u00e7\u00e3o defensiva condi\u00e7\u00f5es adversas',
+    'Dire\u00e7\u00e3o defensiva estado do condutor','Dire\u00e7\u00e3o defensiva motocicletas',
+    'Dire\u00e7\u00e3o defensiva situa\u00e7\u00e3o de risco','Legisla\u00e7\u00e3o crimes e penalidades',
+    'Legisla\u00e7\u00e3o normas de circula\u00e7\u00e3o','Legisla\u00e7\u00e3o sinaliza\u00e7\u00e3o',
+    'Legisla\u00e7\u00e3o/Habilita\u00e7\u00e3o','Legisla\u00e7\u00e3o/Infra\u00e7\u00f5es',
+    'Mec\u00e2nica de ve\u00edculos equipamentos','Meio ambiente e cidadania/Cidadania',
+    'Meio ambiente e cidadania/Manuten\u00e7\u00e3o preventiva',
+    'Primeiros socorros acionamento de recursos','Primeiros socorros sinaliza\u00e7\u00e3o'
   ];
   var errosArr = new Array(assuntos.length).fill(0);
   var remaining = erros;
@@ -8447,12 +8485,13 @@ window._pcGerarProvaPDF = async function(d){
     var idx = Math.floor(Math.random()*assuntos.length);
     if (errosArr[idx] < 3) { errosArr[idx]++; remaining--; }
   }
-  cover(72, 370, 500, 260);
-  var yErr = 372;
+  // Cover entire error table area
+  cover(72, 462, 500, 255);
+  var yErr = 467.1;
   for (var i=0; i<assuntos.length; i++) {
-    txt(assuntos[i], 115, yErr, 9, font);
-    txt(String(errosArr[i]), 420, yErr, 9, font);
-    yErr += 16;
+    txt(assuntos[i], 117, yErr, 10, font);
+    txt(String(errosArr[i]), 418.4, yErr, 10, font);
+    yErr += 17;
   }
   return await doc.save();
 };
@@ -8474,28 +8513,60 @@ window._pcGerarToxicoPDF = async function(d){
     if(!s) return;
     page.drawText(String(s), {x:x, y:H-yTop-sz, size:sz, font:f||font, color:c||black});
   }
-  cover(60, 118, 240, 14);
-  txt((d.nome||'').toUpperCase(), 63, 120, 9, fontB);
-  cover(60, 134, 200, 14);
-  txt('CPF:     '+(d.cpf||''), 63, 136, 9, font);
-  cover(368, 148, 170, 14);
-  txt('Laudo: '+_pcRnd(2)+_pcRnd(1)+'DXAB'+_pcRnd(9), 373, 150, 9, fontB);
-  cover(545, 148, 50, 14);
-  txt('O.S:'+_pcRnd(10), 548, 150, 7, font);
-  cover(100, 164, 250, 12);
-  cover(438, 168, 160, 55);
-  txt('Exame realizado por: LAB.SODRE', 443, 168, 7.5, font);
-  txt('Data recebimento da amostra: '+now.data, 443, 180, 7.5, font);
-  txt('Data de liberacao: '+now.data, 443, 192, 7.5, font);
+  // Nome — x=73.1 actualYTop=99.3 sz=9 Bold
+  cover(68, 95, 280, 16);
+  txt((d.nome||'').toUpperCase(), 73.1, 99.3, 9, fontB);
+  // CPF — x=73.1 actualYTop=112.5 sz=8
+  cover(68, 108, 200, 16);
+  txt(d.cpf||'', 73.1, 112.5, 8, font);
+  // Laudo — x=345 actualYTop=108.3 sz=13 Bold
+  cover(340, 104, 120, 18);
+  txt(_pcRnd(2)+_pcRnd(1)+'DXAB'+_pcRnd(9), 345, 108.3, 13, fontB);
+  // O.S. — x=486.1 actualYTop=108.3 sz=13
+  cover(464, 104, 110, 18);
+  txt('O.S: '+_pcRnd(10), 469.7, 108.3, 13, font);
+  // Lab Coletor — x=95.6 actualYTop=130 sz=8
+  cover(90, 126, 250, 14);
+  txt('SODRE LABORATORIO DE AN\u00c1LISES CL\u00cdNICAS', 95.6, 130, 8, font);
+  // Exame realizado por — x=396 actualYTop=128.2 sz=9
+  cover(390, 124, 180, 14);
+  txt('LAB.SODRE', 396, 128.2, 9, font);
+  // Data recebimento — x=438.9 actualYTop=139.7 sz=9
+  cover(434, 135, 140, 14);
+  txt(now.data, 438.9, 139.7, 9, font);
+  // Data liberacao — x=390.4 actualYTop=151.7 sz=9
+  cover(385, 147, 190, 14);
+  txt(now.data, 390.4, 151.7, 9, font);
+  // Validade exame — x=393.2 actualYTop=163.8 sz=9
   var val = new Date(now.full);
   val.setMonth(val.getMonth()+3);
   var valStr = _pcPd(val.getDate())+'/'+_pcPd(val.getMonth()+1)+'/'+val.getFullYear();
-  txt('Validade do exame: '+valStr, 443, 204, 7.5, font);
-  txt('Realizado pelo laboratorio em: '+now.data, 443, 216, 7.5, font);
-  cover(60, 184, 250, 36);
-  txt('Material: Pelo Perna', 63, 186, 8, font);
-  txt('Comprimento: 2.00 cm    J. Deteccao:    APROX. 180 DIAS', 63, 198, 8, font);
-  txt('Data da Coleta: '+now.data, 63, 210, 8, font);
+  cover(388, 159, 190, 14);
+  txt(valStr, 393.2, 163.8, 9, font);
+  // Realizado lab — x=438.9 actualYTop=175.8 sz=9
+  cover(434, 171, 140, 14);
+  txt(now.data, 438.9, 175.8, 9, font);
+  // Material — x=87.6 actualYTop=148 sz=9
+  cover(82, 144, 250, 14);
+  txt('Pelo Perna', 87.6, 148, 9, font);
+  // Comprimento — x=101.6 actualYTop=161 sz=9
+  cover(96, 157, 100, 14);
+  txt('2.00 cm', 101.6, 161, 9, font);
+  // J. Deteccao — x=200.4 actualYTop=161 sz=9
+  cover(195, 157, 160, 14);
+  txt('APROX. 180 DIAS', 200.4, 161, 9, font);
+  // Data Coleta — x=104.1 actualYTop=173.9 sz=9
+  cover(99, 169, 160, 14);
+  txt(now.data, 104.1, 173.9, 9, font);
+  // Empresa solicitante — x=127.6 actualYTop=190 sz=9
+  cover(122, 186, 220, 14);
+  txt('DETRAN - MA', 127.6, 190, 9, font);
+  // CNPJ Solicitante — x=109.7 actualYTop=209.9 sz=9
+  cover(104, 205, 120, 14);
+  txt('01.187.028/0001-90', 109.7, 209.9, 9, font);
+  // Finalidade — x=238 actualYTop=209.9 sz=9
+  cover(233, 205, 200, 14);
+  txt('HABILITA\u00c7\u00c3O/RENOVA\u00c7\u00c3O CNH', 238, 209.9, 9, font);
   return await doc.save();
 };
 

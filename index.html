@@ -5640,7 +5640,7 @@ async function _rascunhoChecarPendentes(){
 const _RASCUNHO_HOST = { cnh: '_rascunhoCardHostCnh', laudo: '_rascunhoCardHostLaudo' };
 // Mostra (se existir) o rascunho pendente do módulo que acabou de abrir, dentro
 // do próprio formulário — chamado por openModule().
-function _rascunhoMostrarSeExistir(modulo){
+async function _rascunhoMostrarSeExistir(modulo){
   const hostId = _RASCUNHO_HOST[modulo];
   const host = hostId && document.getElementById(hostId);
   if(!host) return;
@@ -5648,6 +5648,22 @@ function _rascunhoMostrarSeExistir(modulo){
   const rows = window._rascunhosCache || [];
   const row = rows.find(r => r.modulo === modulo);
   if(!row) return;
+  // Não mostra rascunho se já existe documento final para o CPF salvo no rascunho
+  try {
+    const email = _rascunhoEmail();
+    if(email){
+      const { data } = await _supa.from('rascunhos').select('dados').eq('user_email', email).eq('modulo', modulo).maybeSingle();
+      if(data && data.dados){
+        const cpfField = modulo === 'laudo' ? 'atCpf' : 'cpf';
+        const cpfVal = (data.dados[cpfField]||'').replace(/\D/g,'');
+        if(cpfVal){
+          const mod = modulo === 'laudo' ? 'laudo' : 'cnh';
+          const { data: existe } = await _supa.rpc('cpf_doc_final_existe', { p_cpf: cpfVal, p_modulo: mod });
+          if(existe) return; // Não mostra rascunho — doc final já existe
+        }
+      }
+    }
+  } catch(e){}
   _renderRascunhoCard(row, host);
 }
 function _renderRascunhoCard(row, host){
@@ -5762,6 +5778,37 @@ function _toggleHistDetail(btn) {
   if (!card) return;
   var hd = card.querySelector('.hist-detail');
   if (hd) hd.style.display = (hd.style.display === 'none') ? 'block' : 'none';
+}
+
+async function _dlHistPacote(id) {
+  try {
+    var h = (window._histCache||[]).find(function(e){ return e.id === id; });
+    if (!h) { showToast('Entrada n\u00e3o encontrada.'); return; }
+    var cached = window._pacoteCache && window._pacoteCache[id];
+    var bytes, nome;
+    if (cached) {
+      bytes = new Uint8Array(cached.bytes);
+      nome = cached.nome;
+    } else {
+      var cpfRaw = (h.cpf||'').replace(/[\.\-]/g,'');
+      var path = 'pron/' + cpfRaw + '_pacote.pdf';
+      var resp = await _supa.storage.from('pdfs').download(path);
+      if (resp.error || !resp.data) { showToast('PDF do pacote n\u00e3o encontrado. Gere o Prontu\u00e1rio Completo novamente.'); return; }
+      bytes = new Uint8Array(await resp.data.arrayBuffer());
+      var meta = h.pron_pacote;
+      nome = (meta && meta.pdfName ? meta.pdfName : 'PACOTE_COMPLETO_' + (h.nome||'').replace(/\s+/g,'_').toUpperCase() + '.pdf');
+      if(!window._pacoteCache) window._pacoteCache = {};
+      window._pacoteCache[id] = { bytes: bytes.buffer, nome: nome };
+    }
+    var blob = new Blob([bytes], {type:'application/octet-stream'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 500);
+  } catch(e) { showToast('Erro ao baixar pacote: ' + e.message); }
 }
 
 async function _dlHistPron(id, tipo) {
@@ -5926,6 +5973,7 @@ function renderHistList(){
           <button onclick="_renamePronPdf('${h.id}','irreg')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">✏️ Nome (irregular)</button>` : ''}
           ${((window._pronCache && window._pronCache[h.id+'_reg']) || h.pron_reg) ? `<button onclick="_dlHistPron('${h.id}','reg')" style="padding:7px 12px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.15);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#60a5fa">⬇ Baixar último regular</button>
           <button onclick="_renamePronPdf('${h.id}','reg')" style="padding:7px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;color:#fff">✏️ Nome (regular)</button>` : ''}
+          ${((window._pacoteCache && window._pacoteCache[h.id]) || h.pron_pacote) ? `<button onclick="_dlHistPacote('${h.id}')" style="padding:7px 12px;background:linear-gradient(90deg,rgba(29,78,216,.2),rgba(109,40,217,.2));border:1px solid rgba(109,40,217,.3);border-radius:999px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;cursor:pointer;color:#a78bfa">📦 Baixar Prontuário Completo</button>` : ''}
         </div>
 
         ${isFinal ? `
@@ -7734,6 +7782,26 @@ window._cpConfirmarGerar = async function(){
     else if (window._cpModalTipo === 'pacote') { bytes = await window._cpGerarPacoteCompleto(d); prefixo='PACOTE_COMPLETO'; label='Pacote Completo'; }
     else { window._cpFecharModal(); return; }
     _cpBaixarPDF(bytes, d.nome, prefixo);
+    // Salva pacote completo no histórico da CNH correspondente
+    if (window._cpModalTipo === 'pacote') {
+      var cpfRaw = (d.cpf||'').replace(/[\.\-]/g,'');
+      var hEntry = (window._histCache||[]).find(function(e){ return (e.cpf||'').replace(/[\.\-]/g,'') === cpfRaw && e.type === 'FINAL'; });
+      if (hEntry) {
+        if(!window._pacoteCache) window._pacoteCache = {};
+        window._pacoteCache[hEntry.id] = { bytes: bytes.buffer || bytes, nome: prefixo+'_'+(d.nome||'').replace(/\s+/g,'_').toUpperCase()+'.pdf' };
+        // Marca no servidor que esse histórico tem pacote completo
+        try {
+          var payload = hEntry.payload || {};
+          payload.pron_pacote = { geradoEm: new Date().toISOString(), pdfName: window._pacoteCache[hEntry.id].nome };
+          await _supa.from('doc_history').update({ payload: payload }).eq('id', hEntry.id);
+          hEntry.pron_pacote = payload.pron_pacote;
+          // Upload do PDF ao storage
+          var storagePath = 'pron/' + cpfRaw + '_pacote.pdf';
+          await _supa.storage.from('pdfs').upload(storagePath, new Blob([bytes],{type:'application/pdf'}), { upsert:true });
+        } catch(e2) { console.warn('Pacote hist save err:', e2); }
+        renderHistList();
+      }
+    }
     window._cpFecharModal();
     if(typeof showToast==='function') showToast(label+' gerado!', 'success');
   } catch(e) { if(typeof showToast==='function') showToast('Erro ao gerar: '+e.message); else alert('Erro: '+e.message); }

@@ -8657,9 +8657,8 @@ window._pcGerarCnhLimpaPDF = async function(d){
   var font = await doc.embedFont(PL.StandardFonts.Helvetica);
   var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
   var white = PL.rgb(1,1,1), black = PL.rgb(0,0,0);
-  var RED = PL.rgb(0.82, 0, 0);
-  var fieldBg = PL.rgb(0.98, 0.98, 0.97);
-  var sbGreen = PL.rgb(0.85, 0.91, 0.82);
+  var RED = PL.rgb(1.0, 0.227, 0.188);
+  var fieldBg = PL.rgb(0.97, 0.97, 0.96);
   function fv(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
   var pai = (fv('pai')||'').toUpperCase();
   var mae = (fv('mae')||'').toUpperCase();
@@ -8675,115 +8674,147 @@ window._pcGerarCnhLimpaPDF = async function(d){
     page.drawText(String(s), {x:x, y:H-yTop-sz, size:sz, font:f||font, color:c||black});
   }
 
-  // ══════════════════════════════════════════
-  // Coordenadas calibradas via OCR a 144 DPI
-  // Imagem interna: 2416×3424 px → fator 0.5
-  // ══════════════════════════════════════════
+  // ══════════════════════════════════════════════════
+  // Coordenadas do JSON cnh_limpa_coords.json (exatas)
+  // Todos os campos de texto à DIREITA da foto (x≈284+)
+  // ══════════════════════════════════════════════════
 
-  // ── 1.1 NOME E SOBRENOME (acima da foto, largura total) ──
-  cover(164, 274, 272, 24);
-  txt((d.nome||'').toUpperCase(), 167, 285, 13, fontB);
+  // ── APAGAR ÁREA DO QRCODE (topo) ──
+  cover(186.8, 2.3, 223, 194.7, white);
 
-  // ── 1ª HABILITAÇÃO ──
-  cover(432, 274, 84, 24);
-  txt(d.dh||'', 437, 282, 10, font);
-
-  // ── 3 DATA, LOCAL E UF DE NASCIMENTO (direita da foto) ──
-  cover(285, 315, 232, 18);
-  txt((d.nasc||'')+' '+(d.loc||'').toUpperCase()+'/'+(d.uf||'MA'), 288, 320, 10, font);
-
-  // ── 4a DATA EMISSÃO (direita da foto) ──
-  cover(285, 341, 97, 16);
-  txt(d.de||now.data, 290, 349, 10, font);
-
-  // ── 4b VALIDADE (direita da foto) ──
-  cover(384, 341, 86, 16);
-  txt(d.dv||'', 388, 349, 10, font, RED);
-
-  // ── ACC / Letra categoria (direita da foto) ──
-  cover(474, 336, 44, 24);
-  txt(d.cat||'', 483, 343, 16, fontB);
-
-  // ── 4c DOC. IDENTIDADE / ORG. EMISSOR / UF (direita da foto) ──
-  cover(285, 365, 232, 16);
-  txt((d.rg||'')+' SSP '+(d.uf||'MA'), 290, 371, 10, font);
-
-  // ── 4d CPF (abaixo da foto, margem esquerda) ──
-  cover(185, 388, 128, 16);
-  txt(d.cpf||'', 188, 393, 10, font);
-
-  // ── 5 Nº REGISTRO ──
-  cover(328, 388, 112, 16);
-  txt(d.reg||'', 333, 393, 10, font, RED);
-
-  // ── 5 CAT HABIL ──
-  cover(442, 386, 50, 20);
-  txt(d.cat||'', 448, 392, 12, fontB, RED);
-
-  // ── NACIONALIDADE (abaixo da foto, largura total) ──
-  cover(133, 412, 390, 18);
-  txt((d.nac||'BRASILEIRO').toUpperCase(), 138, 420, 10, font);
-
-  // ── FILIAÇÃO ──
-  cover(133, 438, 390, 18);
-  txt(pai||'', 138, 443, 10, font);
-  cover(133, 454, 390, 16);
-  txt(mae||'', 138, 458, 10, font);
-
-  // ── ESPELHO (sidebar vertical esquerda) ──
-  cover(50, 310, 24, 190, sbGreen);
-  cover(50, 650, 24, 160, sbGreen);
-  if(esp){
-    page.drawText(esp, {x:67, y:H-310-190, size:13, font:fontB, color:black, rotate:PL.degrees(90)});
-    page.drawText(esp, {x:67, y:H-650-160, size:13, font:fontB, color:black, rotate:PL.degrees(90)});
+  // ── FOTO 3×4 ──
+  if(d.foto){
+    try {
+      var fotoB64 = d.foto.split(',')[1] || d.foto;
+      var fotoBytes = Uint8Array.from(atob(fotoB64), function(c){return c.charCodeAt(0);});
+      var fotoImg;
+      try { fotoImg = await doc.embedJpg(fotoBytes); }
+      catch(e2){ fotoImg = await doc.embedPng(fotoBytes); }
+      page.drawImage(fotoImg, {x:161.5, y:H-315.2-153.7, width:109.4, height:153.7});
+    } catch(e){ console.warn('Foto falhou:', e); }
   }
 
-  // ── TABELA DE CATEGORIAS (col 11 = validade) ──
-  var catTblY = 520;
-  var catRowH = 14;
-  var catLX = 248;
-  var catRX = 488;
+  // ── ASSINATURA ──
+  if(d.sig){
+    try {
+      var sigB64 = d.sig.split(',')[1] || d.sig;
+      var sigBytes = Uint8Array.from(atob(sigB64), function(c){return c.charCodeAt(0);});
+      var sigImg;
+      try { sigImg = await doc.embedPng(sigBytes); }
+      catch(e2){ sigImg = await doc.embedJpg(sigBytes); }
+      page.drawImage(sigImg, {x:161.5, y:H-468.1-24.7, width:108.9, height:24.7});
+    } catch(e){ console.warn('Assinatura falhou:', e); }
+  }
+
+  // ── 1 NOME (x:164.8 y:293.7 w:181.5 h:7.3) ──
+  cover(162.8, 291.7, 185.5, 12);
+  txt((d.nome||'').toUpperCase(), 164.8, 293.7, 9, fontB);
+
+  // ── 1ª HABILITAÇÃO (x:436.3 y:293.7 w:63.5 h:7.3) ──
+  cover(434.3, 291.7, 67.5, 12);
+  txt(d.dh||'', 436.3, 293.7, 9, font);
+
+  // ── 3 NASCIMENTO + LOCAL (x:284.3 y:318.7 w:99.5 h:7.3) ──
+  cover(282.3, 316.7, 220, 12);
+  txt((d.nasc||'')+' '+(d.loc||'').toUpperCase()+'/'+(d.uf||'MA'), 284.3, 318.7, 9, font);
+
+  // ── 4a EMISSÃO (x:284.8 y:343 w:63.5 h:7.3) ──
+  cover(282.8, 341, 67.5, 12);
+  txt(d.de||now.data, 284.8, 343, 9, font);
+
+  // ── 4b VALIDADE (x:361 y:343 w:63.5 h:7.3) RED ──
+  cover(359, 341, 67.5, 12);
+  txt(d.dv||'', 361, 343, 9, font, RED);
+
+  // ── DOC. IDENTIDADE (x:284.3 y:367.9 w:125.5 h:7.3) ──
+  cover(282.3, 365.9, 220, 12);
+  txt((d.rg||'')+' SSP '+(d.uf||'MA'), 284.3, 367.9, 9, font);
+
+  // ── CPF (x:284.8 y:392.4 w:76.5 h:7.3) ──
+  cover(282.8, 390.4, 80.5, 12);
+  txt(d.cpf||'', 284.8, 392.4, 9, font);
+
+  // ── Nº REGISTRO (x:370.1 y:392.7 w:68.5 h:7.3) RED ──
+  cover(368.1, 390.7, 72.5, 12);
+  txt(d.reg||'', 370.1, 392.7, 8, fontB, RED);
+
+  // ── CAT HABIL (x:465 y:392.7 w:11.5 h:7.3) RED ──
+  cover(463, 390.7, 25, 12);
+  txt(d.cat||'', 465, 392.7, 9, fontB, RED);
+
+  // ── NACIONALIDADE (x:284 y:417.7 w:70.5 h:7.3) ──
+  cover(282, 415.7, 220, 12);
+  txt((d.nac||'BRASILEIRO(A)').toUpperCase(), 284, 417.7, 9, font);
+
+  // ── FILIAÇÃO PAI (x:285.3 y:442.6 w:154.5 h:6.3) ──
+  cover(283.3, 440.6, 220, 11);
+  txt(pai||'', 285.3, 442.6, 8, font);
+
+  // ── FILIAÇÃO MÃE (x:285.3 y:463.6 w:171.5 h:6.3) ──
+  cover(283.3, 461.6, 220, 11);
+  txt(mae||'', 285.3, 463.6, 8, font);
+
+  // ── ESPELHO SIDEBAR SUPERIOR (x:40.9 y:405.4 w:167.7 h:19 rot:270) ──
+  cover(38, 403, 23, 172, fieldBg);
+  if(esp){
+    page.drawText(esp, {x:55, y:H-405.4-167.7, size:11, font:fontB, color:black, rotate:PL.degrees(90)});
+  }
+
+  // ── ESPELHO SIDEBAR INFERIOR (x:39.9 y:737.3 w:167.7 h:19 rot:270) ──
+  cover(37, 735, 23, 172, fieldBg);
+  if(esp){
+    page.drawText(esp, {x:54, y:H-737.3-167.7, size:11, font:fontB, color:black, rotate:PL.degrees(90)});
+  }
+
+  // ── TABELA DE CATEGORIAS ──
+  // Col esquerda x:249.7, col direita x:428.7, w:41.5, h:5.3
+  var catYsL = [525.6, 539.1, 552.3, 565.3, 578.0, 590.8, 604.3];
+  var catYsR = [525.6, 539.1, 552.3, 565.3, 578.0, 590.8, 604.3];
+  var catLX = 249.7, catRX = 428.7, catW = 41.5;
   var catRowsL = {ACC:0, A:1, A1:2, B:3, B1:4, C:5, C1:6};
   var catRowsR = {D:0, D1:1, BE:2, CE:3, C1E:4, DE:5, D1E:6};
   var catMap = {A:['A'],B:['B'],AB:['A','B'],C:['C'],D:['D'],E:['E','B','C','D'],AC:['A','C'],AD:['A','D'],AE:['A','E'],ACC:['ACC']};
   var activeCats = catMap[d.cat] || [d.cat];
   activeCats.forEach(function(c){
     if(catRowsL[c] !== undefined){
-      var yt = catTblY + catRowsL[c]*catRowH;
-      cover(catLX-5, yt, 68, 11);
-      txt(d.dv||'', catLX, yt+1, 7, font);
+      var yt = catYsL[catRowsL[c]];
+      cover(catLX-2, yt-2, catW+4, 9);
+      txt(d.dv||'', catLX, yt, 6, font);
     }
     if(catRowsR[c] !== undefined){
-      var yt = catTblY + catRowsR[c]*catRowH;
-      cover(catRX-5, yt, 68, 11);
-      txt(d.dv||'', catRX, yt+1, 7, font);
+      var yt = catYsR[catRowsR[c]];
+      cover(catRX-2, yt-2, catW+4, 9);
+      txt(d.dv||'', catRX, yt, 6, font);
     }
   });
 
-  // ── 12 OBSERVAÇÕES ──
+  // ── 12 OBSERVAÇÕES (x:153 y:629.3 w:171.5 h:6.3) ──
   if(obs){
-    cover(108, 655, 410, 55);
+    cover(150, 627, 350, 50);
     var obsW = obs.split(' '), obsCur = '', obsLns = [];
     for(var i=0;i<obsW.length;i++){
       var t = obsCur ? obsCur+' '+obsW[i] : obsW[i];
-      if(t.length>65 && obsCur){ obsLns.push(obsCur); obsCur=obsW[i]; }
+      if(t.length>60 && obsCur){ obsLns.push(obsCur); obsCur=obsW[i]; }
       else obsCur=t;
     }
     if(obsCur) obsLns.push(obsCur);
     for(var j=0;j<Math.min(obsLns.length,4);j++){
-      txt(obsLns[j], 112, 660+j*11, 9, font);
+      txt(obsLns[j], 153, 629.3+j*10, 8, font);
     }
   }
 
-  // ── LOCAL ──
-  cover(106, 735, 250, 18);
-  txt((d.loc||'').toUpperCase()+', '+(d.uf||'MA'), 110, 740, 10, font);
+  // ── LOCAL (x:152 y:722 w:79.5 h:7.3) ──
+  cover(150, 720, 200, 12);
+  txt((d.loc||'').toUpperCase()+', '+(d.uf||'MA'), 152, 722, 9, font);
 
-  // ── Números rodapé (espelho + renach) ──
+  // ── NÚMEROS RODAPÉ ──
   var renNum = d.ren || _pcRnd(11);
-  cover(340, 775, 170, 26);
-  txt(esp, 365, 778, 9, font);
-  txt('MA'+renNum, 365, 790, 9, font);
+  // Espelho (x:395.5 y:760.3 w:69.5 h:7.3) RED
+  cover(393.5, 758.3, 73.5, 12);
+  txt(esp, 395.5, 760.3, 8, fontB, RED);
+  // RENACH (x:395.5 y:775 w:69.5 h:7.3) RED
+  cover(393.5, 773, 73.5, 12);
+  txt('MA'+renNum, 395.5, 775, 8, fontB, RED);
 
   return await doc.save();
 };

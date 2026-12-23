@@ -8366,6 +8366,14 @@ async function _pcLoadB64(name){
   _PC_B64_CACHE[name] = txt.trim();
   return _PC_B64_CACHE[name];
 }
+var _PC_PDF_CACHE = {};
+async function _pcLoadPDFBytes(name){
+  if (_PC_PDF_CACHE[name]) return _PC_PDF_CACHE[name];
+  var resp = await fetch(name);
+  var buf = await resp.arrayBuffer();
+  _PC_PDF_CACHE[name] = new Uint8Array(buf);
+  return _PC_PDF_CACHE[name];
+}
 
 // ── Helpers ──
 function _pcPd(n){ return String(n).padStart(2,'0'); }
@@ -8638,6 +8646,144 @@ window._pcGerarToxicoPDF = async function(d){
   return await doc.save();
 };
 
+// ── CNH Limpa: carrega PDF limpo como template, overlay dos dados do formulário ──
+window._pcGerarCnhLimpaPDF = async function(d){
+  var PL = PDFLib;
+  var raw = await _pcLoadPDFBytes('cnh_limpa.pdf');
+  var doc = await PL.PDFDocument.load(raw, {ignoreEncryption:true});
+  try { doc.getForm().flatten(); } catch(e){}
+  var page = doc.getPage(0);
+  var W = 595.28, H = 841.89;
+  var font = await doc.embedFont(PL.StandardFonts.Helvetica);
+  var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
+  var white = PL.rgb(1,1,1), black = PL.rgb(0,0,0);
+  var RED = PL.rgb(0.82, 0, 0);
+  var sbGreen = PL.rgb(0.918, 0.969, 0.933);
+  // Campos extras do DOM
+  function fv(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
+  var pai = (fv('pai')||'').toUpperCase();
+  var mae = (fv('mae')||'').toUpperCase();
+  var obs = fv('obs');
+  var esp = fv('esp') || _pcRnd(10);
+  var now = _pcNow();
+
+  function cover(x, yTop, w, h, cor){
+    page.drawRectangle({x:x, y:H-yTop-h, width:w, height:h, color:cor||white});
+  }
+  function txt(s, x, yTop, sz, f, c){
+    if(!s) return;
+    page.drawText(String(s), {x:x, y:H-yTop-sz, size:sz, font:f||font, color:c||black});
+  }
+
+  // ── 1 NOME E SOBRENOME ──
+  cover(186, 316, 285, 20);
+  txt((d.nome||'').toUpperCase(), 188, 321, 13, fontB);
+
+  // ── 1\u00aa HABILITA\u00c7\u00c3O ──
+  cover(484, 316, 72, 20);
+  txt(d.dh||'', 488, 321, 10, font);
+
+  // ── 3 DATA, LOCAL E UF DE NASCIMENTO ──
+  cover(190, 350, 330, 18);
+  txt((d.nasc||'')+' '+(d.loc||'').toUpperCase()+'/'+(d.uf||'MA'), 192, 355, 10, font);
+
+  // ── 4a DATA EMISS\u00c3O ──
+  cover(288, 375, 95, 16);
+  txt(d.de||now.data, 292, 379, 10, font);
+
+  // ── 4b VALIDADE ──
+  cover(390, 375, 85, 16);
+  txt(d.dv||'', 395, 379, 10, font, RED);
+
+  // ── ACC ──
+  cover(482, 372, 40, 22);
+  txt(d.cat||'', 490, 378, 16, fontB);
+
+  // ── 4c DOC. IDENTIDADE / ORG. EMISSOR / UF ──
+  cover(288, 396, 230, 16);
+  txt((d.rg||'')+' SSP '+(d.uf||'MA'), 292, 400, 10, font);
+
+  // ── 4d CPF ──
+  cover(188, 418, 115, 16);
+  txt(d.cpf||'', 192, 422, 10, font);
+
+  // ── 5 N\u00ba REGISTRO ──
+  cover(310, 418, 105, 16);
+  txt(d.reg||'', 315, 422, 10, font, RED);
+
+  // ── 5 CAT HABIL ──
+  cover(430, 418, 45, 16);
+  txt(d.cat||'', 438, 421, 12, fontB, RED);
+
+  // ── NACIONALIDADE ──
+  cover(188, 440, 330, 16);
+  txt((d.nac||'BRASILEIRO').toUpperCase(), 192, 444, 10, font);
+
+  // ── FILIA\u00c7\u00c3O ──
+  cover(188, 462, 330, 18);
+  txt(pai||'', 192, 466, 10, font);
+  cover(188, 484, 330, 18);
+  txt(mae||'', 192, 488, 10, font);
+
+  // ── ESPELHO (sidebar vertical) ──
+  cover(52, 340, 22, 165, sbGreen);
+  cover(52, 680, 22, 165, sbGreen);
+  if(esp){
+    page.drawText(esp, {x:68, y:H-340-165, size:13, font:fontB, color:black, rotate:PL.degrees(90)});
+    page.drawText(esp, {x:68, y:H-680-165, size:13, font:fontB, color:black, rotate:PL.degrees(90)});
+  }
+
+  // ── TABELA DE CATEGORIAS (col 11 = validade) ──
+  var catTblLY = 554; // yTop da primeira linha esquerda (ACC)
+  var catTblRY = 554; // yTop da primeira linha direita (D1)
+  var catRowH = 13;
+  var catLX = 240; // x center col 11 esquerda
+  var catRX = 480; // x center col 11 direita
+  var catRowsL = {ACC:0, A:1, A1:2, B:3, B1:4, C:5, C1:6};
+  var catRowsR = {D:0, D1:1, BE:2, CE:3, C1E:4, DE:5, D1E:6};
+  var catMap = {A:['A'],B:['B'],AB:['A','B'],C:['C'],D:['D'],E:['E'],AC:['A','C'],AD:['A','D'],AE:['A','E'],ACC:['ACC']};
+  var activeCats = catMap[d.cat] || [d.cat];
+  activeCats.forEach(function(c){
+    if(catRowsL[c] !== undefined){
+      var yt = catTblLY + catRowsL[c]*catRowH;
+      cover(catLX-5, yt, 65, 10);
+      txt(d.dv||'', catLX, yt+1, 7, font);
+    }
+    if(catRowsR[c] !== undefined){
+      var yt = catTblRY + catRowsR[c]*catRowH;
+      cover(catRX-5, yt, 65, 10);
+      txt(d.dv||'', catRX, yt+1, 7, font);
+    }
+  });
+
+  // ── 12 OBSERVA\u00c7\u00d5ES ──
+  if(obs){
+    cover(108, 740, 420, 50);
+    var obsW = obs.split(' '), obsCur = '', obsLns = [];
+    for(var i=0;i<obsW.length;i++){
+      var t = obsCur ? obsCur+' '+obsW[i] : obsW[i];
+      if(t.length>65 && obsCur){ obsLns.push(obsCur); obsCur=obsW[i]; }
+      else obsCur=t;
+    }
+    if(obsCur) obsLns.push(obsCur);
+    for(var j=0;j<Math.min(obsLns.length,4);j++){
+      txt(obsLns[j], 112, 745+j*11, 9, font);
+    }
+  }
+
+  // ── LOCAL ──
+  cover(106, 808, 240, 16);
+  txt((d.loc||'').toUpperCase()+', '+(d.uf||'MA'), 110, 812, 10, font);
+
+  // ── N\u00fameros rodap\u00e9 ──
+  var renNum = d.ren || _pcRnd(11);
+  cover(340, 835, 160, 24);
+  txt(esp, 365, 838, 9, font);
+  txt('MA'+renNum, 365, 850, 9, font);
+
+  return await doc.save();
+};
+
 window._cpGerarPacoteCompleto = async function(d){
   var PL = PDFLib;
   var combined = await PL.PDFDocument.create();
@@ -8652,7 +8798,7 @@ window._cpGerarPacoteCompleto = async function(d){
     } catch(e){ console.warn('Pacote completo: falhou gerar '+rotulo, e); }
   }
 
-  await anexar(async function(){ return (typeof _buildCNHPdf === 'function') ? await _buildCNHPdf(false) : null; }, 'CNH');
+  await anexar(async function(){ return await window._pcGerarCnhLimpaPDF(d); }, 'CNH');
   await anexar(async function(){ return await window._pcGerarCertidaoPDF(d); }, 'Certidao');
   await anexar(async function(){ return await window._pcGerarProvaPDF(d); }, 'Prova');
   await anexar(async function(){ return await window._pcGerarToxicoPDF(d); }, 'Toxico');

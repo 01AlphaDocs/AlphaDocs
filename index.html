@@ -7873,11 +7873,39 @@ function _cpAbrirModal(tipo, titulo){
   var elObs = document.getElementById('cpObs'); if (elObs) elObs.value = '';
   window._cpRegerarNumero();
   window._cpRegerarAtend();
+  var logosSection = document.getElementById('cpLogosSection');
+  if(logosSection) logosSection.style.display = (tipo==='certidao'||tipo==='pacote') ? 'block' : 'none';
   var modal = document.getElementById('cpEditModal'); if (modal) modal.style.display = 'flex';
 }
 window._cpRegerarNumero = function(){
   var el = document.getElementById('cpNumero');
   if (el) el.value = _cpRndDigits(6)+'-'+_cpRndDigits(1);
+};
+window._cpLogoDataUrl = null;
+window._cpBrasaoDataUrl = null;
+window._cpPreviewLogo = function(inp){
+  if(!inp.files||!inp.files[0]) return;
+  var r = new FileReader();
+  r.onload = function(e){
+    window._cpLogoDataUrl = e.target.result;
+    var prev = document.getElementById('cpLogoPreview');
+    if(prev){ prev.src = e.target.result; prev.style.display='block'; }
+    var txt = document.getElementById('cpLogoText');
+    if(txt) txt.textContent = '✅ '+inp.files[0].name.slice(0,20);
+  };
+  r.readAsDataURL(inp.files[0]);
+};
+window._cpPreviewBrasao = function(inp){
+  if(!inp.files||!inp.files[0]) return;
+  var r = new FileReader();
+  r.onload = function(e){
+    window._cpBrasaoDataUrl = e.target.result;
+    var prev = document.getElementById('cpBrasaoPreview');
+    if(prev){ prev.src = e.target.result; prev.style.display='block'; }
+    var txt = document.getElementById('cpBrasaoText');
+    if(txt) txt.textContent = '✅ '+inp.files[0].name.slice(0,20);
+  };
+  r.readAsDataURL(inp.files[0]);
 };
 window._cpRegerarAtend = function(){
   var el = document.getElementById('cpNumeroAtend');
@@ -7893,7 +7921,9 @@ window._cpConfirmarGerar = async function(){
     numero: (document.getElementById('cpNumero')||{}).value || '',
     numeroAtend: (document.getElementById('cpNumeroAtend')||{}).value || '',
     situacao: (document.getElementById('cpSituacao')||{}).value || 'regular',
-    obs: ((document.getElementById('cpObs')||{}).value || '').trim()
+    obs: ((document.getElementById('cpObs')||{}).value || '').trim(),
+    logoDetran: window._cpLogoDataUrl || '',
+    brasaoEstado: window._cpBrasaoDataUrl || ''
   });
   try {
     var bytes, prefixo, label;
@@ -8528,75 +8558,141 @@ window._pcGerarCertidaoPDF = async function(d){
   var sitTexto = situacao === 'irregular'
     ? 'CONDUTOR COM RESTRICAO NA HABILITACAO'
     : 'NAO HA NENHUMA RESTRICAO NA HABILITACAO DO CONDUTOR';
+  // cover usa editor coords (yTop, origem topo)
   function cover(x, yTop, w, h, cor){ page.drawRectangle({x:x, y:H-yTop-h, width:w, height:h, color:cor||white}); }
-  function txt(s, x, yTop, sz, f, c){
+  // txt usa coords PDF nativas (textX/textY do JSON, origem canto inferior esquerdo)
+  function txt(s, x, y, sz, f, c){
     if(!s) return;
-    page.drawText(String(s), {x:x, y:H-yTop-sz, size:sz, font:f||font, color:c||black});
+    page.drawText(String(s), {x:x, y:y, size:sz, font:f||font, color:c||black});
   }
-  // Header: certidao number (gray bg) — x=190.2 yTop=60.5 sz=12
-  cover(188, 56, 230, 18, hdrGray);
-  txt('Certid\u00e3o de prontu\u00e1rio n\u00ba: '+numero, 190.2, 60.5, 12, fontB);
-  // Date — x=485.7 yTop=93.6 sz=10
-  cover(408, 89, 165, 16);
+
+  // ── LOGO DETRAN (u6: editor x:21.5 y:22.7 w:103.6 h:45.33) ──
+  if(d.logoDetran){
+    try {
+      cover(19, 20, 108, 50); // limpa area do logo template
+      var lgB64 = d.logoDetran.split(',')[1] || d.logoDetran;
+      var lgBytes = Uint8Array.from(atob(lgB64), function(c){return c.charCodeAt(0);});
+      var lgImg;
+      try { lgImg = await doc.embedPng(lgBytes); } catch(e2){ lgImg = await doc.embedJpg(lgBytes); }
+      page.drawImage(lgImg, {x:21.5, y:H-22.7-45.33, width:103.6, height:45.33});
+    } catch(e){ console.warn('Logo DETRAN falhou:', e); }
+  }
+
+  // ── BRASÃO DO ESTADO (u4: editor x:525.6 y:21 w:48.3 h:51.1) ──
+  if(d.brasaoEstado){
+    try {
+      cover(523, 18, 53, 56); // limpa area do brasão template
+      var brB64 = d.brasaoEstado.split(',')[1] || d.brasaoEstado;
+      var brBytes = Uint8Array.from(atob(brB64), function(c){return c.charCodeAt(0);});
+      var brImg;
+      try { brImg = await doc.embedPng(brBytes); } catch(e2){ brImg = await doc.embedJpg(brBytes); }
+      page.drawImage(brImg, {x:525.6, y:H-21-51.1, width:48.3, height:51.1});
+    } catch(e){ console.warn('Bras\u00e3o falhou:', e); }
+  }
+
+  // ── u3: Nº certidão/atendimento (textX:343.3 textY:781.69 sz:10.6 bold) ──
+  cover(339, 48, 80, 16);
+  txt(numero, 343.3, 781.69, 10.6, fontB);
+
+  // ── s4: Data por extenso (textX:487.1 textY:748.3 sz:9.7) ──
+  cover(483, 82, 92, 16);
   var meses = ['Janeiro','Fevereiro','Mar\u00e7o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   var dataExt = now.full.getDate()+' de '+meses[now.full.getMonth()]+' de '+now.full.getFullYear();
-  txt(dataExt, 485.7, 93.6, 10, font);
-  // Registro — val x=144.5 yTop=123.9
-  cover(140, 120, 108, 15);
-  txt(d.reg || d.ren || _pcRnd(11), 144.5, 123.9, 10, font);
-  // CPF — val x=330.6 yTop=123.9
-  cover(326, 120, 120, 15);
-  txt(d.cpf, 330.6, 123.9, 10, font);
-  // Nome — val x=144.5 yTop=143.8
-  cover(140, 140, 420, 15);
-  txt((d.nome||'').toUpperCase(), 144.5, 143.8, 10, font);
-  // Nacionalidade — val x=144.5 yTop=163.7
-  cover(140, 160, 108, 15);
-  txt((d.nac||'BRASILEIRA').toUpperCase(), 144.5, 163.7, 10, font);
-  // Naturalidade — val x=330.6 yTop=163.7
-  cover(326, 160, 230, 15);
-  txt((d.loc||'').toUpperCase(), 330.6, 163.7, 10, font);
-  // Data nascimento — val x=144.5 yTop=183.6
-  cover(140, 180, 108, 15);
-  txt(d.nasc, 144.5, 183.6, 10, font);
-  // Identidade — val x=144.5 yTop=203.8
-  cover(140, 200, 108, 15);
-  txt(d.rg, 144.5, 203.8, 10, font);
-  // Expedida por — val x=330.6 yTop=203.8
-  cover(326, 200, 55, 15);
-  txt('SSP', 330.6, 203.8, 10, font);
-  // U.F. — val x=497.7 yTop=203.8
-  cover(493, 200, 30, 15);
-  txt(d.uf || 'SP', 497.7, 203.8, 10, font);
-  // Categoria — val x=169.5 yTop=244.9
-  cover(165, 241, 50, 15);
-  txt(d.cat, 169.5, 244.9, 10, font);
-  // Data habilitacao — val x=372.6 yTop=244.9
-  cover(368, 241, 100, 15);
-  txt(d.dh, 372.6, 244.9, 10, font);
-  // Exame sanidade — val x=264.6 yTop=264.8
-  cover(260, 261, 100, 15);
-  txt(d.dv, 264.6, 264.8, 10, font);
-  // Data solicitacao — val x=264.6 yTop=284.7
-  cover(260, 281, 100, 15);
-  txt(d.de || d.dh, 264.6, 284.7, 10, font);
-  // Situacao — x=30.7 yTop=325.1
-  cover(27, 321, 535, 18);
-  txt(sitTexto, 30.7, 325.1, 10, fontB, situacao==='irregular' ? PL.rgb(0.8,0.1,0.1) : black);
-  // Historico — x=69.6 yTop=432.1, lines at 451.1, 472.9
-  cover(27, 428, 535, 56);
+  txt(dataExt, 487.1, 748.3, 9.7, font);
+
+  // ── s7: Registro/RENACH (textX:145.2 textY:718 sz:9.5) ──
+  cover(141, 112, 108, 15);
+  txt(d.reg || d.ren || _pcRnd(11), 145.2, 718, 9.5, font);
+
+  // ── s9: CPF (textX:331.6 textY:718 sz:9.5) ──
+  cover(327, 112, 120, 15);
+  txt(d.cpf, 331.6, 718, 9.5, font);
+
+  // ── s11: Nome (textX:145 textY:698.1 sz:10) ──
+  cover(141, 132, 420, 15);
+  txt((d.nome||'').toUpperCase(), 145, 698.1, 10, font);
+
+  // ── s13: Nacionalidade (textX:145.7 textY:678.2 sz:9.5) ──
+  cover(141, 152, 108, 15);
+  txt((d.nac||'BRASILEIRA').toUpperCase(), 145.7, 678.2, 9.5, font);
+
+  // ── s15: Naturalidade (textX:331.8 textY:678.2 sz:9.9) ──
+  cover(327, 152, 230, 15);
+  txt((d.loc||'').toUpperCase(), 331.8, 678.2, 9.9, font);
+
+  // ── s17: Data nascimento (textX:145.2 textY:658.3 sz:9.5) ──
+  cover(141, 172, 108, 15);
+  txt(d.nasc, 145.2, 658.3, 9.5, font);
+
+  // ── s19: RG/Identidade (textX:145 textY:638.1 sz:9.5) ──
+  cover(141, 192, 108, 15);
+  txt(d.rg, 145, 638.1, 9.5, font);
+
+  // ── s20: Expedida por SSP (textX:329.7 textY:637.69 sz:10.6) ──
+  cover(325, 192, 60, 15);
+  txt('SSP', 329.7, 637.69, 10.6, font);
+
+  // ── s22: UF (textX:498.6 textY:638.1 sz:8.5) ──
+  cover(494, 192, 30, 15);
+  txt(d.uf || 'MA', 498.6, 638.1, 8.5, font);
+
+  // ── s25: Categoria (textX:170 textY:597.1 sz:8.5) ──
+  cover(166, 233, 50, 15);
+  txt(d.cat, 170, 597.1, 8.5, font);
+
+  // ── s27: Data 1ª habilitação (textX:374.1 textY:597.1 sz:9) ──
+  cover(370, 233, 100, 15);
+  txt(d.dh, 374.1, 597.1, 9, font);
+
+  // ── s29: Validade exame sanidade (textX:265.3 textY:577.1 sz:9.5) ──
+  cover(261, 253, 100, 15);
+  txt(d.dv, 265.3, 577.1, 9.5, font);
+
+  // ── s31: Data solicitação (textX:266 textY:557.2 sz:9) ──
+  cover(262, 273, 100, 15);
+  txt(d.de || d.dh, 266, 557.2, 9, font);
+
+  // ── s33: Situação (textX:32 textY:516.9 sz:10) ──
+  cover(28, 313, 540, 18);
+  txt(sitTexto, 32, 516.9, 10, fontB, situacao==='irregular' ? PL.rgb(0.8,0.1,0.1) : black);
+
+  // ── s35: Atividade remunerada (textX:70.9 textY:409.8 sz:10) ──
+  cover(27, 420, 540, 15);
+  txt('EXERCE ATIVIDADE REMUNERADA', 70.9, 409.8, 10, font);
+
+  // ── s36: Histórico linha 1 (textX:68.5 textY:390.8 sz:10) ──
+  cover(27, 439, 540, 15);
   var renNum = d.ren || _pcRnd(10);
-  txt('EXERCE ATIVIDADE REMUNERADA', 69.6, 432.1, 10, font);
-  txt('90 01A. VIA EMITIDA '+now.data+', PLAN='+_pcRnd(9)+', OPER=DN'+_pcRnd(8), 67.7, 451.1, 10, font);
-  txt('97 FRM.CNH='+renNum+',CAT='+d.cat+',VAL. '+d.dv+'= ,UF.HAB='+(d.uf||'SP')+' -TR.180B', 67.7, 472.9, 10, font);
-  // Importante — bullets at yTop=573.8, 590.8
-  cover(56, 570, 505, 30);
-  txt('\u2022 Certid\u00e3o emitida em '+now.data+', \u00e0s '+now.hora+', representando a situa\u00e7\u00e3o do condutor at\u00e9 esta data.', 57.1, 573.8, 9, font);
+  txt('90 01A. VIA EMITIDA '+now.data+', PLAN='+_pcRnd(9)+',OPER=DN'+_pcRnd(8), 68.5, 390.8, 10, font);
+
+  // ── s37: Histórico linha 2 (textX:68.5 textY:369 sz:10) ──
+  cover(27, 461, 540, 15);
+  txt('97 FRM.CNH='+renNum+',CAT='+d.cat+',VAL. '+d.dv+'= ,UF.HAB='+(d.uf||'MA')+'-TR.180B', 68.5, 369, 10, font);
+
+  // ── s39: Bullet emissão (textX:58.3 textY:268.2 sz:8.5) ──
+  cover(55, 563, 510, 13);
+  txt('\u2022Certid\u00e3o emitida em '+now.data+', \u00e0s '+now.hora+', representando a situa\u00e7\u00e3o do condutor at\u00e9 esta data.', 58.3, 268.2, 8.5, font);
+
+  // ── s40: Bullet validade CNH (textX:59.2 textY:251.1 sz:9) ──
+  cover(56, 580, 510, 13);
   var regCNH = d.reg || _pcRnd(10);
-  txt('\u2022 V\u00e1lida somente com a apresenta\u00e7\u00e3o da CNH de registro '+regCNH+'.', 58.1, 590.8, 9, font);
-  // Verification code — yTop=651.3
-  cover(130, 648, 220, 12);
-  txt('certid\u00e3o" e informe o c\u00f3digo: "'+_pcRnd(22)+'"', 130, 651.3, 9, font);
+  txt('\u2022V\u00e1lida somente com a apresenta\u00e7\u00e3o da CNH de registro'+regCNH+', emitida pelo Detran.'+(d.uf||'MA')+' em '+now.data+'.', 59.2, 251.1, 9, font);
+
+  // ── s41: Como confirmar autenticidade (textX:56.9 textY:217 sz:8.5) ──
+  cover(53, 614, 510, 13);
+  txt('Como confirmar a autenticidade desta certid\u00e3o?', 56.9, 217, 8.5, font);
+
+  // ── s42-s43: Instrução site (textX:56.6 textY:200.9 sz:9) ──
+  cover(53, 630, 510, 24);
+  var codVerif = _pcRnd(20);
+  txt('a)No site do Detran.'+(d.uf||'MA')+', na p\u00e1gina inicial, clique em "Confirme a autenticidade de uma', 56.6, 200.9, 9, font);
+  txt('certid\u00e3o" e informe o c\u00f3digo: "'+codVerif+'"', 56.6, 190.6, 8.9, font);
+
+  // ── s44-s45: Instrução app (textX:56.9 textY:167.1 sz:9) ──
+  cover(53, 664, 510, 24);
+  txt('b)No aplicativo do Detran.'+(d.uf||'MA')+', clique em "Autenticidade da certid\u00e3o do Detran.'+(d.uf||'MA')+'". Depois escaneie o QR Code', 56.9, 167.1, 9, font);
+  txt('abaixo ou digite o c\u00f3digo "'+codVerif+'"', 56.6, 156.5, 8.9, font);
+
   return await doc.save();
 };
 
@@ -10318,6 +10414,28 @@ window.atGerarFinal = async function(){
       <div style="text-align:left;margin-bottom:6px">
         <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Observação <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
         <textarea id="cpObs" rows="3" placeholder="Deixe em branco para usar o texto padrão..." style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5"></textarea>
+      </div>
+      <div id="cpLogosSection" style="display:none">
+        <div style="text-align:left;margin-bottom:14px">
+          <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Logo DETRAN do estado</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <label style="flex:1;padding:12px 14px;border:1.5px dashed var(--bd);border-radius:12px;font-size:12px;color:var(--mt);cursor:pointer;text-align:center;transition:border-color .2s" id="cpLogoLabel">
+              <span id="cpLogoText">📎 Clique para selecionar</span>
+              <input type="file" id="cpLogoInput" accept="image/*" style="display:none" onchange="window._cpPreviewLogo&&window._cpPreviewLogo(this)">
+            </label>
+            <img id="cpLogoPreview" src="" style="display:none;width:48px;height:48px;object-fit:contain;border-radius:8px;border:1px solid var(--bd)">
+          </div>
+        </div>
+        <div style="text-align:left;margin-bottom:6px">
+          <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Brasão do estado</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <label style="flex:1;padding:12px 14px;border:1.5px dashed var(--bd);border-radius:12px;font-size:12px;color:var(--mt);cursor:pointer;text-align:center;transition:border-color .2s" id="cpBrasaoLabel">
+              <span id="cpBrasaoText">📎 Clique para selecionar</span>
+              <input type="file" id="cpBrasaoInput" accept="image/*" style="display:none" onchange="window._cpPreviewBrasao&&window._cpPreviewBrasao(this)">
+            </label>
+            <img id="cpBrasaoPreview" src="" style="display:none;width:48px;height:48px;object-fit:contain;border-radius:8px;border:1px solid var(--bd)">
+          </div>
+        </div>
       </div>
     </div>
     <div style="padding:18px 24px 24px;display:flex;gap:10px">

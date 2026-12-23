@@ -8735,21 +8735,21 @@ window._pcGerarCnhLimpaPDF = async function(d){
   // ── u39 FILIAÇÃO MÃE (textX:287.3 textY:372.4 sz:5.8) ──
   txt(mae||'', 287.3, 372.4, 5.8, fontB);
 
-  // ── u21 ESPELHO SIDEBAR SUPERIOR (mapeado do doc final x:61,y:611 → proporcional) ──
+  // ── ESPELHO SIDEBAR SUPERIOR (x na faixa lateral esquerda do template) ──
   if(esp){
-    page.drawText(esp, {x:42.9, y:427, size:17.5, font:fontB, color:black, rotate:PL.degrees(90)});
+    page.drawText(esp, {x:145, y:427, size:17.5, font:fontB, color:black, rotate:PL.degrees(90)});
   }
 
-  // ── u40 ESPELHO SIDEBAR INFERIOR (mapeado do doc final x:59,y:441 → proporcional) ──
+  // ── ESPELHO SIDEBAR INFERIOR (x na faixa lateral esquerda do template) ──
   if(esp){
-    page.drawText(esp, {x:41.9, y:257, size:17.5, font:fontB, color:black, rotate:PL.degrees(90)});
+    page.drawText(esp, {x:143, y:257, size:17.5, font:fontB, color:black, rotate:PL.degrees(90)});
   }
 
   // ── TABELA DE CATEGORIAS (textX/textY, sz:4.9) ──
   // L: ACC,A,A1,B,B1,C,C1 | R: D,D1,BE,CE,C1E,DE,D1E
   var catYsL = [312.17, 298.64, 285.47, 272.47, 259.77, 247, 233.47];
   var catYsR = [312.14, 298.67, 285.47, 272.47, 259.8, 246.97, 233.47];
-  var catLX = 254.5, catRX = 434;
+  var catLX = 256, catRX = 435.5;
   var catRowsL = {ACC:0, A:1, A1:2, B:3, B1:4, C:5, C1:6};
   var catRowsR = {D:0, D1:1, BE:2, CE:3, C1E:4, DE:5, D1E:6};
   var catMap = {A:['A'],B:['B'],AB:['A','B'],C:['C'],D:['D'],E:['E','B','C','D'],AC:['A','C'],AD:['A','D'],AE:['A','E'],ACC:['ACC']};

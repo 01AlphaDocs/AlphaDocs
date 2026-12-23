@@ -1613,6 +1613,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
           <div style="display:flex;flex-direction:column;gap:7px;flex:1">
             <label for="fi" class="bup" style="cursor:pointer;display:flex;align-items:center;gap:5px">🖼️ Escolher foto</label>
             <input type="file" id="fi" accept="image/*" style="display:none" onchange="loadPic(event)" autocomplete="off">
+            <button id="btnRemoveBg" onclick="removePhotoBg()" class="bup" style="display:none;align-items:center;gap:5px;background:rgba(59,130,246,.1);color:#2563eb;border:1px solid rgba(59,130,246,.3)">🪄 Remover fundo</button>
             <div class="hint">Galeria ou arquivos · fundo branco · rosto centralizado</div>
           </div>
         </div></div>
@@ -4099,8 +4100,10 @@ gMRZ();
           <div style="font-size:13px;font-weight:500;margin-bottom:4px">Espessura (<span id="thickVal">3</span>px)</div>
           <input type="range" id="thickSlider" min="1" max="10" value="3" style="width:200px;accent-color:var(--g2)" oninput="document.getElementById('thickVal').textContent=this.value" autocomplete="off">
         </div>
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button onclick="undoSigStroke()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">↩ Desfazer</button>
           <button id="sigZoomBtn" onclick="toggleSigZoom()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">🔍 Ampliar</button>
+          <button onclick="sigFullscreen()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">↗ Tela cheia</button>
           <button onclick="clearSigCanvas()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">◇ Limpar</button>
         </div>
       </div>
@@ -4179,6 +4182,55 @@ function applyPhotoThumb(dataUrl){
   const img=document.getElementById('pi_');
   img.src=dataUrl; img.style.display='block';
   document.getElementById('pic_').style.display='none';
+  var rb=document.getElementById('btnRemoveBg');
+  if(rb) rb.style.display='flex';
+}
+
+// ══ REMOÇÃO DE FUNDO ══
+function removePhotoBg(){
+  if(!photoUrl) return;
+  var img=new Image();
+  img.onload=function(){
+    var cv=document.createElement('canvas');
+    cv.width=img.width; cv.height=img.height;
+    var ctx=cv.getContext('2d');
+    ctx.drawImage(img,0,0);
+    var id=ctx.getImageData(0,0,cv.width,cv.height);
+    var d=id.data;
+    // Detecta cor de fundo dominante nos cantos (média 10px de cada canto)
+    var corners=[], sz=10;
+    for(var cy2=0;cy2<sz;cy2++) for(var cx2=0;cx2<sz;cx2++){
+      var i2=(cy2*cv.width+cx2)*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
+      i2=(cy2*cv.width+(cv.width-1-cx2))*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
+      i2=((cv.height-1-cy2)*cv.width+cx2)*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
+      i2=((cv.height-1-cy2)*cv.width+(cv.width-1-cx2))*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
+    }
+    var avgR=0,avgG=0,avgB=0;
+    corners.forEach(function(c){avgR+=c[0];avgG+=c[1];avgB+=c[2]});
+    avgR=Math.round(avgR/corners.length);
+    avgG=Math.round(avgG/corners.length);
+    avgB=Math.round(avgB/corners.length);
+    // Substitui pixels similares ao fundo por branco
+    var tolerance=55;
+    for(var i=0;i<d.length;i+=4){
+      var dr=Math.abs(d[i]-avgR), dg=Math.abs(d[i+1]-avgG), db=Math.abs(d[i+2]-avgB);
+      var dist=Math.sqrt(dr*dr+dg*dg+db*db);
+      if(dist<tolerance){
+        d[i]=255; d[i+1]=255; d[i+2]=255; d[i+3]=255;
+      } else if(dist<tolerance*1.5){
+        // Zona de transição — blend suave com branco
+        var blend=(dist-tolerance)/(tolerance*0.5);
+        d[i]=Math.round(d[i]*blend+255*(1-blend));
+        d[i+1]=Math.round(d[i+1]*blend+255*(1-blend));
+        d[i+2]=Math.round(d[i+2]*blend+255*(1-blend));
+      }
+    }
+    ctx.putImageData(id,0,0);
+    photoUrl=cv.toDataURL('image/png'); window.photoUrl=photoUrl;
+    applyPhotoThumb(photoUrl);
+    showToast('Fundo removido ✓');
+  };
+  img.src=photoUrl;
 }
 
 function drawCrop(){
@@ -4228,16 +4280,37 @@ function _initSigCanvasOnce(){
     if(e.touches) return {x:(e.touches[0].clientX-r.left)*scaleX,y:(e.touches[0].clientY-r.top)*scaleY};
     return {x:(e.clientX-r.left)*scaleX,y:(e.clientY-r.top)*scaleY};
   }
+  // ── Suavização Chaikin — reduz tremidas do dedo ──
+  function smoothStroke(points){
+    if(points.length<3) return points;
+    var out=[points[0]];
+    for(var i=0;i<points.length-1;i++){
+      var p0=points[i], p1=points[i+1];
+      out.push({x:p0.x*0.75+p1.x*0.25, y:p0.y*0.75+p1.y*0.25});
+      out.push({x:p0.x*0.25+p1.x*0.75, y:p0.y*0.25+p1.y*0.75});
+    }
+    out.push(points[points.length-1]);
+    // Segunda passada pra mais suavidade
+    var out2=[out[0]];
+    for(var j=0;j<out.length-1;j++){
+      var q0=out[j], q1=out[j+1];
+      out2.push({x:q0.x*0.75+q1.x*0.25, y:q0.y*0.75+q1.y*0.25});
+      out2.push({x:q0.x*0.25+q1.x*0.75, y:q0.y*0.25+q1.y*0.75});
+    }
+    out2.push(out[out.length-1]);
+    return out2;
+  }
   function redraw(){
     const lw=parseInt(document.getElementById('thickSlider').value)||3;
     ctx.clearRect(0,0,cv.width,cv.height);
     allPts.forEach(stroke=>{
       ctx.strokeStyle=sigColor; ctx.lineWidth=lw; ctx.lineCap='round'; ctx.lineJoin='round';
       if(stroke.length===1){ctx.beginPath();ctx.arc(stroke[0].x,stroke[0].y,lw/2,0,Math.PI*2);ctx.fillStyle=sigColor;ctx.fill();return;}
-      ctx.beginPath(); ctx.moveTo(stroke[0].x,stroke[0].y);
-      for(let i=1;i<stroke.length;i++){
-        const mx=(stroke[i-1].x+stroke[i].x)/2,my=(stroke[i-1].y+stroke[i].y)/2;
-        ctx.quadraticCurveTo(stroke[i-1].x,stroke[i-1].y,mx,my);
+      var sm=smoothStroke(stroke);
+      ctx.beginPath(); ctx.moveTo(sm[0].x,sm[0].y);
+      for(let i=1;i<sm.length;i++){
+        const mx=(sm[i-1].x+sm[i].x)/2,my=(sm[i-1].y+sm[i].y)/2;
+        ctx.quadraticCurveTo(sm[i-1].x,sm[i-1].y,mx,my);
       }
       ctx.stroke();
     });
@@ -4259,6 +4332,7 @@ function _initSigCanvasOnce(){
   cv.addEventListener('touchmove',moveDraw,{passive:false});
   cv.addEventListener('touchend',endDraw,{passive:false});
   window.clearSigCanvas=function(){allPts=[];pts=[];ctx.clearRect(0,0,cv.width,cv.height);};
+  window.undoSigStroke=function(){if(allPts.length>0){allPts.pop();redraw();}};
 }
 
 function openSigModal(){
@@ -4292,7 +4366,68 @@ function toggleSigZoom(){
     btn.innerHTML = '🔎 Reduzir';
   }
 }
-function closeSig(){document.getElementById('sigModal').style.display='none'}
+function closeSig(){
+  var modal=document.getElementById('sigModal');
+  modal.style.display='none';
+  // Sai do fullscreen se estava
+  var inner=modal.querySelector(':scope > div');
+  if(inner && inner.dataset.fullscreen==='1') exitSigFullscreen();
+}
+
+// ══ TELA CHEIA ASSINATURA ══
+var _sigFsOldStyles=null;
+function sigFullscreen(){
+  var modal=document.getElementById('sigModal');
+  var inner=modal.querySelector(':scope > div');
+  if(!inner) return;
+  if(inner.dataset.fullscreen==='1'){ exitSigFullscreen(); return; }
+  // Salva estilos originais
+  _sigFsOldStyles={maxW:inner.style.maxWidth, pad:inner.style.padding, rad:inner.style.borderRadius};
+  inner.style.maxWidth='100vw';
+  inner.style.width='100vw';
+  inner.style.height='100vh';
+  inner.style.borderRadius='0';
+  inner.style.padding='12px';
+  inner.style.boxSizing='border-box';
+  inner.style.display='flex';
+  inner.style.flexDirection='column';
+  inner.dataset.fullscreen='1';
+  // Expande canvas
+  var cv=document.getElementById('sigCanvas');
+  if(cv){
+    cv.width=Math.min(window.innerWidth-40, 900);
+    cv.height=Math.min(window.innerHeight-280, 400);
+  }
+  // Tenta forçar landscape no mobile
+  if(screen.orientation && screen.orientation.lock){
+    screen.orientation.lock('landscape').catch(function(){});
+  }
+}
+function exitSigFullscreen(){
+  var modal=document.getElementById('sigModal');
+  var inner=modal.querySelector(':scope > div');
+  if(!inner) return;
+  if(_sigFsOldStyles){
+    inner.style.maxWidth=_sigFsOldStyles.maxW||'420px';
+    inner.style.padding=_sigFsOldStyles.pad||'20px';
+    inner.style.borderRadius=_sigFsOldStyles.rad||'20px';
+  } else {
+    inner.style.maxWidth='420px';
+    inner.style.padding='20px';
+    inner.style.borderRadius='20px';
+  }
+  inner.style.width='100%';
+  inner.style.height='auto';
+  inner.style.display='block';
+  inner.dataset.fullscreen='0';
+  // Restaura canvas
+  var cv=document.getElementById('sigCanvas');
+  if(cv){ cv.width=380; cv.height=160; }
+  // Restaura orientação
+  if(screen.orientation && screen.orientation.unlock){
+    screen.orientation.unlock();
+  }
+}
 
 // Load signature from image file
 function loadSigFromFile(e){

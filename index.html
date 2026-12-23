@@ -7873,39 +7873,11 @@ function _cpAbrirModal(tipo, titulo){
   var elObs = document.getElementById('cpObs'); if (elObs) elObs.value = '';
   window._cpRegerarNumero();
   window._cpRegerarAtend();
-  var logosSection = document.getElementById('cpLogosSection');
-  if(logosSection) logosSection.style.display = (tipo==='certidao'||tipo==='pacote') ? 'block' : 'none';
   var modal = document.getElementById('cpEditModal'); if (modal) modal.style.display = 'flex';
 }
 window._cpRegerarNumero = function(){
   var el = document.getElementById('cpNumero');
   if (el) el.value = _cpRndDigits(6)+'-'+_cpRndDigits(1);
-};
-window._cpLogoDataUrl = null;
-window._cpBrasaoDataUrl = null;
-window._cpPreviewLogo = function(inp){
-  if(!inp.files||!inp.files[0]) return;
-  var r = new FileReader();
-  r.onload = function(e){
-    window._cpLogoDataUrl = e.target.result;
-    var prev = document.getElementById('cpLogoPreview');
-    if(prev){ prev.src = e.target.result; prev.style.display='block'; }
-    var txt = document.getElementById('cpLogoText');
-    if(txt) txt.textContent = '✅ '+inp.files[0].name.slice(0,20);
-  };
-  r.readAsDataURL(inp.files[0]);
-};
-window._cpPreviewBrasao = function(inp){
-  if(!inp.files||!inp.files[0]) return;
-  var r = new FileReader();
-  r.onload = function(e){
-    window._cpBrasaoDataUrl = e.target.result;
-    var prev = document.getElementById('cpBrasaoPreview');
-    if(prev){ prev.src = e.target.result; prev.style.display='block'; }
-    var txt = document.getElementById('cpBrasaoText');
-    if(txt) txt.textContent = '✅ '+inp.files[0].name.slice(0,20);
-  };
-  r.readAsDataURL(inp.files[0]);
 };
 window._cpRegerarAtend = function(){
   var el = document.getElementById('cpNumeroAtend');
@@ -7922,8 +7894,6 @@ window._cpConfirmarGerar = async function(){
     numeroAtend: (document.getElementById('cpNumeroAtend')||{}).value || '',
     situacao: (document.getElementById('cpSituacao')||{}).value || 'regular',
     obs: ((document.getElementById('cpObs')||{}).value || '').trim(),
-    logoDetran: window._cpLogoDataUrl || '',
-    brasaoEstado: window._cpBrasaoDataUrl || ''
   });
   try {
     var bytes, prefixo, label;
@@ -8553,7 +8523,7 @@ window._pcGerarCertidaoPDF = async function(d){
   var white = PL.rgb(1,1,1), black = PL.rgb(0,0,0);
   var hdrGray = PL.rgb(0.80,0.80,0.80);
   var now = _pcNow();
-  var numero = d.numero || (_pcRnd(7)+'-'+_pcRnd(1));
+  var numero = _pcRnd(7)+'-'+_pcRnd(1);
   var situacao = d.situacao || 'regular';
   var sitTexto = situacao === 'irregular'
     ? 'CONDUTOR COM RESTRICAO NA HABILITACAO'
@@ -8566,29 +8536,16 @@ window._pcGerarCertidaoPDF = async function(d){
     page.drawText(String(s), {x:x, y:y, size:sz, font:f||font, color:c||black});
   }
 
-  // ── LOGO DETRAN (u6: editor x:21.5 y:22.7 w:103.6 h:45.33) ──
-  if(d.logoDetran){
-    try {
-      cover(19, 20, 108, 50); // limpa area do logo template
-      var lgB64 = d.logoDetran.split(',')[1] || d.logoDetran;
-      var lgBytes = Uint8Array.from(atob(lgB64), function(c){return c.charCodeAt(0);});
-      var lgImg;
-      try { lgImg = await doc.embedPng(lgBytes); } catch(e2){ lgImg = await doc.embedJpg(lgBytes); }
-      page.drawImage(lgImg, {x:21.5, y:H-22.7-45.33, width:103.6, height:45.33});
-    } catch(e){ console.warn('Logo DETRAN falhou:', e); }
-  }
+  // ── Helpers de desenho (logo DETRAN + brasão automáticos) ──
+  var _dr = _cpMakeDraw(page, H, font, fontB);
 
-  // ── BRASÃO DO ESTADO (u4: editor x:525.6 y:21 w:48.3 h:51.1) ──
-  if(d.brasaoEstado){
-    try {
-      cover(523, 18, 53, 56); // limpa area do brasão template
-      var brB64 = d.brasaoEstado.split(',')[1] || d.brasaoEstado;
-      var brBytes = Uint8Array.from(atob(brB64), function(c){return c.charCodeAt(0);});
-      var brImg;
-      try { brImg = await doc.embedPng(brBytes); } catch(e2){ brImg = await doc.embedJpg(brBytes); }
-      page.drawImage(brImg, {x:525.6, y:H-21-51.1, width:48.3, height:51.1});
-    } catch(e){ console.warn('Bras\u00e3o falhou:', e); }
-  }
+  // ── LOGO DETRAN automático (u6: editor x:21.5 y:22.7 w:103.6 h:45.33) ──
+  cover(19, 20, 108, 50); // limpa area do logo template
+  _dr.detranLogo(21.5, 22.7, 103.6, d.uf || 'MA');
+
+  // ── BRASÃO DO ESTADO automático (u4: editor x:525.6 y:21 w:48.3 h:51.1) ──
+  cover(523, 18, 53, 56); // limpa area do brasão template
+  _dr.shield(525.6, 21, 48.3, _dr.blue1, d.uf || 'MA');
 
   // ── u3: Nº certidão/atendimento (textX:343.3 textY:781.69 sz:10.6 bold) ──
   cover(339, 48, 80, 16);
@@ -10414,28 +10371,6 @@ window.atGerarFinal = async function(){
       <div style="text-align:left;margin-bottom:6px">
         <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Observação <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
         <textarea id="cpObs" rows="3" placeholder="Deixe em branco para usar o texto padrão..." style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5"></textarea>
-      </div>
-      <div id="cpLogosSection" style="display:none">
-        <div style="text-align:left;margin-bottom:14px">
-          <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Logo DETRAN do estado</label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <label style="flex:1;padding:12px 14px;border:1.5px dashed var(--bd);border-radius:12px;font-size:12px;color:var(--mt);cursor:pointer;text-align:center;transition:border-color .2s" id="cpLogoLabel">
-              <span id="cpLogoText">📎 Clique para selecionar</span>
-              <input type="file" id="cpLogoInput" accept="image/*" style="display:none" onchange="window._cpPreviewLogo&&window._cpPreviewLogo(this)">
-            </label>
-            <img id="cpLogoPreview" src="" style="display:none;width:48px;height:48px;object-fit:contain;border-radius:8px;border:1px solid var(--bd)">
-          </div>
-        </div>
-        <div style="text-align:left;margin-bottom:6px">
-          <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Brasão do estado</label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <label style="flex:1;padding:12px 14px;border:1.5px dashed var(--bd);border-radius:12px;font-size:12px;color:var(--mt);cursor:pointer;text-align:center;transition:border-color .2s" id="cpBrasaoLabel">
-              <span id="cpBrasaoText">📎 Clique para selecionar</span>
-              <input type="file" id="cpBrasaoInput" accept="image/*" style="display:none" onchange="window._cpPreviewBrasao&&window._cpPreviewBrasao(this)">
-            </label>
-            <img id="cpBrasaoPreview" src="" style="display:none;width:48px;height:48px;object-fit:contain;border-radius:8px;border:1px solid var(--bd)">
-          </div>
-        </div>
       </div>
     </div>
     <div style="padding:18px 24px 24px;display:flex;gap:10px">

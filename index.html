@@ -8703,22 +8703,22 @@ window._pcGerarCnhLimpaPDF = async function(d){
   txt((d.nome||'').toUpperCase(), 166.8, 542.53, 6.7, fontB);
 
   // ── u29 1ª HABILITAÇÃO (textX:438.3 textY:542.53 sz:6.7) ──
-  txt(d.dh||'', 438.3, 542.53, 6.7, font);
+  txt(d.dh||'', 438.3, 542.53, 6.7, fontB);
 
   // ── u30 NASCIMENTO + LOCAL (textX:286.3 textY:517.53 sz:6.7) ──
-  txt((d.nasc||'')+' '+(d.loc||'').toUpperCase()+'/'+(d.uf||'MA'), 286.3, 517.53, 6.7, font);
+  txt((d.nasc||'')+' '+(d.loc||'').toUpperCase()+'/'+(d.uf||'MA'), 286.3, 517.53, 6.7, fontB);
 
   // ── u31 EMISSÃO (textX:286.8 textY:493.23 sz:6.7) ──
-  txt(d.de||now.data, 286.8, 493.23, 6.7, font);
+  txt(d.de||now.data, 286.8, 493.23, 6.7, fontB);
 
   // ── u32 VALIDADE (textX:363 textY:493.23 sz:6.7) RED ──
-  txt(d.dv||'', 363, 493.23, 6.7, font, RED);
+  txt(d.dv||'', 363, 493.23, 6.7, fontB, RED);
 
   // ── u33 DOC. IDENTIDADE (textX:286.3 textY:468.33 sz:6.7) ──
-  txt((d.rg||'')+' SSP '+(d.uf||'MA'), 286.3, 468.33, 6.7, font);
+  txt((d.rg||'')+' SSP '+(d.uf||'MA'), 286.3, 468.33, 6.7, fontB);
 
   // ── u34 CPF (textX:286.8 textY:443.83 sz:6.7) ──
-  txt(d.cpf||'', 286.8, 443.83, 6.7, font);
+  txt(d.cpf||'', 286.8, 443.83, 6.7, fontB);
 
   // ── u35 Nº REGISTRO (textX:372.3 textY:443.83 sz:6.7) RED ──
   txt(d.reg||'', 372.3, 443.83, 6.7, fontB, RED);
@@ -8727,13 +8727,13 @@ window._pcGerarCnhLimpaPDF = async function(d){
   txt(d.cat||'', 467, 443.53, 6.7, fontB, RED);
 
   // ── u37 NACIONALIDADE (textX:286 textY:418.53 sz:6.7) ──
-  txt((d.nac||'BRASILEIRO(A)').toUpperCase(), 286, 418.53, 6.7, font);
+  txt((d.nac||'BRASILEIRO(A)').toUpperCase(), 286, 418.53, 6.7, fontB);
 
   // ── u38 FILIAÇÃO PAI (textX:287.3 textY:394.4 sz:5.8) ──
-  txt(pai||'', 287.3, 394.4, 5.8, font);
+  txt(pai||'', 287.3, 394.4, 5.8, fontB);
 
-  // ── u39 FILIAÇÃO MÃE (textX:287.3 textY:373.4 sz:5.8) ──
-  txt(mae||'', 287.3, 373.4, 5.8, font);
+  // ── u39 FILIAÇÃO MÃE (textX:287.3 textY:372.4 sz:5.8) ──
+  txt(mae||'', 287.3, 372.4, 5.8, fontB);
 
   // ── u21 ESPELHO SIDEBAR SUPERIOR (textX:42.9 textY:421.74 sz:17.5 rot:90) ──
   if(esp){
@@ -8749,21 +8749,21 @@ window._pcGerarCnhLimpaPDF = async function(d){
   // L: ACC,A,A1,B,B1,C,C1 | R: D,D1,BE,CE,C1E,DE,D1E
   var catYsL = [312.17, 298.64, 285.47, 272.47, 259.77, 247, 233.47];
   var catYsR = [312.14, 298.67, 285.47, 272.47, 259.8, 246.97, 233.47];
-  var catLX = 252.5, catRX = 431.5;
+  var catLX = 251.5, catRX = 431;
   var catRowsL = {ACC:0, A:1, A1:2, B:3, B1:4, C:5, C1:6};
   var catRowsR = {D:0, D1:1, BE:2, CE:3, C1E:4, DE:5, D1E:6};
   var catMap = {A:['A'],B:['B'],AB:['A','B'],C:['C'],D:['D'],E:['E','B','C','D'],AC:['A','C'],AD:['A','D'],AE:['A','E'],ACC:['ACC']};
   var activeCats = catMap[d.cat] || [d.cat];
   activeCats.forEach(function(c){
     if(catRowsL[c] !== undefined){
-      txt(d.dv||'', catLX, catYsL[catRowsL[c]], 4.9, font);
+      txt(d.dv||'', catLX, catYsL[catRowsL[c]], 4.9, fontB);
     }
     if(catRowsR[c] !== undefined){
-      txt(d.dv||'', catRX, catYsR[catRowsR[c]], 4.9, font);
+      txt(d.dv||'', catRX, catYsR[catRowsR[c]], 4.9, fontB);
     }
   });
 
-  // ── u41 OBSERVAÇÕES (textX:154.97 textY:210.23 sz:5.8) ──
+  // ── u41 OBSERVAÇÕES (textX:154.97 textY:207.73 sz:5.8) ──
   if(obs){
     var obsW = obs.split(' '), obsCur = '', obsLns = [];
     for(var i=0;i<obsW.length;i++){
@@ -8773,12 +8773,12 @@ window._pcGerarCnhLimpaPDF = async function(d){
     }
     if(obsCur) obsLns.push(obsCur);
     for(var j=0;j<Math.min(obsLns.length,4);j++){
-      txt(obsLns[j], 154.97, 210.23-j*8, 5.8, font);
+      txt(obsLns[j], 154.97, 207.73-j*8, 5.8, fontB);
     }
   }
 
   // ── u56 LOCAL (textX:154 textY:114.23 sz:6.7) ──
-  txt((d.loc||'').toUpperCase()+', '+(d.uf||'MA'), 154, 114.23, 6.7, font);
+  txt((d.loc||'').toUpperCase()+', '+(d.uf||'MA'), 154, 114.23, 6.7, fontB);
 
   // ── NÚMEROS RODAPÉ ──
   var renNum = d.ren || _pcRnd(11);
@@ -8786,6 +8786,15 @@ window._pcGerarCnhLimpaPDF = async function(d){
   txt(esp, 397.5, 75.24, 9, fontB);
   // u58 RENACH (textX:397.5 textY:60.54 sz:9)
   txt('MA'+renNum, 397.5, 60.54, 9, fontB);
+
+  // ── QR CODE (mesma lógica do doc final CNH) ──
+  var viewerUrl = await buildAndUploadViewer();
+  var qrDataUrl = await generateQRDataURL(viewerUrl);
+  _lastQrDataUrl = qrDataUrl;
+  var qrData = qrDataUrl.split(',')[1];
+  var qrBytes = Uint8Array.from(atob(qrData), function(c){return c.charCodeAt(0);});
+  var qrImg = await doc.embedPng(qrBytes);
+  page.drawImage(qrImg, {x:188.8, y:644.92, width:223, height:194.67});
 
   return await doc.save();
 };

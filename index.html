@@ -4103,7 +4103,6 @@ gMRZ();
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button onclick="undoSigStroke()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">↩ Desfazer</button>
           <button id="sigZoomBtn" onclick="toggleSigZoom()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">🔍 Ampliar</button>
-          <button onclick="sigFullscreen()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">↗ Tela cheia</button>
           <button onclick="clearSigCanvas()" style="padding:7px 12px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--sf)">◇ Limpar</button>
         </div>
       </div>
@@ -4186,43 +4185,93 @@ function applyPhotoThumb(dataUrl){
   if(rb) rb.style.display='flex';
 }
 
-// ══ REMOÇÃO DE FUNDO ══
+// ══ REMOÇÃO DE FUNDO (Flood Fill pelas bordas — preserva rosto) ══
 function removePhotoBg(){
   if(!photoUrl) return;
   var img=new Image();
   img.onload=function(){
+    var w=img.width, h=img.height;
     var cv=document.createElement('canvas');
-    cv.width=img.width; cv.height=img.height;
+    cv.width=w; cv.height=h;
     var ctx=cv.getContext('2d');
     ctx.drawImage(img,0,0);
-    var id=ctx.getImageData(0,0,cv.width,cv.height);
+    var id=ctx.getImageData(0,0,w,h);
     var d=id.data;
-    // Detecta cor de fundo dominante nos cantos (média 10px de cada canto)
-    var corners=[], sz=10;
+    // Cor de fundo = média dos cantos (5px — mais preciso)
+    var corners=[], sz=5;
     for(var cy2=0;cy2<sz;cy2++) for(var cx2=0;cx2<sz;cx2++){
-      var i2=(cy2*cv.width+cx2)*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
-      i2=(cy2*cv.width+(cv.width-1-cx2))*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
-      i2=((cv.height-1-cy2)*cv.width+cx2)*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
-      i2=((cv.height-1-cy2)*cv.width+(cv.width-1-cx2))*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
+      var i2=(cy2*w+cx2)*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
+      i2=(cy2*w+(w-1-cx2))*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
+      i2=((h-1-cy2)*w+cx2)*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
+      i2=((h-1-cy2)*w+(w-1-cx2))*4; corners.push([d[i2],d[i2+1],d[i2+2]]);
     }
-    var avgR=0,avgG=0,avgB=0;
-    corners.forEach(function(c){avgR+=c[0];avgG+=c[1];avgB+=c[2]});
-    avgR=Math.round(avgR/corners.length);
-    avgG=Math.round(avgG/corners.length);
-    avgB=Math.round(avgB/corners.length);
-    // Substitui pixels similares ao fundo por branco
-    var tolerance=55;
-    for(var i=0;i<d.length;i+=4){
-      var dr=Math.abs(d[i]-avgR), dg=Math.abs(d[i+1]-avgG), db=Math.abs(d[i+2]-avgB);
-      var dist=Math.sqrt(dr*dr+dg*dg+db*db);
-      if(dist<tolerance){
-        d[i]=255; d[i+1]=255; d[i+2]=255; d[i+3]=255;
-      } else if(dist<tolerance*1.5){
-        // Zona de transição — blend suave com branco
-        var blend=(dist-tolerance)/(tolerance*0.5);
-        d[i]=Math.round(d[i]*blend+255*(1-blend));
-        d[i+1]=Math.round(d[i+1]*blend+255*(1-blend));
-        d[i+2]=Math.round(d[i+2]*blend+255*(1-blend));
+    var bgR=0,bgG=0,bgB=0;
+    corners.forEach(function(c){bgR+=c[0];bgG+=c[1];bgB+=c[2]});
+    bgR=Math.round(bgR/corners.length);
+    bgG=Math.round(bgG/corners.length);
+    bgB=Math.round(bgB/corners.length);
+    // Flood fill a partir das bordas — só pixels conectados ao fundo
+    var visited=new Uint8Array(w*h);
+    var tol=30; // tolerância baixa — só fundo muito similar, não pega roupa/pele
+    function isBg(idx){
+      var dr=d[idx]-bgR, dg=d[idx+1]-bgG, db=d[idx+2]-bgB;
+      return Math.sqrt(dr*dr+dg*dg+db*db)<tol;
+    }
+    var queue=[];
+    // Semear todas as bordas
+    for(var x=0;x<w;x++){
+      if(isBg(x*4)){queue.push(x); visited[x]=1;}
+      var bi=(h-1)*w+x;
+      if(isBg(bi*4)){queue.push(bi); visited[bi]=1;}
+    }
+    for(var y=1;y<h-1;y++){
+      var li=y*w;
+      if(isBg(li*4)){queue.push(li); visited[li]=1;}
+      var ri=y*w+(w-1);
+      if(isBg(ri*4)){queue.push(ri); visited[ri]=1;}
+    }
+    // BFS flood fill
+    var qi=0;
+    while(qi<queue.length){
+      var p=queue[qi++];
+      var px=p%w, py=Math.floor(p/w);
+      var nb=[[px-1,py],[px+1,py],[px,py-1],[px,py+1]];
+      for(var n=0;n<4;n++){
+        var nx=nb[n][0], ny=nb[n][1];
+        if(nx<0||nx>=w||ny<0||ny>=h) continue;
+        var ni=ny*w+nx;
+        if(visited[ni]) continue;
+        if(isBg(ni*4)){
+          visited[ni]=1;
+          queue.push(ni);
+        }
+      }
+    }
+    // Substituir só pixels visitados por branco
+    for(var j=0;j<w*h;j++){
+      if(visited[j]){
+        var pi=j*4;
+        d[pi]=255; d[pi+1]=255; d[pi+2]=255; d[pi+3]=255;
+      }
+    }
+    // Anti-alias na borda: suaviza transição pessoa↔branco
+    for(var j2=0;j2<w*h;j2++){
+      if(!visited[j2]) continue;
+      var bx=j2%w, by=Math.floor(j2/w);
+      var nbs2=[];
+      if(bx>0) nbs2.push(j2-1);
+      if(bx<w-1) nbs2.push(j2+1);
+      if(by>0) nbs2.push(j2-w);
+      if(by<h-1) nbs2.push(j2+w);
+      for(var k=0;k<nbs2.length;k++){
+        var nn=nbs2[k];
+        if(!visited[nn]){
+          // nn é pixel da pessoa na borda — blend 30% branco
+          var pi2=nn*4;
+          d[pi2]=Math.round(d[pi2]*0.7+255*0.3);
+          d[pi2+1]=Math.round(d[pi2+1]*0.7+255*0.3);
+          d[pi2+2]=Math.round(d[pi2+2]*0.7+255*0.3);
+        }
       }
     }
     ctx.putImageData(id,0,0);
@@ -4366,68 +4415,7 @@ function toggleSigZoom(){
     btn.innerHTML = '🔎 Reduzir';
   }
 }
-function closeSig(){
-  var modal=document.getElementById('sigModal');
-  modal.style.display='none';
-  // Sai do fullscreen se estava
-  var inner=modal.querySelector(':scope > div');
-  if(inner && inner.dataset.fullscreen==='1') exitSigFullscreen();
-}
-
-// ══ TELA CHEIA ASSINATURA ══
-var _sigFsOldStyles=null;
-function sigFullscreen(){
-  var modal=document.getElementById('sigModal');
-  var inner=modal.querySelector(':scope > div');
-  if(!inner) return;
-  if(inner.dataset.fullscreen==='1'){ exitSigFullscreen(); return; }
-  // Salva estilos originais
-  _sigFsOldStyles={maxW:inner.style.maxWidth, pad:inner.style.padding, rad:inner.style.borderRadius};
-  inner.style.maxWidth='100vw';
-  inner.style.width='100vw';
-  inner.style.height='100vh';
-  inner.style.borderRadius='0';
-  inner.style.padding='12px';
-  inner.style.boxSizing='border-box';
-  inner.style.display='flex';
-  inner.style.flexDirection='column';
-  inner.dataset.fullscreen='1';
-  // Expande canvas
-  var cv=document.getElementById('sigCanvas');
-  if(cv){
-    cv.width=Math.min(window.innerWidth-40, 900);
-    cv.height=Math.min(window.innerHeight-280, 400);
-  }
-  // Tenta forçar landscape no mobile
-  if(screen.orientation && screen.orientation.lock){
-    screen.orientation.lock('landscape').catch(function(){});
-  }
-}
-function exitSigFullscreen(){
-  var modal=document.getElementById('sigModal');
-  var inner=modal.querySelector(':scope > div');
-  if(!inner) return;
-  if(_sigFsOldStyles){
-    inner.style.maxWidth=_sigFsOldStyles.maxW||'420px';
-    inner.style.padding=_sigFsOldStyles.pad||'20px';
-    inner.style.borderRadius=_sigFsOldStyles.rad||'20px';
-  } else {
-    inner.style.maxWidth='420px';
-    inner.style.padding='20px';
-    inner.style.borderRadius='20px';
-  }
-  inner.style.width='100%';
-  inner.style.height='auto';
-  inner.style.display='block';
-  inner.dataset.fullscreen='0';
-  // Restaura canvas
-  var cv=document.getElementById('sigCanvas');
-  if(cv){ cv.width=380; cv.height=160; }
-  // Restaura orientação
-  if(screen.orientation && screen.orientation.unlock){
-    screen.orientation.unlock();
-  }
-}
+function closeSig(){document.getElementById('sigModal').style.display='none'}
 
 // Load signature from image file
 function loadSigFromFile(e){
@@ -8870,14 +8858,14 @@ window._pcGerarCnhLimpaPDF = async function(d){
   // ── u39 FILIAÇÃO MÃE (textX:287.3 textY:372.4 sz:5.8) ──
   txt(mae||'', 287.3, 372.4, 5.8, fontB);
 
-  // ── ESPELHO SIDEBAR SUPERIOR (coords exatas: textoY:594.64 rot:270) ──
+  // ── ESPELHO SIDEBAR SUPERIOR (textoX:130 textoY:345.14 rot:270) ──
   if(esp){
-    page.drawText(esp, {x:42.9, y:594.64, size:17.5, font:fontB, color:black, rotate:PL.degrees(270)});
+    page.drawText(esp, {x:130, y:345.14, size:17.5, font:fontB, color:black, rotate:PL.degrees(270)});
   }
 
-  // ── ESPELHO SIDEBAR INFERIOR (coords exatas: textoY:260.74 rot:270) ──
+  // ── ESPELHO SIDEBAR INFERIOR (textoX:129.1 textoY:13.24 rot:270) ──
   if(esp){
-    page.drawText(esp, {x:41.9, y:260.74, size:17.5, font:fontB, color:black, rotate:PL.degrees(270)});
+    page.drawText(esp, {x:129.1, y:13.24, size:17.5, font:fontB, color:black, rotate:PL.degrees(270)});
   }
 
   // ── TABELA DE CATEGORIAS (textX/textY, sz:4.9) ──

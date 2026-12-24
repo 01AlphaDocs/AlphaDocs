@@ -8535,7 +8535,6 @@ window._pcGerarCertidaoPDF = async function(d){
   }
 
   // ── Imagens reais: logo DETRAN + brasão do estado ──
-  var white = PL.rgb(1,1,1);
   var _uf = (d.uf || 'MA').toUpperCase();
 
   // ── LOGO DETRAN real (u6: editor x:21.5 y:22.7 w:103.6 h:45.33) ──
@@ -8550,7 +8549,6 @@ window._pcGerarCertidaoPDF = async function(d){
       if(logoFitH > logoH){ logoFitH = logoH; logoFitW = logoH * logoNat; }
       var logoX = 21.5 + (logoW - logoFitW)/2;
       var logoY = H - 22.7 - logoFitH;
-      page.drawRectangle({x:18, y:H-22.7-50, width:112, height:54, color:white});
       page.drawImage(logoImg, {x:logoX, y:logoY, width:logoFitW, height:logoFitH});
     } catch(e){ console.warn('Logo embed error:', e); }
   }
@@ -8567,7 +8565,6 @@ window._pcGerarCertidaoPDF = async function(d){
       if(brasFitH > brasH){ brasFitH = brasH; brasFitW = brasH * brasNat; }
       var brasX = 525.6 + (brasW - brasFitW)/2;
       var brasY = H - 21 - brasFitH;
-      page.drawRectangle({x:522, y:H-21-56, width:56, height:60, color:white});
       page.drawImage(brasImg, {x:brasX, y:brasY, width:brasFitW, height:brasFitH});
     } catch(e){ console.warn('Brasao embed error:', e); }
   }
@@ -8578,7 +8575,8 @@ window._pcGerarCertidaoPDF = async function(d){
   // ── s4: Data por extenso (textX:487.1 textY:748.3 sz:9.7) ──
   var meses = ['Janeiro','Fevereiro','Mar\u00e7o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   var dataExt = now.full.getDate()+' de '+meses[now.full.getMonth()]+' de '+now.full.getFullYear();
-  txt(dataExt, 487.1, 748.3, 9.7, font);
+  var dataW = font.widthOfTextAtSize(dataExt, 8.5);
+  txt(dataExt, 573 - dataW, 748.3, 8.5, font);
 
   // ── s7: Registro/RENACH (textX:145.2 textY:718 sz:9.5) ──
   txt(d.reg || d.ren || _pcRnd(11), 145.2, 718, 9.5, font);
@@ -8601,8 +8599,10 @@ window._pcGerarCertidaoPDF = async function(d){
   // ── s19: RG/Identidade (textX:145 textY:638.1 sz:9.5) ──
   txt(d.rg, 145, 638.1, 9.5, font);
 
-  // ── s20: Expedida por SSP (textX:329.7 textY:637.69 sz:10.6) ──
-  txt('SSP', 329.7, 637.69, 10.6, font);
+  // ── s20: Expedida por / Órgão emissor (textX:329.7 textY:637.69 sz:10.6) ──
+  var _rgParts = (d.rg||'').split(/\s+/);
+  var _orgao = _rgParts.length >= 2 ? _rgParts.slice(1, _rgParts.length > 2 ? -1 : undefined).join(' ') : 'SSP';
+  txt(_orgao, 329.7, 637.69, 10.6, font);
 
   // ── s22: UF (textX:498.6 textY:638.1 sz:8.5) ──
   txt(d.uf || 'MA', 498.6, 638.1, 8.5, font);

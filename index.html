@@ -1874,7 +1874,12 @@ async function creditsApi(action,body){
   if(!session){ throw new Error('Entre na sua conta para continuar.'); }
   const resp=await fetch(CREDITS_FN_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify(Object.assign({action},body||{}))});
   const data=await resp.json().catch(()=>({}));
-  if(!resp.ok) throw new Error(data.error||('Erro '+resp.status));
+  if(!resp.ok){
+    let msg=data.error||('Erro '+resp.status);
+    if(data.debug) msg+=' | OniPay '+data.debug.status+': '+data.debug.body;
+    if(data.onipay_status) msg+=' | OniPay '+data.onipay_status+': '+data.onipay_body;
+    throw new Error(msg);
+  }
   return data;
 }
 async function pdRefreshBalance(){

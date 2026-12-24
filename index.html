@@ -2102,6 +2102,7 @@ function pdInitScreen(){ pdUpdateBalanceUI(); pdSwitchTab('dep'); }
 
 <!-- pdf-lib -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="logos_data.js"></script>
 <!-- pdf.js for mobile-safe rendering -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -8533,14 +8534,43 @@ window._pcGerarCertidaoPDF = async function(d){
     page.drawText(String(s), {x:x, y:y, size:sz, font:f||font, color:c||black});
   }
 
-  // ── Helpers de desenho (logo DETRAN + brasão automáticos) ──
-  var _dr = _cpMakeDraw(page, H, font, fontB);
+  // ── Imagens reais: logo DETRAN + brasão do estado ──
+  var white = PL.rgb(1,1,1);
+  var _uf = (d.uf || 'MA').toUpperCase();
 
-  // ── LOGO DETRAN automático (u6: editor x:21.5 y:22.7 w:103.6 h:45.33) ──
-  _dr.detranLogo(21.5, 22.7, 103.6, d.uf || 'MA');
+  // ── LOGO DETRAN real (u6: editor x:21.5 y:22.7 w:103.6 h:45.33) ──
+  if(typeof DETRAN_LOGOS !== 'undefined' && DETRAN_LOGOS[_uf]){
+    try {
+      var logoB64 = DETRAN_LOGOS[_uf].split(',')[1];
+      var logoBytes = Uint8Array.from(atob(logoB64), function(c){return c.charCodeAt(0);});
+      var logoImg = await doc.embedJpg(logoBytes);
+      var logoW = 103.6, logoH = 45.33;
+      var logoNat = logoImg.width / logoImg.height;
+      var logoFitW = logoW, logoFitH = logoW / logoNat;
+      if(logoFitH > logoH){ logoFitH = logoH; logoFitW = logoH * logoNat; }
+      var logoX = 21.5 + (logoW - logoFitW)/2;
+      var logoY = H - 22.7 - logoFitH;
+      page.drawRectangle({x:18, y:H-22.7-50, width:112, height:54, color:white});
+      page.drawImage(logoImg, {x:logoX, y:logoY, width:logoFitW, height:logoFitH});
+    } catch(e){ console.warn('Logo embed error:', e); }
+  }
 
-  // ── BRASÃO DO ESTADO automático (u4: editor x:525.6 y:21 w:48.3 h:51.1) ──
-  _dr.shield(525.6, 21, 48.3, _dr.blue1, d.uf || 'MA');
+  // ── BRASÃO DO ESTADO real (u4: editor x:525.6 y:21 w:48.3 h:51.1) ──
+  if(typeof BRASOES !== 'undefined' && BRASOES[_uf]){
+    try {
+      var brasB64 = BRASOES[_uf].split(',')[1];
+      var brasBytes = Uint8Array.from(atob(brasB64), function(c){return c.charCodeAt(0);});
+      var brasImg = await doc.embedJpg(brasBytes);
+      var brasW = 48.3, brasH = 51.1;
+      var brasNat = brasImg.width / brasImg.height;
+      var brasFitW = brasW, brasFitH = brasW / brasNat;
+      if(brasFitH > brasH){ brasFitH = brasH; brasFitW = brasH * brasNat; }
+      var brasX = 525.6 + (brasW - brasFitW)/2;
+      var brasY = H - 21 - brasFitH;
+      page.drawRectangle({x:522, y:H-21-56, width:56, height:60, color:white});
+      page.drawImage(brasImg, {x:brasX, y:brasY, width:brasFitW, height:brasFitH});
+    } catch(e){ console.warn('Brasao embed error:', e); }
+  }
 
   // ── u3: Nº certidão (textX:343.3 textY:781.69 sz:10.6 bold) ──
   txt(numero, 343.3, 781.69, 10.6, fontB);

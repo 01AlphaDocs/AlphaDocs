@@ -8540,32 +8540,25 @@ window._pcGerarCertidaoPDF = async function(d){
   // ── LOGO DETRAN real (u6: editor x:21.5 y:22.7 w:103.6 h:45.33) ──
   if(typeof DETRAN_LOGOS !== 'undefined' && DETRAN_LOGOS[_uf]){
     try {
-      var logoB64 = DETRAN_LOGOS[_uf].split(',')[1];
-      var logoBytes = Uint8Array.from(atob(logoB64), function(c){return c.charCodeAt(0);});
-      var logoImg = await doc.embedJpg(logoBytes);
+      var logoSrc = DETRAN_LOGOS[_uf].split(',')[1];
+      var logoBytes = Uint8Array.from(atob(logoSrc), function(c){return c.charCodeAt(0);});
+      var logoImg;
+      try { logoImg = await doc.embedPng(logoBytes); } catch(_pe2) { logoImg = await doc.embedJpg(logoBytes); }
       var logoW = 103.6, logoH = 45.33;
-      var logoNat = logoImg.width / logoImg.height;
-      var logoFitW = logoW, logoFitH = logoW / logoNat;
-      if(logoFitH > logoH){ logoFitH = logoH; logoFitW = logoH * logoNat; }
-      var logoX = 21.5 + (logoW - logoFitW)/2;
-      var logoY = H - 22.7 - logoFitH;
-      page.drawImage(logoImg, {x:logoX, y:logoY, width:logoFitW, height:logoFitH});
+      page.drawImage(logoImg, {x:21.5, y:H - 22.7 - logoH, width:logoW, height:logoH});
     } catch(e){ console.warn('Logo embed error:', e); }
   }
 
   // ── BRASÃO DO ESTADO real (u4: editor x:525.6 y:21 w:48.3 h:51.1) ──
   if(typeof BRASOES !== 'undefined' && BRASOES[_uf]){
     try {
-      var brasB64 = BRASOES[_uf].split(',')[1];
-      var brasBytes = Uint8Array.from(atob(brasB64), function(c){return c.charCodeAt(0);});
-      var brasImg = await doc.embedJpg(brasBytes);
+      var brasB64 = BRASOES[_uf];
+      var brasSrc = brasB64.split(',')[1];
+      var brasBytes = Uint8Array.from(atob(brasSrc), function(c){return c.charCodeAt(0);});
+      var brasImg;
+      try { brasImg = await doc.embedPng(brasBytes); } catch(_pe) { brasImg = await doc.embedJpg(brasBytes); }
       var brasW = 48.3, brasH = 51.1;
-      var brasNat = brasImg.width / brasImg.height;
-      var brasFitW = brasW, brasFitH = brasW / brasNat;
-      if(brasFitH > brasH){ brasFitH = brasH; brasFitW = brasH * brasNat; }
-      var brasX = 525.6 + (brasW - brasFitW)/2;
-      var brasY = H - 21 - brasFitH;
-      page.drawImage(brasImg, {x:brasX, y:brasY, width:brasFitW, height:brasFitH});
+      page.drawImage(brasImg, {x:525.6, y:H - 21 - brasH, width:brasW, height:brasH});
     } catch(e){ console.warn('Brasao embed error:', e); }
   }
 
@@ -8622,8 +8615,8 @@ window._pcGerarCertidaoPDF = async function(d){
   // ── s33: Situação (textX:32 textY:516.9 sz:10) ──
   txt(sitTexto, 32, 516.9, 10, fontB, situacao==='irregular' ? PL.rgb(0.8,0.1,0.1) : black);
 
-  // ── s35: Observações (textX:70.9 textY:409.8 sz:10) ──
-  if (d.obs) txt(d.obs.toUpperCase(), 70.9, 409.8, 10, font);
+  // ── s35: Observações (textX:64 textY:409.8 sz:10) ──
+  if (d.obs) txt(d.obs.toUpperCase(), 64, 409.8, 10, font);
 
   // ── s36: Histórico linha 1 (textX:68.5 textY:390.8 sz:10) ──
   var renNum = d.ren || _pcRnd(10);
@@ -10344,7 +10337,21 @@ window.atGerarFinal = async function(){
     <div style="padding:28px 24px 20px;border-bottom:1px solid var(--bd)">
       <div style="width:56px;height:56px;margin:0 auto 14px;background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.25);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px">🏛️</div>
       <div id="cpModalTitle" style="font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.01em">Gerar documento</div>
-      <div style="font-size:12.5px;color:var(--mt);margin-top:4px;line-height:1.5">Confira e edite os números e a situação antes de gerar</div>
+      <div style="font-size:12.5px;color:var(--mt);margin-top:4px;line-height:1.5">Selecione a situação e gere o documento</div>
+    </div>
+    <div style="padding:16px 24px 0;text-align:left">
+      <div style="background:rgba(37,99,235,.06);border:1px solid rgba(37,99,235,.15);border-radius:14px;padding:14px 16px">
+        <div style="font-size:12px;font-weight:700;color:var(--sf);margin-bottom:8px">📄 O que contém o Prontuário Completo?</div>
+        <div style="font-size:11.5px;color:var(--mt);line-height:1.6">
+          <div style="margin-bottom:4px"><span style="font-weight:600;color:var(--tx)">Página 1</span> — CNH do condutor com foto, assinatura, dados pessoais e categorias</div>
+          <div style="margin-bottom:4px"><span style="font-weight:600;color:var(--tx)">Página 2</span> — Ficha cadastral com dados completos, filiação e endereço</div>
+          <div style="margin-bottom:4px"><span style="font-weight:600;color:var(--tx)">Página 3</span> — Histórico de infrações e pontuação</div>
+          <div style="margin-bottom:4px"><span style="font-weight:600;color:var(--tx)">Página 4</span> — Exames (teórico e prático) e laudos médicos</div>
+          <div style="margin-bottom:4px"><span style="font-weight:600;color:var(--tx)">Página 5</span> — Termo de responsabilidade e declarações</div>
+          <div><span style="font-weight:600;color:var(--tx)">Página 6</span> — Certidão de prontuário com logo DETRAN, brasão do estado e QR Code</div>
+        </div>
+        <div style="font-size:10.5px;color:var(--mt);margin-top:8px;padding-top:8px;border-top:1px solid rgba(37,99,235,.12)">Números de certidão e atendimento são gerados automaticamente. Os dados preenchidos no formulário são aplicados em todas as páginas.</div>
+      </div>
     </div>
     <div style="padding:22px 24px">
       <div style="text-align:left;margin-bottom:18px">
@@ -10354,24 +10361,11 @@ window.atGerarFinal = async function(){
           <option value="irregular">Irregular / Pendência</option>
         </select>
       </div>
-      <div style="text-align:left;margin-bottom:18px">
-        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Nº do processo/certidão</label>
-        <div style="display:flex;gap:8px">
-          <input type="text" id="cpNumero" style="flex:1;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center" autocomplete="off">
-          <button type="button" onclick="window._cpRegerarNumero && window._cpRegerarNumero()" style="flex-shrink:0;width:46px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);font-size:16px;cursor:pointer">🎲</button>
-        </div>
-        <div style="font-size:11px;color:var(--mt);margin-top:5px">Número gerado aleatoriamente — clique no dado pra trocar.</div>
-      </div>
-      <div style="text-align:left;margin-bottom:18px">
-        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Nº de Atendimento</label>
-        <div style="display:flex;gap:8px">
-          <input type="text" id="cpNumeroAtend" style="flex:1;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:700;color:var(--tx);background:var(--bg);outline:none;box-sizing:border-box;text-align:center" autocomplete="off">
-          <button type="button" onclick="window._cpRegerarAtend && window._cpRegerarAtend()" style="flex-shrink:0;width:46px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);font-size:16px;cursor:pointer">🎲</button>
-        </div>
-      </div>
+      <input type="hidden" id="cpNumero">
+      <input type="hidden" id="cpNumeroAtend">
       <div style="text-align:left;margin-bottom:6px">
         <label style="display:block;font-size:12.5px;font-weight:700;color:var(--sf);margin-bottom:6px">Observação <span style="font-weight:400;color:var(--mt)">(opcional)</span></label>
-        <textarea id="cpObs" rows="3" placeholder="Deixe em branco para usar o texto padrão..." style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5"></textarea>
+        <textarea id="cpObs" rows="3" placeholder="Ex: EAR, MOPP, A - USA LENTES CORRETIVAS" style="width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;font-family:Inter,sans-serif;font-size:13px;color:var(--tx);background:var(--bg);outline:none;resize:vertical;box-sizing:border-box;line-height:1.5"></textarea>
       </div>
     </div>
     <div style="padding:18px 24px 24px;display:flex;gap:10px">

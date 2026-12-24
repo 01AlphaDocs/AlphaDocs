@@ -8520,16 +8520,13 @@ window._pcGerarCertidaoPDF = async function(d){
   var W = 594.96, H = 841.92;
   var font = await doc.embedFont(PL.StandardFonts.Helvetica);
   var fontB = await doc.embedFont(PL.StandardFonts.HelveticaBold);
-  var white = PL.rgb(1,1,1), black = PL.rgb(0,0,0);
-  var hdrGray = PL.rgb(0.80,0.80,0.80);
+  var black = PL.rgb(0,0,0);
   var now = _pcNow();
   var numero = _pcRnd(7)+'-'+_pcRnd(1);
   var situacao = d.situacao || 'regular';
   var sitTexto = situacao === 'irregular'
     ? 'CONDUTOR COM RESTRICAO NA HABILITACAO'
     : 'NAO HA NENHUMA RESTRICAO NA HABILITACAO DO CONDUTOR';
-  // cover usa editor coords (yTop, origem topo)
-  function cover(x, yTop, w, h, cor){ page.drawRectangle({x:x, y:H-yTop-h, width:w, height:h, color:cor||white}); }
   // txt usa coords PDF nativas (textX/textY do JSON, origem canto inferior esquerdo)
   function txt(s, x, y, sz, f, c){
     if(!s) return;
@@ -8540,113 +8537,87 @@ window._pcGerarCertidaoPDF = async function(d){
   var _dr = _cpMakeDraw(page, H, font, fontB);
 
   // ── LOGO DETRAN automático (u6: editor x:21.5 y:22.7 w:103.6 h:45.33) ──
-  cover(19, 20, 108, 50); // limpa area do logo template
   _dr.detranLogo(21.5, 22.7, 103.6, d.uf || 'MA');
 
   // ── BRASÃO DO ESTADO automático (u4: editor x:525.6 y:21 w:48.3 h:51.1) ──
-  cover(523, 18, 53, 56); // limpa area do brasão template
   _dr.shield(525.6, 21, 48.3, _dr.blue1, d.uf || 'MA');
 
-  // ── u3: Nº certidão/atendimento (textX:343.3 textY:781.69 sz:10.6 bold) ──
-  cover(339, 48, 80, 16);
+  // ── u3: Nº certidão (textX:343.3 textY:781.69 sz:10.6 bold) ──
   txt(numero, 343.3, 781.69, 10.6, fontB);
 
   // ── s4: Data por extenso (textX:487.1 textY:748.3 sz:9.7) ──
-  cover(483, 82, 92, 16);
   var meses = ['Janeiro','Fevereiro','Mar\u00e7o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   var dataExt = now.full.getDate()+' de '+meses[now.full.getMonth()]+' de '+now.full.getFullYear();
   txt(dataExt, 487.1, 748.3, 9.7, font);
 
   // ── s7: Registro/RENACH (textX:145.2 textY:718 sz:9.5) ──
-  cover(141, 112, 108, 15);
   txt(d.reg || d.ren || _pcRnd(11), 145.2, 718, 9.5, font);
 
   // ── s9: CPF (textX:331.6 textY:718 sz:9.5) ──
-  cover(327, 112, 120, 15);
   txt(d.cpf, 331.6, 718, 9.5, font);
 
   // ── s11: Nome (textX:145 textY:698.1 sz:10) ──
-  cover(141, 132, 420, 15);
   txt((d.nome||'').toUpperCase(), 145, 698.1, 10, font);
 
   // ── s13: Nacionalidade (textX:145.7 textY:678.2 sz:9.5) ──
-  cover(141, 152, 108, 15);
   txt((d.nac||'BRASILEIRA').toUpperCase(), 145.7, 678.2, 9.5, font);
 
   // ── s15: Naturalidade (textX:331.8 textY:678.2 sz:9.9) ──
-  cover(327, 152, 230, 15);
   txt((d.loc||'').toUpperCase(), 331.8, 678.2, 9.9, font);
 
   // ── s17: Data nascimento (textX:145.2 textY:658.3 sz:9.5) ──
-  cover(141, 172, 108, 15);
   txt(d.nasc, 145.2, 658.3, 9.5, font);
 
   // ── s19: RG/Identidade (textX:145 textY:638.1 sz:9.5) ──
-  cover(141, 192, 108, 15);
   txt(d.rg, 145, 638.1, 9.5, font);
 
   // ── s20: Expedida por SSP (textX:329.7 textY:637.69 sz:10.6) ──
-  cover(325, 192, 60, 15);
   txt('SSP', 329.7, 637.69, 10.6, font);
 
   // ── s22: UF (textX:498.6 textY:638.1 sz:8.5) ──
-  cover(494, 192, 30, 15);
   txt(d.uf || 'MA', 498.6, 638.1, 8.5, font);
 
   // ── s25: Categoria (textX:170 textY:597.1 sz:8.5) ──
-  cover(166, 233, 50, 15);
   txt(d.cat, 170, 597.1, 8.5, font);
 
   // ── s27: Data 1ª habilitação (textX:374.1 textY:597.1 sz:9) ──
-  cover(370, 233, 100, 15);
   txt(d.dh, 374.1, 597.1, 9, font);
 
   // ── s29: Validade exame sanidade (textX:265.3 textY:577.1 sz:9.5) ──
-  cover(261, 253, 100, 15);
   txt(d.dv, 265.3, 577.1, 9.5, font);
 
   // ── s31: Data solicitação (textX:266 textY:557.2 sz:9) ──
-  cover(262, 273, 100, 15);
   txt(d.de || d.dh, 266, 557.2, 9, font);
 
   // ── s33: Situação (textX:32 textY:516.9 sz:10) ──
-  cover(28, 313, 540, 18);
   txt(sitTexto, 32, 516.9, 10, fontB, situacao==='irregular' ? PL.rgb(0.8,0.1,0.1) : black);
 
   // ── s35: Atividade remunerada (textX:70.9 textY:409.8 sz:10) ──
-  cover(27, 420, 540, 15);
   txt('EXERCE ATIVIDADE REMUNERADA', 70.9, 409.8, 10, font);
 
   // ── s36: Histórico linha 1 (textX:68.5 textY:390.8 sz:10) ──
-  cover(27, 439, 540, 15);
   var renNum = d.ren || _pcRnd(10);
   txt('90 01A. VIA EMITIDA '+now.data+', PLAN='+_pcRnd(9)+',OPER=DN'+_pcRnd(8), 68.5, 390.8, 10, font);
 
   // ── s37: Histórico linha 2 (textX:68.5 textY:369 sz:10) ──
-  cover(27, 461, 540, 15);
   txt('97 FRM.CNH='+renNum+',CAT='+d.cat+',VAL. '+d.dv+'= ,UF.HAB='+(d.uf||'MA')+'-TR.180B', 68.5, 369, 10, font);
 
   // ── s39: Bullet emissão (textX:58.3 textY:268.2 sz:8.5) ──
-  cover(55, 563, 510, 13);
   txt('\u2022Certid\u00e3o emitida em '+now.data+', \u00e0s '+now.hora+', representando a situa\u00e7\u00e3o do condutor at\u00e9 esta data.', 58.3, 268.2, 8.5, font);
 
   // ── s40: Bullet validade CNH (textX:59.2 textY:251.1 sz:9) ──
-  cover(56, 580, 510, 13);
   var regCNH = d.reg || _pcRnd(10);
-  txt('\u2022V\u00e1lida somente com a apresenta\u00e7\u00e3o da CNH de registro'+regCNH+', emitida pelo Detran.'+(d.uf||'MA')+' em '+now.data+'.', 59.2, 251.1, 9, font);
+  txt('\u2022V\u00e1lida somente com a apresenta\u00e7\u00e3o da CNH de registro '+regCNH+', emitida pelo Detran.'+(d.uf||'MA')+' em '+now.data+'.', 59.2, 251.1, 9, font);
 
   // ── s41: Como confirmar autenticidade (textX:56.9 textY:217 sz:8.5) ──
-  cover(53, 614, 510, 13);
   txt('Como confirmar a autenticidade desta certid\u00e3o?', 56.9, 217, 8.5, font);
 
   // ── s42-s43: Instrução site (textX:56.6 textY:200.9 sz:9) ──
-  cover(53, 630, 510, 24);
   var codVerif = _pcRnd(20);
   txt('a)No site do Detran.'+(d.uf||'MA')+', na p\u00e1gina inicial, clique em "Confirme a autenticidade de uma', 56.6, 200.9, 9, font);
   txt('certid\u00e3o" e informe o c\u00f3digo: "'+codVerif+'"', 56.6, 190.6, 8.9, font);
 
   // ── s44-s45: Instrução app (textX:56.9 textY:167.1 sz:9) ──
-  cover(53, 664, 510, 24);
   txt('b)No aplicativo do Detran.'+(d.uf||'MA')+', clique em "Autenticidade da certid\u00e3o do Detran.'+(d.uf||'MA')+'". Depois escaneie o QR Code', 56.9, 167.1, 9, font);
   txt('abaixo ou digite o c\u00f3digo "'+codVerif+'"', 56.6, 156.5, 8.9, font);
 

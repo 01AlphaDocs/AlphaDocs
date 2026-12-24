@@ -7871,7 +7871,7 @@ function _cpAbrirModal(tipo, titulo){
   window._cpModalTipo = tipo;
   var elTitulo = document.getElementById('cpModalTitle'); if (elTitulo) elTitulo.textContent = titulo;
   var elSit = document.getElementById('cpSituacao'); if (elSit) elSit.value = 'regular';
-  var elObs = document.getElementById('cpObs'); if (elObs) elObs.value = '';
+  var elObs = document.getElementById('cpObs'); if (elObs) elObs.value = d.obs || '';
   window._cpRegerarNumero();
   window._cpRegerarAtend();
   var modal = document.getElementById('cpEditModal'); if (modal) modal.style.display = 'flex';
@@ -8622,8 +8622,8 @@ window._pcGerarCertidaoPDF = async function(d){
   // ── s33: Situação (textX:32 textY:516.9 sz:10) ──
   txt(sitTexto, 32, 516.9, 10, fontB, situacao==='irregular' ? PL.rgb(0.8,0.1,0.1) : black);
 
-  // ── s35: Atividade remunerada (textX:70.9 textY:409.8 sz:10) ──
-  txt('EXERCE ATIVIDADE REMUNERADA', 70.9, 409.8, 10, font);
+  // ── s35: Observações (textX:70.9 textY:409.8 sz:10) ──
+  if (d.obs) txt(d.obs.toUpperCase(), 70.9, 409.8, 10, font);
 
   // ── s36: Histórico linha 1 (textX:68.5 textY:390.8 sz:10) ──
   var renNum = d.ren || _pcRnd(10);

@@ -205,7 +205,51 @@ tbody tr:hover{background:#f8fafb}
     radial-gradient(700px 400px at 90% 90%, rgba(45,212,168,.06), transparent 55%),
     var(--bg)}
 .empty .ic{opacity:.75}
-@media (max-width:860px){.top{padding:12px 14px}.content{gap:14px}.stat .v{font-size:21px}}
+@media (max-width:860px){.top{padding:12px 14px}.content{gap:14px}.stat .v{font-size:21px}
+  .top-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .notif-bell{order:-1}
+}
+@media (max-width:480px){
+  .stats{grid-template-columns:1fr}
+  .stat .v{font-size:19px}
+  .top{flex-wrap:wrap;gap:8px}
+  .top h1{font-size:16px}
+  .top .spacer{display:none}
+  #globalSearch{width:100%!important}
+  .top>div:has(#globalSearch){width:100%!important;order:10}
+  .top-actions{width:100%;justify-content:flex-start}
+  .top-actions .btn{font-size:11px;padding:4px 8px;min-height:28px}
+  th,td{padding:7px 8px;font-size:11.5px}
+  .modal{max-width:100%!important;border-radius:12px!important;margin:8px}
+  .modal-b{padding:12px}
+  .modal-h{padding:10px 12px}
+  .modal-f{padding:10px 12px}
+  .modal-head{padding:12px 14px}
+  .filters{flex-direction:column}
+  .filters .input,.filters .select{max-width:100%;flex:1 1 100%}
+  .card-b{padding:12px}
+  .card-h{padding:10px 12px}
+  .chipbar{gap:6px}
+  .chip{padding:4px 8px;font-size:11px}
+  .actions{gap:4px}
+  .actions .btn{font-size:11px;padding:3px 6px;min-height:26px}
+  .kv-item{padding:6px 8px}
+  .kv-item .k{font-size:9.5px}
+  .explain{font-size:12px}
+  .content{padding:10px}
+  .pill{font-size:10.5px;padding:2px 7px}
+  /* Profissionais: stack action buttons */
+  #profBody td:last-child{white-space:nowrap}
+  #profBody td:last-child .btn{font-size:10px;padding:2px 5px;min-height:22px}
+  /* Notificações */
+  #notifList .card-b{padding:10px 12px}
+  /* Templates */
+  #tplBody td:last-child .btn{font-size:10px}
+  /* DocPrices */
+  #docPriceBody input.input{width:60px!important;padding:4px 6px;min-height:28px;font-size:12px}
+  /* Modal grid 2-col → 1-col on tiny screens */
+  .modal [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
+}
 
 .nav-group{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5f9079;margin:16px 12px 5px;opacity:.85}
 .nav-group:first-of-type{margin-top:2px}
@@ -250,8 +294,12 @@ tbody tr:hover{background:#f8fafb}
     <button class="nav-btn" data-view="avisos">📣 Avisos <span class="cnt" id="cAvisos">0</span></button>
     <div class="nav-group">Conteúdo</div>
     <button class="nav-btn" data-view="doencas">🩺 Diagnósticos (Laudo) <span class="cnt" id="cDoencas">0</span></button>
+    <button class="nav-btn" data-view="templates">📐 Templates PDF</button>
+    <div class="nav-group">Equipe</div>
+    <button class="nav-btn" data-view="profissionais">👨‍⚕️ Profissionais <span class="cnt" id="cProfs">0</span></button>
     <div class="nav-group">Sistema</div>
     <button class="nav-btn" data-view="log">🗒️ Atividade</button>
+    <button class="nav-btn" data-view="notificacoes">🔔 Notificações <span class="cnt" id="cNotifs">0</span></button>
     <div class="nav-group">Financeiro</div>
     <button class="nav-btn" data-view="credits">🪙 Créditos <span class="cnt" id="cWallets">0</span></button>
     <button class="nav-btn" data-view="deposits">💳 Depósitos Pix <span class="cnt" id="cPix">0</span></button>
@@ -274,6 +322,7 @@ tbody tr:hover{background:#f8fafb}
         <div id="globalSearchResults" class="hidden" style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card,#fff);border:1px solid rgba(0,0,0,.1);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);max-height:360px;overflow:auto;z-index:50"></div>
       </div>
       <span class="sub" id="lastSync"></span>
+      <button class="btn btn-ghost btn-sm notif-bell" id="notifBellBtn" style="position:relative;font-size:18px" title="Notificações">🔔<span id="notifBadge" style="display:none;position:absolute;top:-2px;right:-4px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;text-align:center;line-height:16px;padding:0 4px">0</span></button>
       <button class="btn btn-ghost btn-sm" id="backupBtn">📦 Backup</button>
       <button class="btn btn-ghost btn-sm" id="backupsAutoBtn">🗓️ Backups automáticos</button>
       <button class="btn btn-ghost btn-sm" id="desbloquearCpfBtn">🔓 Desbloquear CPF</button>
@@ -451,6 +500,17 @@ tbody tr:hover{background:#f8fafb}
       <!-- Créditos -->
       <section id="v-credits" style="display:none;flex-direction:column;gap:16px">
         <div class="card">
+          <div class="card-h"><h2>Preço por tipo de documento</h2><span class="sub">Quanto custa (em créditos) gerar cada tipo de documento</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+            <p class="explain">Configure quantos créditos são cobrados por documento gerado. O padrão é 1 crédito por documento. Você pode aplicar descontos ou cobrar mais por tipos específicos.</p>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>Tipo de documento</th><th>Custo (créditos)</th><th>Desconto (%)</th><th></th></tr></thead>
+              <tbody id="docPriceBody"></tbody>
+            </table></div>
+            <button class="btn btn-ghost btn-sm" id="btnAddDocPrice" style="align-self:flex-start">+ Adicionar tipo</button>
+          </div>
+        </div>
+        <div class="card">
           <div class="card-h"><h2>Preço do crédito</h2><span class="sub">Vale para todo depósito novo feito pelo cliente</span></div>
           <div class="card-b" style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
             <div class="field" style="max-width:160px"><label>R$ por crédito</label><input class="input" id="fPrecoCredito" type="number" min="0.01" step="0.01" placeholder="1.00"></div>
@@ -505,7 +565,121 @@ tbody tr:hover{background:#f8fafb}
         </div>
       </section>
 
+      <!-- Templates PDF -->
+      <section id="v-templates" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Configure coordenadas, fontes e tamanhos dos campos em cada tipo de documento PDF. Alterações são salvas em tempo real e aplicadas para todos os clientes, sem mexer no código.</p>
+            <button class="btn btn-info btn-sm" id="btnNovoTemplate">+ Novo template</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-b">
+            <div class="filters"><input class="input" id="fTplSearch" placeholder="Buscar por tipo de documento"></div>
+          </div>
+          <div class="tbl-wrap scroll"><table>
+            <thead><tr><th>Tipo de documento</th><th>Campos configurados</th><th>Última edição</th><th></th></tr></thead>
+            <tbody id="tplBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- Profissionais -->
+      <section id="v-profissionais" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Cadastre, edite, pause ou bloqueie profissionais que geram documentos. O histórico de documentos de cada profissional fica acessível no botão Detalhes.</p>
+            <button class="btn btn-info btn-sm" id="btnNovoProf">+ Novo profissional</button>
+          </div>
+          <div class="filters">
+            <input class="input" id="fProfSearch" placeholder="Buscar por nome, e-mail ou registro">
+            <select class="select" id="fProfStatus">
+              <option value="">Todos os status</option>
+              <option value="active">Ativos</option>
+              <option value="paused">Pausados</option>
+              <option value="banned">Bloqueados</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap scroll"><table>
+            <thead><tr><th>Profissional</th><th>Registro</th><th>Especialidade</th><th>Docs gerados</th><th>Status</th><th></th></tr></thead>
+            <tbody id="profBody"></tbody>
+          </table></div>
+        </div>
+        <div style="color:var(--mt);font-size:12px;text-align:right" id="profCount"></div>
+      </section>
+
+      <!-- Notificações -->
+      <section id="v-notificacoes" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Alertas do sistema: pagamentos recebidos, novos cadastros, erros de geração, e avisos importantes. Clique em uma notificação para ir ao detalhe.</p>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm" id="btnMarcarLidas">Marcar tudo como lido</button>
+              <button class="btn btn-ghost btn-sm" id="btnLimparNotifs">Limpar lidas</button>
+            </div>
+          </div>
+          <div class="filters">
+            <select class="select" id="fNotifTipo">
+              <option value="">Todas</option>
+              <option value="payment">Pagamentos</option>
+              <option value="signup">Cadastros</option>
+              <option value="error">Erros</option>
+              <option value="system">Sistema</option>
+            </select>
+          </div>
+        </div>
+        <div id="notifList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </section>
+
+      <!-- Preço por tipo de documento -->
+      <!-- (integrado na seção de Créditos como card adicional) -->
+
     </main>
+  </div>
+</div>
+
+<!-- Modal Profissional -->
+<div class="overlay hidden" id="mProf">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-h"><h2 id="mProfTitle">Novo profissional</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label>Nome completo</label><input class="input" id="profNome" placeholder="Dr. João Silva"></div>
+      <div class="field"><label>E-mail</label><input class="input" id="profEmail" type="email" placeholder="joao@clinica.com"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Registro (CRM/CRO/etc)</label><input class="input" id="profRegistro" placeholder="CRM 12345"></div>
+        <div class="field"><label>UF do registro</label><input class="input" id="profUF" placeholder="SP" maxlength="2" style="text-transform:uppercase"></div>
+      </div>
+      <div class="field"><label>Especialidade</label><input class="input" id="profEspecialidade" placeholder="Clínica Geral"></div>
+      <div class="field"><label>Telefone</label><input class="input" id="profTelefone" placeholder="(11) 99999-0000"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="profAtivo" checked style="width:16px;height:16px"> Profissional ativo</label>
+      <div class="hint" id="profErr" style="color:#ef4444;font-size:12px;display:none"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost btn-sm" data-close>Cancelar</button>
+      <button class="btn btn-info" id="profSalvar">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Template PDF -->
+<div class="overlay hidden" id="mTemplate">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-h"><h2 id="mTplTitle">Editar template</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label>Tipo de documento</label><input class="input" id="tplTipo" placeholder="cnh, prontuario, certidao, laudo…"></div>
+      <div class="field"><label>Descrição</label><input class="input" id="tplDesc" placeholder="Breve descrição do template"></div>
+      <div class="field">
+        <label>Campos (JSON) — cada campo tem: name, x, y, fontSize, fontFamily, color, maxWidth</label>
+        <textarea class="input" id="tplCampos" rows="10" style="font-family:monospace;font-size:12px" placeholder='[{"name":"nome","x":180,"y":320,"fontSize":14,"fontFamily":"Helvetica","color":"#000","maxWidth":300}]'></textarea>
+      </div>
+      <div class="hint" id="tplErr" style="color:#ef4444;font-size:12px;display:none"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost btn-sm" data-close>Cancelar</button>
+      <button class="btn btn-info" id="tplSalvar">Salvar template</button>
+    </div>
   </div>
 </div>
 
@@ -713,7 +887,7 @@ const SENSITIVE_KEYS = ['senha','pdfB64','photoUrl','sigDataUrl','password','pas
 
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
-const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], adminLog: [], systemErrors: [], doencas: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null };
+const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], adminLog: [], systemErrors: [], doencas: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null, profissionais: [], templates: [], notifications: [], docPrices: {} };
 
 // ── Log de auditoria ──
 // Toda ação de admin que muda dado de cliente passa por aqui, pra ficar
@@ -863,7 +1037,7 @@ $('logoutBtn').addEventListener('click', async () => {
 
 // ── Dados ──
 async function loadAll(){
-  const [u, d, w, px, lg, cnh, av, alog, pv, vt, se, dz, st] = await Promise.all([
+  const [u, d, w, px, lg, cnh, av, alog, pv, vt, se, dz, st, prof, tpl] = await Promise.all([
     sb.from('users').select('*').limit(5000),
     sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(5000),
     sb.from('wallets').select('*').limit(5000),
@@ -874,9 +1048,11 @@ async function loadAll(){
     sb.from('admin_log').select('*').order('created_at', { ascending: false }).limit(300),
     sb.from('preview_usage').select('*').eq('dia', new Date().toISOString().slice(0,10)).limit(5000),
     sb.from('aviso_votos').select('*').order('created_at', { ascending: false }).limit(500),
-    sb.from('system_errors').select('*').order('created_at', { ascending: false }).limit(5),
+    sb.from('system_errors').select('*').order('created_at', { ascending: false }).limit(50),
     sb.from('doenca_templates').select('*').order('nome', { ascending: true }).limit(2000),
     sb.from('app_settings').select('*').limit(100),
+    sb.from('professionals').select('*').order('created_at', { ascending: false }).limit(2000).then(r => r, () => ({ data: [], error: null })),
+    sb.from('pdf_templates').select('*').order('tipo', { ascending: true }).limit(500).then(r => r, () => ({ data: [], error: null })),
   ]);
   const firstErr = [u, d].map(r => r.error).find(Boolean);
   if (firstErr) { toast('Erro ao carregar dados: ' + (firstErr.message || 'desconhecido'), 'error'); return; }
@@ -893,9 +1069,14 @@ async function loadAll(){
   S.doencas = dz.error ? [] : (dz.data || []);
   if (dz.error) toast('Não foi possível carregar o catálogo de diagnósticos: ' + dz.error.message, 'error');
   $('cDoencas').textContent = S.doencas.length;
+  S.profissionais = (prof && !prof.error) ? (prof.data || []) : [];
+  S.templates = (tpl && !tpl.error) ? (tpl.data || []) : [];
+  $('cProfs').textContent = S.profissionais.length;
+  _buildNotifications();
   S.settings = {};
   (st.error ? [] : (st.data || [])).forEach(row => { S.settings[row.key] = row.value; });
   S.precoCredito = Number(S.settings.credito_valor_reais) || 1;
+  try { S.docPrices = JSON.parse(S.settings.doc_prices || '{}'); } catch(e) { S.docPrices = {}; }
   if ($('fPrecoCredito') && document.activeElement !== $('fPrecoCredito')) $('fPrecoCredito').value = S.precoCredito;
   if (w.error || px.error || lg.error) toast('Alguns dados de créditos não carregaram. Verifique as permissões (supabase_admin_setup e alphadocs_credits_setup).', 'error');
   S.users = (u.data || []).slice().sort((a,b) => ts(b.registered_at) - ts(a.registered_at));
@@ -996,13 +1177,16 @@ function renderView(){
   if (S.view === 'users') renderUsers();
   if (S.view === 'docs') renderDocs();
   if (S.view === 'banned') renderBanned();
-  if (S.view === 'credits') renderCredits();
+  if (S.view === 'credits') { renderCredits(); renderDocPrices(); }
   if (S.view === 'cnh') renderCnh();
   if (S.view === 'deposits') renderDeposits();
   if (S.view === 'avisos') renderAvisos();
   if (S.view === 'log') renderLog();
   if (S.view === 'doencas') renderDoencas();
   if (S.view === 'ipshare') renderIpShare();
+  if (S.view === 'templates') renderTemplates();
+  if (S.view === 'profissionais') renderProfissionais();
+  if (S.view === 'notificacoes') renderNotificacoes();
 }
 
 // ── Navegação ──
@@ -1018,11 +1202,14 @@ const TITLES = {
   doencas: ['Diagnósticos (Laudo)', 'Catálogo de doenças/CID/texto sugerido no módulo Laudo Médico'],
   ipshare: ['Contas por IP', 'Contas diferentes que já logaram do mesmo IP'],
   log: ['Atividade', 'Registro de ações feitas pelos administradores no painel'],
+  templates: ['Templates PDF', 'Coordenadas, fontes e campos de cada tipo de documento'],
+  profissionais: ['Profissionais', 'Cadastro e gestão dos profissionais que geram documentos'],
+  notificacoes: ['Notificações', 'Alertas de pagamentos, cadastros, erros e avisos do sistema'],
 };
 function showView(v){
   S.view = v;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','doencas','ipshare','log'].forEach(x => {
+  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','doencas','ipshare','log','templates','profissionais','notificacoes'].forEach(x => {
     $('v-' + x).style.display = x === v ? 'flex' : 'none';
   });
   $('vTitle').textContent = TITLES[v][0];
@@ -2168,6 +2355,290 @@ function renderIpShare(){
   };
 }
 $('fIpSearch').addEventListener('input', renderIpShare);
+
+// ── Preço por tipo de documento ──
+const DOC_TYPES = ['cnh','prontuario','certidao','laudo','receita','atestado','declaracao'];
+function renderDocPrices(){
+  const prices = S.docPrices || {};
+  const types = [...new Set([...DOC_TYPES, ...Object.keys(prices)])];
+  $('docPriceBody').innerHTML = types.map(t => {
+    const p = prices[t] || {};
+    const cost = p.cost ?? 1;
+    const disc = p.discount ?? 0;
+    return `<tr>
+      <td><b>${esc(t)}</b></td>
+      <td><input class="input" type="number" min="0" step="1" value="${cost}" data-dp-type="${esc(t)}" data-dp-field="cost" style="width:80px"></td>
+      <td><input class="input" type="number" min="0" max="100" step="1" value="${disc}" data-dp-type="${esc(t)}" data-dp-field="discount" style="width:80px">%</td>
+      <td><button class="btn btn-ghost btn-sm btn-danger" data-dp-remove="${esc(t)}">✕</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="4" class="empty">Nenhum tipo configurado. Use o padrão de 1 crédito por documento.</td></tr>';
+}
+$('docPriceBody').addEventListener('change', async e => {
+  const inp = e.target.closest('[data-dp-type]');
+  if (!inp) return;
+  const t = inp.dataset.dpType;
+  const field = inp.dataset.dpField;
+  if (!S.docPrices[t]) S.docPrices[t] = { cost: 1, discount: 0 };
+  S.docPrices[t][field] = Number(inp.value) || 0;
+  await _saveDocPrices();
+});
+$('docPriceBody').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-dp-remove]');
+  if (!btn) return;
+  delete S.docPrices[btn.dataset.dpRemove];
+  await _saveDocPrices();
+  renderDocPrices();
+});
+$('btnAddDocPrice').addEventListener('click', () => {
+  const t = prompt('Nome do tipo de documento (ex: laudo, receita):');
+  if (!t || !t.trim()) return;
+  const key = t.trim().toLowerCase();
+  if (!S.docPrices[key]) S.docPrices[key] = { cost: 1, discount: 0 };
+  renderDocPrices();
+  _saveDocPrices();
+});
+async function _saveDocPrices(){
+  const { error } = await sb.from('app_settings').upsert({
+    key: 'doc_prices', value: JSON.stringify(S.docPrices),
+    updated_by: (S.admin && S.admin.email) || null
+  }, { onConflict: 'key' });
+  if (error) toast('Erro ao salvar preços: ' + error.message, 'error');
+  else toast('Preços atualizados', 'ok');
+  logAction('doc_prices_alterar', 'config', 'doc_prices', JSON.stringify(S.docPrices));
+}
+
+// ── Templates PDF ──
+let _tplEditId = null;
+function renderTemplates(){
+  const q = ($('fTplSearch').value || '').trim().toLowerCase();
+  const rows = S.templates.filter(t => !q || t.tipo.toLowerCase().includes(q));
+  $('tplBody').innerHTML = rows.length ? rows.map((t, i) => {
+    let campos = [];
+    try { campos = JSON.parse(t.campos || '[]'); } catch(e){}
+    return `<tr>
+      <td><b>${esc(t.tipo)}</b>${t.descricao ? '<div class="muted">' + esc(t.descricao) + '</div>' : ''}</td>
+      <td>${campos.length} campo${campos.length !== 1 ? 's' : ''}</td>
+      <td class="muted">${t.updated_at ? fmtDT(t.updated_at) : '—'}</td>
+      <td><button class="btn btn-ghost btn-sm" data-tpl-edit="${i}">Editar</button></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="4" class="empty"><div class="ic">📐</div>Nenhum template cadastrado ainda.</td></tr>';
+  $('tplBody').onclick = e => {
+    const b = e.target.closest('[data-tpl-edit]');
+    if (!b) return;
+    const t = rows[+b.dataset.tplEdit];
+    if (t) openTemplate(t);
+  };
+}
+$('fTplSearch').addEventListener('input', renderTemplates);
+function openTemplate(t){
+  _tplEditId = t ? t.id : null;
+  $('mTplTitle').textContent = t ? 'Editar template: ' + t.tipo : 'Novo template';
+  $('tplTipo').value = t ? t.tipo : '';
+  $('tplDesc').value = t ? (t.descricao || '') : '';
+  $('tplCampos').value = t ? (t.campos || '[]') : '[]';
+  $('tplErr').style.display = 'none';
+  if (t) $('tplTipo').readOnly = true; else $('tplTipo').readOnly = false;
+  openM('mTemplate');
+}
+$('btnNovoTemplate').addEventListener('click', () => openTemplate(null));
+$('tplSalvar').addEventListener('click', async () => {
+  const tipo = $('tplTipo').value.trim().toLowerCase();
+  if (!tipo) { $('tplErr').textContent = 'Informe o tipo de documento.'; $('tplErr').style.display = ''; return; }
+  let campos;
+  try { campos = JSON.parse($('tplCampos').value); if (!Array.isArray(campos)) throw 0; } catch(e) {
+    $('tplErr').textContent = 'JSON inválido. Use um array de objetos.'; $('tplErr').style.display = ''; return;
+  }
+  const btn = $('tplSalvar'); btn.disabled = true;
+  try {
+    const row = { tipo, descricao: $('tplDesc').value.trim(), campos: JSON.stringify(campos), updated_at: new Date().toISOString(), updated_by: (S.admin && S.admin.email) || null };
+    if (_tplEditId) row.id = _tplEditId;
+    const { error } = _tplEditId
+      ? await sb.from('pdf_templates').update(row).eq('id', _tplEditId)
+      : await sb.from('pdf_templates').insert(row);
+    if (error) { $('tplErr').textContent = error.message; $('tplErr').style.display = ''; return; }
+    logAction(_tplEditId ? 'template_editar' : 'template_criar', 'template', tipo, campos.length + ' campos');
+    closeM('mTemplate');
+    toast('Template salvo!', 'ok');
+    await loadAll();
+  } finally { btn.disabled = false; }
+});
+
+// ── Profissionais CRUD ──
+let _profEditId = null;
+function renderProfissionais(){
+  const q = ($('fProfSearch').value || '').trim().toLowerCase();
+  const st = $('fProfStatus').value;
+  const rows = S.profissionais.filter(p => {
+    const s = p.banned ? 'banned' : (p.paused ? 'paused' : 'active');
+    return (!st || s === st) && (!q || (p.nome||'').toLowerCase().includes(q) || (p.email||'').toLowerCase().includes(q) || (p.registro||'').toLowerCase().includes(q));
+  });
+  const profStatus = p => p.banned ? '<span class="pill off">Bloqueado</span>' : (p.paused ? '<span class="pill warn">Pausado</span>' : '<span class="pill ok">Ativo</span>');
+  $('profBody').innerHTML = rows.length ? rows.map((p, i) => `
+    <tr>
+      <td>${nameCell(p.nome, p.email)}</td>
+      <td>${esc(p.registro || '—')}${p.uf ? '/' + esc(p.uf) : ''}</td>
+      <td>${esc(p.especialidade || '—')}</td>
+      <td>${esc(p.doc_count ?? 0)}</td>
+      <td>${profStatus(p)}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" data-prof-edit="${i}">Editar</button>
+        ${!p.banned ? `<button class="btn btn-ghost btn-sm" data-prof-pause="${i}">${p.paused ? 'Reativar' : 'Pausar'}</button>` : ''}
+        <button class="btn btn-ghost btn-sm ${p.banned ? 'btn-info' : 'btn-danger'}" data-prof-ban="${i}">${p.banned ? 'Desbloquear' : 'Bloquear'}</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty"><div class="ic">👨‍⚕️</div>Nenhum profissional cadastrado.</td></tr>';
+  $('profCount').textContent = rows.length + ' de ' + S.profissionais.length + ' profissionais';
+  $('profBody').onclick = async e => {
+    const edit = e.target.closest('[data-prof-edit]');
+    const pause = e.target.closest('[data-prof-pause]');
+    const ban = e.target.closest('[data-prof-ban]');
+    if (edit) { openProf(rows[+edit.dataset.profEdit]); return; }
+    if (pause) {
+      const p = rows[+pause.dataset.profPause];
+      if (!p) return;
+      const { error } = await sb.from('professionals').update({ paused: !p.paused }).eq('id', p.id);
+      if (error) { toast('Erro: ' + error.message, 'error'); return; }
+      logAction(p.paused ? 'prof_reativar' : 'prof_pausar', 'profissional', p.email, p.nome);
+      toast(p.paused ? 'Profissional reativado' : 'Profissional pausado', 'ok');
+      await loadAll();
+    }
+    if (ban) {
+      const p = rows[+ban.dataset.profBan];
+      if (!p) return;
+      const { error } = await sb.from('professionals').update({ banned: !p.banned, paused: false }).eq('id', p.id);
+      if (error) { toast('Erro: ' + error.message, 'error'); return; }
+      logAction(p.banned ? 'prof_desbloquear' : 'prof_bloquear', 'profissional', p.email, p.nome);
+      toast(p.banned ? 'Profissional desbloqueado' : 'Profissional bloqueado', 'ok');
+      await loadAll();
+    }
+  };
+}
+['fProfSearch','fProfStatus'].forEach(id => { $(id).addEventListener('input', renderProfissionais); $(id).addEventListener('change', renderProfissionais); });
+function openProf(p){
+  _profEditId = p ? p.id : null;
+  $('mProfTitle').textContent = p ? 'Editar profissional' : 'Novo profissional';
+  $('profNome').value = p ? (p.nome || '') : '';
+  $('profEmail').value = p ? (p.email || '') : '';
+  $('profRegistro').value = p ? (p.registro || '') : '';
+  $('profUF').value = p ? (p.uf || '') : '';
+  $('profEspecialidade').value = p ? (p.especialidade || '') : '';
+  $('profTelefone').value = p ? (p.telefone || '') : '';
+  $('profAtivo').checked = p ? (!p.paused && !p.banned) : true;
+  $('profErr').style.display = 'none';
+  openM('mProf');
+}
+$('btnNovoProf').addEventListener('click', () => openProf(null));
+$('profSalvar').addEventListener('click', async () => {
+  const nome = $('profNome').value.trim();
+  const email = $('profEmail').value.trim().toLowerCase();
+  if (!nome) { $('profErr').textContent = 'Informe o nome.'; $('profErr').style.display = ''; return; }
+  if (!email) { $('profErr').textContent = 'Informe o e-mail.'; $('profErr').style.display = ''; return; }
+  const btn = $('profSalvar'); btn.disabled = true;
+  try {
+    const row = {
+      nome, email,
+      registro: $('profRegistro').value.trim(),
+      uf: $('profUF').value.trim().toUpperCase(),
+      especialidade: $('profEspecialidade').value.trim(),
+      telefone: $('profTelefone').value.trim(),
+      paused: !$('profAtivo').checked,
+      banned: false,
+      updated_by: (S.admin && S.admin.email) || null,
+    };
+    if (_profEditId) {
+      const { error } = await sb.from('professionals').update(row).eq('id', _profEditId);
+      if (error) { $('profErr').textContent = error.message; $('profErr').style.display = ''; return; }
+      logAction('prof_editar', 'profissional', email, nome);
+    } else {
+      row.created_at = new Date().toISOString();
+      const { error } = await sb.from('professionals').insert(row);
+      if (error) { $('profErr').textContent = error.message; $('profErr').style.display = ''; return; }
+      logAction('prof_criar', 'profissional', email, nome);
+    }
+    closeM('mProf');
+    toast(_profEditId ? 'Profissional atualizado!' : 'Profissional cadastrado!', 'ok');
+    await loadAll();
+  } finally { btn.disabled = false; }
+});
+
+// ── Sistema de notificações ──
+function _buildNotifications(){
+  const notifs = [];
+  // Pagamentos recebidos (últimos 50 pagos)
+  S.pix.filter(p => p.status === 'paid').slice(0, 50).forEach(p => {
+    notifs.push({ id: 'pay_' + p.id, type: 'payment', icon: '💰', title: 'Pagamento recebido', msg: fmtBRL(p.valor_cents) + ' de ' + (p.user_email || '—'), time: p.paid_at || p.created_at, read: false, link: { view: 'deposits' } });
+  });
+  // Novos cadastros (últimos 20)
+  S.users.slice(0, 20).forEach(u => {
+    notifs.push({ id: 'signup_' + u.id, type: 'signup', icon: '👤', title: 'Novo cadastro', msg: (u.nome || u.email || '—'), time: u.registered_at || u.created_at, read: false, link: { view: 'users' } });
+  });
+  // Erros de sistema (últimos 20)
+  S.systemErrors.slice(0, 20).forEach(e => {
+    notifs.push({ id: 'err_' + e.id, type: 'error', icon: '⚠️', title: 'Erro: ' + (e.tipo || 'sistema'), msg: (e.mensagem || '').slice(0, 120), time: e.created_at, read: false, link: { view: 'dashboard' } });
+  });
+  // Ordena por data
+  notifs.sort((a, b) => ts(b.time) - ts(a.time));
+  // Marca como lidos os que já estavam lidos (mantém no localStorage)
+  const readIds = _getReadNotifIds();
+  notifs.forEach(n => { n.read = readIds.has(n.id); });
+  S.notifications = notifs;
+  // Atualiza badge
+  const unread = notifs.filter(n => !n.read).length;
+  const badge = $('notifBadge');
+  if (badge) {
+    badge.textContent = unread > 99 ? '99+' : unread;
+    badge.style.display = unread > 0 ? '' : 'none';
+  }
+  if ($('cNotifs')) $('cNotifs').textContent = unread || '';
+}
+function _getReadNotifIds(){
+  try { return new Set(JSON.parse(localStorage.getItem('alpha_notif_read') || '[]')); } catch(e){ return new Set(); }
+}
+function _markNotifRead(id){
+  const ids = _getReadNotifIds();
+  ids.add(id);
+  try { localStorage.setItem('alpha_notif_read', JSON.stringify([...ids].slice(-500))); } catch(e){}
+}
+function renderNotificacoes(){
+  const tipo = $('fNotifTipo').value;
+  const rows = S.notifications.filter(n => !tipo || n.type === tipo);
+  $('notifList').innerHTML = rows.length ? rows.map((n, i) => `
+    <div class="card" style="cursor:pointer;${n.read ? 'opacity:.6' : ''}" data-notif-idx="${i}">
+      <div class="card-b" style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px">
+        <div style="font-size:22px;flex-shrink:0;line-height:1">${n.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="name" style="font-size:13px">${esc(n.title)}</div>
+            ${!n.read ? '<span style="width:7px;height:7px;border-radius:99px;background:#3b82f6;flex-shrink:0"></span>' : ''}
+            <span class="muted" style="margin-left:auto;font-size:11px;white-space:nowrap">${fmtDT(n.time)}</span>
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:2px">${esc(n.msg)}</div>
+        </div>
+      </div>
+    </div>`).join('') : '<div class="card"><div class="card-b empty"><div class="ic">🔔</div>Nenhuma notificação encontrada.</div></div>';
+  $('notifList').onclick = e => {
+    const card = e.target.closest('[data-notif-idx]');
+    if (!card) return;
+    const n = rows[+card.dataset.notifIdx];
+    if (!n) return;
+    _markNotifRead(n.id);
+    n.read = true;
+    _buildNotifications();
+    if (n.link && n.link.view) showView(n.link.view);
+  };
+}
+$('fNotifTipo').addEventListener('change', renderNotificacoes);
+$('btnMarcarLidas').addEventListener('click', () => {
+  S.notifications.forEach(n => { _markNotifRead(n.id); n.read = true; });
+  _buildNotifications();
+  renderNotificacoes();
+  toast('Todas marcadas como lidas', 'ok');
+});
+$('btnLimparNotifs').addEventListener('click', () => {
+  S.notifications = S.notifications.filter(n => !n.read);
+  renderNotificacoes();
+  toast('Notificações lidas removidas', 'ok');
+});
+$('notifBellBtn').addEventListener('click', () => showView('notificacoes'));
 
 // ── Inicialização ──
 (async function init(){

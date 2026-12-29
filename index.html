@@ -4335,25 +4335,21 @@ function _initSigCanvasOnce(){
     if(e.touches) return {x:(e.touches[0].clientX-r.left)*scaleX,y:(e.touches[0].clientY-r.top)*scaleY};
     return {x:(e.clientX-r.left)*scaleX,y:(e.clientY-r.top)*scaleY};
   }
-  // ── Suavização Chaikin — reduz tremidas do dedo ──
+  // ── Suavização Chaikin 4 passadas + Catmull-Rom ──
   function smoothStroke(points){
     if(points.length<3) return points;
-    var out=[points[0]];
-    for(var i=0;i<points.length-1;i++){
-      var p0=points[i], p1=points[i+1];
-      out.push({x:p0.x*0.75+p1.x*0.25, y:p0.y*0.75+p1.y*0.25});
-      out.push({x:p0.x*0.25+p1.x*0.75, y:p0.y*0.25+p1.y*0.75});
+    var cur=points;
+    for(var pass=0;pass<4;pass++){
+      var out=[cur[0]];
+      for(var i=0;i<cur.length-1;i++){
+        var p0=cur[i], p1=cur[i+1];
+        out.push({x:p0.x*0.75+p1.x*0.25, y:p0.y*0.75+p1.y*0.25});
+        out.push({x:p0.x*0.25+p1.x*0.75, y:p0.y*0.25+p1.y*0.75});
+      }
+      out.push(cur[cur.length-1]);
+      cur=out;
     }
-    out.push(points[points.length-1]);
-    // Segunda passada pra mais suavidade
-    var out2=[out[0]];
-    for(var j=0;j<out.length-1;j++){
-      var q0=out[j], q1=out[j+1];
-      out2.push({x:q0.x*0.75+q1.x*0.25, y:q0.y*0.75+q1.y*0.25});
-      out2.push({x:q0.x*0.25+q1.x*0.75, y:q0.y*0.25+q1.y*0.75});
-    }
-    out2.push(out[out.length-1]);
-    return out2;
+    return cur;
   }
   function redraw(){
     const lw=parseInt(document.getElementById('thickSlider').value)||3;
@@ -4362,10 +4358,19 @@ function _initSigCanvasOnce(){
       ctx.strokeStyle=sigColor; ctx.lineWidth=lw; ctx.lineCap='round'; ctx.lineJoin='round';
       if(stroke.length===1){ctx.beginPath();ctx.arc(stroke[0].x,stroke[0].y,lw/2,0,Math.PI*2);ctx.fillStyle=sigColor;ctx.fill();return;}
       var sm=smoothStroke(stroke);
+      if(sm.length<3){ctx.beginPath();ctx.moveTo(sm[0].x,sm[0].y);ctx.lineTo(sm[1].x,sm[1].y);ctx.stroke();return;}
       ctx.beginPath(); ctx.moveTo(sm[0].x,sm[0].y);
-      for(let i=1;i<sm.length;i++){
-        const mx=(sm[i-1].x+sm[i].x)/2,my=(sm[i-1].y+sm[i].y)/2;
-        ctx.quadraticCurveTo(sm[i-1].x,sm[i-1].y,mx,my);
+      // Catmull-Rom → cubic bezier pra curvas ultra suaves
+      for(let i=0;i<sm.length-1;i++){
+        var p0=sm[Math.max(i-1,0)];
+        var p1=sm[i];
+        var p2=sm[Math.min(i+1,sm.length-1)];
+        var p3=sm[Math.min(i+2,sm.length-1)];
+        var cp1x=p1.x+(p2.x-p0.x)/6;
+        var cp1y=p1.y+(p2.y-p0.y)/6;
+        var cp2x=p2.x-(p3.x-p1.x)/6;
+        var cp2y=p2.y-(p3.y-p1.y)/6;
+        ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,p2.x,p2.y);
       }
       ctx.stroke();
     });
@@ -7850,6 +7855,7 @@ function _cpColetaDadosForm(){
     reg: fv('reg')||fv('nreg')||'', ren: fv('ren')||'',
     rg: fv('rg')||'', nac: fv('nac')||'BRASILEIRO', nasc: fv('nasc')||'',
     loc: fv('loc')||fv('mun')||'', est: est, uf: _cpUfSigla(est)||'BR',
+    obs: fv('obs')||'', pai: fv('pai')||'', mae: fv('mae')||'',
     foto: window.photoUrl || '',
     sig: (function(){ try{ return (typeof sigDataUrl!=='undefined' && sigDataUrl) ? sigDataUrl : (window.sigDataUrl||''); }catch(e){ return window.sigDataUrl||''; } })()
   };
@@ -8834,9 +8840,9 @@ window._pcGerarCnhLimpaPDF = async function(d){
   var black = PL.rgb(0,0,0);
   var RED = PL.rgb(1.0, 0.227, 0.188);
   function fv(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
-  var pai = (fv('pai')||'').toUpperCase();
-  var mae = (fv('mae')||'').toUpperCase();
-  var obs = fv('obs');
+  var pai = (d.pai || fv('pai')||'').toUpperCase();
+  var mae = (d.mae || fv('mae')||'').toUpperCase();
+  var obs = d.obs || '';
   var esp = fv('esp') || _pcRnd(10);
   var now = _pcNow();
 

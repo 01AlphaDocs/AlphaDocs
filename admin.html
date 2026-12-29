@@ -259,6 +259,46 @@ tbody tr:hover{background:#f8fafb}
 .side .foot{border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
 #adminMail{font-size:11.5px;color:#8fb6a3;word-break:break-all}
 ::selection{background:rgba(18,145,107,.22)}
+
+/* ── Dark mode ── */
+[data-theme="dark"]{
+  --bg:#0d1117;--cd:#161b22;--tx:#e6edf3;--mt:#8b949e;--bd:#30363d;
+  --g3:#161b22;--okbg:#122a1e;--dgbg:#2d1515;--ambg:#2d2210;--blbg:#111d33;
+  color-scheme:dark;
+}
+[data-theme="dark"] body{background:var(--bg)}
+[data-theme="dark"] .side{background:linear-gradient(165deg,#0d1117,#010409)}
+[data-theme="dark"] .top{background:rgba(22,27,34,.85)}
+[data-theme="dark"] th{background:#1c2128}
+[data-theme="dark"] .input,.select{background:#0d1117;color:var(--tx);border-color:var(--bd)}
+[data-theme="dark"] .btn-ghost{background:var(--cd);color:var(--tx);border-color:var(--bd)}
+[data-theme="dark"] .btn-ghost:hover{background:#21262d}
+[data-theme="dark"] tbody tr:hover{background:#1c2128}
+[data-theme="dark"] .card{background:var(--cd)}
+[data-theme="dark"] .card-h{background:var(--cd)}
+[data-theme="dark"] .stat{background:var(--cd)}
+[data-theme="dark"] .login-card{background:var(--cd)}
+[data-theme="dark"] .kv-item{background:#0d1117}
+[data-theme="dark"] .chip{background:var(--cd);border-color:var(--bd);color:var(--mt)}
+[data-theme="dark"] .chip.on{background:var(--g1);color:#fff}
+[data-theme="dark"] .modal{background:var(--cd)}
+[data-theme="dark"] .overlay{background:rgba(0,0,0,.55)}
+[data-theme="dark"] #login{background:var(--bg)}
+
+/* ── Bulk select checkbox ── */
+.bulk-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--g2)}
+.bulk-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--blbg);border:1px solid var(--bd);border-radius:var(--rs);flex-wrap:wrap}
+.bulk-bar .count{font-weight:700;font-size:13px}
+
+/* ── Chart container ── */
+.mini-chart{position:relative;height:160px;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--cd)}
+.chart-bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding:8px 10px 0}
+.chart-bar{flex:1;background:linear-gradient(180deg,var(--accent2),var(--g1));border-radius:4px 4px 0 0;min-width:6px;position:relative;transition:opacity .15s}
+.chart-bar:hover{opacity:.8}
+.chart-bar .tip{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;font-size:10px;padding:3px 7px;border-radius:6px;white-space:nowrap;z-index:3}
+.chart-bar:hover .tip{display:block}
+.chart-labels{display:flex;gap:3px;padding:4px 10px;font-size:9px;color:var(--mt)}
+.chart-labels span{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -300,6 +340,12 @@ tbody tr:hover{background:#f8fafb}
     <div class="nav-group">Sistema</div>
     <button class="nav-btn" data-view="log">🗒️ Atividade</button>
     <button class="nav-btn" data-view="notificacoes">🔔 Notificações <span class="cnt" id="cNotifs">0</span></button>
+    <button class="nav-btn" data-view="modules">📦 Módulos</button>
+    <button class="nav-btn" data-view="settings">⚙️ Configurações</button>
+    <button class="nav-btn" data-view="theme">🎨 Aparência</button>
+    <button class="nav-btn" data-view="admins">🛡️ Administradores</button>
+    <button class="nav-btn" data-view="cupons">🎟️ Cupons</button>
+    <button class="nav-btn" data-view="charts">📈 Gráficos</button>
     <div class="nav-group">Financeiro</div>
     <button class="nav-btn" data-view="credits">🪙 Créditos <span class="cnt" id="cWallets">0</span></button>
     <button class="nav-btn" data-view="deposits">💳 Depósitos Pix <span class="cnt" id="cPix">0</span></button>
@@ -326,6 +372,8 @@ tbody tr:hover{background:#f8fafb}
       <button class="btn btn-ghost btn-sm" id="backupBtn">📦 Backup</button>
       <button class="btn btn-ghost btn-sm" id="backupsAutoBtn">🗓️ Backups automáticos</button>
       <button class="btn btn-ghost btn-sm" id="desbloquearCpfBtn">🔓 Desbloquear CPF</button>
+      <button class="btn btn-ghost btn-sm" id="darkModeBtn">🌙</button>
+      <button class="btn btn-ghost btn-sm" id="exportCsvBtn">📊 Exportar CSV</button>
       <button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Atualizar</button>
     </header>
 
@@ -636,6 +684,138 @@ tbody tr:hover{background:#f8fafb}
       <!-- Preço por tipo de documento -->
       <!-- (integrado na seção de Créditos como card adicional) -->
 
+      <!-- Configurações do sistema -->
+      <section id="v-settings" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-h"><h2>Configurações gerais</h2><span class="sub">Ajustes globais do AlphaDocs</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:16px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="field"><label>Nome do app</label><input class="input" id="stAppName" placeholder="AlphaDocs"></div>
+              <div class="field"><label>Limite padrão de prévias/dia</label><input class="input" id="stPreviaLimit" type="number" min="0" placeholder="3"></div>
+            </div>
+            <div class="field"><label>Banner de manutenção (vazio = desativado)</label><input class="input" id="stMaintenanceMsg" placeholder="Ex: Sistema em manutenção, voltamos em breve!"></div>
+            <div class="field"><label>Link do grupo (WhatsApp/Telegram)</label><input class="input" id="stGroupLink" placeholder="https://chat.whatsapp.com/..."></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="field"><label>E-mail de suporte</label><input class="input" id="stSupportEmail" type="email" placeholder="suporte@alphadocs.com"></div>
+              <div class="field"><label>Telefone de suporte</label><input class="input" id="stSupportPhone" placeholder="(99) 99999-0000"></div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="stMaintenanceMode" style="width:16px;height:16px"> Modo manutenção (bloqueia acesso dos clientes)</label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="stNewSignups" checked style="width:16px;height:16px"> Permitir novos cadastros</label>
+            <button class="btn btn-info" id="stSave" style="align-self:flex-start">Salvar configurações</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Informações do sistema</h2></div>
+          <div class="card-b" id="sysInfo" style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--mt)"></div>
+        </div>
+      </section>
+
+      <!-- Administradores -->
+      <section id="v-admins" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Contas com acesso ao painel de administração. Adicione ou remova admins — eles precisam ter uma conta no Supabase Auth (mesma base dos clientes).</p>
+            <button class="btn btn-info btn-sm" id="btnNovoAdmin">+ Novo admin</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>E-mail</th><th>Adicionado em</th><th>User ID</th><th></th></tr></thead>
+            <tbody id="adminsBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- Cupons -->
+      <section id="v-cupons" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Cupons de desconto ou bônus de créditos. O cliente digita o código e recebe os créditos automaticamente. Cada cupom pode ter limite de usos e data de expiração.</p>
+            <button class="btn btn-info btn-sm" id="btnNovoCupom">+ Novo cupom</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-b"><div class="filters"><input class="input" id="fCupomSearch" placeholder="Buscar por código"></div></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Código</th><th>Créditos</th><th>Usado</th><th>Limite</th><th>Expira em</th><th>Status</th><th></th></tr></thead>
+            <tbody id="cuponsBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- Painel de Módulos -->
+      <section id="v-modules" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Ative/desative módulos, ajuste o preço em créditos e acompanhe as estatísticas. Módulos desativados ficam invisíveis pro cliente.</p>
+            <button class="btn btn-info btn-sm" id="btnCriarModulo">+ Criar módulo</button>
+          </div>
+        </div>
+        <div id="modulePanelList"></div>
+      </section>
+
+      <!-- Aparência (Tema, Logo, Login, Footer, Termos) -->
+      <section id="v-theme" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-h"><h2>Cores do tema</h2><span class="sub">As cores do app do cliente</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+              <div class="field"><label>Cor primária</label><input class="input" id="thPrimary" type="color" value="#2563eb" style="height:40px;cursor:pointer"></div>
+              <div class="field"><label>Cor secundária</label><input class="input" id="thSecondary" type="color" value="#60a5fa" style="height:40px;cursor:pointer"></div>
+              <div class="field"><label>Fundo</label><input class="input" id="thBg" type="color" value="#0a1409" style="height:40px;cursor:pointer"></div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center">
+              <div>Preview:</div>
+              <div id="thPreviewPrimary" style="width:36px;height:36px;border-radius:10px;border:2px solid rgba(255,255,255,.1)"></div>
+              <div id="thPreviewSecondary" style="width:36px;height:36px;border-radius:10px;border:2px solid rgba(255,255,255,.1)"></div>
+              <div id="thPreviewBg" style="width:36px;height:36px;border-radius:10px;border:2px solid rgba(255,255,255,.1)"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Logo</h2><span class="sub">Substitui o logo padrão do AlphaDocs no app do cliente</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <input type="file" accept="image/*" id="thLogoUpload" style="font-size:12px">
+              <button class="btn btn-ghost btn-sm" id="thLogoRemove">Remover logo</button>
+            </div>
+            <div class="muted" id="thLogoStatus" style="font-size:12px">Usando logo padrão</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Tela de login</h2><span class="sub">Título, subtítulo e mensagem de boas-vindas</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div class="field"><label>Título</label><input class="input" id="thLoginTitle" placeholder="AlphaDocs"></div>
+            <div class="field"><label>Subtítulo</label><input class="input" id="thLoginSub" placeholder="Seus documentos em um só lugar"></div>
+            <div class="field"><label>Mensagem de boas-vindas</label><textarea class="input" id="thLoginMsg" rows="2" placeholder="Bem-vindo ao nosso sistema!"></textarea></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Footer</h2><span class="sub">Rodapé do app do cliente</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div class="field"><label>Texto do footer</label><input class="input" id="thFooter" placeholder="© 2025 AlphaDocs · Todos os direitos reservados"></div>
+            <div class="field"><label>Links (formato: Texto|URL, um por linha)</label><textarea class="input" id="thFooterLinks" rows="3" placeholder="Suporte|https://wa.me/5500000000000&#10;Instagram|https://instagram.com/alphadocs"></textarea></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Termos de uso e Privacidade</h2><span class="sub">Editáveis direto aqui, sem mexer no código</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div class="field"><label>Termos de uso</label><textarea class="input" id="thTermos" rows="6" placeholder="Termos de uso do AlphaDocs..."></textarea></div>
+            <div class="field"><label>Política de privacidade</label><textarea class="input" id="thPrivacidade" rows="6" placeholder="Política de privacidade..."></textarea></div>
+          </div>
+        </div>
+        <button class="btn btn-info" id="thSave" style="align-self:flex-start">Salvar aparência</button>
+      </section>
+
+      <!-- Dashboard Charts -->
+      <section id="v-charts" style="display:none;flex-direction:column;gap:16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+          <div class="card"><div class="card-h"><h2>Docs / dia</h2><span class="sub">Últimos 14 dias</span></div><div class="card-b mini-chart" id="chartDocsDay"></div></div>
+          <div class="card"><div class="card-h"><h2>Receita / dia</h2><span class="sub">Últimos 14 dias (R$)</span></div><div class="card-b mini-chart" id="chartRevDay"></div></div>
+          <div class="card"><div class="card-h"><h2>Cadastros / dia</h2><span class="sub">Últimos 14 dias</span></div><div class="card-b mini-chart" id="chartSignups"></div></div>
+        </div>
+      </section>
+
     </main>
   </div>
 </div>
@@ -871,6 +1051,172 @@ tbody tr:hover{background:#f8fafb}
     </div>
   </div>
 </div>
+<!-- Modal Novo Admin -->
+<div class="overlay hidden" id="mAdmin">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-h"><h2>Novo administrador</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
+      <p class="explain">O e-mail precisa ser de uma conta já cadastrada no sistema (clientes que fazem login).</p>
+      <div class="field"><label>E-mail da conta</label><input class="input" id="admEmail" type="email" placeholder="admin@email.com"></div>
+      <div id="admErr" class="notice err hidden"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-info" id="admSalvar">Adicionar admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Novo Cupom -->
+<div class="overlay hidden" id="mCupom">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h"><h2 id="mCupomTitle">Novo cupom</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label>Código (ex: PROMO10)</label><input class="input" id="cupCodigo" placeholder="PROMO10" style="text-transform:uppercase"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Créditos concedidos</label><input class="input" id="cupCreditos" type="number" min="1" value="5"></div>
+        <div class="field"><label>Limite de usos (0=ilimitado)</label><input class="input" id="cupLimite" type="number" min="0" value="100"></div>
+      </div>
+      <div class="field"><label>Expira em (opcional)</label><input class="input" id="cupExpira" type="date"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="cupAtivo" checked style="width:16px;height:16px"> Cupom ativo</label>
+      <div id="cupErr" class="notice err hidden"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-info" id="cupSalvar">Salvar cupom</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Exportar CSV -->
+<div class="overlay hidden" id="mExportCsv">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-h"><h2>Exportar CSV</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:12px">
+      <p class="explain">Escolha o que exportar. O arquivo CSV pode ser aberto no Excel, Google Sheets ou qualquer programa de planilhas.</p>
+      <button class="btn btn-ghost" id="csvUsers" style="justify-content:flex-start">👥 Usuários (nome, e-mail, cidade, status, data cadastro)</button>
+      <button class="btn btn-ghost" id="csvDocs" style="justify-content:flex-start">📄 Documentos (titular, CPF, categoria, tipo, data, gerado por)</button>
+      <button class="btn btn-ghost" id="csvFinanceiro" style="justify-content:flex-start">💰 Financeiro (depósitos Pix pagos, créditos, movimentações)</button>
+      <button class="btn btn-ghost" id="csvCnh" style="justify-content:flex-start">🪪 Contas CNH (titular, CPF, categoria, UF, datas)</button>
+      <button class="btn btn-ghost" id="csvLog" style="justify-content:flex-start">🗒️ Log de atividade (admin, ação, alvo, data)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Module Builder -->
+<div class="overlay hidden" id="mModBuilder">
+  <div class="modal" style="max-width:680px;max-height:90vh;overflow:auto">
+    <div class="modal-h"><h2>Criar / Editar Módulo</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:16px">
+      <div class="section-t">1. Identidade</div>
+      <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:10px">
+        <div class="field"><label>Nome do módulo</label><input class="input" id="mbNome" placeholder="Ex: Atestado Médico"></div>
+        <div class="field"><label>Ícone</label><input class="input" id="mbIcone" value="📦" maxlength="4" style="text-align:center;font-size:20px"></div>
+        <div class="field"><label>Cor</label><input class="input" id="mbCor" type="color" value="#2563eb" style="height:40px;cursor:pointer"></div>
+      </div>
+      <div class="field"><label>Descrição</label><input class="input" id="mbDesc" placeholder="Breve descrição do que este módulo faz"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>Categoria</label><select class="select" id="mbCategoria"><option value="saude">Saúde</option><option value="transporte">Transporte</option><option value="juridico">Jurídico</option><option value="educacao">Educação</option><option value="outro">Outro</option></select></div>
+        <div class="field"><label>Preço (créditos)</label><input class="input" id="mbPreco" type="number" min="0" value="1"></div>
+        <div class="field"><label>Status</label><select class="select" id="mbStatus"><option value="rascunho">Rascunho</option><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div>
+      </div>
+
+      <div class="section-t">2. PDF Base</div>
+      <div class="field">
+        <label>Upload do PDF que serve como base do documento</label>
+        <input type="file" accept=".pdf" id="mbPdfUpload" style="font-size:12px">
+        <div id="mbPdfStatus" class="muted" style="font-size:12px;margin-top:4px">Nenhum PDF carregado.</div>
+      </div>
+
+      <div class="section-t">3. Campos do formulário</div>
+      <div id="mbFieldsList"></div>
+      <button class="btn btn-ghost btn-sm" id="btnAddField" style="align-self:flex-start">+ Adicionar campo</button>
+
+      <div class="section-t">4. Regras</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraBloqueioCpf" style="width:16px;height:16px"> Bloquear CPF duplicado (impedir o mesmo CPF de gerar 2 docs)</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraMarca" checked style="width:16px;height:16px"> Marca d'água na prévia</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraAssinatura" style="width:16px;height:16px"> Assinatura obrigatória</label>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-info" id="mbSalvar">Salvar módulo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Field Editor -->
+<div class="overlay hidden" id="mFieldEditor">
+  <div class="modal" style="max-width:580px;max-height:85vh;overflow:auto">
+    <div class="modal-h"><h2>Editar campo</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
+      <input type="hidden" id="feIdx">
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
+        <div class="field"><label>Label (nome do campo)</label><input class="input" id="feLabel" placeholder="Ex: Nome completo"></div>
+        <div class="field"><label>Tipo</label><select class="select" id="feTipo">
+          <option value="texto">Texto</option><option value="numero">Número</option>
+          <option value="select">Select (lista)</option><option value="data">Data</option>
+          <option value="foto">Foto</option><option value="assinatura">Assinatura</option>
+          <option value="cpf">CPF</option><option value="telefone">Telefone</option>
+          <option value="textarea">Texto longo</option><option value="checkbox">Checkbox</option>
+        </select></div>
+      </div>
+      <div class="field"><label>Placeholder</label><input class="input" id="fePlaceholder" placeholder="Texto de exemplo dentro do campo"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Valor padrão</label><input class="input" id="feValorPadrao" placeholder="Pré-preenchido"></div>
+        <div class="field"><label>Validação (regex ou regra)</label><input class="input" id="feValidacao" placeholder="Ex: ^[0-9]{11}$"></div>
+      </div>
+      <div class="field"><label>Grupo (agrupar campos visualmente)</label><input class="input" id="feGrupo" placeholder="Ex: Dados pessoais"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="feObrigatorio" style="width:16px;height:16px"> Campo obrigatório</label>
+
+      <div class="section-t">Campos condicionais</div>
+      <p class="muted" style="font-size:12px;margin:0">Mostrar este campo somente se outro campo tiver um valor específico.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Se o campo (label)</label><input class="input" id="feCondCampo" placeholder="Ex: Categoria"></div>
+        <div class="field"><label>Tiver o valor</label><input class="input" id="feCondValor" placeholder="Ex: A/B, D/E"></div>
+      </div>
+
+      <div class="section-t">Coordenadas no PDF</div>
+      <p class="muted" style="font-size:12px;margin:0">Posição onde o valor deste campo será escrito no PDF base.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>X</label><input class="input" id="feCX" type="number" value="50"></div>
+        <div class="field"><label>Y</label><input class="input" id="feCY" type="number" value="50"></div>
+        <div class="field"><label>Font Size</label><input class="input" id="feCFontSize" type="number" value="12"></div>
+        <div class="field"><label>Página</label><input class="input" id="feCPagina" type="number" min="1" value="1"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>Fonte</label><select class="select" id="feCFontFamily"><option>Helvetica</option><option>Courier</option><option>Times-Roman</option></select></div>
+        <div class="field"><label>Cor</label><input class="input" id="feCColor" type="color" value="#000000" style="height:36px"></div>
+        <div class="field"><label>Rotação</label><input class="input" id="feCRotation" type="number" value="0"></div>
+        <div class="field"><label>MaxWidth</label><input class="input" id="feCMaxWidth" type="number" value="200"></div>
+      </div>
+      <div id="feErr" style="color:#ef4444;font-size:12px;display:none"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-info" id="feSalvar">Salvar campo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Mensagem Direta -->
+<div class="overlay hidden" id="mDirect">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h"><h2>Mensagem direta</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label>Para (e-mail do cliente)</label><input class="input" id="dmEmail" type="email" placeholder="cliente@email.com"></div>
+      <div class="field"><label>Título</label><input class="input" id="dmTitulo" placeholder="Assunto da mensagem" maxlength="60"></div>
+      <div class="field"><label>Mensagem</label><textarea class="input" id="dmMsg" rows="4" placeholder="Texto que o cliente vai receber como aviso pessoal" maxlength="500"></textarea></div>
+      <div id="dmErr" class="notice err hidden"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-info" id="dmSend">Enviar mensagem</button>
+    </div>
+  </div>
+</div>
+
 <div class="toasts" id="toasts"></div>
 
 <script>
@@ -887,7 +1233,7 @@ const SENSITIVE_KEYS = ['senha','pdfB64','photoUrl','sigDataUrl','password','pas
 
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
-const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], adminLog: [], systemErrors: [], doencas: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null, profissionais: [], templates: [], notifications: [], docPrices: {} };
+const S = { users: [], docs: [], wallets: [], pix: [], ledger: [], avisos: [], adminLog: [], systemErrors: [], doencas: [], docCount: {}, view: 'dashboard', shownUsers: [], shownDocs: [], timer: null, admin: null, pendingConfirm: null, profissionais: [], templates: [], notifications: [], docPrices: {}, adminsList: [], cupons: [], bulkSelected: new Set(), customModules: [], cnhAccounts: [] };
 
 // ── Log de auditoria ──
 // Toda ação de admin que muda dado de cliente passa por aqui, pra ficar
@@ -1037,7 +1383,7 @@ $('logoutBtn').addEventListener('click', async () => {
 
 // ── Dados ──
 async function loadAll(){
-  const [u, d, w, px, lg, cnh, av, alog, pv, vt, se, dz, st, prof, tpl] = await Promise.all([
+  const [u, d, w, px, lg, cnh, av, alog, pv, vt, se, dz, st, prof, tpl, adms, cups, cmods] = await Promise.all([
     sb.from('users').select('*').limit(5000),
     sb.from('doc_history').select('*').order('created_at', { ascending: false }).limit(5000),
     sb.from('wallets').select('*').limit(5000),
@@ -1053,6 +1399,9 @@ async function loadAll(){
     sb.from('app_settings').select('*').limit(100),
     sb.from('professionals').select('*').order('created_at', { ascending: false }).limit(2000).then(r => r, () => ({ data: [], error: null })),
     sb.from('pdf_templates').select('*').order('tipo', { ascending: true }).limit(500).then(r => r, () => ({ data: [], error: null })),
+    sb.from('admins').select('*').order('created_at', { ascending: false }).limit(100).then(r => r, () => ({ data: [], error: null })),
+    sb.from('cupons').select('*').order('created_at', { ascending: false }).limit(500).then(r => r, () => ({ data: [], error: null })),
+    sb.from('custom_modules').select('*').order('created_at', { ascending: false }).limit(200).then(r => r, () => ({ data: [], error: null })),
   ]);
   const firstErr = [u, d].map(r => r.error).find(Boolean);
   if (firstErr) { toast('Erro ao carregar dados: ' + (firstErr.message || 'desconhecido'), 'error'); return; }
@@ -1071,6 +1420,9 @@ async function loadAll(){
   $('cDoencas').textContent = S.doencas.length;
   S.profissionais = (prof && !prof.error) ? (prof.data || []) : [];
   S.templates = (tpl && !tpl.error) ? (tpl.data || []) : [];
+  S.adminsList = (adms && !adms.error) ? (adms.data || []) : [];
+  S.cupons = (cups && !cups.error) ? (cups.data || []) : [];
+  S.customModules = (cmods && !cmods.error) ? (cmods.data || []) : [];
   $('cProfs').textContent = S.profissionais.length;
   _buildNotifications();
   S.settings = {};
@@ -1187,6 +1539,12 @@ function renderView(){
   if (S.view === 'templates') renderTemplates();
   if (S.view === 'profissionais') renderProfissionais();
   if (S.view === 'notificacoes') renderNotificacoes();
+  if (S.view === 'settings') renderSettings();
+  if (S.view === 'admins') renderAdmins();
+  if (S.view === 'cupons') renderCupons();
+  if (S.view === 'modules') renderModulePanel();
+  if (S.view === 'theme') renderThemeEditor();
+  if (S.view === 'charts') renderDashboardCharts();
 }
 
 // ── Navegação ──
@@ -1205,11 +1563,17 @@ const TITLES = {
   templates: ['Templates PDF', 'Coordenadas, fontes e campos de cada tipo de documento'],
   profissionais: ['Profissionais', 'Cadastro e gestão dos profissionais que geram documentos'],
   notificacoes: ['Notificações', 'Alertas de pagamentos, cadastros, erros e avisos do sistema'],
+  settings: ['Configurações', 'Ajustes globais do sistema'],
+  admins: ['Administradores', 'Contas com acesso ao painel de administração'],
+  cupons: ['Cupons', 'Códigos de desconto e bônus de créditos'],
+  modules: ['Módulos', 'Gerencie, ative/desative e configure preços dos módulos'],
+  theme: ['Aparência', 'Cores, logo, login, footer e termos do app do cliente'],
+  charts: ['Gráficos', 'Visualização de dados e tendências'],
 };
 function showView(v){
   S.view = v;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','doencas','ipshare','log','templates','profissionais','notificacoes'].forEach(x => {
+  ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','doencas','ipshare','log','templates','profissionais','notificacoes','settings','admins','cupons','modules','theme','charts'].forEach(x => {
     $('v-' + x).style.display = x === v ? 'flex' : 'none';
   });
   $('vTitle').textContent = TITLES[v][0];
@@ -1508,8 +1872,10 @@ function openUser(u){
   loadUserKv(u);
   $('mUserFoot').innerHTML = `
     <button class="btn btn-ghost" data-close>Fechar</button>
+    <button class="btn btn-info btn-sm" id="mUserDM">💬 Mensagem direta</button>
     ${statusOf(u) === 'banned' ? '' : `<button class="btn btn-warn" id="mPause">${u.paused_at ? 'Reativar acesso' : 'Pausar acesso'}</button>`}
     <button class="btn ${u.banned_at ? 'btn-ghost' : 'btn-danger'}" id="mBan">${u.banned_at ? 'Desbanir' : 'Banir'}</button>`;
+  if ($('mUserDM')) $('mUserDM').onclick = () => { $('dmEmail').value = u.email || ''; $('dmTitulo').value = ''; $('dmMsg').value = ''; $('dmErr').classList.add('hidden'); openM('mDirect'); };
   if ($('mPause')) $('mPause').onclick = () => { closeM('mUser'); askPause(u); };
   $('mBan').onclick = () => { closeM('mUser'); askBan(u); };
   if ($('mUserPrevia')) $('mUserPrevia').onclick = () => openPreviaModal(u);
@@ -2618,6 +2984,639 @@ $('btnLimparNotifs').addEventListener('click', () => {
   toast('Notificações lidas removidas', 'ok');
 });
 $('notifBellBtn').addEventListener('click', () => showView('notificacoes'));
+
+// ── Create module button ──
+$('btnCriarModulo').addEventListener('click', () => openModuleBuilder(null));
+
+// ── Direct message modal ──
+$('dmSend').addEventListener('click', async () => {
+  const email = $('dmEmail').value.trim();
+  const titulo = $('dmTitulo').value.trim();
+  const msg = $('dmMsg').value.trim();
+  if(!email||!titulo||!msg){ $('dmErr').textContent = 'Preencha todos os campos.'; $('dmErr').classList.remove('hidden'); return; }
+  $('dmSend').disabled = true;
+  await sendDirectMessage(email, titulo, msg);
+  $('dmSend').disabled = false;
+  closeM('mDirect');
+});
+
+// ══════════════════════════════════════════════════════════════
+//  DARK MODE
+// ══════════════════════════════════════════════════════════════
+function _applyTheme(dark){
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : '');
+  $('darkModeBtn').textContent = dark ? '☀️' : '🌙';
+  try { localStorage.setItem('alpha_admin_dark', dark ? '1' : '0'); } catch(e){}
+}
+(function(){ try { if(localStorage.getItem('alpha_admin_dark')==='1') _applyTheme(true); } catch(e){} })();
+$('darkModeBtn').addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  _applyTheme(!isDark);
+});
+
+// ══════════════════════════════════════════════════════════════
+//  CSV EXPORT
+// ══════════════════════════════════════════════════════════════
+function _downloadCsv(filename, headers, rows){
+  const csvContent = [headers.join(';')].concat(rows.map(r => r.map(c => '"' + String(c||'').replace(/"/g,'""') + '"').join(';'))).join('\n');
+  const bom = '\uFEFF';
+  const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast('CSV exportado: ' + filename, 'ok');
+  logAction('csv_exportar', 'sistema', null, filename);
+}
+$('exportCsvBtn').addEventListener('click', () => openM('mExportCsv'));
+$('csvUsers').addEventListener('click', () => {
+  _downloadCsv('usuarios.csv', ['Nome','E-mail','Telefone','Cidade','UF','Status','Cadastro'], S.users.map(u => [u.nome, u.email, u.tel, u.cidade, u.uf, statusOf(u), fmtDT(u.registered_at)]));
+  closeM('mExportCsv');
+});
+$('csvDocs').addEventListener('click', () => {
+  _downloadCsv('documentos.csv', ['Data','Titular','CPF','Categoria','Tipo','Gerado por'], S.docs.map(d => [fmtDT(d.created_at), d.nome, d.cpf, d.cat, d.type, d.user_email]));
+  closeM('mExportCsv');
+});
+$('csvFinanceiro').addEventListener('click', () => {
+  const rows = S.pix.filter(p => p.status==='paid').map(p => [fmtDT(p.paid_at||p.created_at), p.user_email, fmtBRL(p.valor_cents), p.creditos_concedidos||'', p.status]);
+  _downloadCsv('financeiro.csv', ['Data','Usuário','Valor','Créditos','Status'], rows);
+  closeM('mExportCsv');
+});
+$('csvCnh').addEventListener('click', () => {
+  _downloadCsv('cnh.csv', ['Titular','CPF','Categoria','UF','Criada em','Atualizada em'], S.cnhAccounts.map(a => [a.nome, a.cpf_raw, a.cat, a.uf, fmtDT(a.created_at), fmtDT(a.updated_at)]));
+  closeM('mExportCsv');
+});
+$('csvLog').addEventListener('click', () => {
+  _downloadCsv('atividade.csv', ['Data','Admin','Ação','Alvo','Detalhe'], S.adminLog.map(l => [fmtDT(l.created_at), l.admin_email, l.action, l.alvo, l.detalhe]));
+  closeM('mExportCsv');
+});
+
+// ══════════════════════════════════════════════════════════════
+//  SYSTEM SETTINGS
+// ══════════════════════════════════════════════════════════════
+function renderSettings(){
+  const s = S.settings || {};
+  if(document.activeElement !== $('stAppName')) $('stAppName').value = s.app_name || '';
+  if(document.activeElement !== $('stPreviaLimit')) $('stPreviaLimit').value = s.previa_limite_padrao || '3';
+  if(document.activeElement !== $('stMaintenanceMsg')) $('stMaintenanceMsg').value = s.maintenance_msg || '';
+  if(document.activeElement !== $('stGroupLink')) $('stGroupLink').value = s.group_link || '';
+  if(document.activeElement !== $('stSupportEmail')) $('stSupportEmail').value = s.support_email || '';
+  if(document.activeElement !== $('stSupportPhone')) $('stSupportPhone').value = s.support_phone || '';
+  $('stMaintenanceMode').checked = s.maintenance_mode === 'true' || s.maintenance_mode === true;
+  $('stNewSignups').checked = s.allow_signups !== 'false' && s.allow_signups !== false;
+  // System info
+  $('sysInfo').innerHTML = `
+    <div>📊 Usuários: <b>${S.users.length}</b> · Documentos: <b>${S.docs.length}</b> · CNH: <b>${S.cnhAccounts.length}</b></div>
+    <div>💰 Créditos em circulação: <b>${S.wallets.reduce((a,w)=>a+(w.balance||0),0)}</b> · Pix pagos: <b>${S.pix.filter(p=>p.status==='paid').length}</b></div>
+    <div>👨‍⚕️ Profissionais: <b>${S.profissionais.length}</b> · Templates: <b>${S.templates.length}</b></div>
+    <div>🛡️ Admins: <b>${S.adminsList.length}</b> · Módulos custom: <b>${(S.customModules||[]).length}</b></div>
+    <div>🕐 Último sync: <b>${new Date().toLocaleString('pt-BR')}</b></div>`;
+}
+$('stSave').addEventListener('click', async () => {
+  const pairs = {
+    app_name: $('stAppName').value.trim(),
+    previa_limite_padrao: $('stPreviaLimit').value.trim() || '3',
+    maintenance_msg: $('stMaintenanceMsg').value.trim(),
+    group_link: $('stGroupLink').value.trim(),
+    support_email: $('stSupportEmail').value.trim(),
+    support_phone: $('stSupportPhone').value.trim(),
+    maintenance_mode: $('stMaintenanceMode').checked ? 'true' : 'false',
+    allow_signups: $('stNewSignups').checked ? 'true' : 'false',
+  };
+  $('stSave').disabled = true;
+  try {
+    for (const [key, value] of Object.entries(pairs)) {
+      await sb.from('app_settings').upsert({ key, value }, { onConflict: 'key' });
+    }
+    logAction('settings_salvar', 'sistema', null, Object.keys(pairs).join(', '));
+    toast('Configurações salvas!', 'ok');
+    await loadAll();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+  finally { $('stSave').disabled = false; }
+});
+
+// ══════════════════════════════════════════════════════════════
+//  ADMIN MANAGEMENT
+// ══════════════════════════════════════════════════════════════
+function renderAdmins(){
+  $('adminsBody').innerHTML = S.adminsList.length ? S.adminsList.map(a => `
+    <tr>
+      <td>${nameCell(a.email || a.user_id, '')}</td>
+      <td class="muted">${fmtDT(a.created_at)}</td>
+      <td class="muted" style="font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(a.user_id||'')}</td>
+      <td class="actions">
+        ${a.user_id !== (S.admin && S.admin.id) ? `<button class="btn btn-danger btn-sm" data-rm-admin="${esc(a.user_id)}">Remover</button>` : '<span class="pill ok">Você</span>'}
+      </td>
+    </tr>`).join('') : '<tr><td class="empty" colspan="4"><div class="ic">🛡️</div>Nenhum admin cadastrado.</td></tr>';
+  $('adminsBody').querySelectorAll('[data-rm-admin]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const uid = btn.dataset.rmAdmin;
+      if(!confirm('Remover este administrador?')) return;
+      btn.disabled = true;
+      const { error } = await sb.from('admins').delete().eq('user_id', uid);
+      if(error){ toast('Erro: ' + error.message, 'error'); btn.disabled = false; return; }
+      logAction('admin_remover', 'admin', uid, '');
+      toast('Admin removido', 'ok');
+      await loadAll();
+    });
+  });
+}
+$('btnNovoAdmin').addEventListener('click', () => { $('admEmail').value = ''; $('admErr').classList.add('hidden'); openM('mAdmin'); });
+$('admSalvar').addEventListener('click', async () => {
+  const email = $('admEmail').value.trim().toLowerCase();
+  if(!email){ $('admErr').textContent = 'Informe o e-mail.'; $('admErr').classList.remove('hidden'); return; }
+  const user = S.users.find(u => (u.email||'').toLowerCase() === email);
+  if(!user){ $('admErr').textContent = 'Nenhuma conta encontrada com esse e-mail. O usuário precisa ter feito login pelo menos uma vez.'; $('admErr').classList.remove('hidden'); return; }
+  $('admSalvar').disabled = true;
+  const { error } = await sb.from('admins').insert({ user_id: user.id, email });
+  $('admSalvar').disabled = false;
+  if(error){ $('admErr').textContent = error.message; $('admErr').classList.remove('hidden'); return; }
+  logAction('admin_adicionar', 'admin', email, '');
+  closeM('mAdmin');
+  toast('Admin adicionado!', 'ok');
+  await loadAll();
+});
+
+// ══════════════════════════════════════════════════════════════
+//  COUPONS (CUPONS)
+// ══════════════════════════════════════════════════════════════
+let _cupEditId = null;
+function renderCupons(){
+  const q = ($('fCupomSearch')?.value||'').trim().toLowerCase();
+  const list = q ? S.cupons.filter(c => String(c.codigo||'').toLowerCase().includes(q)) : S.cupons;
+  $('cuponsBody').innerHTML = list.length ? list.map(c => {
+    const expired = c.expira_em && new Date(c.expira_em) < new Date();
+    const statusTxt = !c.ativo ? '<span class="pill gray">Inativo</span>' : expired ? '<span class="pill warn">Expirado</span>' : '<span class="pill ok">Ativo</span>';
+    return `<tr>
+      <td><b>${esc(c.codigo)}</b></td>
+      <td>${c.creditos}</td>
+      <td>${c.usos || 0}</td>
+      <td>${c.limite_usos || '∞'}</td>
+      <td class="muted">${c.expira_em ? fmtD(c.expira_em) : '—'}</td>
+      <td>${statusTxt}</td>
+      <td class="actions">
+        <button class="btn btn-ghost btn-sm" data-edit-cup="${c.id}">Editar</button>
+        <button class="btn btn-danger btn-sm" data-del-cup="${c.id}">Apagar</button>
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td class="empty" colspan="7"><div class="ic">🎟️</div>Nenhum cupom.</td></tr>';
+  $('cuponsBody').querySelectorAll('[data-edit-cup]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const c = S.cupons.find(x => x.id == btn.dataset.editCup);
+      if(!c) return;
+      _cupEditId = c.id;
+      $('mCupomTitle').textContent = 'Editar cupom';
+      $('cupCodigo').value = c.codigo;
+      $('cupCreditos').value = c.creditos;
+      $('cupLimite').value = c.limite_usos || 0;
+      $('cupExpira').value = c.expira_em ? c.expira_em.slice(0,10) : '';
+      $('cupAtivo').checked = c.ativo;
+      $('cupErr').classList.add('hidden');
+      openM('mCupom');
+    });
+  });
+  $('cuponsBody').querySelectorAll('[data-del-cup]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if(!confirm('Apagar este cupom?')) return;
+      btn.disabled = true;
+      await sb.from('cupons').delete().eq('id', btn.dataset.delCup);
+      logAction('cupom_apagar', 'cupom', btn.dataset.delCup, '');
+      toast('Cupom apagado', 'ok');
+      await loadAll();
+    });
+  });
+}
+if($('fCupomSearch')) $('fCupomSearch').addEventListener('input', renderCupons);
+$('btnNovoCupom').addEventListener('click', () => {
+  _cupEditId = null;
+  $('mCupomTitle').textContent = 'Novo cupom';
+  $('cupCodigo').value = '';
+  $('cupCreditos').value = 5;
+  $('cupLimite').value = 100;
+  $('cupExpira').value = '';
+  $('cupAtivo').checked = true;
+  $('cupErr').classList.add('hidden');
+  openM('mCupom');
+});
+$('cupSalvar').addEventListener('click', async () => {
+  const codigo = $('cupCodigo').value.trim().toUpperCase();
+  if(!codigo || codigo.length < 3){ $('cupErr').textContent = 'Código precisa ter pelo menos 3 caracteres.'; $('cupErr').classList.remove('hidden'); return; }
+  const creditos = parseInt($('cupCreditos').value) || 0;
+  if(creditos < 1){ $('cupErr').textContent = 'Créditos precisa ser pelo menos 1.'; $('cupErr').classList.remove('hidden'); return; }
+  $('cupSalvar').disabled = true;
+  const row = { codigo, creditos, limite_usos: parseInt($('cupLimite').value)||0, expira_em: $('cupExpira').value||null, ativo: $('cupAtivo').checked };
+  try {
+    if(_cupEditId){
+      const { error } = await sb.from('cupons').update(row).eq('id', _cupEditId);
+      if(error) throw error;
+      logAction('cupom_editar', 'cupom', codigo, creditos + ' créditos');
+    } else {
+      row.usos = 0;
+      row.created_at = new Date().toISOString();
+      const { error } = await sb.from('cupons').insert(row);
+      if(error) throw error;
+      logAction('cupom_criar', 'cupom', codigo, creditos + ' créditos');
+    }
+    closeM('mCupom');
+    toast(_cupEditId ? 'Cupom atualizado!' : 'Cupom criado!', 'ok');
+    await loadAll();
+  } catch(e){ $('cupErr').textContent = e.message; $('cupErr').classList.remove('hidden'); }
+  finally { $('cupSalvar').disabled = false; }
+});
+
+// ══════════════════════════════════════════════════════════════
+//  DIRECT MESSAGE (aviso pra cliente específico)
+// ══════════════════════════════════════════════════════════════
+async function sendDirectMessage(userEmail, titulo, mensagem){
+  const { error } = await sb.from('avisos').insert({
+    titulo, mensagem, icone: '💬', ativo: true,
+    max_views: 1, estilo: 'card',
+    target_email: userEmail,
+    created_at: new Date().toISOString(),
+  });
+  if(error){ toast('Erro ao enviar: ' + error.message, 'error'); return; }
+  logAction('msg_direta', 'usuario', userEmail, titulo);
+  toast('Mensagem enviada para ' + userEmail, 'ok');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  MODULE PANEL — Liga/desliga, preço, stats
+// ══════════════════════════════════════════════════════════════
+const BUILTIN_MODULES = [
+  { key: 'cnh', nome: 'CNH do Brasil', icone: '🪪', desc: 'Documento de habilitação com foto e assinatura' },
+  { key: 'prontuario', nome: 'Prontuário Completo', icone: '📋', desc: 'Prontuário médico com CNH + certidão + laudo' },
+  { key: 'certidao', nome: 'Certidão de Prontuário', icone: '📜', desc: 'Certidão com dados do prontuário e observações' },
+  { key: 'laudo', nome: 'Laudo Médico', icone: '🩺', desc: 'Laudo com diagnóstico CID e dados do profissional' },
+];
+function renderModulePanel(){
+  const s = S.settings || {};
+  const html = BUILTIN_MODULES.map(m => {
+    const enabled = s['mod_' + m.key + '_enabled'] !== 'false';
+    const price = S.docPrices[m.key] || 1;
+    const count = S.docs.filter(d => (d.cat||'').toLowerCase().includes(m.key)).length;
+    const today = S.docs.filter(d => (d.cat||'').toLowerCase().includes(m.key) && (Date.now() - ts(d.created_at)) < 86400000).length;
+    return `<div class="card" style="margin-bottom:12px">
+      <div class="card-b" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div style="font-size:28px">${m.icone}</div>
+        <div style="flex:1;min-width:140px">
+          <div style="font-weight:800;font-size:15px">${esc(m.nome)}</div>
+          <div class="muted" style="font-size:12px">${esc(m.desc)}</div>
+          <div class="muted" style="font-size:11px;margin-top:4px">📊 ${count} docs total · ${today} hoje</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="field" style="margin:0;width:90px"><label style="font-size:10px">Preço (créd.)</label><input class="input" type="number" min="0" step="1" value="${price}" data-mod-price="${m.key}" style="text-align:center"></div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;white-space:nowrap">
+            <input type="checkbox" ${enabled ? 'checked' : ''} data-mod-toggle="${m.key}" style="width:18px;height:18px;accent-color:var(--g2)">
+            ${enabled ? '<span class="pill ok">Ativo</span>' : '<span class="pill gray">Desativado</span>'}
+          </label>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // Custom modules
+  const customHtml = (S.customModules||[]).map(m => {
+    const count = S.docs.filter(d => d.cat === m.nome).length;
+    return `<div class="card" style="margin-bottom:12px">
+      <div class="card-b" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div style="font-size:28px">${esc(m.icone||'📦')}</div>
+        <div style="flex:1;min-width:140px">
+          <div style="font-weight:800;font-size:15px">${esc(m.nome)} <span class="pill info" style="font-size:10px">Custom</span></div>
+          <div class="muted" style="font-size:12px">${esc(m.descricao||'')}</div>
+          <div class="muted" style="font-size:11px;margin-top:4px">📊 ${count} docs total</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn btn-ghost btn-sm" data-edit-mod="${m.id}">Editar</button>
+          <button class="btn btn-danger btn-sm" data-del-mod="${m.id}">Apagar</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+            <input type="checkbox" ${m.status==='ativo'?'checked':''} data-cmod-toggle="${m.id}" style="width:18px;height:18px;accent-color:var(--g2)">
+            ${m.status==='ativo' ? '<span class="pill ok">Ativo</span>' : '<span class="pill gray">Inativo</span>'}
+          </label>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  $('modulePanelList').innerHTML = '<div class="section-t">Módulos nativos</div>' + html +
+    '<div class="section-t" style="margin-top:20px">Módulos customizados</div>' + (customHtml || '<div class="muted" style="font-size:13px;padding:8px 0">Nenhum módulo customizado criado ainda.</div>');
+  // Bind toggle/price events
+  $('modulePanelList').querySelectorAll('[data-mod-toggle]').forEach(cb => {
+    cb.addEventListener('change', async () => {
+      const key = 'mod_' + cb.dataset.modToggle + '_enabled';
+      await sb.from('app_settings').upsert({ key, value: cb.checked ? 'true' : 'false' }, { onConflict: 'key' });
+      logAction('modulo_toggle', 'modulo', cb.dataset.modToggle, cb.checked ? 'ativado' : 'desativado');
+      toast(cb.checked ? 'Módulo ativado' : 'Módulo desativado', 'ok');
+      await loadAll();
+    });
+  });
+  $('modulePanelList').querySelectorAll('[data-mod-price]').forEach(inp => {
+    inp.addEventListener('change', async () => {
+      const key = inp.dataset.modPrice;
+      const val = parseInt(inp.value) || 1;
+      S.docPrices[key] = val;
+      await sb.from('app_settings').upsert({ key: 'doc_prices', value: JSON.stringify(S.docPrices) }, { onConflict: 'key' });
+      logAction('modulo_preco', 'modulo', key, val + ' créditos');
+      toast('Preço atualizado: ' + val + ' crédito(s)', 'ok');
+    });
+  });
+  $('modulePanelList').querySelectorAll('[data-cmod-toggle]').forEach(cb => {
+    cb.addEventListener('change', async () => {
+      const id = cb.dataset.cmodToggle;
+      await sb.from('custom_modules').update({ status: cb.checked ? 'ativo' : 'inativo' }).eq('id', id);
+      logAction('cmod_toggle', 'modulo', id, cb.checked ? 'ativado' : 'desativado');
+      toast(cb.checked ? 'Módulo ativado' : 'Módulo desativado', 'ok');
+      await loadAll();
+    });
+  });
+  $('modulePanelList').querySelectorAll('[data-edit-mod]').forEach(btn => {
+    btn.addEventListener('click', () => { const m = (S.customModules||[]).find(x=>x.id==btn.dataset.editMod); if(m) openModuleBuilder(m); });
+  });
+  $('modulePanelList').querySelectorAll('[data-del-mod]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if(!confirm('Apagar este módulo customizado? Essa ação não pode ser desfeita.')) return;
+      await sb.from('custom_modules').delete().eq('id', btn.dataset.delMod);
+      logAction('cmod_apagar', 'modulo', btn.dataset.delMod, '');
+      toast('Módulo apagado', 'ok');
+      await loadAll();
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  MODULE BUILDER — Criar módulo do zero
+// ══════════════════════════════════════════════════════════════
+let _modBuilderState = null;
+function openModuleBuilder(existing){
+  _modBuilderState = existing ? JSON.parse(JSON.stringify(existing)) : {
+    id: null, nome: '', icone: '📦', cor: '#2563eb', descricao: '', categoria: 'outro',
+    preco_creditos: 1, status: 'rascunho',
+    pdf_base_b64: null, paginas: 1,
+    campos: [], coordenadas: [],
+    regras: { bloqueio_cpf: false, marca_dagua: true, assinatura_obrigatoria: false, limite_diario: 0 },
+  };
+  _renderModuleBuilder();
+  openM('mModBuilder');
+}
+function _renderModuleBuilder(){
+  const m = _modBuilderState;
+  if(!m) return;
+  // Step 1: Identity
+  $('mbNome').value = m.nome;
+  $('mbIcone').value = m.icone;
+  $('mbCor').value = m.cor || '#2563eb';
+  $('mbDesc').value = m.descricao;
+  $('mbCategoria').value = m.categoria;
+  $('mbPreco').value = m.preco_creditos;
+  $('mbStatus').value = m.status;
+  // Step 3: Fields
+  _renderBuilderFields();
+}
+function _renderBuilderFields(){
+  const m = _modBuilderState;
+  if(!m) return;
+  const container = $('mbFieldsList');
+  if(!container) return;
+  container.innerHTML = m.campos.length ? m.campos.map((f, i) => `
+    <div class="card" style="margin-bottom:8px" data-field-idx="${i}">
+      <div class="card-b" style="display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap">
+        <span style="font-size:16px;cursor:grab" class="drag-handle">⠿</span>
+        <div style="flex:1;min-width:120px">
+          <div style="font-weight:700;font-size:13px">${esc(f.label || 'Campo ' + (i+1))}</div>
+          <div class="muted" style="font-size:11px">${esc(f.tipo)} ${f.obrigatorio ? '· obrigatório' : ''} ${f.condicional_campo ? '· condicional' : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" data-edit-field="${i}">Editar</button>
+          <button class="btn btn-danger btn-sm" data-del-field="${i}" style="padding:4px 8px">✕</button>
+        </div>
+      </div>
+    </div>`).join('') : '<div class="muted" style="font-size:13px;padding:8px 0">Nenhum campo adicionado. Clique em <b>+ Adicionar campo</b> para começar.</div>';
+  container.querySelectorAll('[data-edit-field]').forEach(btn => {
+    btn.addEventListener('click', () => _openFieldEditor(parseInt(btn.dataset.editField)));
+  });
+  container.querySelectorAll('[data-del-field]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      m.campos.splice(parseInt(btn.dataset.delField), 1);
+      m.coordenadas.splice(parseInt(btn.dataset.delField), 1);
+      _renderBuilderFields();
+    });
+  });
+}
+function _openFieldEditor(idx){
+  const m = _modBuilderState;
+  const isNew = idx === -1;
+  const f = isNew ? { tipo: 'texto', label: '', placeholder: '', obrigatorio: false, validacao: '', valor_padrao: '', condicional_campo: '', condicional_valor: '', grupo: '' } : m.campos[idx];
+  const coord = isNew ? { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1 } : (m.coordenadas[idx] || { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1 });
+  $('feLabel').value = f.label;
+  $('feTipo').value = f.tipo;
+  $('fePlaceholder').value = f.placeholder || '';
+  $('feObrigatorio').checked = f.obrigatorio;
+  $('feValidacao').value = f.validacao || '';
+  $('feValorPadrao').value = f.valor_padrao || '';
+  $('feCondCampo').value = f.condicional_campo || '';
+  $('feCondValor').value = f.condicional_valor || '';
+  $('feGrupo').value = f.grupo || '';
+  $('feCX').value = coord.x;
+  $('feCY').value = coord.y;
+  $('feCFontSize').value = coord.fontSize;
+  $('feCFontFamily').value = coord.fontFamily || 'Helvetica';
+  $('feCColor').value = coord.color || '#000000';
+  $('feCRotation').value = coord.rotation || 0;
+  $('feCMaxWidth').value = coord.maxWidth || 200;
+  $('feCPagina').value = coord.pagina || 1;
+  $('feIdx').value = isNew ? '-1' : idx;
+  $('feErr').style.display = 'none';
+  openM('mFieldEditor');
+}
+$('btnAddField').addEventListener('click', () => _openFieldEditor(-1));
+$('feSalvar').addEventListener('click', () => {
+  const m = _modBuilderState;
+  if(!m) return;
+  const label = $('feLabel').value.trim();
+  if(!label){ $('feErr').textContent = 'Label é obrigatório.'; $('feErr').style.display = ''; return; }
+  const idx = parseInt($('feIdx').value);
+  const f = {
+    tipo: $('feTipo').value, label, placeholder: $('fePlaceholder').value.trim(),
+    obrigatorio: $('feObrigatorio').checked, validacao: $('feValidacao').value.trim(),
+    valor_padrao: $('feValorPadrao').value.trim(),
+    condicional_campo: $('feCondCampo').value.trim(), condicional_valor: $('feCondValor').value.trim(),
+    grupo: $('feGrupo').value.trim(),
+  };
+  const coord = {
+    x: parseFloat($('feCX').value)||50, y: parseFloat($('feCY').value)||50,
+    fontSize: parseFloat($('feCFontSize').value)||12, fontFamily: $('feCFontFamily').value||'Helvetica',
+    color: $('feCColor').value||'#000000', rotation: parseInt($('feCRotation').value)||0,
+    maxWidth: parseInt($('feCMaxWidth').value)||200, pagina: parseInt($('feCPagina').value)||1,
+  };
+  if(idx === -1){
+    m.campos.push(f);
+    m.coordenadas.push(coord);
+  } else {
+    m.campos[idx] = f;
+    m.coordenadas[idx] = coord;
+  }
+  closeM('mFieldEditor');
+  _renderBuilderFields();
+});
+
+// PDF base upload
+$('mbPdfUpload').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    _modBuilderState.pdf_base_b64 = reader.result.split(',')[1];
+    $('mbPdfStatus').textContent = '✅ PDF carregado: ' + file.name + ' (' + (file.size/1024).toFixed(0) + ' KB)';
+    $('mbPdfStatus').style.color = 'var(--ok)';
+  };
+  reader.readAsDataURL(file);
+});
+
+// Save module
+$('mbSalvar').addEventListener('click', async () => {
+  const m = _modBuilderState;
+  if(!m) return;
+  m.nome = $('mbNome').value.trim();
+  m.icone = $('mbIcone').value.trim() || '📦';
+  m.cor = $('mbCor').value;
+  m.descricao = $('mbDesc').value.trim();
+  m.categoria = $('mbCategoria').value;
+  m.preco_creditos = parseInt($('mbPreco').value) || 1;
+  m.status = $('mbStatus').value;
+  m.regras = { bloqueio_cpf: $('mbRegraBloqueioCpf').checked, marca_dagua: $('mbRegraMarca').checked, assinatura_obrigatoria: $('mbRegraAssinatura').checked };
+  if(!m.nome){ toast('Nome do módulo é obrigatório', 'error'); return; }
+  if(!m.campos.length){ toast('Adicione pelo menos um campo', 'error'); return; }
+  $('mbSalvar').disabled = true;
+  try {
+    const row = {
+      nome: m.nome, icone: m.icone, cor: m.cor, descricao: m.descricao,
+      categoria: m.categoria, preco_creditos: m.preco_creditos, status: m.status,
+      pdf_base_b64: m.pdf_base_b64, paginas: m.paginas || 1,
+      campos: JSON.stringify(m.campos), coordenadas: JSON.stringify(m.coordenadas),
+      regras: JSON.stringify(m.regras), updated_at: new Date().toISOString(),
+    };
+    if(m.id){
+      const { error } = await sb.from('custom_modules').update(row).eq('id', m.id);
+      if(error) throw error;
+      logAction('cmod_editar', 'modulo', m.nome, m.campos.length + ' campos');
+    } else {
+      row.created_at = new Date().toISOString();
+      row.created_by = (S.admin && S.admin.email) || null;
+      const { error } = await sb.from('custom_modules').insert(row);
+      if(error) throw error;
+      logAction('cmod_criar', 'modulo', m.nome, m.campos.length + ' campos');
+    }
+    closeM('mModBuilder');
+    toast(m.id ? 'Módulo atualizado!' : 'Módulo criado!', 'ok');
+    await loadAll();
+  } catch(e){ toast('Erro: ' + e.message, 'error'); }
+  finally { $('mbSalvar').disabled = false; }
+});
+
+// ══════════════════════════════════════════════════════════════
+//  THEME EDITOR (cores, logo, login, footer, termos)
+// ══════════════════════════════════════════════════════════════
+function renderThemeEditor(){
+  const s = S.settings || {};
+  if(document.activeElement !== $('thPrimary')) $('thPrimary').value = s.theme_primary || '#2563eb';
+  if(document.activeElement !== $('thSecondary')) $('thSecondary').value = s.theme_secondary || '#60a5fa';
+  if(document.activeElement !== $('thBg')) $('thBg').value = s.theme_bg || '#0a1409';
+  if(document.activeElement !== $('thLoginTitle')) $('thLoginTitle').value = s.login_title || '';
+  if(document.activeElement !== $('thLoginSub')) $('thLoginSub').value = s.login_subtitle || '';
+  if(document.activeElement !== $('thLoginMsg')) $('thLoginMsg').value = s.login_welcome || '';
+  if(document.activeElement !== $('thFooter')) $('thFooter').value = s.footer_text || '';
+  if(document.activeElement !== $('thFooterLinks')) $('thFooterLinks').value = s.footer_links || '';
+  if(document.activeElement !== $('thTermos')) $('thTermos').value = s.termos_uso || '';
+  if(document.activeElement !== $('thPrivacidade')) $('thPrivacidade').value = s.politica_privacidade || '';
+  $('thLogoStatus').textContent = s.logo_url ? '✅ Logo customizada ativa' : 'Usando logo padrão';
+  // Preview
+  $('thPreviewPrimary').style.background = s.theme_primary || '#2563eb';
+  $('thPreviewSecondary').style.background = s.theme_secondary || '#60a5fa';
+  $('thPreviewBg').style.background = s.theme_bg || '#0a1409';
+}
+$('thSave').addEventListener('click', async () => {
+  const pairs = {
+    theme_primary: $('thPrimary').value,
+    theme_secondary: $('thSecondary').value,
+    theme_bg: $('thBg').value,
+    login_title: $('thLoginTitle').value.trim(),
+    login_subtitle: $('thLoginSub').value.trim(),
+    login_welcome: $('thLoginMsg').value.trim(),
+    footer_text: $('thFooter').value.trim(),
+    footer_links: $('thFooterLinks').value.trim(),
+    termos_uso: $('thTermos').value.trim(),
+    politica_privacidade: $('thPrivacidade').value.trim(),
+  };
+  $('thSave').disabled = true;
+  try {
+    for(const [key, value] of Object.entries(pairs)){
+      await sb.from('app_settings').upsert({ key, value }, { onConflict: 'key' });
+    }
+    logAction('tema_salvar', 'sistema', null, 'cores + login + footer + termos');
+    toast('Tema salvo! As mudanças aparecem pro cliente na próxima vez que abrir o app.', 'ok');
+  } catch(e){ toast('Erro: ' + e.message, 'error'); }
+  finally { $('thSave').disabled = false; }
+});
+$('thLogoUpload').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.size > 500000){ toast('Logo muito grande. Máximo 500 KB.', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    await sb.from('app_settings').upsert({ key: 'logo_url', value: reader.result }, { onConflict: 'key' });
+    logAction('logo_trocar', 'sistema', null, file.name);
+    toast('Logo atualizada!', 'ok');
+    $('thLogoStatus').textContent = '✅ Logo customizada ativa';
+    await loadAll();
+  };
+  reader.readAsDataURL(file);
+});
+$('thLogoRemove').addEventListener('click', async () => {
+  await sb.from('app_settings').upsert({ key: 'logo_url', value: '' }, { onConflict: 'key' });
+  logAction('logo_remover', 'sistema', null, '');
+  toast('Logo removida, voltou ao padrão.', 'ok');
+  $('thLogoStatus').textContent = 'Usando logo padrão';
+  await loadAll();
+});
+
+// ══════════════════════════════════════════════════════════════
+//  DASHBOARD CHARTS
+// ══════════════════════════════════════════════════════════════
+function _buildMiniChart(containerId, data, labels){
+  const max = Math.max(...data, 1);
+  const barsHtml = data.map((v, i) => {
+    const h = Math.max(2, (v / max) * 100);
+    return `<div class="chart-bar" style="height:${h}%"><span class="tip">${labels[i]}: ${v}</span></div>`;
+  }).join('');
+  const labelsHtml = labels.map(l => `<span>${esc(l)}</span>`).join('');
+  const el = $(containerId);
+  if(el) el.innerHTML = `<div class="chart-bars">${barsHtml}</div><div class="chart-labels">${labelsHtml}</div>`;
+}
+function renderDashboardCharts(){
+  // Docs per day (last 14 days)
+  const days14 = [];
+  const labels14 = [];
+  for(let i = 13; i >= 0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    labels14.push(d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}));
+    days14.push(S.docs.filter(x => (x.created_at||'').slice(0,10) === key).length);
+  }
+  _buildMiniChart('chartDocsDay', days14, labels14);
+  // Revenue per day (last 14 days)
+  const rev14 = [];
+  for(let i = 13; i >= 0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    rev14.push(S.pix.filter(p => p.status === 'paid' && (p.paid_at||p.created_at||'').slice(0,10) === key).reduce((a,p) => a + (p.valor_cents||0), 0) / 100);
+  }
+  _buildMiniChart('chartRevDay', rev14, labels14);
+  // Signups per day (last 14 days)
+  const sig14 = [];
+  for(let i = 13; i >= 0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    sig14.push(S.users.filter(u => (u.registered_at||u.created_at||'').slice(0,10) === key).length);
+  }
+  _buildMiniChart('chartSignups', sig14, labels14);
+}
 
 // ── Inicialização ──
 (async function init(){

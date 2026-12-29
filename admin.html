@@ -299,6 +299,87 @@ tbody tr:hover{background:#f8fafb}
 .chart-bar:hover .tip{display:block}
 .chart-labels{display:flex;gap:3px;padding:4px 10px;font-size:9px;color:var(--mt)}
 .chart-labels span{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Visual PDF Editor ── */
+.pdf-editor-wrap{position:relative;border:2px solid var(--bd);border-radius:10px;overflow:hidden;background:#e5e5e5}
+.pdf-editor-canvas{position:relative;overflow:auto;cursor:crosshair}
+.pdf-editor-canvas img,.pdf-editor-canvas canvas{display:block;max-width:100%;user-select:none}
+.pdf-editor-toolbar{display:flex;gap:6px;padding:8px;background:var(--cd);border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:center}
+.pdf-editor-toolbar .btn{min-height:28px;padding:3px 8px;font-size:11px}
+.pdf-editor-toolbar select,.pdf-editor-toolbar input{min-height:28px;padding:2px 6px;font-size:11px;border:1px solid var(--bd);border-radius:6px}
+.pdf-field-marker{position:absolute;border:2px dashed var(--g2);background:rgba(37,99,235,.08);padding:2px 4px;font-size:9px;font-weight:700;color:var(--g1);cursor:move;border-radius:4px;user-select:none;z-index:2;white-space:nowrap}
+.pdf-field-marker.selected{border-color:#ef4444;background:rgba(239,68,68,.1);z-index:3}
+.pdf-field-marker:hover{background:rgba(37,99,235,.15)}
+.pdf-grid-overlay{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.3}
+.pdf-ruler-h,.pdf-ruler-v{position:absolute;background:#f0f0f0;z-index:4}
+.pdf-ruler-h{top:0;left:20px;right:0;height:20px;border-bottom:1px solid #ccc}
+.pdf-ruler-v{top:20px;left:0;bottom:0;width:20px;border-right:1px solid #ccc}
+.pdf-ruler-tick{position:absolute;font-size:7px;color:#999}
+.zoom-controls{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700}
+.zoom-controls .btn{width:24px;height:24px;padding:0;font-size:14px;border-radius:6px}
+
+/* ── Drag reorder ── */
+.drag-handle{cursor:grab;opacity:.4;transition:opacity .15s;user-select:none}
+.drag-handle:hover{opacity:1}
+.field-card-dragging{opacity:.5;border-style:dashed}
+.field-card-dragover{border-top:3px solid var(--g2)}
+
+/* ── Field type badges ── */
+.field-type-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:4px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.field-type-badge.foto{background:#fef3c7;color:#92400e}
+.field-type-badge.assinatura{background:#dbeafe;color:#1e40af}
+.field-type-badge.tabela{background:#e0e7ff;color:#3730a3}
+.field-type-badge.calculado{background:#d1fae5;color:#065f46}
+.field-type-badge.barcode{background:#f3e8ff;color:#6b21a8}
+.field-type-badge.repetidor{background:#fce7f3;color:#9d174d}
+.field-type-badge.auto{background:#ecfdf5;color:#047857}
+
+/* ── Splash screen ── */
+.splash-preview{width:200px;height:120px;border:1px solid var(--bd);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;position:relative}
+.splash-preview img{max-width:100%;max-height:100%;object-fit:contain}
+
+/* ── Live theme preview ── */
+.theme-live-preview{border:1px solid var(--bd);border-radius:10px;overflow:hidden;height:280px;position:relative}
+.theme-live-preview iframe{width:100%;height:100%;border:0}
+.theme-preview-phone{width:180px;height:320px;border:3px solid #333;border-radius:24px;overflow:hidden;position:relative;margin:0 auto}
+.theme-preview-phone iframe{width:100%;height:100%;border:0}
+
+/* ── Chart period selector ── */
+.chart-period{display:flex;gap:4px}
+.chart-period button{padding:3px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--cd);font-size:11px;font-weight:700;cursor:pointer;color:var(--mt)}
+.chart-period button.on{background:var(--g1);color:#fff;border-color:var(--g1)}
+
+/* ── Module builder tabs ── */
+.mb-tabs{display:flex;border-bottom:2px solid var(--bd);gap:0}
+.mb-tab{padding:8px 16px;border:0;background:none;font-size:13px;font-weight:700;color:var(--mt);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s}
+.mb-tab:hover{color:var(--tx)}
+.mb-tab.on{color:var(--g1);border-bottom-color:var(--g1)}
+.mb-tab-content{display:none}
+.mb-tab-content.on{display:block}
+
+/* ── Signature pad ── */
+.sig-pad-wrap{border:2px solid var(--bd);border-radius:10px;overflow:hidden;background:#fff}
+.sig-pad-wrap canvas{display:block;cursor:crosshair}
+
+/* ── Conditional field builder ── */
+.cond-row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}
+.cond-row:last-child{border-bottom:0}
+
+/* ── Settings sections ── */
+.settings-section{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);box-shadow:var(--sh);margin-bottom:12px}
+.settings-section-h{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;cursor:pointer}
+.settings-section-h h3{font-size:14px;font-weight:700}
+.settings-section-h .arrow{transition:transform .2s;font-size:12px}
+.settings-section-h .arrow.open{transform:rotate(90deg)}
+.settings-section-b{padding:16px;display:none}
+.settings-section-b.open{display:block}
+
+/* ── Preset themes ── */
+.theme-preset{display:flex;gap:4px;cursor:pointer;padding:8px;border:2px solid transparent;border-radius:10px;align-items:center;transition:border-color .15s}
+.theme-preset:hover{border-color:var(--bd)}
+.theme-preset.selected{border-color:var(--g2)}
+.theme-preset .swatch{width:20px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.1)}
+.theme-presets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 </style>
 </head>
 <body>
@@ -705,6 +786,45 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div class="card">
+          <div class="card-h"><h2>💰 Créditos e preços</h2><span class="sub">Regras do sistema de créditos</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+              <div class="field"><label>Créditos iniciais (novo cliente)</label><input class="input" id="stCreditosIniciais" type="number" min="0" value="5" placeholder="5"></div>
+              <div class="field"><label>Preço por crédito (R$)</label><input class="input" id="stPrecoCred" type="number" min="0" step="0.01" value="1.00" placeholder="1.00"></div>
+              <div class="field"><label>Bônus por indicação (créd.)</label><input class="input" id="stBonusIndicacao" type="number" min="0" value="3" placeholder="3"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="field"><label>Limite docs/hora por cliente</label><input class="input" id="stLimiteHora" type="number" min="0" value="0" placeholder="0 = ilimitado"></div>
+              <div class="field"><label>Limite docs/dia por cliente</label><input class="input" id="stLimiteDia" type="number" min="0" value="0" placeholder="0 = ilimitado"></div>
+            </div>
+            <button class="btn btn-info btn-sm" id="stSaveCreditos" style="align-self:flex-start">Salvar créditos</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>🕐 Agendamento de manutenção</h2><span class="sub">Programar manutenção automática</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="field"><label>Início da manutenção</label><input class="input" id="stMaintStart" type="datetime-local"></div>
+              <div class="field"><label>Fim da manutenção</label><input class="input" id="stMaintEnd" type="datetime-local"></div>
+            </div>
+            <div class="field"><label>Mensagem durante manutenção</label><input class="input" id="stMaintMsg" placeholder="Sistema em manutenção programada. Voltamos em breve!"></div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="stMaintScheduled" style="width:16px;height:16px"> Habilitar manutenção programada</label>
+            <button class="btn btn-info btn-sm" id="stSaveMaint" style="align-self:flex-start">Salvar agendamento</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>🔗 Webhooks</h2><span class="sub">Notificar sistemas externos sobre eventos</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div class="field"><label>URL do webhook</label><input class="input" id="stWebhookUrl" placeholder="https://seuservidor.com/webhook"></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="stWhEvtDoc" style="width:14px;height:14px"> Novo documento</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="stWhEvtUser" style="width:14px;height:14px"> Novo cliente</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="stWhEvtPay" style="width:14px;height:14px"> Pagamento</label>
+            </div>
+            <button class="btn btn-info btn-sm" id="stSaveWebhook" style="align-self:flex-start">Salvar webhook</button>
+          </div>
+        </div>
+        <div class="card">
           <div class="card-h"><h2>Informações do sistema</h2></div>
           <div class="card-b" id="sysInfo" style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--mt)"></div>
         </div>
@@ -748,7 +868,11 @@ tbody tr:hover{background:#f8fafb}
         <div class="card">
           <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
             <p class="explain" style="margin:0">Ative/desative módulos, ajuste o preço em créditos e acompanhe as estatísticas. Módulos desativados ficam invisíveis pro cliente.</p>
-            <button class="btn btn-info btn-sm" id="btnCriarModulo">+ Criar módulo</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-info btn-sm" id="btnCriarModulo">+ Criar módulo</button>
+              <button class="btn btn-ghost btn-sm" id="btnImportMod">📥 Importar JSON</button>
+              <input type="file" accept=".json" id="modImportFile" style="display:none">
+            </div>
           </div>
         </div>
         <div id="modulePanelList"></div>
@@ -756,6 +880,12 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Aparência (Tema, Logo, Login, Footer, Termos) -->
       <section id="v-theme" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-h"><h2>🎨 Temas predefinidos</h2><span class="sub">Um clique para aplicar uma combinação completa</span></div>
+          <div class="card-b">
+            <div class="theme-presets-grid" id="themePresetsGrid"></div>
+          </div>
+        </div>
         <div class="card">
           <div class="card-h"><h2>Cores do tema</h2><span class="sub">As cores do app do cliente</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
@@ -770,6 +900,22 @@ tbody tr:hover{background:#f8fafb}
               <div id="thPreviewSecondary" style="width:36px;height:36px;border-radius:10px;border:2px solid rgba(255,255,255,.1)"></div>
               <div id="thPreviewBg" style="width:36px;height:36px;border-radius:10px;border:2px solid rgba(255,255,255,.1)"></div>
             </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>👁️ Preview ao vivo</h2><span class="sub">Veja como o cliente vai enxergar o app</span></div>
+          <div class="card-b">
+            <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+              <div>
+                <div class="muted" style="font-size:11px;text-align:center;margin-bottom:6px;font-weight:700">DESKTOP</div>
+                <div class="theme-live-preview" id="thLivePreview" style="width:400px"></div>
+              </div>
+              <div>
+                <div class="muted" style="font-size:11px;text-align:center;margin-bottom:6px;font-weight:700">MOBILE</div>
+                <div class="theme-preview-phone" id="thMobilePreview"></div>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="thRefreshPreview" style="margin-top:10px">↻ Atualizar preview</button>
           </div>
         </div>
         <div class="card">
@@ -804,15 +950,106 @@ tbody tr:hover{background:#f8fafb}
             <div class="field"><label>Política de privacidade</label><textarea class="input" id="thPrivacidade" rows="6" placeholder="Política de privacidade..."></textarea></div>
           </div>
         </div>
+        <div class="card">
+          <div class="card-h"><h2>✏️ Fonte customizada</h2><span class="sub">Google Fonts para o app do cliente</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="field"><label>Fonte principal</label><select class="select" id="thFontBody">
+                <option value="">Padrão (Inter)</option><option value="Roboto">Roboto</option><option value="Open Sans">Open Sans</option><option value="Lato">Lato</option><option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Nunito">Nunito</option><option value="Raleway">Raleway</option><option value="Ubuntu">Ubuntu</option><option value="Merriweather">Merriweather</option>
+              </select></div>
+              <div class="field"><label>Fonte de títulos</label><select class="select" id="thFontHeading">
+                <option value="">Padrão (Plus Jakarta Sans)</option><option value="Roboto">Roboto</option><option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Playfair Display">Playfair Display</option><option value="Oswald">Oswald</option><option value="Raleway">Raleway</option><option value="Bebas Neue">Bebas Neue</option>
+              </select></div>
+            </div>
+            <div class="muted" style="font-size:12px" id="thFontPreview">Preview: Texto de exemplo com a fonte selecionada</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>🎬 Splash Screen</h2><span class="sub">Tela de loading com logo animada</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="thSplashEnabled" style="width:16px;height:16px"> Ativar splash screen</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="field"><label>Duração (ms)</label><input class="input" id="thSplashDuration" type="number" min="500" max="5000" value="1500" placeholder="1500"></div>
+              <div class="field"><label>Animação</label><select class="select" id="thSplashAnim">
+                <option value="fadeIn">Fade in</option><option value="scaleUp">Scale up</option><option value="slideUp">Slide up</option><option value="pulse">Pulse</option><option value="bounceIn">Bounce in</option>
+              </select></div>
+            </div>
+            <div class="field"><label>Cor de fundo do splash</label><input class="input" id="thSplashBg" type="color" value="#0a1409" style="height:36px;cursor:pointer"></div>
+            <div class="splash-preview" id="thSplashPreview"><span>Logo</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>🖼️ Layout do login</h2><span class="sub">Estilo da tela de login do cliente</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:8px 12px;border:2px solid var(--bd);border-radius:10px"><input type="radio" name="thLoginLayout" value="center" checked> Centralizado</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:8px 12px;border:2px solid var(--bd);border-radius:10px"><input type="radio" name="thLoginLayout" value="split"> Split screen</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:8px 12px;border:2px solid var(--bd);border-radius:10px"><input type="radio" name="thLoginLayout" value="fullscreen"> Fullscreen gradient</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:8px 12px;border:2px solid var(--bd);border-radius:10px"><input type="radio" name="thLoginLayout" value="glass"> Glassmorphism</label>
+            </div>
+            <div class="field"><label>Imagem de fundo (URL ou base64)</label><input class="input" id="thLoginBgImg" placeholder="https://... ou deixe vazio para gradient"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>⚡ Animações</h2><span class="sub">Transições visuais do app</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="thAnimEnabled" checked style="width:16px;height:16px"> Ativar animações de transição</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="field"><label>Estilo de transição</label><select class="select" id="thAnimStyle">
+                <option value="fade">Fade</option><option value="slide">Slide</option><option value="scale">Scale</option><option value="none">Nenhuma</option>
+              </select></div>
+              <div class="field"><label>Velocidade</label><select class="select" id="thAnimSpeed">
+                <option value="fast">Rápida (150ms)</option><option value="normal">Normal (300ms)</option><option value="slow">Lenta (500ms)</option>
+              </select></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>📐 Layout do dashboard</h2><span class="sub">Personalizar a disposição dos cards do cliente</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="field"><label>Colunas do grid</label><select class="select" id="thDashCols">
+                <option value="1">1 coluna</option><option value="2" selected>2 colunas</option><option value="3">3 colunas</option><option value="auto">Auto</option>
+              </select></div>
+              <div class="field"><label>Sidebar do cliente</label><select class="select" id="thSidebarMode">
+                <option value="full">Completa (ícone + texto)</option><option value="compact">Compacta (só ícones)</option><option value="auto">Auto (compacta em mobile)</option>
+              </select></div>
+            </div>
+            <div class="muted" style="font-size:12px">O dashboard mostra os módulos ativos, créditos e últimos documentos do cliente.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>🎯 Favicon</h2><span class="sub">Ícone da aba do navegador</span></div>
+          <div class="card-b" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <input type="file" accept="image/png,image/x-icon,image/svg+xml" id="thFaviconUpload" style="font-size:12px">
+            <button class="btn btn-ghost btn-sm" id="thFaviconRemove">Remover</button>
+            <div class="muted" id="thFaviconStatus" style="font-size:12px">Usando favicon padrão</div>
+          </div>
+        </div>
         <button class="btn btn-info" id="thSave" style="align-self:flex-start">Salvar aparência</button>
       </section>
 
       <!-- Dashboard Charts -->
       <section id="v-charts" style="display:none;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <p class="explain" style="margin:0">Gráficos de desempenho do sistema. Selecione o período para visualizar.</p>
+            <div class="chart-period" id="chartPeriodBtns">
+              <button class="on" data-days="7">7d</button>
+              <button data-days="14">14d</button>
+              <button data-days="30">30d</button>
+              <button data-days="90">90d</button>
+            </div>
+          </div>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
-          <div class="card"><div class="card-h"><h2>Docs / dia</h2><span class="sub">Últimos 14 dias</span></div><div class="card-b mini-chart" id="chartDocsDay"></div></div>
-          <div class="card"><div class="card-h"><h2>Receita / dia</h2><span class="sub">Últimos 14 dias (R$)</span></div><div class="card-b mini-chart" id="chartRevDay"></div></div>
-          <div class="card"><div class="card-h"><h2>Cadastros / dia</h2><span class="sub">Últimos 14 dias</span></div><div class="card-b mini-chart" id="chartSignups"></div></div>
+          <div class="card"><div class="card-h"><h2>📄 Docs / dia</h2><span class="sub" id="chartDocsSub">Últimos 7 dias</span></div><div class="card-b mini-chart" id="chartDocsDay"></div></div>
+          <div class="card"><div class="card-h"><h2>💰 Receita / dia</h2><span class="sub" id="chartRevSub">Últimos 7 dias (R$)</span></div><div class="card-b mini-chart" id="chartRevDay"></div></div>
+          <div class="card"><div class="card-h"><h2>👥 Cadastros / dia</h2><span class="sub" id="chartSigSub">Últimos 7 dias</span></div><div class="card-b mini-chart" id="chartSignups"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card"><div class="card-h"><h2>📦 Módulos mais usados</h2><span class="sub">Ranking por docs gerados</span></div><div class="card-b mini-chart" id="chartModRanking"></div></div>
+          <div class="card"><div class="card-h"><h2>🏆 Top clientes</h2><span class="sub">Mais documentos gerados</span></div><div class="card-b" id="chartTopClients" style="font-size:13px"></div></div>
         </div>
       </section>
 
@@ -1105,42 +1342,146 @@ tbody tr:hover{background:#f8fafb}
 
 <!-- Modal Module Builder -->
 <div class="overlay hidden" id="mModBuilder">
-  <div class="modal" style="max-width:680px;max-height:90vh;overflow:auto">
-    <div class="modal-h"><h2>Criar / Editar Módulo</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
-    <div class="modal-b" style="display:flex;flex-direction:column;gap:16px">
-      <div class="section-t">1. Identidade</div>
-      <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:10px">
-        <div class="field"><label>Nome do módulo</label><input class="input" id="mbNome" placeholder="Ex: Atestado Médico"></div>
-        <div class="field"><label>Ícone</label><input class="input" id="mbIcone" value="📦" maxlength="4" style="text-align:center;font-size:20px"></div>
-        <div class="field"><label>Cor</label><input class="input" id="mbCor" type="color" value="#2563eb" style="height:40px;cursor:pointer"></div>
-      </div>
-      <div class="field"><label>Descrição</label><input class="input" id="mbDesc" placeholder="Breve descrição do que este módulo faz"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
-        <div class="field"><label>Categoria</label><select class="select" id="mbCategoria"><option value="saude">Saúde</option><option value="transporte">Transporte</option><option value="juridico">Jurídico</option><option value="educacao">Educação</option><option value="outro">Outro</option></select></div>
-        <div class="field"><label>Preço (créditos)</label><input class="input" id="mbPreco" type="number" min="0" value="1"></div>
-        <div class="field"><label>Status</label><select class="select" id="mbStatus"><option value="rascunho">Rascunho</option><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div>
+  <div class="modal" style="max-width:900px;max-height:92vh;overflow:auto">
+    <div class="modal-h"><h2 id="mbTitle">Criar / Editar Módulo</h2><button class="btn btn-ghost btn-sm" id="mbDuplicar" title="Duplicar módulo" style="margin-left:auto">📋 Duplicar</button><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div class="mb-tabs" id="mbTabs">
+      <button class="mb-tab on" data-mbtab="identity">Identidade</button>
+      <button class="mb-tab" data-mbtab="pdf">PDF Base</button>
+      <button class="mb-tab" data-mbtab="fields">Campos</button>
+      <button class="mb-tab" data-mbtab="visual">Editor Visual</button>
+      <button class="mb-tab" data-mbtab="rules">Regras</button>
+      <button class="mb-tab" data-mbtab="watermark">Marca d'água</button>
+    </div>
+    <div class="modal-b" style="display:flex;flex-direction:column;gap:16px;min-height:400px">
+
+      <div class="mb-tab-content on" id="mbTabIdentity">
+        <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:10px;margin-bottom:12px">
+          <div class="field"><label>Nome do módulo</label><input class="input" id="mbNome" placeholder="Ex: Atestado Médico"></div>
+          <div class="field"><label>Ícone</label><input class="input" id="mbIcone" value="📦" maxlength="4" style="text-align:center;font-size:20px"></div>
+          <div class="field"><label>Cor</label><input class="input" id="mbCor" type="color" value="#2563eb" style="height:40px;cursor:pointer"></div>
+        </div>
+        <div class="field" style="margin-bottom:12px"><label>Descrição</label><input class="input" id="mbDesc" placeholder="Breve descrição do que este módulo faz"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div class="field"><label>Categoria</label><select class="select" id="mbCategoria"><option value="saude">Saúde</option><option value="transporte">Transporte</option><option value="juridico">Jurídico</option><option value="educacao">Educação</option><option value="outro">Outro</option></select></div>
+          <div class="field"><label>Preço (créditos)</label><input class="input" id="mbPreco" type="number" min="0" value="1"></div>
+          <div class="field"><label>Status</label><select class="select" id="mbStatus"><option value="rascunho">Rascunho</option><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <div class="field"><label>Nº de páginas</label><input class="input" id="mbPaginas" type="number" min="1" value="1"></div>
+          <div class="field"><label>Numeração sequencial</label><select class="select" id="mbSeqNum"><option value="">Desativada</option><option value="simple">Simples (1, 2, 3...)</option><option value="padded">Com zeros (00001, 00002...)</option><option value="prefix">Prefixo + nº (DOC-00001)</option></select></div>
+        </div>
+        <div class="field" style="margin-top:8px" id="mbSeqPrefixWrap" style="display:none"><label>Prefixo da numeração</label><input class="input" id="mbSeqPrefix" placeholder="DOC-"></div>
       </div>
 
-      <div class="section-t">2. PDF Base</div>
-      <div class="field">
-        <label>Upload do PDF que serve como base do documento</label>
-        <input type="file" accept=".pdf" id="mbPdfUpload" style="font-size:12px">
-        <div id="mbPdfStatus" class="muted" style="font-size:12px;margin-top:4px">Nenhum PDF carregado.</div>
+      <div class="mb-tab-content" id="mbTabPdf">
+        <div class="field" style="margin-bottom:14px">
+          <label>Upload do PDF que serve como base do documento</label>
+          <input type="file" accept=".pdf" id="mbPdfUpload" style="font-size:12px">
+          <div id="mbPdfStatus" class="muted" style="font-size:12px;margin-top:4px">Nenhum PDF carregado.</div>
+        </div>
+        <div id="mbPdfPreviewWrap" style="display:none">
+          <div class="section-t">Preview do PDF</div>
+          <div class="pdf-editor-toolbar">
+            <span class="muted" style="font-size:11px">Página:</span>
+            <button class="btn btn-ghost btn-sm" id="mbPdfPrevPage">◀</button>
+            <span id="mbPdfPageNum" style="font-size:12px;font-weight:700">1/1</span>
+            <button class="btn btn-ghost btn-sm" id="mbPdfNextPage">▶</button>
+            <div style="flex:1"></div>
+            <div class="zoom-controls">
+              <button class="btn btn-ghost" id="mbPdfZoomOut">−</button>
+              <span id="mbPdfZoomLevel">100%</span>
+              <button class="btn btn-ghost" id="mbPdfZoomIn">+</button>
+            </div>
+          </div>
+          <div class="pdf-editor-wrap" style="max-height:400px;overflow:auto">
+            <canvas id="mbPdfCanvas" style="display:block"></canvas>
+          </div>
+        </div>
       </div>
 
-      <div class="section-t">3. Campos do formulário</div>
-      <div id="mbFieldsList"></div>
-      <button class="btn btn-ghost btn-sm" id="btnAddField" style="align-self:flex-start">+ Adicionar campo</button>
-
-      <div class="section-t">4. Regras</div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraBloqueioCpf" style="width:16px;height:16px"> Bloquear CPF duplicado (impedir o mesmo CPF de gerar 2 docs)</label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraMarca" checked style="width:16px;height:16px"> Marca d'água na prévia</label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraAssinatura" style="width:16px;height:16px"> Assinatura obrigatória</label>
+      <div class="mb-tab-content" id="mbTabFields">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <button class="btn btn-info btn-sm" id="btnAddField">+ Adicionar campo</button>
+          <button class="btn btn-ghost btn-sm" id="btnAddFieldGroup">+ Adicionar seção</button>
+          <div style="flex:1"></div>
+          <span class="muted" style="font-size:11px" id="mbFieldCount">0 campos</span>
+        </div>
+        <div id="mbFieldsList"></div>
       </div>
+
+      <div class="mb-tab-content" id="mbTabVisual">
+        <p class="muted" style="font-size:12px;margin:0 0 12px">Arraste os campos sobre o PDF para posicionar. Use as ferramentas de alinhamento e grid para precisão.</p>
+        <div class="pdf-editor-toolbar">
+          <label style="display:flex;align-items:center;gap:4px;font-size:11px"><input type="checkbox" id="veGridSnap" checked style="width:14px;height:14px"> Grid snap</label>
+          <select id="veGridSize" style="width:60px"><option value="5">5px</option><option value="10" selected>10px</option><option value="20">20px</option><option value="50">50px</option></select>
+          <label style="display:flex;align-items:center;gap:4px;font-size:11px"><input type="checkbox" id="veShowGrid" style="width:14px;height:14px"> Mostrar grid</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:11px"><input type="checkbox" id="veShowRulers" style="width:14px;height:14px"> Réguas</label>
+          <div style="flex:1"></div>
+          <span class="muted" style="font-size:11px">Página:</span>
+          <button class="btn btn-ghost btn-sm" id="vePrevPage">◀</button>
+          <span id="vePageNum" style="font-size:12px;font-weight:700">1/1</span>
+          <button class="btn btn-ghost btn-sm" id="veNextPage">▶</button>
+          <div class="zoom-controls">
+            <button class="btn btn-ghost" id="veZoomOut">−</button>
+            <span id="veZoomLevel">100%</span>
+            <button class="btn btn-ghost" id="veZoomIn">+</button>
+          </div>
+        </div>
+        <div class="pdf-editor-wrap" id="veEditorWrap" style="max-height:500px;overflow:auto;position:relative">
+          <div id="veCanvasWrap" style="position:relative;display:inline-block">
+            <canvas id="veCanvas" style="display:block"></canvas>
+            <div id="veFieldMarkers"></div>
+            <svg id="veGridSvg" class="pdf-grid-overlay" style="display:none"></svg>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" id="veAlignLeft" title="Alinhar à esquerda">⬅ Esq</button>
+          <button class="btn btn-ghost btn-sm" id="veAlignCenter" title="Alinhar ao centro">↔ Centro</button>
+          <button class="btn btn-ghost btn-sm" id="veAlignRight" title="Alinhar à direita">➡ Dir</button>
+          <button class="btn btn-ghost btn-sm" id="veAlignTop" title="Alinhar ao topo">⬆ Topo</button>
+          <button class="btn btn-ghost btn-sm" id="veAlignMiddle" title="Alinhar ao meio">↕ Meio</button>
+          <button class="btn btn-ghost btn-sm" id="veCopyFmt" title="Copiar formatação do campo selecionado">🎨 Copiar fmt</button>
+          <button class="btn btn-ghost btn-sm" id="vePasteFmt" title="Colar formatação">📋 Colar fmt</button>
+          <button class="btn btn-ghost btn-sm" id="veLayerUp" title="Mover para frente">⬆ Layer +</button>
+          <button class="btn btn-ghost btn-sm" id="veLayerDown" title="Mover para trás">⬇ Layer −</button>
+        </div>
+      </div>
+
+      <div class="mb-tab-content" id="mbTabRules">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraBloqueioCpf" style="width:16px;height:16px"> Bloquear CPF duplicado</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraAssinatura" style="width:16px;height:16px"> Assinatura obrigatória</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraDataAuto" style="width:16px;height:16px"> Preencher data de emissão automaticamente</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraNumSeq" style="width:16px;height:16px"> Numeração sequencial automática</label>
+          <div class="section-t" style="margin-top:12px">Limites</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="field"><label>Limite diário por cliente</label><input class="input" id="mbRegraLimiteDia" type="number" min="0" value="0" placeholder="0 = ilimitado"></div>
+            <div class="field"><label>Expiração do doc (dias)</label><input class="input" id="mbRegraExpiracao" type="number" min="0" value="0" placeholder="0 = sem expiração"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-tab-content" id="mbTabWatermark">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px"><input type="checkbox" id="mbRegraMarca" checked style="width:16px;height:16px"> Ativar marca d'água na prévia</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field"><label>Texto da marca d'água</label><input class="input" id="mbWmText" placeholder="PRÉVIA" value="PRÉVIA"></div>
+          <div class="field"><label>Cor</label><input class="input" id="mbWmColor" type="color" value="#ff0000" style="height:36px;cursor:pointer"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px">
+          <div class="field"><label>Opacidade (%)</label><input class="input" id="mbWmOpacity" type="number" min="5" max="100" value="30"></div>
+          <div class="field"><label>Tamanho (px)</label><input class="input" id="mbWmSize" type="number" min="10" max="200" value="60"></div>
+          <div class="field"><label>Rotação (°)</label><input class="input" id="mbWmRotation" type="number" min="-90" max="90" value="-45"></div>
+        </div>
+        <div class="section-t" style="margin-top:16px">Imagens estáticas no PDF</div>
+        <p class="muted" style="font-size:12px;margin:0 0 10px">Selos, carimbos, logos fixos que aparecem em todos os documentos deste módulo.</p>
+        <div id="mbStaticImagesList"></div>
+        <button class="btn btn-ghost btn-sm" id="btnAddStaticImg" style="margin-top:8px">+ Adicionar imagem estática</button>
+      </div>
+
     </div>
     <div class="modal-f">
       <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-warn" id="mbTestFill">🧪 Testar</button>
       <button class="btn btn-info" id="mbSalvar">Salvar módulo</button>
     </div>
   </div>
@@ -1148,18 +1489,48 @@ tbody tr:hover{background:#f8fafb}
 
 <!-- Modal Field Editor -->
 <div class="overlay hidden" id="mFieldEditor">
-  <div class="modal" style="max-width:580px;max-height:85vh;overflow:auto">
+  <div class="modal" style="max-width:640px;max-height:88vh;overflow:auto">
     <div class="modal-h"><h2>Editar campo</h2><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
     <div class="modal-b" style="display:flex;flex-direction:column;gap:14px">
       <input type="hidden" id="feIdx">
       <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
         <div class="field"><label>Label (nome do campo)</label><input class="input" id="feLabel" placeholder="Ex: Nome completo"></div>
         <div class="field"><label>Tipo</label><select class="select" id="feTipo">
-          <option value="texto">Texto</option><option value="numero">Número</option>
-          <option value="select">Select (lista)</option><option value="data">Data</option>
-          <option value="foto">Foto</option><option value="assinatura">Assinatura</option>
-          <option value="cpf">CPF</option><option value="telefone">Telefone</option>
-          <option value="textarea">Texto longo</option><option value="checkbox">Checkbox</option>
+          <optgroup label="Texto">
+            <option value="texto">Texto</option>
+            <option value="textarea">Texto longo</option>
+            <option value="numero">Número</option>
+            <option value="moeda">Moeda (R$)</option>
+          </optgroup>
+          <optgroup label="Dados">
+            <option value="cpf">CPF</option>
+            <option value="telefone">Telefone</option>
+            <option value="data">Data</option>
+            <option value="hora">Hora</option>
+            <option value="data_auto">Data automática</option>
+            <option value="endereco">Endereço (CEP)</option>
+            <option value="cid">CID-10</option>
+            <option value="crm">CRM/CRO/OAB</option>
+          </optgroup>
+          <optgroup label="Escolha">
+            <option value="select">Select (lista)</option>
+            <option value="checkbox">Checkbox</option>
+            <option value="checkbox_visual">☑ Checkbox no PDF</option>
+            <option value="radio_visual">◉ Radio no PDF</option>
+          </optgroup>
+          <optgroup label="Mídia">
+            <option value="foto">📷 Foto</option>
+            <option value="assinatura">✍️ Assinatura</option>
+            <option value="imagem_estatica">🖼️ Imagem estática</option>
+            <option value="barcode">📊 Código de barras</option>
+            <option value="qrcode">📱 QR Code</option>
+          </optgroup>
+          <optgroup label="Avançado">
+            <option value="calculado">🔢 Calculado</option>
+            <option value="tabela">📋 Tabela/Repetidor</option>
+            <option value="numero_seq">🔢 Nº sequencial</option>
+            <option value="lookup">🔍 Lookup (busca)</option>
+          </optgroup>
         </select></div>
       </div>
       <div class="field"><label>Placeholder</label><input class="input" id="fePlaceholder" placeholder="Texto de exemplo dentro do campo"></div>
@@ -1167,18 +1538,31 @@ tbody tr:hover{background:#f8fafb}
         <div class="field"><label>Valor padrão</label><input class="input" id="feValorPadrao" placeholder="Pré-preenchido"></div>
         <div class="field"><label>Validação (regex ou regra)</label><input class="input" id="feValidacao" placeholder="Ex: ^[0-9]{11}$"></div>
       </div>
-      <div class="field"><label>Grupo (agrupar campos visualmente)</label><input class="input" id="feGrupo" placeholder="Ex: Dados pessoais"></div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="feObrigatorio" style="width:16px;height:16px"> Campo obrigatório</label>
+      <div class="field"><label>Máscara de input</label><input class="input" id="feMascara" placeholder="Ex: ###.###.###-## ou (##)#####-####"></div>
+      <div class="field"><label>Grupo / Seção</label><input class="input" id="feGrupo" placeholder="Ex: Dados pessoais"></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="feObrigatorio" style="width:16px;height:16px"> Obrigatório</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="feHidden" style="width:16px;height:16px"> Oculto no form</label>
+      </div>
+      <div class="field"><label>Tooltip / Ajuda</label><input class="input" id="feTooltip" placeholder="Texto de ajuda que aparece ao lado do campo (ícone ?)"></div>
+
+      <!-- Tipo-specific options -->
+      <div id="feTipoOpts" style="display:none">
+        <div class="section-t">Opções do tipo</div>
+        <div id="feTipoOptsContent"></div>
+      </div>
 
       <div class="section-t">Campos condicionais</div>
       <p class="muted" style="font-size:12px;margin:0">Mostrar este campo somente se outro campo tiver um valor específico.</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div class="field"><label>Se o campo (label)</label><input class="input" id="feCondCampo" placeholder="Ex: Categoria"></div>
-        <div class="field"><label>Tiver o valor</label><input class="input" id="feCondValor" placeholder="Ex: A/B, D/E"></div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end">
+        <div class="field"><label>Se o campo</label><input class="input" id="feCondCampo" placeholder="Ex: Categoria"></div>
+        <select class="select" id="feCondOp" style="min-height:40px;width:80px"><option value="==">é igual</option><option value="!=">é diferente</option><option value="contains">contém</option><option value=">">maior que</option><option value="<">menor que</option></select>
+        <div class="field"><label>Valor</label><input class="input" id="feCondValor" placeholder="Ex: A/B, D/E"></div>
       </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin-top:4px"><input type="checkbox" id="feCondObrig" style="width:14px;height:14px"> Obrigatório somente quando visível</label>
 
       <div class="section-t">Coordenadas no PDF</div>
-      <p class="muted" style="font-size:12px;margin:0">Posição onde o valor deste campo será escrito no PDF base.</p>
+      <p class="muted" style="font-size:12px;margin:0">Posição onde o valor será escrito. Use o Editor Visual para posicionar com drag.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
         <div class="field"><label>X</label><input class="input" id="feCX" type="number" value="50"></div>
         <div class="field"><label>Y</label><input class="input" id="feCY" type="number" value="50"></div>
@@ -1188,8 +1572,13 @@ tbody tr:hover{background:#f8fafb}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
         <div class="field"><label>Fonte</label><select class="select" id="feCFontFamily"><option>Helvetica</option><option>Courier</option><option>Times-Roman</option></select></div>
         <div class="field"><label>Cor</label><input class="input" id="feCColor" type="color" value="#000000" style="height:36px"></div>
-        <div class="field"><label>Rotação</label><input class="input" id="feCRotation" type="number" value="0"></div>
+        <div class="field"><label>Rotação (°)</label><input class="input" id="feCRotation" type="number" min="-360" max="360" value="0"></div>
         <div class="field"><label>MaxWidth</label><input class="input" id="feCMaxWidth" type="number" value="200"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>Opacidade (%)</label><input class="input" id="feCOpacity" type="number" min="0" max="100" value="100"></div>
+        <div class="field"><label>Line height</label><input class="input" id="feCLineH" type="number" min="1" value="1.2" step="0.1"></div>
+        <div class="field"><label>Z-index (layer)</label><input class="input" id="feCZIndex" type="number" min="0" value="0"></div>
       </div>
       <div id="feErr" style="color:#ef4444;font-size:12px;display:none"></div>
     </div>
@@ -3064,6 +3453,22 @@ function renderSettings(){
   if(document.activeElement !== $('stSupportPhone')) $('stSupportPhone').value = s.support_phone || '';
   $('stMaintenanceMode').checked = s.maintenance_mode === 'true' || s.maintenance_mode === true;
   $('stNewSignups').checked = s.allow_signups !== 'false' && s.allow_signups !== false;
+  // Credits config
+  if($('stCreditosIniciais')) $('stCreditosIniciais').value = s.creditos_iniciais || '5';
+  if($('stPrecoCred')) $('stPrecoCred').value = s.preco_credito || '1.00';
+  if($('stBonusIndicacao')) $('stBonusIndicacao').value = s.bonus_indicacao || '3';
+  if($('stLimiteHora')) $('stLimiteHora').value = s.limite_hora || '10';
+  if($('stLimiteDia')) $('stLimiteDia').value = s.limite_dia || '50';
+  // Maintenance scheduling
+  if($('stMaintStart')) $('stMaintStart').value = s.maint_start || '';
+  if($('stMaintEnd')) $('stMaintEnd').value = s.maint_end || '';
+  if($('stMaintMsg')) $('stMaintMsg').value = s.maint_msg || '';
+  if($('stMaintScheduled')) $('stMaintScheduled').checked = s.maint_scheduled === 'true';
+  // Webhooks
+  if($('stWebhookUrl')) $('stWebhookUrl').value = s.webhook_url || '';
+  if($('stWhEvtDoc')) $('stWhEvtDoc').checked = s.wh_evt_doc === 'true';
+  if($('stWhEvtUser')) $('stWhEvtUser').checked = s.wh_evt_user === 'true';
+  if($('stWhEvtPay')) $('stWhEvtPay').checked = s.wh_evt_pay === 'true';
   // System info
   $('sysInfo').innerHTML = `
     <div>📊 Usuários: <b>${S.users.length}</b> · Documentos: <b>${S.docs.length}</b> · CNH: <b>${S.cnhAccounts.length}</b></div>
@@ -3093,6 +3498,61 @@ $('stSave').addEventListener('click', async () => {
     await loadAll();
   } catch(e) { toast('Erro: ' + e.message, 'error'); }
   finally { $('stSave').disabled = false; }
+});
+
+// Credits save
+if($('stSaveCreditos')) $('stSaveCreditos').addEventListener('click', async () => {
+  const pairs = {
+    creditos_iniciais: $('stCreditosIniciais').value.trim() || '5',
+    preco_credito: $('stPrecoCred').value.trim() || '1.00',
+    bonus_indicacao: $('stBonusIndicacao').value.trim() || '3',
+    limite_hora: $('stLimiteHora').value.trim() || '10',
+    limite_dia: $('stLimiteDia').value.trim() || '50',
+  };
+  $('stSaveCreditos').disabled = true;
+  try {
+    for (const [key, value] of Object.entries(pairs)) await sb.from('app_settings').upsert({ key, value }, { onConflict: 'key' });
+    logAction('settings_creditos', 'sistema', null, Object.keys(pairs).join(', '));
+    toast('Configurações de créditos salvas!', 'ok');
+    await loadAll();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+  finally { $('stSaveCreditos').disabled = false; }
+});
+
+// Maintenance schedule save
+if($('stSaveMaint')) $('stSaveMaint').addEventListener('click', async () => {
+  const pairs = {
+    maint_start: $('stMaintStart').value.trim(),
+    maint_end: $('stMaintEnd').value.trim(),
+    maint_msg: $('stMaintMsg').value.trim(),
+    maint_scheduled: $('stMaintScheduled').checked ? 'true' : 'false',
+  };
+  $('stSaveMaint').disabled = true;
+  try {
+    for (const [key, value] of Object.entries(pairs)) await sb.from('app_settings').upsert({ key, value }, { onConflict: 'key' });
+    logAction('settings_manutencao', 'sistema', null, '');
+    toast('Agendamento de manutenção salvo!', 'ok');
+    await loadAll();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+  finally { $('stSaveMaint').disabled = false; }
+});
+
+// Webhook save
+if($('stSaveWebhook')) $('stSaveWebhook').addEventListener('click', async () => {
+  const pairs = {
+    webhook_url: $('stWebhookUrl').value.trim(),
+    wh_evt_doc: $('stWhEvtDoc').checked ? 'true' : 'false',
+    wh_evt_user: $('stWhEvtUser').checked ? 'true' : 'false',
+    wh_evt_pay: $('stWhEvtPay').checked ? 'true' : 'false',
+  };
+  $('stSaveWebhook').disabled = true;
+  try {
+    for (const [key, value] of Object.entries(pairs)) await sb.from('app_settings').upsert({ key, value }, { onConflict: 'key' });
+    logAction('settings_webhook', 'sistema', null, pairs.webhook_url);
+    toast('Webhook configurado!', 'ok');
+    await loadAll();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+  finally { $('stSaveWebhook').disabled = false; }
 });
 
 // ══════════════════════════════════════════════════════════════
@@ -3286,6 +3746,7 @@ function renderModulePanel(){
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <button class="btn btn-ghost btn-sm" data-edit-mod="${m.id}">Editar</button>
+          <button class="btn btn-ghost btn-sm" data-export-mod="${m.id}" title="Exportar JSON">📤</button>
           <button class="btn btn-danger btn-sm" data-del-mod="${m.id}">Apagar</button>
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
             <input type="checkbox" ${m.status==='ativo'?'checked':''} data-cmod-toggle="${m.id}" style="width:18px;height:18px;accent-color:var(--g2)">
@@ -3338,27 +3799,72 @@ function renderModulePanel(){
       await loadAll();
     });
   });
+  $('modulePanelList').querySelectorAll('[data-export-mod]').forEach(btn => {
+    btn.addEventListener('click', () => exportModule(btn.dataset.exportMod));
+  });
 }
 
 // ══════════════════════════════════════════════════════════════
-//  MODULE BUILDER — Criar módulo do zero
+//  MODULE BUILDER — Criar módulo do zero (expandido)
 // ══════════════════════════════════════════════════════════════
 let _modBuilderState = null;
+let _veZoom = 1, _vePage = 0, _veSelected = -1, _veCopiedFmt = null;
+const FIELD_TYPE_ICONS = {texto:'📝',numero:'🔢',select:'📋',data:'📅',foto:'📷',assinatura:'✍️',cpf:'🪪',telefone:'📱',textarea:'📄',checkbox:'☑️',moeda:'💰',hora:'🕐',data_auto:'📅',endereco:'📍',cid:'🩺',crm:'🏥',checkbox_visual:'☑',radio_visual:'◉',imagem_estatica:'🖼️',barcode:'📊',qrcode:'📱',calculado:'🔢',tabela:'📋',numero_seq:'🔢',lookup:'🔍'};
+
+// Module builder tabs
+document.querySelectorAll('#mbTabs .mb-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('#mbTabs .mb-tab').forEach(t => t.classList.remove('on'));
+    document.querySelectorAll('.mb-tab-content').forEach(c => c.classList.remove('on'));
+    tab.classList.add('on');
+    const target = tab.dataset.mbtab;
+    const contentId = {identity:'mbTabIdentity',pdf:'mbTabPdf',fields:'mbTabFields',visual:'mbTabVisual',rules:'mbTabRules',watermark:'mbTabWatermark'}[target];
+    if(contentId) $(contentId).classList.add('on');
+    if(target === 'visual') _renderVisualEditor();
+  });
+});
+
 function openModuleBuilder(existing){
   _modBuilderState = existing ? JSON.parse(JSON.stringify(existing)) : {
     id: null, nome: '', icone: '📦', cor: '#2563eb', descricao: '', categoria: 'outro',
     preco_creditos: 1, status: 'rascunho',
     pdf_base_b64: null, paginas: 1,
     campos: [], coordenadas: [],
-    regras: { bloqueio_cpf: false, marca_dagua: true, assinatura_obrigatoria: false, limite_diario: 0 },
+    regras: { bloqueio_cpf: false, marca_dagua: true, assinatura_obrigatoria: false, data_auto: false, num_seq: false, limite_diario: 0, expiracao: 0 },
+    watermark: { text: 'PRÉVIA', color: '#ff0000', opacity: 30, size: 60, rotation: -45 },
+    static_images: [], seq_num: '', seq_prefix: '',
   };
+  // Parse JSON fields if string
+  if(typeof _modBuilderState.campos === 'string') try { _modBuilderState.campos = JSON.parse(_modBuilderState.campos); } catch(e){ _modBuilderState.campos = []; }
+  if(typeof _modBuilderState.coordenadas === 'string') try { _modBuilderState.coordenadas = JSON.parse(_modBuilderState.coordenadas); } catch(e){ _modBuilderState.coordenadas = []; }
+  if(typeof _modBuilderState.regras === 'string') try { _modBuilderState.regras = JSON.parse(_modBuilderState.regras); } catch(e){ _modBuilderState.regras = {}; }
+  $('mbTitle').textContent = _modBuilderState.id ? 'Editar: ' + esc(_modBuilderState.nome) : 'Criar novo módulo';
+  $('mbDuplicar').style.display = _modBuilderState.id ? '' : 'none';
+  _veZoom = 1; _vePage = 0; _veSelected = -1;
+  // Reset to first tab
+  document.querySelectorAll('#mbTabs .mb-tab').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.mb-tab-content').forEach(c => c.classList.remove('on'));
+  document.querySelector('#mbTabs .mb-tab').classList.add('on');
+  $('mbTabIdentity').classList.add('on');
   _renderModuleBuilder();
   openM('mModBuilder');
 }
+
+// Duplicate module
+$('mbDuplicar').addEventListener('click', () => {
+  const m = _modBuilderState;
+  if(!m) return;
+  m.id = null;
+  m.nome = m.nome + ' (cópia)';
+  $('mbNome').value = m.nome;
+  $('mbTitle').textContent = 'Criar: ' + esc(m.nome);
+  $('mbDuplicar').style.display = 'none';
+  toast('Módulo duplicado. Edite e salve como novo.', 'ok');
+});
+
 function _renderModuleBuilder(){
   const m = _modBuilderState;
   if(!m) return;
-  // Step 1: Identity
   $('mbNome').value = m.nome;
   $('mbIcone').value = m.icone;
   $('mbCor').value = m.cor || '#2563eb';
@@ -3366,28 +3872,71 @@ function _renderModuleBuilder(){
   $('mbCategoria').value = m.categoria;
   $('mbPreco').value = m.preco_creditos;
   $('mbStatus').value = m.status;
-  // Step 3: Fields
+  $('mbPaginas').value = m.paginas || 1;
+  $('mbSeqNum').value = m.seq_num || '';
+  if($('mbSeqPrefix')) $('mbSeqPrefix').value = m.seq_prefix || '';
+  // Rules
+  const r = m.regras || {};
+  $('mbRegraBloqueioCpf').checked = !!r.bloqueio_cpf;
+  $('mbRegraMarca').checked = r.marca_dagua !== false;
+  $('mbRegraAssinatura').checked = !!r.assinatura_obrigatoria;
+  if($('mbRegraDataAuto')) $('mbRegraDataAuto').checked = !!r.data_auto;
+  if($('mbRegraNumSeq')) $('mbRegraNumSeq').checked = !!r.num_seq;
+  if($('mbRegraLimiteDia')) $('mbRegraLimiteDia').value = r.limite_diario || 0;
+  if($('mbRegraExpiracao')) $('mbRegraExpiracao').value = r.expiracao || 0;
+  // Watermark
+  const wm = m.watermark || {};
+  if($('mbWmText')) $('mbWmText').value = wm.text || 'PRÉVIA';
+  if($('mbWmColor')) $('mbWmColor').value = wm.color || '#ff0000';
+  if($('mbWmOpacity')) $('mbWmOpacity').value = wm.opacity || 30;
+  if($('mbWmSize')) $('mbWmSize').value = wm.size || 60;
+  if($('mbWmRotation')) $('mbWmRotation').value = wm.rotation || -45;
+  // PDF status
+  $('mbPdfStatus').textContent = m.pdf_base_b64 ? '✅ PDF carregado' : 'Nenhum PDF carregado.';
+  $('mbPdfStatus').style.color = m.pdf_base_b64 ? 'var(--ok)' : '';
+  if($('mbPdfPreviewWrap')) $('mbPdfPreviewWrap').style.display = m.pdf_base_b64 ? '' : 'none';
   _renderBuilderFields();
 }
+
 function _renderBuilderFields(){
   const m = _modBuilderState;
   if(!m) return;
   const container = $('mbFieldsList');
   if(!container) return;
-  container.innerHTML = m.campos.length ? m.campos.map((f, i) => `
-    <div class="card" style="margin-bottom:8px" data-field-idx="${i}">
-      <div class="card-b" style="display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap">
-        <span style="font-size:16px;cursor:grab" class="drag-handle">⠿</span>
-        <div style="flex:1;min-width:120px">
-          <div style="font-weight:700;font-size:13px">${esc(f.label || 'Campo ' + (i+1))}</div>
-          <div class="muted" style="font-size:11px">${esc(f.tipo)} ${f.obrigatorio ? '· obrigatório' : ''} ${f.condicional_campo ? '· condicional' : ''}</div>
+  if($('mbFieldCount')) $('mbFieldCount').textContent = m.campos.length + ' campos';
+  // Group fields by grupo
+  const groups = {};
+  m.campos.forEach((f, i) => { const g = f.grupo || ''; if(!groups[g]) groups[g] = []; groups[g].push({f, i}); });
+  let html = '';
+  for(const [group, items] of Object.entries(groups)){
+    if(group) html += `<div class="section-t" style="margin-top:12px">${esc(group)}</div>`;
+    html += items.map(({f, i}) => {
+      const icon = FIELD_TYPE_ICONS[f.tipo] || '📝';
+      const badges = [];
+      if(f.obrigatorio) badges.push('<span class="pill ok" style="font-size:9px;padding:1px 5px">req</span>');
+      if(f.condicional_campo) badges.push('<span class="pill info" style="font-size:9px;padding:1px 5px">cond</span>');
+      const typeBadge = ['foto','assinatura','tabela','calculado','barcode','repetidor','data_auto','numero_seq'].includes(f.tipo) ?
+        `<span class="field-type-badge ${f.tipo}">${esc(f.tipo)}</span>` : '';
+      return `<div class="card" style="margin-bottom:6px" data-field-idx="${i}">
+        <div class="card-b" style="display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap">
+          <span style="font-size:14px;cursor:grab" class="drag-handle" draggable="true" data-drag-idx="${i}">⠿</span>
+          <span style="font-size:14px">${icon}</span>
+          <div style="flex:1;min-width:100px">
+            <div style="font-weight:700;font-size:12.5px">${esc(f.label || 'Campo ' + (i+1))} ${typeBadge}</div>
+            <div class="muted" style="font-size:10px">${esc(f.tipo)} ${badges.join(' ')}</div>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button class="btn btn-ghost btn-sm" data-move-up="${i}" title="Mover para cima" ${i===0?'disabled':''}>↑</button>
+            <button class="btn btn-ghost btn-sm" data-move-down="${i}" title="Mover para baixo" ${i===m.campos.length-1?'disabled':''}>↓</button>
+            <button class="btn btn-ghost btn-sm" data-edit-field="${i}">Editar</button>
+            <button class="btn btn-danger btn-sm" data-del-field="${i}" style="padding:3px 7px">✕</button>
+          </div>
         </div>
-        <div style="display:flex;gap:6px">
-          <button class="btn btn-ghost btn-sm" data-edit-field="${i}">Editar</button>
-          <button class="btn btn-danger btn-sm" data-del-field="${i}" style="padding:4px 8px">✕</button>
-        </div>
-      </div>
-    </div>`).join('') : '<div class="muted" style="font-size:13px;padding:8px 0">Nenhum campo adicionado. Clique em <b>+ Adicionar campo</b> para começar.</div>';
+      </div>`;
+    }).join('');
+  }
+  container.innerHTML = html || '<div class="muted" style="font-size:13px;padding:8px 0">Nenhum campo adicionado. Clique em <b>+ Adicionar campo</b> para começar.</div>';
+  // Bind events
   container.querySelectorAll('[data-edit-field]').forEach(btn => {
     btn.addEventListener('click', () => _openFieldEditor(parseInt(btn.dataset.editField)));
   });
@@ -3398,12 +3947,83 @@ function _renderBuilderFields(){
       _renderBuilderFields();
     });
   });
+  // Move up/down
+  container.querySelectorAll('[data-move-up]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = parseInt(btn.dataset.moveUp);
+      if(i <= 0) return;
+      [m.campos[i], m.campos[i-1]] = [m.campos[i-1], m.campos[i]];
+      [m.coordenadas[i], m.coordenadas[i-1]] = [m.coordenadas[i-1], m.coordenadas[i]];
+      _renderBuilderFields();
+    });
+  });
+  container.querySelectorAll('[data-move-down]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = parseInt(btn.dataset.moveDown);
+      if(i >= m.campos.length - 1) return;
+      [m.campos[i], m.campos[i+1]] = [m.campos[i+1], m.campos[i]];
+      [m.coordenadas[i], m.coordenadas[i+1]] = [m.coordenadas[i+1], m.coordenadas[i]];
+      _renderBuilderFields();
+    });
+  });
+  // Drag-and-drop
+  container.querySelectorAll('.drag-handle').forEach(handle => {
+    const card = handle.closest('.card');
+    handle.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', handle.dataset.dragIdx);
+      card.classList.add('field-card-dragging');
+    });
+    handle.addEventListener('dragend', () => card.classList.remove('field-card-dragging'));
+    card.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('field-card-dragover'); });
+    card.addEventListener('dragleave', () => card.classList.remove('field-card-dragover'));
+    card.addEventListener('drop', e => {
+      e.preventDefault();
+      card.classList.remove('field-card-dragover');
+      const from = parseInt(e.dataTransfer.getData('text/plain'));
+      const to = parseInt(card.dataset.fieldIdx);
+      if(from === to || isNaN(from) || isNaN(to)) return;
+      const [fc] = m.campos.splice(from, 1);
+      const [cc] = m.coordenadas.splice(from, 1);
+      m.campos.splice(to, 0, fc);
+      m.coordenadas.splice(to, 0, cc);
+      _renderBuilderFields();
+    });
+  });
 }
+
+// Field type specific options
+function _showTypeOpts(tipo){
+  const wrap = $('feTipoOpts');
+  const content = $('feTipoOptsContent');
+  const opts = {
+    select: '<div class="field"><label>Opções (uma por linha)</label><textarea class="input" id="feSelectOpts" rows="4" placeholder="Opção 1&#10;Opção 2&#10;Opção 3"></textarea></div>',
+    calculado: '<div class="field"><label>Fórmula (use {campo} para referência)</label><input class="input" id="feFormula" placeholder="Ex: {peso} / ({altura} * {altura})"></div><div class="muted" style="font-size:11px">Funções: Math.round(), toFixed(2), etc.</div>',
+    tabela: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Colunas (separadas por vírgula)</label><input class="input" id="feTableCols" placeholder="Nome, Dose, Frequência"></div><div class="field"><label>Máximo de linhas</label><input class="input" id="feTableMax" type="number" min="1" value="10" placeholder="10"></div></div>',
+    barcode: '<div class="field"><label>Formato</label><select class="select" id="feBarcodeFormat"><option value="CODE128">Code 128</option><option value="EAN13">EAN-13</option><option value="CODE39">Code 39</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Largura (px)</label><input class="input" id="feBarcodeW" type="number" value="200"></div><div class="field"><label>Altura (px)</label><input class="input" id="feBarcodeH" type="number" value="50"></div></div>',
+    qrcode: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Tamanho (px)</label><input class="input" id="feQrSize" type="number" value="100"></div><div class="field"><label>Fonte do valor</label><select class="select" id="feQrSource"><option value="cpf">CPF do doc</option><option value="url">URL de verificação</option><option value="custom">Valor do campo</option></select></div></div>',
+    foto: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Largura no PDF (px)</label><input class="input" id="feFotoW" type="number" value="90"></div><div class="field"><label>Altura no PDF (px)</label><input class="input" id="feFotoH" type="number" value="120"></div></div><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="feFotoCrop" checked style="width:14px;height:14px"> Habilitar crop/resize</label>',
+    assinatura: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Largura do pad (px)</label><input class="input" id="feSigW" type="number" value="300"></div><div class="field"><label>Altura do pad (px)</label><input class="input" id="feSigH" type="number" value="100"></div></div><div class="field"><label>Cor da linha</label><input class="input" id="feSigColor" type="color" value="#000000" style="height:30px;cursor:pointer"></div>',
+    imagem_estatica: '<div class="field"><label>Upload da imagem</label><input type="file" accept="image/*" id="feStaticImgFile" style="font-size:12px"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Largura no PDF (px)</label><input class="input" id="feStaticW" type="number" value="100"></div><div class="field"><label>Altura no PDF (px)</label><input class="input" id="feStaticH" type="number" value="100"></div></div>',
+    checkbox_visual: '<div class="field"><label>Símbolo de marcado</label><select class="select" id="feCbSymbol"><option value="✓">✓ Check</option><option value="✗">✗ Xis</option><option value="●">● Círculo</option><option value="■">■ Quadrado</option></select></div><div class="field"><label>Tamanho do símbolo</label><input class="input" id="feCbSize" type="number" value="14"></div>',
+    radio_visual: '<div class="field"><label>Opções (uma por linha, formato: valor|x|y)</label><textarea class="input" id="feRadioOpts" rows="3" placeholder="Masculino|100|500&#10;Feminino|200|500"></textarea></div>',
+    endereco: '<div class="muted" style="font-size:12px">O cliente digita o CEP e o sistema preenche rua, bairro, cidade e UF automaticamente via ViaCEP.</div>',
+    numero_seq: '<div class="field"><label>Formato</label><select class="select" id="feSeqFmt"><option value="simple">1, 2, 3...</option><option value="padded5">00001, 00002...</option><option value="padded6">000001, 000002...</option></select></div>',
+    lookup: '<div class="field"><label>Tabela de busca</label><select class="select" id="feLookupTable"><option value="users">Usuários</option><option value="professionals">Profissionais</option></select></div><div class="field"><label>Campo de busca</label><input class="input" id="feLookupField" placeholder="Ex: nome, cpf, email"></div>',
+  };
+  if(opts[tipo]){
+    content.innerHTML = opts[tipo];
+    wrap.style.display = '';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+$('feTipo').addEventListener('change', () => _showTypeOpts($('feTipo').value));
+
 function _openFieldEditor(idx){
   const m = _modBuilderState;
   const isNew = idx === -1;
-  const f = isNew ? { tipo: 'texto', label: '', placeholder: '', obrigatorio: false, validacao: '', valor_padrao: '', condicional_campo: '', condicional_valor: '', grupo: '' } : m.campos[idx];
-  const coord = isNew ? { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1 } : (m.coordenadas[idx] || { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1 });
+  const f = isNew ? { tipo: 'texto', label: '', placeholder: '', obrigatorio: false, validacao: '', valor_padrao: '', condicional_campo: '', condicional_valor: '', condicional_op: '==', grupo: '', mascara: '', tooltip: '', hidden: false } : m.campos[idx];
+  const coord = isNew ? { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1, opacity: 100, lineHeight: 1.2, zIndex: 0 } : (m.coordenadas[idx] || { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1, opacity: 100, lineHeight: 1.2, zIndex: 0 });
   $('feLabel').value = f.label;
   $('feTipo').value = f.tipo;
   $('fePlaceholder').value = f.placeholder || '';
@@ -3412,7 +4032,12 @@ function _openFieldEditor(idx){
   $('feValorPadrao').value = f.valor_padrao || '';
   $('feCondCampo').value = f.condicional_campo || '';
   $('feCondValor').value = f.condicional_valor || '';
+  $('feCondOp').value = f.condicional_op || '==';
   $('feGrupo').value = f.grupo || '';
+  $('feMascara').value = f.mascara || '';
+  $('feTooltip').value = f.tooltip || '';
+  $('feHidden').checked = !!f.hidden;
+  if($('feCondObrig')) $('feCondObrig').checked = !!f.condicional_obrigatorio;
   $('feCX').value = coord.x;
   $('feCY').value = coord.y;
   $('feCFontSize').value = coord.fontSize;
@@ -3421,29 +4046,66 @@ function _openFieldEditor(idx){
   $('feCRotation').value = coord.rotation || 0;
   $('feCMaxWidth').value = coord.maxWidth || 200;
   $('feCPagina').value = coord.pagina || 1;
+  $('feCOpacity').value = coord.opacity ?? 100;
+  $('feCLineH').value = coord.lineHeight ?? 1.2;
+  $('feCZIndex').value = coord.zIndex ?? 0;
   $('feIdx').value = isNew ? '-1' : idx;
   $('feErr').style.display = 'none';
+  _showTypeOpts(f.tipo);
+  // Load type-specific data
+  if(f.tipo === 'select' && $('feSelectOpts')) $('feSelectOpts').value = (f.options || []).join('\n');
+  if(f.tipo === 'calculado' && $('feFormula')) $('feFormula').value = f.formula || '';
+  if(f.tipo === 'tabela' && $('feTableCols')) { $('feTableCols').value = (f.table_cols || []).join(', '); if($('feTableMax')) $('feTableMax').value = f.table_max || 10; }
   openM('mFieldEditor');
 }
 $('btnAddField').addEventListener('click', () => _openFieldEditor(-1));
+$('btnAddFieldGroup').addEventListener('click', () => {
+  const name = prompt('Nome da seção/grupo:');
+  if(!name) return;
+  const m = _modBuilderState;
+  m.campos.push({ tipo: 'texto', label: '—', grupo: name, placeholder: '', obrigatorio: false });
+  m.coordenadas.push({ x: 0, y: 0, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1 });
+  _renderBuilderFields();
+  toast('Seção "' + name + '" criada. Adicione campos com o mesmo grupo.', 'ok');
+});
+
 $('feSalvar').addEventListener('click', () => {
   const m = _modBuilderState;
   if(!m) return;
   const label = $('feLabel').value.trim();
   if(!label){ $('feErr').textContent = 'Label é obrigatório.'; $('feErr').style.display = ''; return; }
   const idx = parseInt($('feIdx').value);
+  const tipo = $('feTipo').value;
   const f = {
-    tipo: $('feTipo').value, label, placeholder: $('fePlaceholder').value.trim(),
+    tipo, label, placeholder: $('fePlaceholder').value.trim(),
     obrigatorio: $('feObrigatorio').checked, validacao: $('feValidacao').value.trim(),
     valor_padrao: $('feValorPadrao').value.trim(),
     condicional_campo: $('feCondCampo').value.trim(), condicional_valor: $('feCondValor').value.trim(),
+    condicional_op: $('feCondOp').value || '==',
+    condicional_obrigatorio: $('feCondObrig') ? $('feCondObrig').checked : false,
     grupo: $('feGrupo').value.trim(),
+    mascara: $('feMascara').value.trim(),
+    tooltip: $('feTooltip').value.trim(),
+    hidden: $('feHidden').checked,
   };
+  // Type-specific
+  if(tipo === 'select' && $('feSelectOpts')) f.options = $('feSelectOpts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(tipo === 'calculado' && $('feFormula')) f.formula = $('feFormula').value.trim();
+  if(tipo === 'tabela' && $('feTableCols')) { f.table_cols = $('feTableCols').value.split(',').map(s=>s.trim()).filter(Boolean); f.table_max = parseInt($('feTableMax')?.value) || 10; }
+  if(tipo === 'foto') { f.foto_w = parseInt($('feFotoW')?.value) || 90; f.foto_h = parseInt($('feFotoH')?.value) || 120; f.foto_crop = $('feFotoCrop')?.checked ?? true; }
+  if(tipo === 'assinatura') { f.sig_w = parseInt($('feSigW')?.value) || 300; f.sig_h = parseInt($('feSigH')?.value) || 100; f.sig_color = $('feSigColor')?.value || '#000000'; }
+  if(tipo === 'barcode') { f.barcode_format = $('feBarcodeFormat')?.value || 'CODE128'; f.barcode_w = parseInt($('feBarcodeW')?.value) || 200; f.barcode_h = parseInt($('feBarcodeH')?.value) || 50; }
+  if(tipo === 'checkbox_visual') { f.cb_symbol = $('feCbSymbol')?.value || '✓'; f.cb_size = parseInt($('feCbSize')?.value) || 14; }
+  if(tipo === 'radio_visual' && $('feRadioOpts')) f.radio_opts = $('feRadioOpts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+
   const coord = {
     x: parseFloat($('feCX').value)||50, y: parseFloat($('feCY').value)||50,
     fontSize: parseFloat($('feCFontSize').value)||12, fontFamily: $('feCFontFamily').value||'Helvetica',
     color: $('feCColor').value||'#000000', rotation: parseInt($('feCRotation').value)||0,
     maxWidth: parseInt($('feCMaxWidth').value)||200, pagina: parseInt($('feCPagina').value)||1,
+    opacity: parseInt($('feCOpacity').value) ?? 100,
+    lineHeight: parseFloat($('feCLineH').value) || 1.2,
+    zIndex: parseInt($('feCZIndex').value) || 0,
   };
   if(idx === -1){
     m.campos.push(f);
@@ -3456,6 +4118,111 @@ $('feSalvar').addEventListener('click', () => {
   _renderBuilderFields();
 });
 
+// ── Visual PDF Editor ──
+function _renderVisualEditor(){
+  const m = _modBuilderState;
+  if(!m || !m.pdf_base_b64){
+    $('veCanvasWrap').innerHTML = '<div class="muted" style="padding:40px;text-align:center">Faça upload de um PDF na aba "PDF Base" primeiro.</div>';
+    return;
+  }
+  _drawPdfPage();
+}
+
+async function _drawPdfPage(){
+  const m = _modBuilderState;
+  if(!m || !m.pdf_base_b64) return;
+  try {
+    const pdfData = Uint8Array.from(atob(m.pdf_base_b64), c => c.charCodeAt(0));
+    const pdf = await PDFLib.PDFDocument.load(pdfData);
+    const pages = pdf.getPages();
+    const page = pages[Math.min(_vePage, pages.length-1)];
+    const { width, height } = page.getSize();
+    $('vePageNum').textContent = (_vePage+1) + '/' + pages.length;
+    // Draw to canvas
+    const canvas = $('veCanvas');
+    const scale = _veZoom;
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Draw grid
+    if($('veShowGrid').checked){
+      const gridSize = parseInt($('veGridSize').value) || 10;
+      ctx.strokeStyle = 'rgba(0,0,0,.08)';
+      ctx.lineWidth = 0.5;
+      for(let x = 0; x < canvas.width; x += gridSize * scale){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+      for(let y = 0; y < canvas.height; y += gridSize * scale){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+    }
+    // Draw field markers
+    const markers = $('veFieldMarkers');
+    markers.innerHTML = '';
+    m.campos.forEach((f, i) => {
+      const coord = m.coordenadas[i];
+      if(!coord || (coord.pagina||1)-1 !== _vePage) return;
+      const div = document.createElement('div');
+      div.className = 'pdf-field-marker' + (i === _veSelected ? ' selected' : '');
+      div.style.left = (coord.x * scale) + 'px';
+      div.style.top = ((height - coord.y) * scale) + 'px';
+      div.style.fontSize = Math.max(8, coord.fontSize * scale * 0.7) + 'px';
+      div.textContent = (FIELD_TYPE_ICONS[f.tipo]||'') + ' ' + (f.label || 'Campo ' + (i+1));
+      div.dataset.fieldIdx = i;
+      // Drag
+      let startX, startY, origX, origY;
+      div.addEventListener('mousedown', e => {
+        e.preventDefault();
+        _veSelected = i;
+        markers.querySelectorAll('.pdf-field-marker').forEach(m => m.classList.remove('selected'));
+        div.classList.add('selected');
+        startX = e.clientX; startY = e.clientY;
+        origX = coord.x; origY = coord.y;
+        const snap = $('veGridSnap').checked ? (parseInt($('veGridSize').value)||10) : 1;
+        function onMove(ev){
+          const dx = (ev.clientX - startX) / scale;
+          const dy = -(ev.clientY - startY) / scale;
+          let nx = origX + dx, ny = origY + dy;
+          if(snap > 1){ nx = Math.round(nx / snap) * snap; ny = Math.round(ny / snap) * snap; }
+          coord.x = Math.max(0, Math.min(width, nx));
+          coord.y = Math.max(0, Math.min(height, ny));
+          div.style.left = (coord.x * scale) + 'px';
+          div.style.top = ((height - coord.y) * scale) + 'px';
+        }
+        function onUp(){
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+      div.addEventListener('dblclick', () => _openFieldEditor(i));
+      markers.appendChild(div);
+    });
+  } catch(e){ $('veCanvasWrap').innerHTML = '<div class="muted" style="padding:20px;text-align:center">Erro ao renderizar PDF: ' + esc(e.message) + '</div>'; }
+}
+
+// Visual editor controls
+$('veZoomIn').addEventListener('click', () => { _veZoom = Math.min(3, _veZoom + 0.25); $('veZoomLevel').textContent = Math.round(_veZoom*100)+'%'; _drawPdfPage(); });
+$('veZoomOut').addEventListener('click', () => { _veZoom = Math.max(0.25, _veZoom - 0.25); $('veZoomLevel').textContent = Math.round(_veZoom*100)+'%'; _drawPdfPage(); });
+$('vePrevPage').addEventListener('click', () => { if(_vePage > 0){ _vePage--; _drawPdfPage(); } });
+$('veNextPage').addEventListener('click', () => { _vePage++; _drawPdfPage(); });
+$('veShowGrid').addEventListener('change', () => _drawPdfPage());
+$('veGridSize').addEventListener('change', () => _drawPdfPage());
+
+// Alignment tools
+$('veAlignLeft').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; const sel = m.campos.filter((_,i)=>m.coordenadas[i] && (m.coordenadas[i].pagina||1)-1===_vePage); const minX = Math.min(...sel.map((_,i)=>m.coordenadas[i]?.x||0)); m.coordenadas[_veSelected].x = minX; _drawPdfPage(); });
+$('veAlignCenter').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; m.coordenadas[_veSelected].x = 300; _drawPdfPage(); });
+$('veAlignRight').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; m.coordenadas[_veSelected].x = 550; _drawPdfPage(); });
+$('veAlignTop').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; m.coordenadas[_veSelected].y = 750; _drawPdfPage(); });
+$('veAlignMiddle').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; m.coordenadas[_veSelected].y = 400; _drawPdfPage(); });
+
+// Copy/paste formatting
+$('veCopyFmt').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; _veCopiedFmt = {...m.coordenadas[_veSelected]}; delete _veCopiedFmt.x; delete _veCopiedFmt.y; delete _veCopiedFmt.pagina; toast('Formatação copiada', 'ok'); });
+$('vePasteFmt').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0 || !_veCopiedFmt) return; Object.assign(m.coordenadas[_veSelected], _veCopiedFmt); _drawPdfPage(); toast('Formatação colada', 'ok'); });
+
+// Layer controls
+$('veLayerUp').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; m.coordenadas[_veSelected].zIndex = (m.coordenadas[_veSelected].zIndex||0) + 1; _drawPdfPage(); });
+$('veLayerDown').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; m.coordenadas[_veSelected].zIndex = Math.max(0, (m.coordenadas[_veSelected].zIndex||0) - 1); _drawPdfPage(); });
+
 // PDF base upload
 $('mbPdfUpload').addEventListener('change', e => {
   const file = e.target.files[0];
@@ -3465,8 +4232,69 @@ $('mbPdfUpload').addEventListener('change', e => {
     _modBuilderState.pdf_base_b64 = reader.result.split(',')[1];
     $('mbPdfStatus').textContent = '✅ PDF carregado: ' + file.name + ' (' + (file.size/1024).toFixed(0) + ' KB)';
     $('mbPdfStatus').style.color = 'var(--ok)';
+    if($('mbPdfPreviewWrap')) $('mbPdfPreviewWrap').style.display = '';
   };
   reader.readAsDataURL(file);
+});
+
+// Test fill with fake data
+$('mbTestFill').addEventListener('click', () => {
+  const m = _modBuilderState;
+  if(!m || !m.campos.length){ toast('Adicione campos primeiro', 'error'); return; }
+  const fakeData = { texto:'João da Silva', numero:'12345', cpf:'123.456.789-00', telefone:'(11)99999-0000', data:'01/01/1990', email:'joao@email.com', select:'Opção 1', textarea:'Texto de exemplo longo para testar quebra de linha automática.', moeda:'R$ 1.234,56', hora:'14:30', endereco:'Rua Exemplo, 123 - Centro, São Paulo/SP', cid:'J06.9 - Infecção aguda das vias aéreas superiores', crm:'CRM/SP 123456', data_auto: new Date().toLocaleDateString('pt-BR'), numero_seq: 'DOC-00001', checkbox: 'Sim', checkbox_visual:'✓', radio_visual:'Masculino' };
+  const filled = m.campos.map(f => ({ label: f.label, tipo: f.tipo, valor: fakeData[f.tipo] || 'Exemplo' }));
+  let msg = '🧪 Teste de preenchimento:\n\n';
+  filled.forEach(f => { msg += `${f.label}: ${f.valor}\n`; });
+  alert(msg);
+  toast('Teste concluído — verifique os valores', 'ok');
+});
+
+// Static images
+if($('btnAddStaticImg')) $('btnAddStaticImg').addEventListener('click', () => {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.addEventListener('change', e => {
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const m = _modBuilderState;
+      if(!m.static_images) m.static_images = [];
+      m.static_images.push({ name: file.name, data: reader.result, x: 50, y: 50, w: 100, h: 100, page: 1, opacity: 100 });
+      _renderStaticImages();
+      toast('Imagem adicionada', 'ok');
+    };
+    reader.readAsDataURL(file);
+  });
+  inp.click();
+});
+
+function _renderStaticImages(){
+  const m = _modBuilderState;
+  const list = $('mbStaticImagesList');
+  if(!list || !m) return;
+  list.innerHTML = (m.static_images||[]).map((img, i) => `
+    <div style="display:flex;align-items:center;gap:8px;padding:6px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px">
+      <img src="${esc(img.data)}" style="width:40px;height:40px;object-fit:cover;border-radius:6px">
+      <div style="flex:1;font-size:12px"><b>${esc(img.name)}</b><br>${img.w}×${img.h}px · pg ${img.page}</div>
+      <button class="btn btn-danger btn-sm" onclick="_modBuilderState.static_images.splice(${i},1);_renderStaticImages()">✕</button>
+    </div>`).join('') || '<div class="muted" style="font-size:12px">Nenhuma imagem estática.</div>';
+}
+
+// Module import/export
+$('btnImportMod').addEventListener('click', () => $('modImportFile').click());
+$('modImportFile').addEventListener('change', e => {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if(!data.nome || !data.campos){ toast('JSON inválido — precisa ter "nome" e "campos"', 'error'); return; }
+      data.id = null; // force new
+      openModuleBuilder(data);
+      toast('Módulo importado: ' + data.nome, 'ok');
+    } catch(err){ toast('Erro ao ler JSON: ' + err.message, 'error'); }
+  };
+  reader.readAsText(file);
 });
 
 // Save module
@@ -3480,7 +4308,25 @@ $('mbSalvar').addEventListener('click', async () => {
   m.categoria = $('mbCategoria').value;
   m.preco_creditos = parseInt($('mbPreco').value) || 1;
   m.status = $('mbStatus').value;
-  m.regras = { bloqueio_cpf: $('mbRegraBloqueioCpf').checked, marca_dagua: $('mbRegraMarca').checked, assinatura_obrigatoria: $('mbRegraAssinatura').checked };
+  m.paginas = parseInt($('mbPaginas').value) || 1;
+  m.seq_num = $('mbSeqNum').value;
+  m.seq_prefix = $('mbSeqPrefix')?.value || '';
+  m.regras = {
+    bloqueio_cpf: $('mbRegraBloqueioCpf').checked,
+    marca_dagua: $('mbRegraMarca').checked,
+    assinatura_obrigatoria: $('mbRegraAssinatura').checked,
+    data_auto: $('mbRegraDataAuto')?.checked || false,
+    num_seq: $('mbRegraNumSeq')?.checked || false,
+    limite_diario: parseInt($('mbRegraLimiteDia')?.value) || 0,
+    expiracao: parseInt($('mbRegraExpiracao')?.value) || 0,
+  };
+  m.watermark = {
+    text: $('mbWmText')?.value || 'PRÉVIA',
+    color: $('mbWmColor')?.value || '#ff0000',
+    opacity: parseInt($('mbWmOpacity')?.value) || 30,
+    size: parseInt($('mbWmSize')?.value) || 60,
+    rotation: parseInt($('mbWmRotation')?.value) || -45,
+  };
   if(!m.nome){ toast('Nome do módulo é obrigatório', 'error'); return; }
   if(!m.campos.length){ toast('Adicione pelo menos um campo', 'error'); return; }
   $('mbSalvar').disabled = true;
@@ -3488,9 +4334,13 @@ $('mbSalvar').addEventListener('click', async () => {
     const row = {
       nome: m.nome, icone: m.icone, cor: m.cor, descricao: m.descricao,
       categoria: m.categoria, preco_creditos: m.preco_creditos, status: m.status,
-      pdf_base_b64: m.pdf_base_b64, paginas: m.paginas || 1,
+      pdf_base_b64: m.pdf_base_b64, paginas: m.paginas,
       campos: JSON.stringify(m.campos), coordenadas: JSON.stringify(m.coordenadas),
-      regras: JSON.stringify(m.regras), updated_at: new Date().toISOString(),
+      regras: JSON.stringify(m.regras),
+      watermark: JSON.stringify(m.watermark),
+      static_images: JSON.stringify(m.static_images || []),
+      seq_num: m.seq_num, seq_prefix: m.seq_prefix,
+      updated_at: new Date().toISOString(),
     };
     if(m.id){
       const { error } = await sb.from('custom_modules').update(row).eq('id', m.id);
@@ -3530,8 +4380,136 @@ function renderThemeEditor(){
   $('thPreviewPrimary').style.background = s.theme_primary || '#2563eb';
   $('thPreviewSecondary').style.background = s.theme_secondary || '#60a5fa';
   $('thPreviewBg').style.background = s.theme_bg || '#0a1409';
+  // Font
+  if($('thFontBody')) $('thFontBody').value = s.font_body || 'Inter';
+  if($('thFontHeading')) $('thFontHeading').value = s.font_heading || 'Inter';
+  // Splash
+  if($('thSplashEnabled')) $('thSplashEnabled').checked = s.splash_enabled === 'true';
+  if($('thSplashDuration')) $('thSplashDuration').value = s.splash_duration || '2';
+  if($('thSplashAnim')) $('thSplashAnim').value = s.splash_anim || 'fade';
+  if($('thSplashBg')) $('thSplashBg').value = s.splash_bg || '#000000';
+  // Login layout
+  if(s.login_layout) document.querySelectorAll('[name="thLoginLayout"]').forEach(r => { r.checked = r.value === s.login_layout; });
+  if($('thLoginBgImg')) $('thLoginBgImg').value = s.login_bg_img || '';
+  // Animations
+  if($('thAnimEnabled')) $('thAnimEnabled').checked = s.anim_enabled !== 'false';
+  if($('thAnimStyle')) $('thAnimStyle').value = s.anim_style || 'fade';
+  if($('thAnimSpeed')) $('thAnimSpeed').value = s.anim_speed || 'normal';
+  // Dashboard layout
+  if($('thDashCols')) $('thDashCols').value = s.dash_cols || 'auto';
+  if($('thSidebarMode')) $('thSidebarMode').value = s.sidebar_mode || 'full';
+  // Favicon
+  if($('thFaviconStatus')) $('thFaviconStatus').textContent = s.favicon_url ? '✅ Favicon ativo' : 'Padrão';
+  // Theme presets
+  _renderThemePresets();
+  // Live preview
+  _updateLivePreview();
 }
+// Theme presets
+const THEME_PRESETS = [
+  { name:'Padrão', primary:'#2563eb', secondary:'#60a5fa', bg:'#0a1409' },
+  { name:'Escuro Pro', primary:'#8b5cf6', secondary:'#a78bfa', bg:'#0f0f23' },
+  { name:'Floresta', primary:'#059669', secondary:'#34d399', bg:'#022c22' },
+  { name:'Sunset', primary:'#ea580c', secondary:'#fb923c', bg:'#1c1917' },
+  { name:'Oceano', primary:'#0284c7', secondary:'#38bdf8', bg:'#082f49' },
+  { name:'Rosa', primary:'#db2777', secondary:'#f472b6', bg:'#1a0a14' },
+  { name:'Ouro', primary:'#d97706', secondary:'#fbbf24', bg:'#1a1a0a' },
+  { name:'Neutro', primary:'#475569', secondary:'#94a3b8', bg:'#0f172a' },
+];
+function _renderThemePresets(){
+  const grid = $('themePresetsGrid');
+  if(!grid) return;
+  grid.innerHTML = THEME_PRESETS.map((p,i) => `
+    <div class="theme-preset" data-preset="${i}" style="cursor:pointer">
+      <div style="display:flex;gap:4px;margin-bottom:4px">
+        <div style="width:20px;height:20px;border-radius:50%;background:${p.primary}"></div>
+        <div style="width:20px;height:20px;border-radius:50%;background:${p.secondary}"></div>
+        <div style="width:20px;height:20px;border-radius:50%;background:${p.bg};border:1px solid rgba(255,255,255,.2)"></div>
+      </div>
+      <div style="font-size:11px;font-weight:600">${esc(p.name)}</div>
+    </div>`).join('');
+  grid.querySelectorAll('[data-preset]').forEach(el => {
+    el.addEventListener('click', () => {
+      const p = THEME_PRESETS[parseInt(el.dataset.preset)];
+      $('thPrimary').value = p.primary;
+      $('thSecondary').value = p.secondary;
+      $('thBg').value = p.bg;
+      $('thPreviewPrimary').style.background = p.primary;
+      $('thPreviewSecondary').style.background = p.secondary;
+      $('thPreviewBg').style.background = p.bg;
+      _updateLivePreview();
+      toast('Tema "' + p.name + '" aplicado. Clique Salvar para confirmar.', 'ok');
+    });
+  });
+}
+
+// Live preview
+function _updateLivePreview(){
+  const primary = $('thPrimary').value || '#2563eb';
+  const secondary = $('thSecondary').value || '#60a5fa';
+  const bg = $('thBg').value || '#0a1409';
+  const title = $('thLoginTitle').value || 'AlphaDocs';
+  const sub = $('thLoginSub').value || 'Bem-vindo';
+  // Desktop preview
+  const iframe = $('thLivePreview');
+  if(iframe){
+    const html = `<!DOCTYPE html><html><head><style>body{margin:0;background:${bg};color:#fff;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}
+    .box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;width:280px}
+    h2{color:${primary};margin:0 0 8px}p{color:${secondary};font-size:13px;margin:0 0 16px}
+    .btn{background:${primary};color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;cursor:pointer}
+    input{width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);border-radius:8px;color:#fff;margin-bottom:8px;font-size:13px;outline:none}
+    </style></head><body><div class="box"><h2>${esc(title)}</h2><p>${esc(sub)}</p><input placeholder="email@exemplo.com"><input type="password" placeholder="Senha"><button class="btn">Entrar</button></div></body></html>`;
+    iframe.srcdoc = html;
+  }
+  // Mobile preview
+  const mobile = $('thMobilePreview');
+  if(mobile){
+    mobile.srcdoc = `<!DOCTYPE html><html><head><style>body{margin:0;background:${bg};color:#fff;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;height:100%;padding:20px;box-sizing:border-box}
+    .box{text-align:center;width:100%}h3{color:${primary};margin:0 0 6px;font-size:14px}p{color:${secondary};font-size:10px;margin:0 0 10px}
+    .btn{background:${primary};color:#fff;border:none;border-radius:6px;padding:6px 16px;font-size:11px}
+    input{width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);border-radius:6px;color:#fff;margin-bottom:6px;font-size:10px;outline:none}
+    </style></head><body><div class="box"><h3>${esc(title)}</h3><p>${esc(sub)}</p><input placeholder="email"><input type="password" placeholder="senha"><button class="btn">Entrar</button></div></body></html>`;
+  }
+}
+if($('thRefreshPreview')) $('thRefreshPreview').addEventListener('click', () => _updateLivePreview());
+// Auto-update previews on color change
+['thPrimary','thSecondary','thBg'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    $('thPreviewPrimary').style.background = $('thPrimary').value;
+    $('thPreviewSecondary').style.background = $('thSecondary').value;
+    $('thPreviewBg').style.background = $('thBg').value;
+    _updateLivePreview();
+  });
+});
+// Font preview
+if($('thFontBody')) $('thFontBody').addEventListener('change', () => {
+  const font = $('thFontBody').value;
+  if($('thFontPreview')) $('thFontPreview').style.fontFamily = font + ', sans-serif';
+});
+// Splash preview
+if($('thSplashBg')) $('thSplashBg').addEventListener('input', () => {
+  if($('thSplashPreview')) $('thSplashPreview').style.background = $('thSplashBg').value;
+});
+// Favicon upload
+if($('thFaviconUpload')) $('thFaviconUpload').addEventListener('change', async e => {
+  const file = e.target.files[0]; if(!file) return;
+  if(file.size > 100000){ toast('Favicon máximo 100KB', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    await sb.from('app_settings').upsert({ key: 'favicon_url', value: reader.result }, { onConflict: 'key' });
+    toast('Favicon atualizado!', 'ok');
+    if($('thFaviconStatus')) $('thFaviconStatus').textContent = '✅ Favicon ativo';
+  };
+  reader.readAsDataURL(file);
+});
+if($('thFaviconRemove')) $('thFaviconRemove').addEventListener('click', async () => {
+  await sb.from('app_settings').upsert({ key: 'favicon_url', value: '' }, { onConflict: 'key' });
+  toast('Favicon removido', 'ok');
+  if($('thFaviconStatus')) $('thFaviconStatus').textContent = 'Padrão';
+});
+
 $('thSave').addEventListener('click', async () => {
+  const loginLayout = document.querySelector('[name="thLoginLayout"]:checked');
   const pairs = {
     theme_primary: $('thPrimary').value,
     theme_secondary: $('thSecondary').value,
@@ -3543,13 +4521,26 @@ $('thSave').addEventListener('click', async () => {
     footer_links: $('thFooterLinks').value.trim(),
     termos_uso: $('thTermos').value.trim(),
     politica_privacidade: $('thPrivacidade').value.trim(),
+    font_body: $('thFontBody')?.value || 'Inter',
+    font_heading: $('thFontHeading')?.value || 'Inter',
+    splash_enabled: $('thSplashEnabled')?.checked ? 'true' : 'false',
+    splash_duration: $('thSplashDuration')?.value || '2',
+    splash_anim: $('thSplashAnim')?.value || 'fade',
+    splash_bg: $('thSplashBg')?.value || '#000000',
+    login_layout: loginLayout?.value || 'center',
+    login_bg_img: $('thLoginBgImg')?.value?.trim() || '',
+    anim_enabled: $('thAnimEnabled')?.checked ? 'true' : 'false',
+    anim_style: $('thAnimStyle')?.value || 'fade',
+    anim_speed: $('thAnimSpeed')?.value || 'normal',
+    dash_cols: $('thDashCols')?.value || 'auto',
+    sidebar_mode: $('thSidebarMode')?.value || 'full',
   };
   $('thSave').disabled = true;
   try {
     for(const [key, value] of Object.entries(pairs)){
       await sb.from('app_settings').upsert({ key, value }, { onConflict: 'key' });
     }
-    logAction('tema_salvar', 'sistema', null, 'cores + login + footer + termos');
+    logAction('tema_salvar', 'sistema', null, 'completo');
     toast('Tema salvo! As mudanças aparecem pro cliente na próxima vez que abrir o app.', 'ok');
   } catch(e){ toast('Erro: ' + e.message, 'error'); }
   finally { $('thSave').disabled = false; }
@@ -3589,33 +4580,80 @@ function _buildMiniChart(containerId, data, labels){
   const el = $(containerId);
   if(el) el.innerHTML = `<div class="chart-bars">${barsHtml}</div><div class="chart-labels">${labelsHtml}</div>`;
 }
+let _chartPeriod = 14;
 function renderDashboardCharts(){
-  // Docs per day (last 14 days)
-  const days14 = [];
-  const labels14 = [];
-  for(let i = 13; i >= 0; i--){
+  const period = _chartPeriod;
+  const daysArr = [], labelsArr = [];
+  for(let i = period-1; i >= 0; i--){
     const d = new Date(); d.setDate(d.getDate() - i);
     const key = d.toISOString().slice(0,10);
-    labels14.push(d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}));
-    days14.push(S.docs.filter(x => (x.created_at||'').slice(0,10) === key).length);
+    labelsArr.push(d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}));
+    daysArr.push(key);
   }
-  _buildMiniChart('chartDocsDay', days14, labels14);
-  // Revenue per day (last 14 days)
-  const rev14 = [];
-  for(let i = 13; i >= 0; i--){
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0,10);
-    rev14.push(S.pix.filter(p => p.status === 'paid' && (p.paid_at||p.created_at||'').slice(0,10) === key).reduce((a,p) => a + (p.valor_cents||0), 0) / 100);
+  // Docs per day
+  const docsData = daysArr.map(key => S.docs.filter(x => (x.created_at||'').slice(0,10) === key).length);
+  _buildMiniChart('chartDocsDay', docsData, labelsArr);
+  if($('chartDocsSub')) $('chartDocsSub').textContent = 'Total: ' + docsData.reduce((a,b)=>a+b,0);
+  // Revenue per day
+  const revData = daysArr.map(key => S.pix.filter(p => p.status === 'paid' && (p.paid_at||p.created_at||'').slice(0,10) === key).reduce((a,p) => a + (p.valor_cents||0), 0) / 100);
+  _buildMiniChart('chartRevDay', revData, labelsArr);
+  if($('chartRevSub')) $('chartRevSub').textContent = 'R$ ' + revData.reduce((a,b)=>a+b,0).toFixed(2);
+  // Signups per day
+  const sigData = daysArr.map(key => S.users.filter(u => (u.registered_at||u.created_at||'').slice(0,10) === key).length);
+  _buildMiniChart('chartSignups', sigData, labelsArr);
+  if($('chartSigSub')) $('chartSigSub').textContent = 'Total: ' + sigData.reduce((a,b)=>a+b,0);
+  // Module ranking
+  if($('chartModRanking')){
+    const modCounts = {};
+    S.docs.forEach(d => { const m = d.module_name || d.tipo || 'Outro'; modCounts[m] = (modCounts[m]||0)+1; });
+    const sorted = Object.entries(modCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    if(sorted.length){
+      _buildMiniChart('chartModRanking', sorted.map(s=>s[1]), sorted.map(s=>s[0].slice(0,10)));
+    } else {
+      $('chartModRanking').innerHTML = '<div class="muted" style="font-size:12px;padding:20px;text-align:center">Sem dados suficientes.</div>';
+    }
   }
-  _buildMiniChart('chartRevDay', rev14, labels14);
-  // Signups per day (last 14 days)
-  const sig14 = [];
-  for(let i = 13; i >= 0; i--){
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0,10);
-    sig14.push(S.users.filter(u => (u.registered_at||u.created_at||'').slice(0,10) === key).length);
+  // Top clients
+  if($('chartTopClients')){
+    const clientCounts = {};
+    S.docs.forEach(d => { const e = d.user_email || d.email || 'Anônimo'; clientCounts[e] = (clientCounts[e]||0)+1; });
+    const topClients = Object.entries(clientCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    if(topClients.length){
+      $('chartTopClients').innerHTML = topClients.map(([email, count], i) => `
+        <div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px">
+          <span style="color:var(--muted);min-width:16px">${i+1}.</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(email)}</span>
+          <span style="font-weight:700;color:var(--primary)">${count}</span>
+        </div>`).join('');
+    } else {
+      $('chartTopClients').innerHTML = '<div class="muted" style="font-size:12px;padding:20px;text-align:center">Sem dados.</div>';
+    }
   }
-  _buildMiniChart('chartSignups', sig14, labels14);
+  // Update period buttons
+  document.querySelectorAll('.chart-period').forEach(btn => {
+    btn.classList.toggle('on', parseInt(btn.dataset.days) === period);
+  });
+}
+// Period selector
+if($('chartPeriodBtns')) $('chartPeriodBtns').addEventListener('click', e => {
+  const btn = e.target.closest('.chart-period');
+  if(!btn) return;
+  _chartPeriod = parseInt(btn.dataset.days) || 14;
+  renderDashboardCharts();
+});
+
+// Module export
+function exportModule(modId){
+  const m = (S.customModules||[]).find(x => x.id == modId);
+  if(!m){ toast('Módulo não encontrado', 'error'); return; }
+  const data = JSON.parse(JSON.stringify(m));
+  delete data.id; delete data.created_at; delete data.updated_at; delete data.created_by;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = (m.nome || 'modulo').replace(/\s+/g, '_') + '.json';
+  a.click(); URL.revokeObjectURL(url);
+  toast('Módulo exportado!', 'ok');
 }
 
 // ── Inicialização ──

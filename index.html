@@ -73,7 +73,10 @@ html{background:var(--bg);height:100%;overflow-x:hidden}
 input,select,textarea{font-size:16px!important}
 body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 320px);color:var(--tx);min-height:100vh;min-height:calc(var(--vh,1vh) * 100);padding-bottom:60px}
 .topbar{background:linear-gradient(135deg,var(--g1),var(--g2) 70%,#0f2167);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.3)}
-.wrap{max-width:510px;margin:0 auto;padding:17px 14px}
+.wrap{width:100%;max-width:100%;margin:0 auto;padding:17px 14px}
+@media(min-width:600px){.wrap{padding:20px 5vw}}
+@media(min-width:900px){.wrap{padding:24px 10vw}}
+@media(min-width:1200px){.wrap{padding:24px 15vw}}
 .pb{height:5px;background:var(--bd);border-radius:3px;margin-bottom:16px;overflow:hidden}
 .pf{height:100%;background:linear-gradient(90deg,var(--g2),var(--g1));border-radius:3px;transition:width .4s}
 .steps{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:3px}
@@ -1399,6 +1402,10 @@ window.addEventListener('pagehide', () => _adStore.flush());
     }
   }
   window.doCad=doCad;
+  window._esc=_esc;
+  window._compressImg=_compressImg;
+  window._loadLogosData=_loadLogosData;
+  window.enterApp=enterApp;
 
 })();
 </script>
@@ -1786,7 +1793,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
     <div class="pd-bal-pill" id="pdBalPill">💎 — créditos</div>
   </div>
 
-  <div style="max-width:480px;margin:0 auto;padding:22px 16px 60px">
+  <div style="width:100%;margin:0 auto;padding:22px 14px 60px">
 
     <div class="pd-tabs">
       <button class="pd-tab active" id="pdTabDep" onclick="pdSwitchTab('dep')">💳 Depositar</button>

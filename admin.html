@@ -359,7 +359,7 @@ tbody tr:hover{background:#f8fafb}
         <div class="chipbar" id="userChips"></div>
         <div class="card">
           <div class="card-b">
-            <p class="explain">Use a busca para achar por nome, e-mail ou telefone. <b>Detalhes</b> mostra a ficha completa e os documentos do cliente. <b>Pausar</b> suspende o acesso temporariamente. <b>Banir</b> bloqueia a conta até você desbanir.</p>
+            <p class="explain">Use a busca para achar por nome, e-mail ou telefone. <b>Detalhes</b> mostra a ficha da conta. <b>Pausar</b> suspende o acesso temporariamente. <b>Banir</b> bloqueia a conta até você desbanir. Para ver os documentos gerados, use a aba <b>Documentos</b>.</p>
             <div class="filters">
               <input class="input" id="fUserSearch" placeholder="Buscar por nome, e-mail ou telefone">
               <select class="select" id="fUserStatus">
@@ -375,7 +375,7 @@ tbody tr:hover{background:#f8fafb}
             </div>
           </div>
           <div class="tbl-wrap scroll"><table>
-            <thead><tr><th>Usuário</th><th>Cidade / UF</th><th>Último acesso</th><th>Documentos</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Usuário</th><th>Cidade / UF</th><th>Último acesso</th><th>Status</th><th></th></tr></thead>
             <tbody id="usersBody"></tbody>
           </table></div>
         </div>
@@ -398,7 +398,7 @@ tbody tr:hover{background:#f8fafb}
             </div>
           </div>
           <div class="tbl-wrap scroll"><table>
-            <thead><tr><th>Data</th><th>Titular</th><th>Categoria</th><th>CPF</th><th>Tipo</th><th>Usuário</th><th></th></tr></thead>
+            <thead><tr><th>Data</th><th>Titular</th><th>Categoria</th><th>CPF</th><th>Tipo</th><th>Gerado por</th><th></th></tr></thead>
             <tbody id="docsBody"></tbody>
           </table></div>
         </div>
@@ -1435,14 +1435,13 @@ function renderUsers(){
       <td>${nameCell(u.nome, [u.email, u.tel].filter(Boolean).join(' · '))}</td>
       <td>${esc([u.city, u.region].filter(Boolean).join(' / ') || '—')}</td>
       <td>${isOnline(u) ? '<span class="pill ok">● Online</span>' : fmtDT(u.last_seen)}</td>
-      <td>${S.docCount[u.email] ? `<span class="pill cat">${S.docCount[u.email]}</span>` : '<span class="muted">0</span>'}</td>
       <td>${statusPill(u)}</td>
       <td><div class="actions">
         <button class="btn btn-ghost btn-sm" data-act="detail" data-i="${i}">Detalhes</button>
         ${statusOf(u) === 'banned' ? '' : `<button class="btn btn-warn btn-sm" data-act="pause" data-i="${i}">${u.paused_at ? 'Reativar' : 'Pausar'}</button>`}
         <button class="btn ${u.banned_at ? 'btn-ghost' : 'btn-danger'} btn-sm" data-act="ban" data-i="${i}">${u.banned_at ? 'Desbanir' : 'Banir'}</button>
       </div></td>
-    </tr>`).join('') : `<tr><td colspan="6" class="empty"><div class="ic">👥</div>Nenhum usuário encontrado com esses filtros.</td></tr>`;
+    </tr>`).join('') : `<tr><td colspan="5" class="empty"><div class="ic">👥</div>Nenhum usuário encontrado com esses filtros.</td></tr>`;
   $('usersCount').textContent = `${S.shownUsers.length} de ${S.users.length} usuários`;
 }
 ['fUserSearch','fUserStatus','fUserOnline'].forEach(id => $(id).addEventListener('input', renderUsers));
@@ -1487,11 +1486,8 @@ function userDocs(u){ return S.docs.filter(d => d.user_email && d.user_email ===
 
 function openUser(u){
   $('mUserHead').innerHTML = modalHead(u.nome || u.email, u.email && u.nome ? u.email : (u.tel || ''));
-  const docs = userDocs(u).slice(0, 6);
   const wallet = S.wallets.find(w => w.user_email === u.email);
   const saldo = wallet ? wallet.balance : 0;
-  const pixHist = S.pix.filter(p => p.user_email === u.email).slice(0, 5);
-  const acoesAdmin = S.adminLog.filter(l => l.alvo === u.email).slice(0, 8);
   const ipIrmaos = S.users.filter(x => x.email !== u.email && u.ip && x.ip === u.ip);
   $('mUserBody').innerHTML = `
     <div class="kv">
@@ -1502,37 +1498,20 @@ function openUser(u){
       ${kvItem('IP', esc(u.ip || '—') + (ipIrmaos.length ? ` <span class="pill warn" title="${esc(ipIrmaos.map(x=>x.email).join(', '))}">⚠️ +${ipIrmaos.length} conta(s) no mesmo IP</span>` : ''))}
       ${kvItem('Cadastro', fmtDT(u.registered_at))}
       ${kvItem('Último acesso', fmtDT(u.last_seen))}
-      ${kvItem('Documentos', S.docCount[u.email] || 0)}
       ${kvItem('Situação', statusPill(u))}
       ${kvItem('Limite de prévias/dia', `${u.previa_limite_diario == null ? '3 (padrão)' : (u.previa_limite_diario <= 0 ? 'Sem limite' : u.previa_limite_diario)} <button class="btn btn-ghost btn-sm" id="mUserPrevia" style="margin-left:8px;padding:2px 10px">Editar</button>`)}
       ${kvItem('Saldo de créditos', `<b>${saldo}</b> ${saldo === 1 ? 'crédito' : 'créditos'} <span class="muted">(${fmtBRL(Math.round(saldo * (S.precoCredito||1) * 100))})</span>`)}
     </div>
-    <div class="section-t">Últimos documentos</div>
-    ${docs.length ? `<table><tbody>${docs.map(d => `
-      <tr><td>${esc(d.nome || '—')}<div class="muted">${esc(d.cat || '')} · ${fmtDT(d.created_at)}</div></td>
-      <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td></tr>`).join('')}</tbody></table>`
-      : '<div class="muted" style="color:var(--mt)">Este usuário ainda não gerou documentos.</div>'}
-    <div class="section-t">Depósitos Pix</div>
-    ${pixHist.length ? `<table><tbody>${pixHist.map(p => `
-      <tr><td>${fmtDT(p.created_at)}<div class="muted">${esc(fmtBRL(p.valor_cents))} · ${esc(p.creditos)} créditos</div></td>
-      <td>${p.status === 'paid' ? '<span class="pill ok">Pago</span>' : p.status === 'expired' ? '<span class="pill gray">Expirado</span>' : '<span class="pill warn">Pendente</span>'}</td></tr>`).join('')}</tbody></table>`
-      : '<div class="muted" style="color:var(--mt)">Nenhum depósito ainda.</div>'}
-    <div class="section-t">Ações de admins sobre este cliente</div>
-    ${acoesAdmin.length ? `<table><tbody>${acoesAdmin.map(l => `
-      <tr><td>${esc(ACTION_LABELS[l.action] || l.action)}<div class="muted">${fmtDT(l.created_at)} · ${esc(l.admin_email || '—')}${l.detalhe ? ' · ' + esc(l.detalhe) : ''}</div></td></tr>`).join('')}</tbody></table>`
-      : '<div class="muted" style="color:var(--mt)">Nenhuma ação de admin registrada sobre este cliente.</div>'}
     <div class="section-t">Dados guardados no app</div>
     <div id="mUserKv" class="muted" style="color:var(--mt);font-size:13px">Carregando…</div>
   `;
   loadUserKv(u);
   $('mUserFoot').innerHTML = `
     <button class="btn btn-ghost" data-close>Fechar</button>
-    <button class="btn btn-info" id="mAllDocs">Ver todos os documentos</button>
     ${statusOf(u) === 'banned' ? '' : `<button class="btn btn-warn" id="mPause">${u.paused_at ? 'Reativar acesso' : 'Pausar acesso'}</button>`}
     <button class="btn ${u.banned_at ? 'btn-ghost' : 'btn-danger'}" id="mBan">${u.banned_at ? 'Desbanir' : 'Banir'}</button>`;
   if ($('mPause')) $('mPause').onclick = () => { closeM('mUser'); askPause(u); };
   $('mBan').onclick = () => { closeM('mUser'); askBan(u); };
-  $('mAllDocs').onclick = () => { closeM('mUser'); $('fDocSearch').value = u.email; $('fDocType').value = ''; showView('docs'); };
   if ($('mUserPrevia')) $('mUserPrevia').onclick = () => openPreviaModal(u);
   openM('mUser');
 }
@@ -1697,7 +1676,7 @@ function openDoc(d){
       ${kvItem('Estado', esc(d.est || '—'))}
       ${kvItem('Origem', esc(d.source || '—'))}
       ${kvItem('Gerado em', fmtDT(d.created_at))}
-      ${kvItem('Usuário', esc(d.user_email || '—'))}
+      ${kvItem('Gerado por', esc(d.user_email || '—'))}
     </div>
     ${extra ? `<div class="section-t">Dados do documento</div><div class="kv">${extra}</div>` : ''}
     <div class="notice info">Senhas e imagens são ocultadas por segurança e não aparecem neste painel.</div>`;

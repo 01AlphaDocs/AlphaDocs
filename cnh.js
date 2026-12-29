@@ -1805,28 +1805,22 @@ function _initSigCanvasOnce(){
   const cv=document.getElementById('sigCanvas');
   if(!cv) return;
   const ctx=cv.getContext('2d');
-  let drawing=false, pts=[], allPts=[];
+  let drawing=false, pts=[], allPts=[], _cachedStrokes=[];
+  // Cache de strokes já suavizados — evita reprocessar tudo a cada frame
+  var _rafId=0;
+
   function getPos(e){
     const r=cv.getBoundingClientRect();
     const scaleX=cv.width/r.width, scaleY=cv.height/r.height;
     if(e.touches) return {x:(e.touches[0].clientX-r.left)*scaleX,y:(e.touches[0].clientY-r.top)*scaleY};
     return {x:(e.clientX-r.left)*scaleX,y:(e.clientY-r.top)*scaleY};
   }
-  // ── Suavização máxima: média móvel + Chaikin 10 passadas ──
+
+  // ── Suavização: Chaikin 4 passadas (suficiente pra curvas suaves sem explodir pontos) ──
   function smoothStroke(points){
     if(points.length<3) return points;
-    // Pré-filtro: média móvel de 5 pontos pra eliminar ruído
-    var avg=[];
-    avg.push(points[0]);
-    for(var j=1;j<points.length-1;j++){
-      var w=Math.min(j,points.length-1-j,2);
-      var sx=0,sy=0,c=0;
-      for(var k=-w;k<=w;k++){sx+=points[j+k].x;sy+=points[j+k].y;c++;}
-      avg.push({x:sx/c,y:sy/c});
-    }
-    avg.push(points[points.length-1]);
-    var cur=avg;
-    for(var pass=0;pass<10;pass++){
+    var cur=points;
+    for(var pass=0;pass<4;pass++){
       var out=[cur[0]];
       for(var i=0;i<cur.length-1;i++){
         var p0=cur[i], p1=cur[i+1];
@@ -1838,40 +1832,68 @@ function _initSigCanvasOnce(){
     }
     return cur;
   }
+
+  // Desenha um stroke suavizado no canvas
+  function _drawSmoothed(sm, lw){
+    ctx.strokeStyle=sigColor; ctx.lineWidth=lw; ctx.lineCap='round'; ctx.lineJoin='round';
+    if(sm.length===1){ctx.beginPath();ctx.arc(sm[0].x,sm[0].y,lw/2,0,Math.PI*2);ctx.fillStyle=sigColor;ctx.fill();return;}
+    if(sm.length<3){ctx.beginPath();ctx.moveTo(sm[0].x,sm[0].y);ctx.lineTo(sm[1].x,sm[1].y);ctx.stroke();return;}
+    ctx.beginPath(); ctx.moveTo(sm[0].x,sm[0].y);
+    for(let i=0;i<sm.length-1;i++){
+      var p0=sm[Math.max(i-1,0)], p1=sm[i];
+      var p2=sm[Math.min(i+1,sm.length-1)], p3=sm[Math.min(i+2,sm.length-1)];
+      ctx.bezierCurveTo(p1.x+(p2.x-p0.x)/6, p1.y+(p2.y-p0.y)/6,
+                        p2.x-(p3.x-p1.x)/6, p2.y-(p3.y-p1.y)/6, p2.x, p2.y);
+    }
+    ctx.stroke();
+  }
+
+  // Redraw completo (strokes finalizados via cache + stroke ativo em tempo real)
   function redraw(){
     const lw=parseInt(document.getElementById('thickSlider').value)||3;
     ctx.clearRect(0,0,cv.width,cv.height);
-    allPts.forEach(stroke=>{
+    // Strokes finalizados: usa cache suavizado
+    _cachedStrokes.forEach(function(sm){ _drawSmoothed(sm, lw); });
+    // Stroke ativo: desenha com quadratic simples (rápido, sem lag)
+    if(drawing && pts.length>1){
       ctx.strokeStyle=sigColor; ctx.lineWidth=lw; ctx.lineCap='round'; ctx.lineJoin='round';
-      if(stroke.length===1){ctx.beginPath();ctx.arc(stroke[0].x,stroke[0].y,lw/2,0,Math.PI*2);ctx.fillStyle=sigColor;ctx.fill();return;}
-      var sm=smoothStroke(stroke);
-      if(sm.length<3){ctx.beginPath();ctx.moveTo(sm[0].x,sm[0].y);ctx.lineTo(sm[1].x,sm[1].y);ctx.stroke();return;}
-      ctx.beginPath(); ctx.moveTo(sm[0].x,sm[0].y);
-      // Catmull-Rom → cubic bezier pra curvas ultra suaves
-      for(let i=0;i<sm.length-1;i++){
-        var p0=sm[Math.max(i-1,0)];
-        var p1=sm[i];
-        var p2=sm[Math.min(i+1,sm.length-1)];
-        var p3=sm[Math.min(i+2,sm.length-1)];
-        var cp1x=p1.x+(p2.x-p0.x)/6;
-        var cp1y=p1.y+(p2.y-p0.y)/6;
-        var cp2x=p2.x-(p3.x-p1.x)/6;
-        var cp2y=p2.y-(p3.y-p1.y)/6;
-        ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,p2.x,p2.y);
-
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for(var i=1;i<pts.length-1;i++){
+        var mx=(pts[i].x+pts[i+1].x)/2, my=(pts[i].y+pts[i+1].y)/2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
       }
+      ctx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
       ctx.stroke();
-    });
+    }
   }
-  function startDraw(e){e.preventDefault();drawing=true;pts=[getPos(e)];allPts.push(pts);}
-  function moveDraw(e){if(!drawing)return;e.preventDefault();var p=getPos(e);var last=pts[pts.length-1];var dx=p.x-last.x,dy=p.y-last.y;if(dx*dx+dy*dy<9)return;pts.push(p);redraw();}
+
+  function startDraw(e){
+    e.preventDefault(); drawing=true;
+    pts=[getPos(e)]; allPts.push(pts);
+  }
+  function moveDraw(e){
+    if(!drawing) return; e.preventDefault();
+    var p=getPos(e); var last=pts[pts.length-1];
+    var dx=p.x-last.x, dy=p.y-last.y;
+    if(dx*dx+dy*dy<4) return; // 2px threshold
+    pts.push(p);
+    if(!_rafId) _rafId=requestAnimationFrame(function(){ _rafId=0; redraw(); });
+  }
   function endDraw(){
-    if(drawing&&pts.length===1){
+    if(!drawing) return;
+    if(pts.length===1){
       const lw=parseInt(document.getElementById('thickSlider').value)||3;
+      _cachedStrokes.push(pts);
       ctx.beginPath();ctx.arc(pts[0].x,pts[0].y,lw/2,0,Math.PI*2);ctx.fillStyle=sigColor;ctx.fill();
+    } else {
+      // Finaliza: suaviza e cacheia
+      _cachedStrokes.push(smoothStroke(pts));
     }
     drawing=false;
+    if(_rafId){cancelAnimationFrame(_rafId);_rafId=0;}
+    redraw();
   }
+
   cv.addEventListener('mousedown',startDraw);
   cv.addEventListener('mousemove',moveDraw);
   cv.addEventListener('mouseup',endDraw);
@@ -1879,8 +1901,8 @@ function _initSigCanvasOnce(){
   cv.addEventListener('touchstart',startDraw,{passive:false});
   cv.addEventListener('touchmove',moveDraw,{passive:false});
   cv.addEventListener('touchend',endDraw,{passive:false});
-  window.clearSigCanvas=function(){allPts=[];pts=[];ctx.clearRect(0,0,cv.width,cv.height);};
-  window.undoSigStroke=function(){if(allPts.length>0){allPts.pop();redraw();}};
+  window.clearSigCanvas=function(){allPts=[];pts=[];_cachedStrokes=[];ctx.clearRect(0,0,cv.width,cv.height);};
+  window.undoSigStroke=function(){if(allPts.length>0){allPts.pop();_cachedStrokes.pop();redraw();}};
 }
 
 function openSigModal(){

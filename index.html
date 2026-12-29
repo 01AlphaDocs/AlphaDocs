@@ -4335,11 +4335,21 @@ function _initSigCanvasOnce(){
     if(e.touches) return {x:(e.touches[0].clientX-r.left)*scaleX,y:(e.touches[0].clientY-r.top)*scaleY};
     return {x:(e.clientX-r.left)*scaleX,y:(e.clientY-r.top)*scaleY};
   }
-  // ── Suavização Chaikin 4 passadas + Catmull-Rom ──
+  // ── Suavização máxima: média móvel + Chaikin 10 passadas ──
   function smoothStroke(points){
     if(points.length<3) return points;
-    var cur=points;
-    for(var pass=0;pass<4;pass++){
+    // Pré-filtro: média móvel de 5 pontos pra eliminar ruído
+    var avg=[];
+    avg.push(points[0]);
+    for(var j=1;j<points.length-1;j++){
+      var w=Math.min(j,points.length-1-j,2);
+      var sx=0,sy=0,c=0;
+      for(var k=-w;k<=w;k++){sx+=points[j+k].x;sy+=points[j+k].y;c++;}
+      avg.push({x:sx/c,y:sy/c});
+    }
+    avg.push(points[points.length-1]);
+    var cur=avg;
+    for(var pass=0;pass<10;pass++){
       var out=[cur[0]];
       for(var i=0;i<cur.length-1;i++){
         var p0=cur[i], p1=cur[i+1];
@@ -4371,12 +4381,13 @@ function _initSigCanvasOnce(){
         var cp2x=p2.x-(p3.x-p1.x)/6;
         var cp2y=p2.y-(p3.y-p1.y)/6;
         ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,p2.x,p2.y);
+
       }
       ctx.stroke();
     });
   }
   function startDraw(e){e.preventDefault();drawing=true;pts=[getPos(e)];allPts.push(pts);}
-  function moveDraw(e){if(!drawing)return;e.preventDefault();pts.push(getPos(e));redraw();}
+  function moveDraw(e){if(!drawing)return;e.preventDefault();var p=getPos(e);var last=pts[pts.length-1];var dx=p.x-last.x,dy=p.y-last.y;if(dx*dx+dy*dy<9)return;pts.push(p);redraw();}
   function endDraw(){
     if(drawing&&pts.length===1){
       const lw=parseInt(document.getElementById('thickSlider').value)||3;

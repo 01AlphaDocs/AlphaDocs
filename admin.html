@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AlphaDocs — Administração</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -58,36 +60,44 @@ h1,h2,h3{margin:0}
 .notice.warn{background:var(--ambg);color:var(--am)}
 
 /* ── Layout ── */
-#app{display:grid;grid-template-columns:240px 1fr;min-height:100%}
-.side{background:var(--g1);color:#d9efe1;padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden}
+#app{display:grid;grid-template-columns:240px 1fr;min-height:100%;transition:grid-template-columns .25s ease}
+#app.side-collapsed{grid-template-columns:0px 1fr}
+.side{background:var(--g1);color:#d9efe1;padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;transition:transform .25s ease,opacity .2s ease;min-width:240px}
+#app.side-collapsed .side{transform:translateX(-100%);opacity:0;pointer-events:none}
 .side .brand{color:#fff;padding:0 8px 14px}
 .side .brand b{color:#9fe3b7}
-.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:var(--rs);background:transparent;color:#d9efe1;text-align:left;cursor:pointer;font-weight:600}
-.nav-btn:hover{background:rgba(255,255,255,.08)}
-.nav-btn.on{background:rgba(255,255,255,.16);color:#fff}
+.side-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.35);padding:14px 12px 4px;margin:0;user-select:none}
+.side-label:first-of-type{padding-top:4px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:var(--rs);background:transparent;color:rgba(255,255,255,.72);text-align:left;cursor:pointer;font-weight:500;font-size:13px;transition:background .15s,color .15s}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-btn.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
 .nav-btn .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 8px}
+.side-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:39}
+.side.open ~ .side-backdrop{display:block}
 .side .foot{margin-top:auto;font-size:12px;color:#a7cbb6;padding:8px}
 .side .foot button{margin-top:8px;width:100%}
 .main{min-width:0;display:flex;flex-direction:column}
-.top{background:var(--cd);border-bottom:1px solid var(--bd);padding:14px 22px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
-.top .burger{display:none}
-.top h1{font-size:18px}
-.top .sub{color:var(--mt);font-size:12px}
+.top{background:var(--cd);border-bottom:1px solid var(--bd);padding:12px 20px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.top .burger{display:inline-flex;font-size:18px;flex-shrink:0}
+.top h1{font-size:17px;margin:0}
+.top .sub{color:var(--mt);font-size:11px}
 .top .spacer{flex:1}
 .content{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
-.card{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);box-shadow:var(--sh)}
-.card-h{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.card-h h2{font-size:15px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);box-shadow:var(--sh);transition:box-shadow .2s}
+.card:hover{box-shadow:var(--sh-lg)}
+.card-h{padding:16px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-h h2{font-size:15px;font-weight:700}
 .card-h .sub{color:var(--mt);font-size:12px}
-.card-b{padding:16px}
+.card-b{padding:18px}
 .explain{color:var(--mt);font-size:13px;margin:0 0 12px}
 
 /* ── Stats ── */
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.stat{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:14px;box-shadow:var(--sh)}
-.stat .k{font-size:12px;color:var(--mt);font-weight:600}
-.stat .v{font-size:24px;font-weight:800;color:var(--g1);margin-top:4px}
-.stat .d{font-size:12px;color:var(--mt)}
+.stat{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:16px;box-shadow:var(--sh);transition:transform .15s,box-shadow .2s}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--sh-lg)}
+.stat .k{font-size:11px;color:var(--mt);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:26px;font-weight:800;color:var(--g1);margin-top:6px;line-height:1}
+.stat .d{font-size:12px;color:var(--mt);margin-top:4px}
 
 /* ── Filters ── */
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%}
@@ -148,14 +158,29 @@ td .muted{color:var(--mt);font-size:12px}
 /* ── Responsivo ── */
 @media (max-width:860px){
   #app{grid-template-columns:1fr}
-  .side{position:fixed;left:0;top:0;bottom:0;width:250px;transform:translateX(-100%);transition:transform .2s;z-index:40;overflow-y:auto}
-  .side.open{transform:none}
-  .top .burger{display:inline-flex}
-  .content{padding:14px}
+  #app.side-collapsed{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:260px;transform:translateX(-100%);transition:transform .2s;z-index:40;overflow-y:auto;min-width:unset}
+  .side.open{transform:none;opacity:1;pointer-events:auto}
+  #app.side-collapsed .side{transform:translateX(-100%)}
+  #app.side-collapsed .side.open{transform:none;opacity:1;pointer-events:auto}
+  .top{padding:10px 14px;gap:8px}
+  .top h1{font-size:15px!important}
+  .top .sub{font-size:11px!important}
+  .content{padding:12px}
   .stats{grid-template-columns:repeat(2,1fr)}
   #dashGrid{grid-template-columns:1fr!important}
   .kv{grid-template-columns:1fr}
   .kv div:nth-child(odd){margin-top:6px}
+  .top-actions .btn{padding:3px 6px!important;min-height:28px!important;font-size:14px!important}
+  #globalSearch{font-size:12px!important}
+  .card-h{padding:12px 14px}
+  .card-b{padding:14px}
+}
+@media (max-width:480px){
+  .stats{grid-template-columns:1fr}
+  .top-actions{gap:2px!important}
+  .top-actions .btn{padding:2px 4px!important;font-size:13px!important}
+  #lastSync{display:none}
 }
 
 /* ── Acabamento visual ── */
@@ -251,8 +276,8 @@ tbody tr:hover{background:#f8fafb}
   .modal [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
 }
 
-.nav-group{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5f9079;margin:16px 12px 5px;opacity:.85}
-.nav-group:first-of-type{margin-top:2px}
+.nav-group{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.32);margin:18px 12px 6px;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-group:first-of-type{margin-top:4px}
 .card-h .btn{margin-left:auto}
 .explain{line-height:1.6;max-width:880px;color:var(--mt)}
 .stats{margin-bottom:2px}
@@ -348,6 +373,9 @@ tbody tr:hover{background:#f8fafb}
 .chart-period{display:flex;gap:4px}
 .chart-period button{padding:3px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--cd);font-size:11px;font-weight:700;cursor:pointer;color:var(--mt)}
 .chart-period button.on{background:var(--g1);color:#fff;border-color:var(--g1)}
+.chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.chart-grid-3{grid-template-columns:1fr}.chart-grid-2{grid-template-columns:1fr}}
 
 /* ── Module builder tabs ── */
 .mb-tabs{display:flex;border-bottom:2px solid var(--bd);gap:0}
@@ -403,59 +431,62 @@ tbody tr:hover{background:#f8fafb}
 <div id="app" class="hidden">
   <aside class="side" id="side">
     <div class="brand">Alpha<b>Docs</b></div>
-    <div class="nav-group">Geral</div>
+    <div class="nav-group">Visão geral</div>
     <button class="nav-btn on" data-view="dashboard">📊 Painel</button>
-    <div class="nav-group">Clientes</div>
+    <button class="nav-btn" data-view="charts">📈 Gráficos</button>
+    <div class="nav-group">Gestão de clientes</div>
     <button class="nav-btn" data-view="users">👥 Usuários <span class="cnt" id="cUsers">0</span></button>
     <button class="nav-btn" data-view="docs">📄 Documentos <span class="cnt" id="cDocs">0</span></button>
     <button class="nav-btn" data-view="cnh">🪪 CNH do Brasil <span class="cnt" id="cCnh">0</span></button>
     <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
     <button class="nav-btn" data-view="ipshare">🔎 Contas por IP <span class="cnt" id="cIpShare">0</span></button>
-    <div class="nav-group">Comunicação</div>
-    <button class="nav-btn" data-view="avisos">📣 Avisos <span class="cnt" id="cAvisos">0</span></button>
-    <div class="nav-group">Conteúdo</div>
-    <button class="nav-btn" data-view="doencas">🩺 Diagnósticos (Laudo) <span class="cnt" id="cDoencas">0</span></button>
-    <button class="nav-btn" data-view="templates">📐 Templates PDF</button>
-    <div class="nav-group">Equipe</div>
-    <button class="nav-btn" data-view="profissionais">👨‍⚕️ Profissionais <span class="cnt" id="cProfs">0</span></button>
-    <div class="nav-group">Sistema</div>
-    <button class="nav-btn" data-view="log">🗒️ Atividade</button>
-    <button class="nav-btn" data-view="notificacoes">🔔 Notificações <span class="cnt" id="cNotifs">0</span></button>
-    <button class="nav-btn" data-view="modules">📦 Módulos</button>
-    <button class="nav-btn" data-view="settings">⚙️ Configurações</button>
-    <button class="nav-btn" data-view="theme">🎨 Aparência</button>
-    <button class="nav-btn" data-view="admins">🛡️ Administradores</button>
-    <button class="nav-btn" data-view="cupons">🎟️ Cupons</button>
-    <button class="nav-btn" data-view="charts">📈 Gráficos</button>
     <div class="nav-group">Financeiro</div>
     <button class="nav-btn" data-view="credits">🪙 Créditos <span class="cnt" id="cWallets">0</span></button>
     <button class="nav-btn" data-view="deposits">💳 Depósitos Pix <span class="cnt" id="cPix">0</span></button>
+    <button class="nav-btn" data-view="cupons">🎟️ Cupons <span class="cnt" id="cCupons">0</span></button>
+    <div class="nav-group">Módulos e conteúdo</div>
+    <button class="nav-btn" data-view="modules">📦 Módulos <span class="cnt" id="cModules">0</span></button>
+    <button class="nav-btn" data-view="doencas">🩺 Diagnósticos <span class="cnt" id="cDoencas">0</span></button>
+    <button class="nav-btn" data-view="templates">📐 Templates PDF</button>
+    <button class="nav-btn" data-view="profissionais">👨‍⚕️ Profissionais <span class="cnt" id="cProfs">0</span></button>
+    <div class="nav-group">Comunicação</div>
+    <button class="nav-btn" data-view="avisos">📣 Avisos <span class="cnt" id="cAvisos">0</span></button>
+    <button class="nav-btn" data-view="notificacoes">🔔 Notificações <span class="cnt" id="cNotifs">0</span></button>
+    <div class="nav-group">Configuração</div>
+    <button class="nav-btn" data-view="settings">⚙️ Configurações</button>
+    <button class="nav-btn" data-view="theme">🎨 Aparência</button>
+    <button class="nav-btn" data-view="admins">🛡️ Administradores</button>
+    <button class="nav-btn" data-view="log">🗒️ Atividade</button>
     <div class="foot">
       <div id="adminMail"></div>
       <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
     </div>
   </aside>
+  <div class="side-backdrop" id="sideBackdrop"></div>
 
   <div class="main">
     <header class="top">
-      <button class="btn btn-ghost btn-sm burger" id="burger" aria-label="Abrir menu">☰</button>
-      <div>
-        <h1 id="vTitle">Painel</h1>
-        <div class="sub" id="vSub">Visão geral do AlphaDocs</div>
+      <button class="btn btn-ghost btn-sm burger" id="burger" aria-label="Abrir/fechar menu">☰</button>
+      <div style="min-width:0">
+        <h1 id="vTitle" style="font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Painel</h1>
+        <div class="sub" id="vSub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Visão geral do AlphaDocs</div>
       </div>
       <div class="spacer"></div>
-      <div style="position:relative;width:260px">
-        <input class="input" id="globalSearch" placeholder="🔎 Buscar cliente, documento, CNH…" autocomplete="off" style="width:100%">
+      <div style="position:relative;width:220px;flex-shrink:1;min-width:140px">
+        <input class="input" id="globalSearch" placeholder="Buscar..." autocomplete="off" style="width:100%;padding-left:32px;font-size:13px">
+        <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.4">🔎</span>
         <div id="globalSearchResults" class="hidden" style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card,#fff);border:1px solid rgba(0,0,0,.1);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);max-height:360px;overflow:auto;z-index:50"></div>
       </div>
-      <span class="sub" id="lastSync"></span>
-      <button class="btn btn-ghost btn-sm notif-bell" id="notifBellBtn" style="position:relative;font-size:18px" title="Notificações">🔔<span id="notifBadge" style="display:none;position:absolute;top:-2px;right:-4px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;text-align:center;line-height:16px;padding:0 4px">0</span></button>
-      <button class="btn btn-ghost btn-sm" id="backupBtn">📦 Backup</button>
-      <button class="btn btn-ghost btn-sm" id="backupsAutoBtn">🗓️ Backups automáticos</button>
-      <button class="btn btn-ghost btn-sm" id="desbloquearCpfBtn">🔓 Desbloquear CPF</button>
-      <button class="btn btn-ghost btn-sm" id="darkModeBtn">🌙</button>
-      <button class="btn btn-ghost btn-sm" id="exportCsvBtn">📊 Exportar CSV</button>
-      <button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Atualizar</button>
+      <span class="sub" id="lastSync" style="font-size:11px;white-space:nowrap"></span>
+      <div class="top-actions" style="display:flex;gap:4px;align-items:center;flex-wrap:nowrap">
+        <button class="btn btn-ghost btn-sm notif-bell" id="notifBellBtn" style="position:relative;font-size:16px;padding:4px 8px" title="Notificações">🔔<span id="notifBadge" style="display:none;position:absolute;top:-2px;right:-4px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;text-align:center;line-height:16px;padding:0 4px">0</span></button>
+        <button class="btn btn-ghost btn-sm" id="backupBtn" title="Fazer backup">📦</button>
+        <button class="btn btn-ghost btn-sm" id="backupsAutoBtn" title="Backups automáticos">🗓️</button>
+        <button class="btn btn-ghost btn-sm" id="desbloquearCpfBtn" title="Desbloquear CPF">🔓</button>
+        <button class="btn btn-ghost btn-sm" id="darkModeBtn" title="Modo escuro">🌙</button>
+        <button class="btn btn-ghost btn-sm" id="exportCsvBtn" title="Exportar CSV">📊</button>
+        <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Atualizar dados">↻</button>
+      </div>
     </header>
 
     <main class="content">
@@ -767,6 +798,7 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Configurações do sistema -->
       <section id="v-settings" style="display:none;flex-direction:column;gap:16px">
+        <p class="explain">Configure o comportamento geral do app. As mudanças são salvas no banco de dados e aplicadas em tempo real para todos os clientes.</p>
         <div class="card">
           <div class="card-h"><h2>Configurações gerais</h2><span class="sub">Ajustes globais do AlphaDocs</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:16px">
@@ -880,6 +912,7 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Aparência (Tema, Logo, Login, Footer, Termos) -->
       <section id="v-theme" style="display:none;flex-direction:column;gap:16px">
+        <p class="explain">Personalize a aparência do <b>app do cliente</b> (index.html). As cores, logo, fontes e textos aqui alteram o que o cliente vê. Clique <b>Salvar aparência</b> ao final para aplicar.</p>
         <div class="card">
           <div class="card-h"><h2>🎨 Temas predefinidos</h2><span class="sub">Um clique para aplicar uma combinação completa</span></div>
           <div class="card-b">
@@ -1042,12 +1075,12 @@ tbody tr:hover{background:#f8fafb}
             </div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div class="chart-grid-3">
           <div class="card"><div class="card-h"><h2>📄 Docs / dia</h2><span class="sub" id="chartDocsSub">Últimos 7 dias</span></div><div class="card-b mini-chart" id="chartDocsDay"></div></div>
           <div class="card"><div class="card-h"><h2>💰 Receita / dia</h2><span class="sub" id="chartRevSub">Últimos 7 dias (R$)</span></div><div class="card-b mini-chart" id="chartRevDay"></div></div>
           <div class="card"><div class="card-h"><h2>👥 Cadastros / dia</h2><span class="sub" id="chartSigSub">Últimos 7 dias</span></div><div class="card-b mini-chart" id="chartSignups"></div></div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-grid-2">
           <div class="card"><div class="card-h"><h2>📦 Módulos mais usados</h2><span class="sub">Ranking por docs gerados</span></div><div class="card-b mini-chart" id="chartModRanking"></div></div>
           <div class="card"><div class="card-h"><h2>🏆 Top clientes</h2><span class="sub">Mais documentos gerados</span></div><div class="card-b" id="chartTopClients" style="font-size:13px"></div></div>
         </div>
@@ -1350,6 +1383,7 @@ tbody tr:hover{background:#f8fafb}
       <button class="mb-tab" data-mbtab="fields">Campos</button>
       <button class="mb-tab" data-mbtab="visual">Editor Visual</button>
       <button class="mb-tab" data-mbtab="rules">Regras</button>
+      <button class="mb-tab" data-mbtab="validation">Validação</button>
       <button class="mb-tab" data-mbtab="watermark">Marca d'água</button>
     </div>
     <div class="modal-b" style="display:flex;flex-direction:column;gap:16px;min-height:400px">
@@ -1461,6 +1495,19 @@ tbody tr:hover{background:#f8fafb}
         </div>
       </div>
 
+      <div class="mb-tab-content" id="mbTabValidation">
+        <div class="section-t" style="margin-bottom:12px">Validação por Etapa (Wizard)</div>
+        <p class="muted" style="font-size:12px;margin:0 0 14px">Agrupe campos em etapas. Cada etapa é validada antes de prosseguir. Deixe vazio para formulário único.</p>
+        <div id="mbValidationSteps"></div>
+        <button class="btn btn-ghost btn-sm" id="btnAddValidationStep" style="margin-top:8px">+ Adicionar etapa</button>
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+          <div class="section-t" style="margin-bottom:10px">Regras de validação por campo</div>
+          <p class="muted" style="font-size:12px;margin:0 0 10px">Adicione regras extras de validação além do "obrigatório".</p>
+          <div id="mbFieldValidationList"></div>
+          <button class="btn btn-ghost btn-sm" id="btnAddFieldValidation" style="margin-top:8px">+ Regra de validação</button>
+        </div>
+      </div>
+
       <div class="mb-tab-content" id="mbTabWatermark">
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px"><input type="checkbox" id="mbRegraMarca" checked style="width:16px;height:16px"> Ativar marca d'água na prévia</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -1527,9 +1574,16 @@ tbody tr:hover{background:#f8fafb}
           </optgroup>
           <optgroup label="Avançado">
             <option value="calculado">🔢 Calculado</option>
+            <option value="data_formula">📅 Fórmula de data</option>
             <option value="tabela">📋 Tabela/Repetidor</option>
             <option value="numero_seq">🔢 Nº sequencial</option>
             <option value="lookup">🔍 Lookup (busca)</option>
+          </optgroup>
+          <optgroup label="PDF Estáticos">
+            <option value="pdf_line">— Linha no PDF</option>
+            <option value="pdf_rect">▢ Retângulo no PDF</option>
+            <option value="pdf_checkbox">☑ Checkbox PDF</option>
+            <option value="pdf_barcode">▐▌ Barcode decorativo</option>
           </optgroup>
         </select></div>
       </div>
@@ -1538,7 +1592,23 @@ tbody tr:hover{background:#f8fafb}
         <div class="field"><label>Valor padrão</label><input class="input" id="feValorPadrao" placeholder="Pré-preenchido"></div>
         <div class="field"><label>Validação (regex ou regra)</label><input class="input" id="feValidacao" placeholder="Ex: ^[0-9]{11}$"></div>
       </div>
-      <div class="field"><label>Máscara de input</label><input class="input" id="feMascara" placeholder="Ex: ###.###.###-## ou (##)#####-####"></div>
+      <div class="field"><label>Máscara de input</label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input class="input" id="feMascara" placeholder="Ex: ###.###.###-## ou (##)#####-####" style="flex:1">
+          <select class="select" id="feMascaraPreset" style="width:140px;font-size:11px" title="Presets de máscara">
+            <option value="">Presets...</option>
+            <option value="###.###.###-##">CPF</option>
+            <option value="##/##/####">Data BR</option>
+            <option value="##:##">Hora</option>
+            <option value="(##) #####-####">Celular</option>
+            <option value="(##) ####-####">Fixo</option>
+            <option value="#####-###">CEP</option>
+            <option value="##.###.###/####-##">CNPJ</option>
+            <option value="###.###.###">RG</option>
+            <option value="R$ #.###,##">Moeda</option>
+          </select>
+        </div>
+      </div>
       <div class="field"><label>Grupo / Seção</label><input class="input" id="feGrupo" placeholder="Ex: Dados pessoais"></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap">
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="feObrigatorio" style="width:16px;height:16px"> Obrigatório</label>
@@ -1813,6 +1883,8 @@ async function loadAll(){
   S.cupons = (cups && !cups.error) ? (cups.data || []) : [];
   S.customModules = (cmods && !cmods.error) ? (cmods.data || []) : [];
   $('cProfs').textContent = S.profissionais.length;
+  if($('cCupons')) $('cCupons').textContent = S.cupons.filter(c => c.ativo).length;
+  if($('cModules')) $('cModules').textContent = S.customModules.length;
   _buildNotifications();
   S.settings = {};
   (st.error ? [] : (st.data || [])).forEach(row => { S.settings[row.key] = row.value; });
@@ -1963,16 +2035,28 @@ function showView(v){
   S.view = v;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   ['dashboard','users','docs','cnh','credits','deposits','banned','avisos','doencas','ipshare','log','templates','profissionais','notificacoes','settings','admins','cupons','modules','theme','charts'].forEach(x => {
-    $('v-' + x).style.display = x === v ? 'flex' : 'none';
+    const el = $('v-' + x); if(el) el.style.display = x === v ? 'flex' : 'none';
   });
   $('vTitle').textContent = TITLES[v][0];
   $('vSub').textContent = TITLES[v][1];
   $('side').classList.remove('open');
   if ($('globalSearchResults')) $('globalSearchResults').classList.add('hidden');
+  // Context-sensitive top bar buttons
+  const isDash = v === 'dashboard';
+  const isData = ['users','docs','cnh','credits','deposits','banned','ipshare','cupons'].includes(v);
+  if($('backupBtn')) $('backupBtn').style.display = isDash ? '' : 'none';
+  if($('backupsAutoBtn')) $('backupsAutoBtn').style.display = isDash ? '' : 'none';
+  if($('desbloquearCpfBtn')) $('desbloquearCpfBtn').style.display = isDash || v === 'banned' ? '' : 'none';
+  if($('exportCsvBtn')) $('exportCsvBtn').style.display = isDash || isData ? '' : 'none';
   renderView();
 }
 document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
-$('burger').addEventListener('click', () => $('side').classList.toggle('open'));
+$('burger').addEventListener('click', () => {
+  const isMobile = window.innerWidth <= 860;
+  if(isMobile) { $('side').classList.toggle('open'); }
+  else { $('app').classList.toggle('side-collapsed'); }
+});
+if($('sideBackdrop')) $('sideBackdrop').addEventListener('click', () => $('side').classList.remove('open'));
 $('refreshBtn').addEventListener('click', async () => { await loadAll(); toast('Dados atualizados', 'ok'); });
 $('backupBtn').addEventListener('click', exportBackup);
 
@@ -3494,7 +3578,9 @@ $('stSave').addEventListener('click', async () => {
       await sb.from('app_settings').upsert({ key, value }, { onConflict: 'key' });
     }
     logAction('settings_salvar', 'sistema', null, Object.keys(pairs).join(', '));
-    toast('Configurações salvas!', 'ok');
+    toast('Configurações salvas com sucesso!', 'ok');
+    $('stSave').textContent = '✅ Salvo!';
+    setTimeout(() => { $('stSave').textContent = 'Salvar configurações'; }, 2000);
     await loadAll();
   } catch(e) { toast('Erro: ' + e.message, 'error'); }
   finally { $('stSave').disabled = false; }
@@ -3809,7 +3895,7 @@ function renderModulePanel(){
 // ══════════════════════════════════════════════════════════════
 let _modBuilderState = null;
 let _veZoom = 1, _vePage = 0, _veSelected = -1, _veCopiedFmt = null;
-const FIELD_TYPE_ICONS = {texto:'📝',numero:'🔢',select:'📋',data:'📅',foto:'📷',assinatura:'✍️',cpf:'🪪',telefone:'📱',textarea:'📄',checkbox:'☑️',moeda:'💰',hora:'🕐',data_auto:'📅',endereco:'📍',cid:'🩺',crm:'🏥',checkbox_visual:'☑',radio_visual:'◉',imagem_estatica:'🖼️',barcode:'📊',qrcode:'📱',calculado:'🔢',tabela:'📋',numero_seq:'🔢',lookup:'🔍'};
+const FIELD_TYPE_ICONS = {texto:'📝',numero:'🔢',select:'📋',data:'📅',foto:'📷',assinatura:'✍️',cpf:'🪪',telefone:'📱',textarea:'📄',checkbox:'☑️',moeda:'💰',hora:'🕐',data_auto:'📅',endereco:'📍',cid:'🩺',crm:'🏥',checkbox_visual:'☑',radio_visual:'◉',imagem_estatica:'🖼️',barcode:'📊',qrcode:'📱',calculado:'🔢',tabela:'📋',numero_seq:'🔢',lookup:'🔍',data_formula:'📅',pdf_line:'—',pdf_rect:'▢',pdf_checkbox:'☑',pdf_barcode:'▐▌'};
 
 // Module builder tabs
 document.querySelectorAll('#mbTabs .mb-tab').forEach(tab => {
@@ -3818,7 +3904,7 @@ document.querySelectorAll('#mbTabs .mb-tab').forEach(tab => {
     document.querySelectorAll('.mb-tab-content').forEach(c => c.classList.remove('on'));
     tab.classList.add('on');
     const target = tab.dataset.mbtab;
-    const contentId = {identity:'mbTabIdentity',pdf:'mbTabPdf',fields:'mbTabFields',visual:'mbTabVisual',rules:'mbTabRules',watermark:'mbTabWatermark'}[target];
+    const contentId = {identity:'mbTabIdentity',pdf:'mbTabPdf',fields:'mbTabFields',visual:'mbTabVisual',rules:'mbTabRules',validation:'mbTabValidation',watermark:'mbTabWatermark'}[target];
     if(contentId) $(contentId).classList.add('on');
     if(target === 'visual') _renderVisualEditor();
   });
@@ -3833,11 +3919,16 @@ function openModuleBuilder(existing){
     regras: { bloqueio_cpf: false, marca_dagua: true, assinatura_obrigatoria: false, data_auto: false, num_seq: false, limite_diario: 0, expiracao: 0 },
     watermark: { text: 'PRÉVIA', color: '#ff0000', opacity: 30, size: 60, rotation: -45 },
     static_images: [], seq_num: '', seq_prefix: '',
+    validation_steps: [], field_validations: [],
   };
   // Parse JSON fields if string
   if(typeof _modBuilderState.campos === 'string') try { _modBuilderState.campos = JSON.parse(_modBuilderState.campos); } catch(e){ _modBuilderState.campos = []; }
   if(typeof _modBuilderState.coordenadas === 'string') try { _modBuilderState.coordenadas = JSON.parse(_modBuilderState.coordenadas); } catch(e){ _modBuilderState.coordenadas = []; }
   if(typeof _modBuilderState.regras === 'string') try { _modBuilderState.regras = JSON.parse(_modBuilderState.regras); } catch(e){ _modBuilderState.regras = {}; }
+  if(typeof _modBuilderState.watermark === 'string') try { _modBuilderState.watermark = JSON.parse(_modBuilderState.watermark); } catch(e){ _modBuilderState.watermark = {}; }
+  if(typeof _modBuilderState.static_images === 'string') try { _modBuilderState.static_images = JSON.parse(_modBuilderState.static_images); } catch(e){ _modBuilderState.static_images = []; }
+  if(typeof _modBuilderState.validation_steps === 'string') try { _modBuilderState.validation_steps = JSON.parse(_modBuilderState.validation_steps); } catch(e){ _modBuilderState.validation_steps = []; }
+  if(typeof _modBuilderState.field_validations === 'string') try { _modBuilderState.field_validations = JSON.parse(_modBuilderState.field_validations); } catch(e){ _modBuilderState.field_validations = []; }
   $('mbTitle').textContent = _modBuilderState.id ? 'Editar: ' + esc(_modBuilderState.nome) : 'Criar novo módulo';
   $('mbDuplicar').style.display = _modBuilderState.id ? '' : 'none';
   _veZoom = 1; _vePage = 0; _veSelected = -1;
@@ -3895,7 +3986,90 @@ function _renderModuleBuilder(){
   $('mbPdfStatus').textContent = m.pdf_base_b64 ? '✅ PDF carregado' : 'Nenhum PDF carregado.';
   $('mbPdfStatus').style.color = m.pdf_base_b64 ? 'var(--ok)' : '';
   if($('mbPdfPreviewWrap')) $('mbPdfPreviewWrap').style.display = m.pdf_base_b64 ? '' : 'none';
+  _renderValidationSteps();
+  _renderFieldValidations();
   _renderBuilderFields();
+}
+
+function _renderValidationSteps(){
+  const m = _modBuilderState; if(!m) return;
+  const c = $('mbValidationSteps'); if(!c) return;
+  if(!m.validation_steps) m.validation_steps = [];
+  const fieldOpts = (m.campos||[]).map(f => `<option value="${esc(f.nome)}">${esc(f.label||f.nome)}</option>`).join('');
+  c.innerHTML = m.validation_steps.length === 0 ? '<p class="muted" style="font-size:12px">Nenhuma etapa. Formulário em tela única.</p>' :
+    m.validation_steps.map((s, i) => `<div class="card" style="margin-bottom:8px">
+      <div class="card-b" style="padding:10px 12px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${i+1}</span>
+          <input class="input" value="${esc(s.titulo||'')}" placeholder="Título da etapa" style="flex:1;font-size:12px" data-vs-idx="${i}" data-vs-field="titulo">
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger);padding:2px 6px" onclick="_modBuilderState.validation_steps.splice(${i},1);_renderValidationSteps()">✕</button>
+        </div>
+        <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Campos desta etapa:</label>
+        <select multiple class="select" style="width:100%;min-height:60px;font-size:11px" data-vs-idx="${i}" data-vs-field="campos">${fieldOpts}</select>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <label style="font-size:11px;display:flex;align-items:center;gap:4px"><input type="checkbox" ${s.obrigatorio?'checked':''} data-vs-idx="${i}" data-vs-field="obrigatorio"> Todos obrigatórios</label>
+          <label style="font-size:11px;display:flex;align-items:center;gap:4px"><input type="checkbox" ${s.bloqueante?'checked':''} data-vs-idx="${i}" data-vs-field="bloqueante"> Bloqueia próxima</label>
+        </div>
+      </div>
+    </div>`).join('');
+  // Set selected values on multi-selects
+  c.querySelectorAll('select[data-vs-field="campos"]').forEach(sel => {
+    const idx = parseInt(sel.dataset.vsIdx);
+    const step = m.validation_steps[idx];
+    if(step && step.campos) Array.from(sel.options).forEach(o => { o.selected = step.campos.includes(o.value); });
+  });
+  // Bind change events
+  c.querySelectorAll('[data-vs-idx]').forEach(el => {
+    el.addEventListener('change', () => {
+      const idx = parseInt(el.dataset.vsIdx); const field = el.dataset.vsField;
+      if(!m.validation_steps[idx]) return;
+      if(field === 'campos') m.validation_steps[idx].campos = Array.from(el.selectedOptions).map(o=>o.value);
+      else if(el.type === 'checkbox') m.validation_steps[idx][field] = el.checked;
+      else m.validation_steps[idx][field] = el.value;
+    });
+    if(el.tagName === 'INPUT' && el.type === 'text') el.addEventListener('input', () => {
+      const idx = parseInt(el.dataset.vsIdx);
+      if(m.validation_steps[idx]) m.validation_steps[idx][el.dataset.vsField] = el.value;
+    });
+  });
+}
+
+function _renderFieldValidations(){
+  const m = _modBuilderState; if(!m) return;
+  const c = $('mbFieldValidationList'); if(!c) return;
+  if(!m.field_validations) m.field_validations = [];
+  const fieldOpts = (m.campos||[]).map(f => `<option value="${esc(f.nome)}">${esc(f.label||f.nome)}</option>`).join('');
+  c.innerHTML = m.field_validations.length === 0 ? '<p class="muted" style="font-size:12px">Nenhuma regra extra.</p>' :
+    m.field_validations.map((v, i) => `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+      <select class="select" style="width:130px;font-size:11px" data-fv-idx="${i}" data-fv-field="campo">${fieldOpts}</select>
+      <select class="select" style="width:120px;font-size:11px" data-fv-idx="${i}" data-fv-field="regra">
+        <option value="min_length" ${v.regra==='min_length'?'selected':''}>Mín. caracteres</option>
+        <option value="max_length" ${v.regra==='max_length'?'selected':''}>Máx. caracteres</option>
+        <option value="regex" ${v.regra==='regex'?'selected':''}>Regex</option>
+        <option value="min_value" ${v.regra==='min_value'?'selected':''}>Valor mínimo</option>
+        <option value="max_value" ${v.regra==='max_value'?'selected':''}>Valor máximo</option>
+        <option value="email" ${v.regra==='email'?'selected':''}>Email válido</option>
+        <option value="cpf" ${v.regra==='cpf'?'selected':''}>CPF válido</option>
+        <option value="cnpj" ${v.regra==='cnpj'?'selected':''}>CNPJ válido</option>
+        <option value="date_future" ${v.regra==='date_future'?'selected':''}>Data futura</option>
+        <option value="date_past" ${v.regra==='date_past'?'selected':''}>Data passada</option>
+        <option value="matches_field" ${v.regra==='matches_field'?'selected':''}>Igual a campo</option>
+      </select>
+      <input class="input" style="width:100px;font-size:11px" placeholder="Valor" value="${esc(v.valor||'')}" data-fv-idx="${i}" data-fv-field="valor">
+      <input class="input" style="flex:1;min-width:120px;font-size:11px" placeholder="Msg de erro" value="${esc(v.mensagem||'')}" data-fv-idx="${i}" data-fv-field="mensagem">
+      <button class="btn btn-ghost btn-sm" style="color:var(--danger);padding:2px 6px" onclick="_modBuilderState.field_validations.splice(${i},1);_renderFieldValidations()">✕</button>
+    </div>`).join('');
+  // Set selected campo
+  c.querySelectorAll('select[data-fv-field="campo"]').forEach(sel => {
+    const idx = parseInt(sel.dataset.fvIdx);
+    if(m.field_validations[idx]) sel.value = m.field_validations[idx].campo || '';
+  });
+  // Bind
+  c.querySelectorAll('[data-fv-idx]').forEach(el => {
+    const handler = () => { const idx = parseInt(el.dataset.fvIdx); if(m.field_validations[idx]) m.field_validations[idx][el.dataset.fvField] = el.value; };
+    el.addEventListener('change', handler);
+    if(el.tagName === 'INPUT') el.addEventListener('input', handler);
+  });
 }
 
 function _renderBuilderFields(){
@@ -4008,7 +4182,12 @@ function _showTypeOpts(tipo){
     radio_visual: '<div class="field"><label>Opções (uma por linha, formato: valor|x|y)</label><textarea class="input" id="feRadioOpts" rows="3" placeholder="Masculino|100|500&#10;Feminino|200|500"></textarea></div>',
     endereco: '<div class="muted" style="font-size:12px">O cliente digita o CEP e o sistema preenche rua, bairro, cidade e UF automaticamente via ViaCEP.</div>',
     numero_seq: '<div class="field"><label>Formato</label><select class="select" id="feSeqFmt"><option value="simple">1, 2, 3...</option><option value="padded5">00001, 00002...</option><option value="padded6">000001, 000002...</option></select></div>',
-    lookup: '<div class="field"><label>Tabela de busca</label><select class="select" id="feLookupTable"><option value="users">Usuários</option><option value="professionals">Profissionais</option></select></div><div class="field"><label>Campo de busca</label><input class="input" id="feLookupField" placeholder="Ex: nome, cpf, email"></div>',
+    lookup: '<div class="field"><label>Tabela de busca</label><select class="select" id="feLookupTable"><option value="users">Usuários</option><option value="professionals">Profissionais</option><option value="doenca_templates">Diagnósticos</option><option value="custom">Tabela customizada</option></select></div><div class="field" id="feLookupCustomWrap" style="display:none"><label>Nome da tabela</label><input class="input" id="feLookupCustomTable" placeholder="nome_da_tabela_supabase"></div><div class="field"><label>Campo de busca</label><input class="input" id="feLookupField" placeholder="Ex: nome, cpf, email"></div><div class="field"><label>Campo de retorno</label><input class="input" id="feLookupReturn" placeholder="Ex: nome (vazio = mesmo do busca)"></div><div class="field"><label>Filtro (opcional)</label><input class="input" id="feLookupFilter" placeholder="Ex: ativo=true"></div><div class="muted" style="font-size:11px">O campo renderiza um input com autocomplete/live search usando dados do Supabase.</div>',
+    data_formula: '<div class="field"><label>Campo de data base</label><input class="input" id="feFormulaBase" placeholder="Ex: data_emissao, data_nascimento"></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div class="field"><label>+ Anos</label><input class="input" id="feFormulaAnos" type="number" value="0" min="0"></div><div class="field"><label>+ Meses</label><input class="input" id="feFormulaMeses" type="number" value="0" min="0"></div><div class="field"><label>+ Dias</label><input class="input" id="feFormulaDias" type="number" value="0" min="0"></div></div><div class="field"><label>Formato de saída</label><select class="select" id="feFormulaFmt"><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="extenso">Por extenso</option></select></div><div class="muted" style="font-size:11px">Calcula automaticamente: data_base + N anos/meses/dias. Inspirado no calcD() do CNH.</div>',
+    pdf_line: '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px"><div class="field"><label>X início</label><input class="input" id="feLineX1" type="number" value="50"></div><div class="field"><label>Y início</label><input class="input" id="feLineY1" type="number" value="400"></div><div class="field"><label>X fim</label><input class="input" id="feLineX2" type="number" value="550"></div><div class="field"><label>Y fim</label><input class="input" id="feLineY2" type="number" value="400"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Espessura (px)</label><input class="input" id="feLineThick" type="number" value="1" min="0.5" step="0.5"></div><div class="field"><label>Cor</label><input class="input" id="feLineColor" type="color" value="#000000" style="height:36px;cursor:pointer"></div></div>',
+    pdf_rect: '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px"><div class="field"><label>Largura</label><input class="input" id="feRectW" type="number" value="200"></div><div class="field"><label>Altura</label><input class="input" id="feRectH" type="number" value="30"></div><div class="field"><label>Cor preenchimento</label><input class="input" id="feRectFill" type="color" value="#ffffff" style="height:36px;cursor:pointer"></div><div class="field"><label>Cor borda</label><input class="input" id="feRectBorder" type="color" value="#000000" style="height:36px;cursor:pointer"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Espessura borda</label><input class="input" id="feRectBorderW" type="number" value="1" min="0" step="0.5"></div><div class="field"><label>Raio borda (px)</label><input class="input" id="feRectRadius" type="number" value="0" min="0"></div></div>',
+    pdf_checkbox: '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div class="field"><label>Tamanho (px)</label><input class="input" id="fePdfCbSize" type="number" value="12" min="6"></div><div class="field"><label>Símbolo</label><select class="select" id="fePdfCbSymbol"><option value="✓">✓ Check</option><option value="✗">✗ Xis</option><option value="●">● Círculo</option><option value="■">■ Quadrado</option></select></div><div class="field"><label>Cor</label><input class="input" id="fePdfCbColor" type="color" value="#000000" style="height:36px;cursor:pointer"></div></div><div class="field"><label>Campo condicional (checked se)</label><input class="input" id="fePdfCbField" placeholder="Ex: sexo == Masculino"></div>',
+    pdf_barcode: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Largura (px)</label><input class="input" id="fePdfBarcodeW" type="number" value="200"></div><div class="field"><label>Altura (px)</label><input class="input" id="fePdfBarcodeH" type="number" value="40"></div></div><div class="field"><label>Seed/Fonte</label><select class="select" id="fePdfBarcodeSeed"><option value="cpf">CPF do documento</option><option value="seq">Nº sequencial</option><option value="random">Aleatório</option><option value="custom">Campo customizado</option></select></div><div class="muted" style="font-size:11px">Barcode decorativo no PDF (inspirado no drawBarcode do prontuario.js).</div>',
   };
   if(opts[tipo]){
     content.innerHTML = opts[tipo];
@@ -4017,7 +4196,15 @@ function _showTypeOpts(tipo){
     wrap.style.display = 'none';
   }
 }
-$('feTipo').addEventListener('change', () => _showTypeOpts($('feTipo').value));
+$('feTipo').addEventListener('change', () => {
+  _showTypeOpts($('feTipo').value);
+  // Bind lookup table toggle after rendering
+  if($('feLookupTable')) $('feLookupTable').addEventListener('change', () => {
+    if($('feLookupCustomWrap')) $('feLookupCustomWrap').style.display = $('feLookupTable').value === 'custom' ? '' : 'none';
+  });
+});
+// Mask presets
+$('feMascaraPreset').addEventListener('change', () => { const v = $('feMascaraPreset').value; if(v){ $('feMascara').value = v; $('feMascaraPreset').value = ''; } });
 
 function _openFieldEditor(idx){
   const m = _modBuilderState;
@@ -4056,6 +4243,19 @@ function _openFieldEditor(idx){
   if(f.tipo === 'select' && $('feSelectOpts')) $('feSelectOpts').value = (f.options || []).join('\n');
   if(f.tipo === 'calculado' && $('feFormula')) $('feFormula').value = f.formula || '';
   if(f.tipo === 'tabela' && $('feTableCols')) { $('feTableCols').value = (f.table_cols || []).join(', '); if($('feTableMax')) $('feTableMax').value = f.table_max || 10; }
+  if(f.tipo === 'barcode'){ if($('feBarcodeFormat')) $('feBarcodeFormat').value = f.barcode_format||'CODE128'; if($('feBarcodeW')) $('feBarcodeW').value = f.barcode_w||200; if($('feBarcodeH')) $('feBarcodeH').value = f.barcode_h||50; }
+  if(f.tipo === 'qrcode'){ if($('feQrSize')) $('feQrSize').value = f.qr_size||100; if($('feQrSource')) $('feQrSource').value = f.qr_source||'cpf'; }
+  if(f.tipo === 'foto'){ if($('feFotoW')) $('feFotoW').value = f.foto_w||90; if($('feFotoH')) $('feFotoH').value = f.foto_h||120; if($('feFotoCrop')) $('feFotoCrop').checked = f.foto_crop !== false; }
+  if(f.tipo === 'assinatura'){ if($('feSigW')) $('feSigW').value = f.sig_w||300; if($('feSigH')) $('feSigH').value = f.sig_h||100; if($('feSigColor')) $('feSigColor').value = f.sig_color||'#000000'; }
+  if(f.tipo === 'lookup'){ if($('feLookupTable')){ $('feLookupTable').value = f.lookup_table||'users'; if($('feLookupCustomWrap')) $('feLookupCustomWrap').style.display = f.lookup_table==='custom'?'':'none'; } if($('feLookupField')) $('feLookupField').value = f.lookup_field||''; if($('feLookupReturn')) $('feLookupReturn').value = f.lookup_return||''; if($('feLookupFilter')) $('feLookupFilter').value = f.lookup_filter||''; if($('feLookupCustomTable')) $('feLookupCustomTable').value = f.lookup_custom_table||''; }
+  if(f.tipo === 'data_formula'){ if($('feFormulaBase')) $('feFormulaBase').value = f.formula_base||''; if($('feFormulaAnos')) $('feFormulaAnos').value = f.formula_anos||0; if($('feFormulaMeses')) $('feFormulaMeses').value = f.formula_meses||0; if($('feFormulaDias')) $('feFormulaDias').value = f.formula_dias||0; if($('feFormulaFmt')) $('feFormulaFmt').value = f.formula_fmt||'DD/MM/YYYY'; }
+  if(f.tipo === 'pdf_line'){ if($('feLineX1')) $('feLineX1').value=f.line_x1||50; if($('feLineY1')) $('feLineY1').value=f.line_y1||400; if($('feLineX2')) $('feLineX2').value=f.line_x2||550; if($('feLineY2')) $('feLineY2').value=f.line_y2||400; if($('feLineThick')) $('feLineThick').value=f.line_thick||1; if($('feLineColor')) $('feLineColor').value=f.line_color||'#000000'; }
+  if(f.tipo === 'pdf_rect'){ if($('feRectW')) $('feRectW').value=f.rect_w||200; if($('feRectH')) $('feRectH').value=f.rect_h||30; if($('feRectFill')) $('feRectFill').value=f.rect_fill||'#ffffff'; if($('feRectBorder')) $('feRectBorder').value=f.rect_border||'#000000'; if($('feRectBorderW')) $('feRectBorderW').value=f.rect_border_w||1; if($('feRectRadius')) $('feRectRadius').value=f.rect_radius||0; }
+  if(f.tipo === 'pdf_checkbox'){ if($('fePdfCbSize')) $('fePdfCbSize').value=f.pdf_cb_size||12; if($('fePdfCbSymbol')) $('fePdfCbSymbol').value=f.pdf_cb_symbol||'✓'; if($('fePdfCbColor')) $('fePdfCbColor').value=f.pdf_cb_color||'#000000'; if($('fePdfCbField')) $('fePdfCbField').value=f.pdf_cb_field||''; }
+  if(f.tipo === 'pdf_barcode'){ if($('fePdfBarcodeW')) $('fePdfBarcodeW').value=f.pdf_barcode_w||200; if($('fePdfBarcodeH')) $('fePdfBarcodeH').value=f.pdf_barcode_h||40; if($('fePdfBarcodeSeed')) $('fePdfBarcodeSeed').value=f.pdf_barcode_seed||'cpf'; }
+  if(f.tipo === 'numero_seq' && $('feSeqFmt')) $('feSeqFmt').value = f.seq_fmt||'simple';
+  if(f.tipo === 'checkbox_visual'){ if($('feCbSymbol')) $('feCbSymbol').value=f.cb_symbol||'✓'; if($('feCbSize')) $('feCbSize').value=f.cb_size||14; }
+  if(f.tipo === 'radio_visual' && $('feRadioOpts')) $('feRadioOpts').value = (f.radio_opts||[]).join('\n');
   openM('mFieldEditor');
 }
 $('btnAddField').addEventListener('click', () => _openFieldEditor(-1));
@@ -4097,6 +4297,15 @@ $('feSalvar').addEventListener('click', () => {
   if(tipo === 'barcode') { f.barcode_format = $('feBarcodeFormat')?.value || 'CODE128'; f.barcode_w = parseInt($('feBarcodeW')?.value) || 200; f.barcode_h = parseInt($('feBarcodeH')?.value) || 50; }
   if(tipo === 'checkbox_visual') { f.cb_symbol = $('feCbSymbol')?.value || '✓'; f.cb_size = parseInt($('feCbSize')?.value) || 14; }
   if(tipo === 'radio_visual' && $('feRadioOpts')) f.radio_opts = $('feRadioOpts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(tipo === 'data_formula') { f.formula_base = $('feFormulaBase')?.value?.trim()||''; f.formula_anos = parseInt($('feFormulaAnos')?.value)||0; f.formula_meses = parseInt($('feFormulaMeses')?.value)||0; f.formula_dias = parseInt($('feFormulaDias')?.value)||0; f.formula_fmt = $('feFormulaFmt')?.value||'DD/MM/YYYY'; }
+  if(tipo === 'lookup') { f.lookup_table = $('feLookupTable')?.value||'users'; f.lookup_field = $('feLookupField')?.value?.trim()||'nome'; f.lookup_return = $('feLookupReturn')?.value?.trim()||''; f.lookup_filter = $('feLookupFilter')?.value?.trim()||''; if(f.lookup_table==='custom') f.lookup_custom_table = $('feLookupCustomTable')?.value?.trim()||''; }
+  if(tipo === 'pdf_line') { f.line_x1 = parseInt($('feLineX1')?.value)||50; f.line_y1 = parseInt($('feLineY1')?.value)||400; f.line_x2 = parseInt($('feLineX2')?.value)||550; f.line_y2 = parseInt($('feLineY2')?.value)||400; f.line_thick = parseFloat($('feLineThick')?.value)||1; f.line_color = $('feLineColor')?.value||'#000000'; }
+  if(tipo === 'pdf_rect') { f.rect_w = parseInt($('feRectW')?.value)||200; f.rect_h = parseInt($('feRectH')?.value)||30; f.rect_fill = $('feRectFill')?.value||'#ffffff'; f.rect_border = $('feRectBorder')?.value||'#000000'; f.rect_border_w = parseFloat($('feRectBorderW')?.value)||1; f.rect_radius = parseInt($('feRectRadius')?.value)||0; }
+  if(tipo === 'pdf_checkbox') { f.pdf_cb_size = parseInt($('fePdfCbSize')?.value)||12; f.pdf_cb_symbol = $('fePdfCbSymbol')?.value||'✓'; f.pdf_cb_color = $('fePdfCbColor')?.value||'#000000'; f.pdf_cb_field = $('fePdfCbField')?.value?.trim()||''; }
+  if(tipo === 'pdf_barcode') { f.pdf_barcode_w = parseInt($('fePdfBarcodeW')?.value)||200; f.pdf_barcode_h = parseInt($('fePdfBarcodeH')?.value)||40; f.pdf_barcode_seed = $('fePdfBarcodeSeed')?.value||'cpf'; }
+  if(tipo === 'qrcode') { f.qr_size = parseInt($('feQrSize')?.value)||100; f.qr_source = $('feQrSource')?.value||'cpf'; }
+  if(tipo === 'numero_seq') { f.seq_fmt = $('feSeqFmt')?.value||'simple'; }
+  if(tipo === 'imagem_estatica') { f.static_w = parseInt($('feStaticW')?.value)||100; f.static_h = parseInt($('feStaticH')?.value)||100; }
 
   const coord = {
     x: parseFloat($('feCX').value)||50, y: parseFloat($('feCY').value)||50,
@@ -4133,28 +4342,55 @@ async function _drawPdfPage(){
   if(!m || !m.pdf_base_b64) return;
   try {
     const pdfData = Uint8Array.from(atob(m.pdf_base_b64), c => c.charCodeAt(0));
-    const pdf = await PDFLib.PDFDocument.load(pdfData);
-    const pages = pdf.getPages();
-    const page = pages[Math.min(_vePage, pages.length-1)];
-    const { width, height } = page.getSize();
-    $('vePageNum').textContent = (_vePage+1) + '/' + pages.length;
-    // Draw to canvas
-    const canvas = $('veCanvas');
-    const scale = _veZoom;
-    canvas.width = width * scale;
-    canvas.height = height * scale;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // Draw grid
-    if($('veShowGrid').checked){
-      const gridSize = parseInt($('veGridSize').value) || 10;
-      ctx.strokeStyle = 'rgba(0,0,0,.08)';
-      ctx.lineWidth = 0.5;
-      for(let x = 0; x < canvas.width; x += gridSize * scale){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
-      for(let y = 0; y < canvas.height; y += gridSize * scale){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+    // Use pdf.js to render the actual PDF page visually
+    if(typeof pdfjsLib !== 'undefined'){
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      const pdfDoc = await pdfjsLib.getDocument({ data: pdfData }).promise;
+      const pageIdx = Math.min(_vePage, pdfDoc.numPages - 1);
+      const page = await pdfDoc.getPage(pageIdx + 1);
+      const viewport = page.getViewport({ scale: _veZoom });
+      const canvas = $('veCanvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+      $('vePageNum').textContent = (pageIdx+1) + '/' + pdfDoc.numPages;
+      // Draw grid over the rendered page
+      if($('veShowGrid').checked){
+        const gridSize = parseInt($('veGridSize').value) || 10;
+        ctx.strokeStyle = 'rgba(0,0,0,.08)';
+        ctx.lineWidth = 0.5;
+        for(let x = 0; x < canvas.width; x += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+        for(let y = 0; y < canvas.height; y += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+      }
+      // Use viewport dimensions for field marker positioning
+      var pdfWidth = viewport.width / _veZoom;
+      var pdfHeight = viewport.height / _veZoom;
+    } else {
+      // Fallback: use pdf-lib for dimensions only (blank canvas)
+      const pdf = await PDFLib.PDFDocument.load(pdfData);
+      const pages = pdf.getPages();
+      const pg = pages[Math.min(_vePage, pages.length-1)];
+      const { width, height } = pg.getSize();
+      $('vePageNum').textContent = (_vePage+1) + '/' + pages.length;
+      const canvas = $('veCanvas');
+      canvas.width = width * _veZoom;
+      canvas.height = height * _veZoom;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if($('veShowGrid').checked){
+        const gridSize = parseInt($('veGridSize').value) || 10;
+        ctx.strokeStyle = 'rgba(0,0,0,.08)';
+        ctx.lineWidth = 0.5;
+        for(let x = 0; x < canvas.width; x += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+        for(let y = 0; y < canvas.height; y += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+      }
+      var pdfWidth = width;
+      var pdfHeight = height;
     }
     // Draw field markers
+    const scale = _veZoom;
     const markers = $('veFieldMarkers');
     markers.innerHTML = '';
     m.campos.forEach((f, i) => {
@@ -4163,8 +4399,8 @@ async function _drawPdfPage(){
       const div = document.createElement('div');
       div.className = 'pdf-field-marker' + (i === _veSelected ? ' selected' : '');
       div.style.left = (coord.x * scale) + 'px';
-      div.style.top = ((height - coord.y) * scale) + 'px';
-      div.style.fontSize = Math.max(8, coord.fontSize * scale * 0.7) + 'px';
+      div.style.top = ((pdfHeight - coord.y) * scale) + 'px';
+      div.style.fontSize = Math.max(8, (coord.fontSize||12) * scale * 0.7) + 'px';
       div.textContent = (FIELD_TYPE_ICONS[f.tipo]||'') + ' ' + (f.label || 'Campo ' + (i+1));
       div.dataset.fieldIdx = i;
       // Drag
@@ -4182,10 +4418,10 @@ async function _drawPdfPage(){
           const dy = -(ev.clientY - startY) / scale;
           let nx = origX + dx, ny = origY + dy;
           if(snap > 1){ nx = Math.round(nx / snap) * snap; ny = Math.round(ny / snap) * snap; }
-          coord.x = Math.max(0, Math.min(width, nx));
-          coord.y = Math.max(0, Math.min(height, ny));
+          coord.x = Math.max(0, Math.min(pdfWidth, nx));
+          coord.y = Math.max(0, Math.min(pdfHeight, ny));
           div.style.left = (coord.x * scale) + 'px';
-          div.style.top = ((height - coord.y) * scale) + 'px';
+          div.style.top = ((pdfHeight - coord.y) * scale) + 'px';
         }
         function onUp(){
           document.removeEventListener('mousemove', onMove);
@@ -4247,6 +4483,20 @@ $('mbTestFill').addEventListener('click', () => {
   filled.forEach(f => { msg += `${f.label}: ${f.valor}\n`; });
   alert(msg);
   toast('Teste concluído — verifique os valores', 'ok');
+});
+
+// Validation steps
+if($('btnAddValidationStep')) $('btnAddValidationStep').addEventListener('click', () => {
+  const m = _modBuilderState; if(!m) return;
+  if(!m.validation_steps) m.validation_steps = [];
+  m.validation_steps.push({ titulo: 'Etapa ' + (m.validation_steps.length+1), campos: [], obrigatorio: true, bloqueante: true });
+  _renderValidationSteps();
+});
+if($('btnAddFieldValidation')) $('btnAddFieldValidation').addEventListener('click', () => {
+  const m = _modBuilderState; if(!m) return;
+  if(!m.field_validations) m.field_validations = [];
+  m.field_validations.push({ campo: '', regra: 'min_length', valor: '', mensagem: '' });
+  _renderFieldValidations();
 });
 
 // Static images
@@ -4339,6 +4589,8 @@ $('mbSalvar').addEventListener('click', async () => {
       regras: JSON.stringify(m.regras),
       watermark: JSON.stringify(m.watermark),
       static_images: JSON.stringify(m.static_images || []),
+      validation_steps: JSON.stringify(m.validation_steps || []),
+      field_validations: JSON.stringify(m.field_validations || []),
       seq_num: m.seq_num, seq_prefix: m.seq_prefix,
       updated_at: new Date().toISOString(),
     };
@@ -4541,7 +4793,9 @@ $('thSave').addEventListener('click', async () => {
       await sb.from('app_settings').upsert({ key, value }, { onConflict: 'key' });
     }
     logAction('tema_salvar', 'sistema', null, 'completo');
-    toast('Tema salvo! As mudanças aparecem pro cliente na próxima vez que abrir o app.', 'ok');
+    toast('Aparência salva! Mudanças aplicadas ao app do cliente.', 'ok');
+    $('thSave').textContent = '✅ Salvo!';
+    setTimeout(() => { $('thSave').textContent = 'Salvar aparência'; }, 2500);
   } catch(e){ toast('Erro: ' + e.message, 'error'); }
   finally { $('thSave').disabled = false; }
 });
@@ -4580,7 +4834,7 @@ function _buildMiniChart(containerId, data, labels){
   const el = $(containerId);
   if(el) el.innerHTML = `<div class="chart-bars">${barsHtml}</div><div class="chart-labels">${labelsHtml}</div>`;
 }
-let _chartPeriod = 14;
+let _chartPeriod = 7;
 function renderDashboardCharts(){
   const period = _chartPeriod;
   const daysArr = [], labelsArr = [];
@@ -4630,15 +4884,15 @@ function renderDashboardCharts(){
     }
   }
   // Update period buttons
-  document.querySelectorAll('.chart-period').forEach(btn => {
+  document.querySelectorAll('#chartPeriodBtns button').forEach(btn => {
     btn.classList.toggle('on', parseInt(btn.dataset.days) === period);
   });
 }
 // Period selector
 if($('chartPeriodBtns')) $('chartPeriodBtns').addEventListener('click', e => {
-  const btn = e.target.closest('.chart-period');
+  const btn = e.target.closest('button[data-days]');
   if(!btn) return;
-  _chartPeriod = parseInt(btn.dataset.days) || 14;
+  _chartPeriod = parseInt(btn.dataset.days) || 7;
   renderDashboardCharts();
 });
 

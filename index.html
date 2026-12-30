@@ -183,7 +183,14 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 
 /* ══ PIX DEP SCREEN ══ */
 #pixDepScreen { display:none; min-height:100vh; min-height:calc(var(--vh,1vh) * 100); background:var(--bg); color:var(--tx); }
-.pd-saldo-hero{background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:14px;padding:22px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+/* ── Accent pills/badges — usam cor primária via CSS vars ── */
+.ac-pill{background:color-mix(in srgb,var(--g3,#60a5fa) 10%,transparent)!important;color:var(--g3,#60a5fa)!important;border-color:color-mix(in srgb,var(--g3,#60a5fa) 20%,transparent)!important}
+.ac-link{color:var(--g3,#60a5fa)!important}
+.ac-grad{background:linear-gradient(135deg,var(--g1,#1a3a8a),var(--g2,#2563eb))!important}
+.ac-grad-text{background:linear-gradient(135deg,var(--g3,#60a5fa),var(--g2,#3b82f6))!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important}
+.ac-border{border-color:color-mix(in srgb,var(--g3,#60a5fa) 25%,transparent)!important}
+.ac-bg-overlay{background:color-mix(in srgb,var(--g2,#2563eb) 8%,var(--bg2,#0c1222))!important;border-color:color-mix(in srgb,var(--g3,#60a5fa) 25%,transparent)!important}
+.pd-saldo-hero{background:linear-gradient(135deg,color-mix(in srgb,var(--g2,#2563eb) 40%,#0c1a3a),var(--g2,#2563eb));border-radius:14px;padding:22px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
 .pd-saldo-hero::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07)}
 .pd-saldo-label{font-size:11px;font-weight:600;opacity:.75;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
 .pd-saldo-value{font-size:38px;font-weight:800;line-height:1;margin-bottom:4px}
@@ -223,7 +230,7 @@ input[type=text]:not(#sigTyped):not([id="fi"]):not(#appSenha):not(#appSenhaConf)
 .pd-status-row.expired{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
 .pd-status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .pd-status-row.pending .pd-status-dot{background:#f59e0b;animation:blink .9s infinite}
-.pd-status-row.paid .pd-status-dot{background:#3b82f6}
+.pd-status-row.paid .pd-status-dot{background:var(--g2,#3b82f6)}
 .pd-status-row.expired .pd-status-dot{background:#ef4444}
 .pd-timer-txt{margin-left:auto;font-size:11px;opacity:.7}
 .pd-success-card{display:none;text-align:center;padding:28px 20px}
@@ -577,7 +584,7 @@ window.showToast = function(msg, type){
     .doc-chip .lbl{font-size:12.5px;color:#d9e8df;line-height:1.4}
     .doc-chip .lbl b{color:#fff;font-weight:600}
     .auth-field label{display:block;font-size:12.5px;color:#9fc3ab;margin-bottom:6px}
-    #authScreen input:focus{border-color:var(--g3,#60a5fa) !important}
+    #authScreen input:focus,#authScreen textarea:focus,#authScreen select:focus,input:focus,textarea:focus,select:focus{border-color:var(--g3,#60a5fa) !important}
     .bp{background:linear-gradient(135deg,var(--g3,#60a5fa),var(--g2,#2563eb)) !important;border-top-color:var(--g3,#60a5fa) !important}
     @keyframes authSpin{to{transform:rotate(360deg)}}
   </style>
@@ -619,15 +626,14 @@ window.showToast = function(msg, type){
           <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">E-mail</label>
           <input id="loginEmail" type="email" inputmode="email" placeholder="seuemail@exemplo.com" autocomplete="email"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
-            onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
+           >
         </div>
         <div style="margin-bottom:20px">
           <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Senha</label>
           <div style="position:relative">
             <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password"
               style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
-              onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
-              onkeydown="if(event.key==='Enter')doLogin()">
+                            onkeydown="if(event.key==='Enter')doLogin()">
             <button onclick="togglePw('loginSenha')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px">👁</button>
           </div>
         </div>
@@ -646,27 +652,27 @@ window.showToast = function(msg, type){
           <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Nome completo</label>
           <input id="cadNome" type="text" placeholder="Seu nome completo" autocomplete="name"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
-            onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
+           >
         </div>
         <div style="margin-bottom:14px">
           <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">E-mail</label>
           <input id="cadEmail" type="email" inputmode="email" placeholder="seuemail@exemplo.com" autocomplete="email"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .15s;text-transform:none"
-            onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
+           >
         </div>
         <div style="margin-bottom:14px">
           <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Telefone</label>
           <input id="cadTel" type="tel" inputmode="tel" placeholder="(00) 90000-0000" maxlength="15" autocomplete="tel"
             oninput="maskTel(this)"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:#fff;outline:none;letter-spacing:.04em;transition:border-color .15s"
-            onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
+           >
         </div>
         <div style="margin-bottom:14px">
           <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Senha</label>
           <div style="position:relative">
             <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
               style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
-              onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'">
+             >
             <button onclick="togglePw('cadSenha')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px">👁</button>
           </div>
           <div style="margin-top:7px">
@@ -680,8 +686,7 @@ window.showToast = function(msg, type){
           <label class="auth-label" style="display:block;font-size:12.5px;font-weight:500;color:#9fc3ab;margin-bottom:6px">Confirmar senha</label>
           <input id="cadConf" type="password" placeholder="Repita a senha" autocomplete="new-password"
             style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:#fff;outline:none;letter-spacing:.08em;transition:border-color .15s"
-            onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
-            onkeydown="if(event.key==='Enter')doCad()">
+                        onkeydown="if(event.key==='Enter')doCad()">
         </div>
         <div id="cadErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
         <button class="bp" onclick="doCad()" style="width:100%;padding:14px;background:var(--g2,#2563eb);color:#fff;border:none;border-top:2px solid var(--g3,#60a5fa);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
@@ -828,8 +833,91 @@ window._settingsReady = (async function _loadPublicSettings(){
       window._signupsDisabled = true;
     }
 
-    // Footer
+    // Footer customizado
     if(s.footer_text) window._customFooter = s.footer_text;
+    if(s.footer_links) window._customFooterLinks = s.footer_links;
+
+    // Login welcome message (exibido acima do formulário)
+    if(s.login_welcome){
+      const tagline = document.querySelector('.auth-tagline');
+      if(tagline) tagline.textContent = s.login_welcome;
+    }
+
+    // Background image da tela de login
+    if(s.login_bg_img){
+      const auth = document.getElementById('authScreen');
+      if(auth){
+        auth.style.backgroundImage = 'url(' + s.login_bg_img + ')';
+        auth.style.backgroundSize = 'cover';
+        auth.style.backgroundPosition = 'center';
+      }
+    }
+
+    // Layout do login (center / left / right)
+    if(s.login_layout && s.login_layout !== 'center'){
+      const wrap = document.getElementById('authFormWrap');
+      if(wrap){
+        if(s.login_layout === 'left') wrap.style.marginRight = 'auto';
+        else if(s.login_layout === 'right') wrap.style.marginLeft = 'auto';
+      }
+    }
+
+    // Suporte — expor para o app usar
+    if(s.support_email) window._supportEmail = s.support_email;
+    if(s.support_phone) window._supportPhone = s.support_phone;
+
+    // Termos e privacidade — expor para links no app
+    if(s.termos_uso) window._termosUso = s.termos_uso;
+    if(s.politica_privacidade) window._politicaPrivacidade = s.politica_privacidade;
+
+    // Link do grupo (WhatsApp/Telegram)
+    if(s.group_link) window._groupLink = s.group_link;
+
+    // Limite de prévias por dia
+    if(s.previa_limite_padrao) window._previaLimitePadrao = parseInt(s.previa_limite_padrao) || 3;
+
+    // Preço do crédito
+    if(s.preco_credito) window._precoCredito = parseFloat(s.preco_credito) || 15;
+
+    // Créditos iniciais e bônus
+    if(s.creditos_iniciais) window._creditosIniciais = parseInt(s.creditos_iniciais) || 5;
+    if(s.bonus_indicacao) window._bonusIndicacao = parseInt(s.bonus_indicacao) || 3;
+    if(s.limite_hora) window._limiteHora = parseInt(s.limite_hora) || 0;
+    if(s.limite_dia) window._limiteDia = parseInt(s.limite_dia) || 0;
+
+    // Splash Screen
+    if(s.splash_enabled === 'true'){
+      window._splashEnabled = true;
+      window._splashDuration = parseInt(s.splash_duration) || 1500;
+      window._splashAnim = s.splash_anim || 'fadeIn';
+      window._splashBg = s.splash_bg || bg || '#0a1409';
+    }
+
+    // Animações de transição
+    window._animEnabled = s.anim_enabled !== 'false';
+    window._animStyle = s.anim_style || 'fade';
+    window._animSpeed = s.anim_speed === 'fast' ? 150 : s.anim_speed === 'slow' ? 500 : 300;
+
+    // Dashboard layout do cliente
+    if(s.dash_cols) window._dashCols = s.dash_cols;
+    if(s.sidebar_mode) window._sidebarMode = s.sidebar_mode;
+
+    // Manutenção agendada
+    if(s.maint_scheduled === 'true' && s.maint_start && s.maint_end){
+      const now = new Date();
+      const start = new Date(s.maint_start);
+      const end = new Date(s.maint_end);
+      if(now >= start && now <= end){
+        window._maintenanceOn = true;
+        window._maintenanceMsg = s.maint_msg || s.maintenance_msg || 'Manutenção programada em andamento.';
+      }
+    }
+
+    // Webhook URL (armazena pra uso interno)
+    if(s.webhook_url) window._webhookUrl = s.webhook_url;
+
+    // App name pro header do homeScreen
+    if(s.app_name) window._appName = s.app_name;
 
   } catch(e){ /* silencioso — usa defaults hardcoded */ }
 })();
@@ -1169,9 +1257,9 @@ window.addEventListener('pagehide', () => _adStore.flush());
     ov.id = '_avisoPopup';
     ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif;animation:fadeInPop .3s ease';
     const botaoHtml = hasLink
-      ? `<a href="${_escAviso(a.link_url)}" target="_blank" rel="noopener" id="_avisoPopupBtn" style="display:block;width:100%;padding:14px;background:#3b82f6;color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box">${_escAviso(a.link_label||'Abrir')}</a>`
-      : `<button type="button" id="_avisoPopupBtn" style="width:100%;padding:14px;background:#3b82f6;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer">${_escAviso(hasOk ? (a.botao_ok_label||'Entendi') : 'OK, entendi 👍')}</button>`;
-    ov.innerHTML = `<div style="background:linear-gradient(145deg,#0c1a3a,#1e3a5f);border:1.5px solid rgba(96,165,250,.35);border-radius:24px;padding:30px 24px;width:100%;max-width:360px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.55)">
+      ? `<a href="${_escAviso(a.link_url)}" target="_blank" rel="noopener" id="_avisoPopupBtn" class="bp" style="display:block;width:100%;padding:14px;background:var(--g2,#3b82f6);color:#fff;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box">${_escAviso(a.link_label||'Abrir')}</a>`
+      : `<button type="button" id="_avisoPopupBtn" class="bp" style="width:100%;padding:14px;background:var(--g2,#3b82f6);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer">${_escAviso(hasOk ? (a.botao_ok_label||'Entendi') : 'OK, entendi 👍')}</button>`;
+    ov.innerHTML = `<div class="ac-bg-overlay" style="border-radius:24px;padding:30px 24px;width:100%;max-width:360px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.55);border:1.5px solid">
         <div style="font-size:52px;margin-bottom:14px">${_escAviso(a.icone||'✅')}</div>
         <div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:8px">${_escAviso(a.titulo)}</div>
         <div style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:20px">${_escAviso(a.mensagem)}</div>
@@ -1193,22 +1281,23 @@ window.addEventListener('pagehide', () => _adStore.flush());
     const isEnquete = a.tipo === 'enquete';
     const card = document.createElement('div');
     card.id = '_grpBanner';
-    card.style.cssText = 'position:relative;background:#0c1222;border:1px solid rgba(96,165,250,.22);border-radius:16px;padding:16px 16px 14px;margin-bottom:18px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:Inter,sans-serif;animation:_avisoIn .35s ease both';
+    card.className = 'ac-bg-overlay';
+    card.style.cssText = 'position:relative;border-radius:16px;padding:16px 16px 14px;margin-bottom:18px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:Inter,sans-serif;animation:_avisoIn .35s ease both;border:1px solid';
     const hasLink = !isEnquete && !!a.link_url;
     const hasOk = !isEnquete && !hasLink && !!a.botao_ok;
     const opcoesHtml = isEnquete ? (a.opcoes||[]).map((o,i)=>`
-      <button type="button" class="_avisoOpcao" data-opcao="${_escAviso(o)}" style="display:block;width:100%;text-align:left;padding:10px 12px;margin-top:${i===0?10:8}px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.3);color:#eafff2;border-radius:10px;font-family:Inter,sans-serif;font-size:12.5px;font-weight:600;cursor:pointer">${_escAviso(o)}</button>
+      <button type="button" class="_avisoOpcao ac-pill" data-opcao="${_escAviso(o)}" style="display:block;width:100%;text-align:left;padding:10px 12px;margin-top:${i===0?10:8}px;border:1px solid;color:#eafff2;border-radius:10px;font-family:Inter,sans-serif;font-size:12.5px;font-weight:600;cursor:pointer">${_escAviso(o)}</button>
     `).join('') : '';
     card.innerHTML = `
       <button id="_avisoClose" aria-label="Fechar" style="position:absolute;top:10px;right:10px;width:26px;height:26px;border:none;background:rgba(255,255,255,.1);color:#9ca3af;border-radius:8px;font-size:15px;line-height:1;cursor:pointer">✕</button>
       <div style="display:flex;align-items:flex-start;gap:12px;padding-right:26px">
-        <div style="width:40px;height:40px;background:linear-gradient(135deg,#60a5fa,#1e4fbc);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0">${_escAviso(a.icone||(isEnquete?'🗳️':'📣'))}</div>
+        <div class="ac-grad" style="width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0">${_escAviso(a.icone||(isEnquete?'🗳️':'📣'))}</div>
         <div style="min-width:0;flex:1">
           <span style="display:block;color:#fff;font-size:14px;font-weight:800;line-height:1.3;margin-bottom:4px">${_escAviso(a.titulo)}</span>
           ${isEnquete ? '' : `<p style="font-size:12.5px;color:#c3d1c9;line-height:1.55;margin:0">${_escAviso(a.mensagem)}</p>`}
           ${isEnquete ? `<div id="_avisoOpcoesWrap">${opcoesHtml}</div>` : ''}
-          ${hasLink ? `<a href="${_escAviso(a.link_url)}" target="_blank" rel="noopener" id="_avisoLinkBtn" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;background:linear-gradient(135deg,#60a5fa,#1e4fbc);color:#fff;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none">${_escAviso(a.link_label||'Abrir')}</a>` : ''}
-          ${hasOk ? `<button type="button" id="_avisoOkBtn" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;background:linear-gradient(135deg,#60a5fa,#1e4fbc);color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:12.5px;font-weight:700;cursor:pointer">${_escAviso(a.botao_ok_label||'Entendi')}</button>` : ''}
+          ${hasLink ? `<a href="${_escAviso(a.link_url)}" target="_blank" rel="noopener" id="_avisoLinkBtn" class="ac-grad" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;color:#fff;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none">${_escAviso(a.link_label||'Abrir')}</a>` : ''}
+          ${hasOk ? `<button type="button" id="_avisoOkBtn" class="ac-grad" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;color:#fff;border:none;border-radius:999px;font-family:Inter,sans-serif;font-size:12.5px;font-weight:700;cursor:pointer">${_escAviso(a.botao_ok_label||'Entendi')}</button>` : ''}
         </div>
       </div>
     `;
@@ -1259,7 +1348,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       const email = sess && sess.email;
       if(!email) return true; // sem sessão identificada, deixa seguir (login já é obrigatório antes disso)
       const { data: u } = await _supa.from('users').select('previa_limite_diario').eq('email', email).maybeSingle();
-      const limite = (u && u.previa_limite_diario != null) ? u.previa_limite_diario : 3;
+      const limite = (u && u.previa_limite_diario != null) ? u.previa_limite_diario : (window._previaLimitePadrao || 3);
       if(limite <= 0) return true; // 0 = sem limite, liberado pelo admin pra esse usuário
       const hoje = new Date().toISOString().slice(0,10);
       const { data: row } = await _supa.from('preview_usage').select('qtd').eq('user_email', email).eq('dia', hoje).maybeSingle();
@@ -1289,7 +1378,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       const email = sess && sess.email;
       if(!email){ el.textContent = ''; return; }
       const { data: u } = await _supa.from('users').select('previa_limite_diario').eq('email', email).maybeSingle();
-      const limite = (u && u.previa_limite_diario != null) ? u.previa_limite_diario : 3;
+      const limite = (u && u.previa_limite_diario != null) ? u.previa_limite_diario : (window._previaLimitePadrao || 3);
       if(limite <= 0){
         el.textContent = '🔓 Prévias sem limite liberadas para sua conta';
         if(titleEl) titleEl.textContent = '∞ Prévias ilimitadas ativas';
@@ -1314,22 +1403,69 @@ window.addEventListener('pagehide', () => _adStore.flush());
 
   function enterApp(nome, isAutoLogin){
     const screen=document.getElementById('authScreen');
+
+    // --- Splash screen (configurável pelo admin) ---
+    if(window._splashEnabled){
+      const dur = window._splashDuration || 1500;
+      const anim = window._splashAnim || 'fadeIn';
+      const sbg = window._splashBg || getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0a1409';
+      // Cria overlay de splash
+      const sp = document.createElement('div');
+      sp.id = 'adminSplash';
+      sp.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:'+sbg+';transition:opacity .5s';
+      const logoUrl = window._appSettings && window._appSettings.logo_url;
+      const appNm = window._appName || 'AlphaDocs';
+      sp.innerHTML = (logoUrl ? '<img src="'+logoUrl+'" style="max-width:120px;max-height:120px;margin-bottom:20px;border-radius:16px">' : '') +
+        '<div style="font-size:32px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(135deg,var(--g3,#60a5fa),var(--g2,#3b82f6));-webkit-background-clip:text;-webkit-text-fill-color:transparent">'+appNm.replace(/</g,'&lt;')+'</div>' +
+        '<div style="margin-top:16px;width:28px;height:28px;border-radius:50%;border:3px solid color-mix(in srgb,var(--g3,#60a5fa) 20%,transparent);border-top-color:var(--g3,#60a5fa);animation:authSpin .7s linear infinite"></div>';
+      document.body.appendChild(sp);
+      // Anima entrada
+      if(anim === 'slideUp'){ sp.style.transform='translateY(100%)'; sp.style.transition='transform .5s ease-out, opacity .5s'; setTimeout(()=>{ sp.style.transform='translateY(0)'; },30); }
+      else if(anim === 'zoomIn'){ sp.style.transform='scale(.6)'; sp.style.opacity='0'; sp.style.transition='transform .4s ease-out, opacity .4s'; setTimeout(()=>{ sp.style.transform='scale(1)'; sp.style.opacity='1'; },30); }
+      // fadeIn é default
+      setTimeout(()=>{
+        sp.style.opacity='0';
+        setTimeout(()=>{ sp.remove(); }, 500);
+      }, dur);
+    }
+
     screen.style.transition='opacity .4s';
     screen.style.opacity='0';
     setTimeout(()=>{
       screen.style.display='none';
-      document.getElementById('homeScreen').style.display='flex';
+      const home = document.getElementById('homeScreen');
+      home.style.display='flex';
+
+      // --- Animação de transição (configurável pelo admin) ---
+      if(window._animEnabled !== false){
+        const spd = window._animSpeed || 300;
+        const st = window._animStyle || 'fade';
+        if(st === 'slideUp'){ home.style.transform='translateY(30px)'; home.style.opacity='0'; home.style.transition='transform '+spd+'ms ease-out, opacity '+spd+'ms'; setTimeout(()=>{ home.style.transform='translateY(0)'; home.style.opacity='1'; },30); }
+        else if(st === 'slideLeft'){ home.style.transform='translateX(30px)'; home.style.opacity='0'; home.style.transition='transform '+spd+'ms ease-out, opacity '+spd+'ms'; setTimeout(()=>{ home.style.transform='translateX(0)'; home.style.opacity='1'; },30); }
+        else if(st === 'scale'){ home.style.transform='scale(.95)'; home.style.opacity='0'; home.style.transition='transform '+spd+'ms ease-out, opacity '+spd+'ms'; setTimeout(()=>{ home.style.transform='scale(1)'; home.style.opacity='1'; },30); }
+        else { home.style.opacity='0'; home.style.transition='opacity '+spd+'ms'; setTimeout(()=>{ home.style.opacity='1'; },30); }
+      }
+
+      // Apply admin settings to homeScreen
+      if(window._appName){
+        const hdrLogo = document.querySelector('#homeScreen .hs-logo-text, #homeScreen [data-role="app-name"]');
+        if(hdrLogo) hdrLogo.textContent = window._appName;
+      }
+      if(window._dashCols && window._dashCols !== 'auto'){
+        const grid = document.querySelector('#homeScreen .modules-grid, #homeScreen [data-role="modules-grid"]');
+        if(grid) grid.style.gridTemplateColumns = 'repeat('+window._dashCols+',1fr)';
+      }
+
+      // --- Sidebar mode (compact/full/auto) ---
+      if(window._sidebarMode === 'compact'){
+        const nav = document.getElementById('bottomNav');
+        if(nav){ nav.querySelectorAll('.nav-label').forEach(l=>l.style.display='none'); nav.style.padding='8px 0 env(safe-area-inset-bottom,0px)'; }
+      }
+
       const nav=document.getElementById('bottomNav');
       if(nav) nav.style.display='block';
-      // Avisos aparecem em qualquer entrada (login, cadastro ou sessão salva
-      // ao reabrir/atualizar a página) — quem já viu não vê de novo, porque
-      // isso já é controlado por aviso_views (vistas x max_exibicoes), não
-      // precisa desse controle extra de "login automático".
       setTimeout(()=>_showAvisos(), 600);
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
-      // Carrega o catálogo de diagnósticos do Laudo editável pelo admin (tabela
-      // doenca_templates) — roda em paralelo, sem bloquear a entrada; se falhar
-      // ou ainda não tiver carregado, o módulo Laudo usa o catálogo padrão (fallback).
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
       if(typeof window._loadCustomModules === 'function') window._loadCustomModules();
@@ -1514,7 +1650,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
   function pwStrength(pw){
     if(pw.length<4) return {w:'10%',c:'#ef4444',l:'Muito fraca'};
     if(pw.length<6) return {w:'30%',c:'#f97316',l:'Fraca'};
-    if(/[0-9]/.test(pw)&&/[a-zA-Z]/.test(pw)&&pw.length>=8) return {w:'100%',c:'#60a5fa',l:'Forte'};
+    if(/[0-9]/.test(pw)&&/[a-zA-Z]/.test(pw)&&pw.length>=8) return {w:'100%',c:getComputedStyle(document.documentElement).getPropertyValue('--g3').trim()||'#60a5fa',l:'Forte'};
     if(pw.length>=6) return {w:'65%',c:'#facc15',l:'M\u00e9dia'};
     return {w:'40%',c:'#f97316',l:'Fraca'};
   }
@@ -1587,7 +1723,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
         <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
         <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
       </button>
-      <div style="font-size:22px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(135deg,var(--g3,#60a5fa),var(--g2,#3b82f6));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha<span style="-webkit-text-fill-color:#fff">Docs</span></div>
+      <div data-role="app-name" style="font-size:22px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(135deg,var(--g3,#60a5fa),var(--g2,#3b82f6));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha<span style="-webkit-text-fill-color:#fff">Docs</span></div>
       <div style="display:flex;align-items:center;gap:7px">
 
         <div id="homeCredPill" onclick="openModule('pix')" style="font-size:11px;color:var(--g3,#60a5fa);background:color-mix(in srgb,var(--g3,#60a5fa) 12%,transparent);padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--g3,#60a5fa) 20%,transparent);cursor:pointer;display:flex;align-items:center;gap:4px">🔗 <span id="homeCredCount">0</span></div>
@@ -1620,7 +1756,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
     </div>
     <!-- Banner -->
-    <div style="background:linear-gradient(135deg,var(--g1),var(--g2) 60%,#043d26);border-radius:var(--rad);padding:16px 18px;margin-bottom:24px;border:1px solid rgba(96,165,250,.25);box-shadow:var(--glow)">
+    <div class="ac-border" style="background:linear-gradient(135deg,var(--g1),var(--g2) 60%,#043d26);border-radius:var(--rad);padding:16px 18px;margin-bottom:24px;border:1px solid;box-shadow:var(--glow)">
       <div id="_previaBannerTitle" style="font-size:13px;font-weight:700;color:#eafff2;margin-bottom:3px">Prévias grátis disponíveis</div>
       <div style="font-size:12px;color:#c3f5dc">Preencha e visualize antes de baixar.</div>
       <div id="_previaStatusLine" style="font-size:11.5px;color:#c3f5dc;margin-top:6px;opacity:.85"></div>
@@ -1631,7 +1767,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
   <!-- Modules section -->
   <div style="padding:0 18px 80px">
     <div style="font-size:11px;color:var(--sf);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Módulos disponíveis</div>
-    <div id="moduleList">
+    <div id="moduleList" data-role="modules-grid">
       <!-- CNH MODULE CARD -->
       <div class="module-card" onclick="openModule('cnh')" style="background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;active-transform:scale(.98);box-shadow:var(--sh)">
         <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
@@ -1639,16 +1775,16 @@ window.addEventListener('pagehide', () => _adStore.flush());
           <div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
               <span style="background:rgba(239,68,68,.15);color:#f87171;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(239,68,68,.2)">🔥 Mais gerado</span>
-              <span style="background:rgba(96,165,250,.1);color:#60a5fa;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(96,165,250,.2)">QR Code</span>
+              <span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">QR Code</span>
             </div>
             <div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">CNH DIGITAL</div>
             <div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">Carteira Nacional de Habilitação digital com foto 3×4, assinatura e QR Code.</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between">
-          <span style="background:rgba(96,165,250,.1);color:#60a5fa;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(96,165,250,.2)">🆓 Grátis</span>
+          <span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">🆓 Grátis</span>
           <div style="display:flex;align-items:center;gap:10px">
-            <span style="color:#60a5fa;font-size:13px;font-weight:600">Abrir →</span>
+            <span class="ac-link" style="font-size:13px;font-weight:600">Abrir →</span>
           </div>
         </div>
       </div>
@@ -1659,16 +1795,16 @@ window.addEventListener('pagehide', () => _adStore.flush());
           <div style="width:50px;height:50px;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">🩺</div>
           <div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-              <span style="background:rgba(96,165,250,.1);color:#60a5fa;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(96,165,250,.2)">✨ Novo</span>
+              <span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">✨ Novo</span>
             </div>
             <div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">LAUDO MÉDICO UNIMED</div>
             <div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">Laudo/atestado médico com doença, CID e texto gerado por IA.</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between">
-          <span style="background:rgba(96,165,250,.1);color:#60a5fa;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(96,165,250,.2)">🆓 Grátis</span>
+          <span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">🆓 Grátis</span>
           <div style="display:flex;align-items:center;gap:10px">
-            <span style="color:#60a5fa;font-size:13px;font-weight:600">Abrir →</span>
+            <span class="ac-link" style="font-size:13px;font-weight:600">Abrir →</span>
           </div>
         </div>
       </div>
@@ -2098,7 +2234,7 @@ async function renderPdfToCanvas(pdfBytesArr){
     canvas.width=420; canvas.height=120;
     canvas.style.width='100%'; canvas.style.height='auto';
     ctx2.fillStyle='#f4f7f5'; ctx2.fillRect(0,0,420,120);
-    ctx2.fillStyle='#2563eb'; ctx2.font='bold 15px Inter,sans-serif'; ctx2.textAlign='center';
+    ctx2.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--g2').trim()||'#2563eb'; ctx2.font='bold 15px Inter,sans-serif'; ctx2.textAlign='center';
     ctx2.fillText('Prévia gerada com sucesso.', 210, 50);
     ctx2.fillStyle='#555'; ctx2.font='13px Inter,sans-serif';
     ctx2.fillText('Use o botão abaixo para baixar o documento.', 210, 78);
@@ -2137,7 +2273,7 @@ async function renderPdfToCanvas(pdfBytesArr){
       canvas.width=420; canvas.height=120;
       canvas.style.width='100%'; canvas.style.height='auto';
       ctx2.fillStyle='#f4f7f5'; ctx2.fillRect(0,0,420,120);
-      ctx2.fillStyle='#2563eb'; ctx2.font='bold 15px Inter,sans-serif'; ctx2.textAlign='center';
+      ctx2.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--g2').trim()||'#2563eb'; ctx2.font='bold 15px Inter,sans-serif'; ctx2.textAlign='center';
       ctx2.fillText('Prévia gerada com sucesso.', 210, 50);
       ctx2.fillStyle='#555'; ctx2.font='13px Inter,sans-serif';
       ctx2.fillText('Use o botão abaixo para baixar o documento.', 210, 78);
@@ -2380,9 +2516,9 @@ async function _loadCustomModules(){
     data.forEach(m => {
       const price = (m.preco_creditos && m.preco_creditos > 0)
         ? '<span style="background:rgba(251,191,36,.12);color:#fbbf24;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.2)">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
-        : '<span style="background:rgba(96,165,250,.1);color:#60a5fa;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(96,165,250,.2)">🆓 Grátis</span>';
+        : '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">🆓 Grátis</span>';
       const catBadge = m.categoria
-        ? '<span style="background:rgba(96,165,250,.1);color:#60a5fa;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(96,165,250,.2)">' + _esc(m.categoria) + '</span>'
+        ? '<span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">' + _esc(m.categoria) + '</span>'
         : '';
       const card = document.createElement('div');
       card.className = 'module-card';
@@ -2398,7 +2534,7 @@ async function _loadCustomModules(){
         '</div>' +
         '<div style="display:flex;align-items:center;justify-content:space-between">' +
           price +
-          '<span style="color:#60a5fa;font-size:13px;font-weight:600">Abrir →</span>' +
+          '<span class="ac-link" style="font-size:13px;font-weight:600">Abrir →</span>' +
         '</div>';
       card.addEventListener('click', () => openModule('custom_' + m.id));
       list.appendChild(card);
@@ -2416,7 +2552,7 @@ window._loadCustomModules = _loadCustomModules;
 
 <!-- ══ PHOTO CROPPER MODAL ══ -->
 <div id="cropModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px">
-  <div style="background:#0d1a12;border-radius:20px;width:100%;max-width:420px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(96,165,250,.15)">
+  <div class="ac-bg-overlay" style="border-radius:20px;width:100%;max-width:420px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
       <h2 style="font-size:17px;font-weight:700;color:#fff">Ajustar foto 3x4</h2>
       <button onclick="closeCropper()" style="background:none;border:none;font-size:20px;color:#aaa;cursor:pointer;line-height:1">×</button>
@@ -2449,7 +2585,7 @@ window._loadCustomModules = _loadCustomModules;
       <h2 style="font-size:17px;font-weight:700;flex:1">Gerar assinatura</h2>
       <button onclick="closeSig()" style="background:none;border:none;font-size:20px;color:var(--sf);cursor:pointer">×</button>
     </div>
-    <div id="sigReuseBar" style="display:none;align-items:center;gap:9px;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.3);border-radius:12px;padding:10px 12px;margin-bottom:12px">
+    <div id="sigReuseBar" class="ac-pill" style="display:none;align-items:center;gap:9px;border-radius:12px;padding:10px 12px;margin-bottom:12px;border:1px solid">
       <span style="font-size:16px">📝</span>
       <span style="flex:1;font-size:12px;color:#1e40af;font-weight:600">Você já tem uma assinatura salva</span>
       <button onclick="useSavedSignature()" style="padding:7px 12px;border-radius:999px;border:none;background:var(--g1);color:#fff;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap">Usar a mesma</button>
@@ -2645,7 +2781,7 @@ window._loadCustomModules = _loadCustomModules;
   </div>
   <div style="padding:20px 18px 100px">
     <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:28px">
-      <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#1e3a5f,#2563eb);display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:12px;border:3px solid rgba(96,165,250,.3)">👤</div>
+      <div class="ac-grad ac-border" style="width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:12px;border:3px solid">👤</div>
       <div id="profName" style="font-size:20px;font-weight:800;color:#fff">—</div>
       <div id="profEmail" style="font-size:13px;color:#9ca3af;margin-top:3px">—</div>
     </div>
@@ -2673,22 +2809,22 @@ window._loadCustomModules = _loadCustomModules;
         <div style="font-size:11px;color:#60a5fa;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px">Editar dados</div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nome completo</label>
-          <input id="profEditNome" type="text" placeholder="Seu nome" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box;text-transform:none" onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'" autocomplete="off">
+          <input id="profEditNome" type="text" placeholder="Seu nome" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box;text-transform:none" autocomplete="off">
         </div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Telefone</label>
-          <input id="profEditTel" type="tel" inputmode="tel" maxlength="15" oninput="maskTel(this)" placeholder="(00) 90000-0000" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'" autocomplete="off">
+          <input id="profEditTel" type="tel" inputmode="tel" maxlength="15" oninput="maskTel(this)" placeholder="(00) 90000-0000" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" autocomplete="off">
         </div>
         <div style="margin-bottom:14px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">E-mail</label>
           <div id="profEditEmailView" style="width:100%;padding:13px 15px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#9ca3af;box-sizing:border-box">—</div>
           <div style="font-size:11px;color:#6b7280;margin-top:6px">O e-mail de login não pode ser alterado por aqui. Fale com o suporte se precisar trocar.</div>
         </div>
-        <div id="profEditInfo" style="display:none;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.25);border-radius:8px;padding:10px 13px;font-size:12px;color:#60a5fa;margin-bottom:14px"></div>
+        <div id="profEditInfo" class="ac-pill" style="display:none;border-radius:8px;padding:10px 13px;font-size:12px;margin-bottom:14px;border:1px solid"></div>
         <div style="margin-bottom:4px">
           <label style="display:block;font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Nova senha <span style="color:#6b7280;font-size:10px;text-transform:none">(em branco = manter atual)</span></label>
           <div style="position:relative">
-            <input id="profEditSenha" type="password" placeholder="Nova senha (mín. 6 caracteres)" style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#60a5fa'" onblur="this.style.borderColor='rgba(255,255,255,.12)'" autocomplete="off">
+            <input id="profEditSenha" type="password" placeholder="Nova senha (mín. 6 caracteres)" style="width:100%;padding:13px 42px 13px 15px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;font-family:Inter,sans-serif;font-size:14px;color:#fff;outline:none;box-sizing:border-box" autocomplete="off">
             <button type="button" onclick="togglePw('profEditSenha')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px;color:#9ca3af">👁</button>
           </div>
         </div>
@@ -2838,7 +2974,7 @@ window._loadCustomModules = _loadCustomModules;
       var ov = document.createElement('div');
       ov.id = '_pronRegNameOv';
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif';
-      ov.innerHTML = '<div style="background:#0c1222;border:1.5px solid rgba(96,165,250,.25);border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.55)">'
+      ov.innerHTML = '<div style="border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.55);border:1.5px solid" class="ac-bg-overlay">'
         + '<div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:6px">📋 Gerar prontuário regular</div>'
         + '<div style="font-size:12px;color:#9ca3af;margin-bottom:14px">Nome do arquivo PDF (opcional, maiúscula ou minúscula).</div>'
         + '<input id="_pronRegNameInput" type="text" value="' + _esc((prevReg&&prevReg.pdfName)||'') + '" placeholder="PRONTUARIO_REGULAR_NOME" style="width:100%;padding:12px 13px;border:1.5px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;font-family:Inter,sans-serif;margin-bottom:18px;box-sizing:border-box">'
@@ -2999,7 +3135,7 @@ window._loadCustomModules = _loadCustomModules;
     var ov = document.createElement('div');
     ov.id = '_renamePronOv';
     ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif';
-    ov.innerHTML = '<div style="background:#0c1222;border:1.5px solid rgba(96,165,250,.25);border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.55)">'
+    ov.innerHTML = '<div style="border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.55);border:1.5px solid" class="ac-bg-overlay">'
       + '<div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:6px">✏️ Nome do arquivo do prontuário</div>'
       + '<div style="font-size:12px;color:#9ca3af;margin-bottom:14px">Aceita maiúsculas ou minúsculas — só muda o nome do PDF já gerado.</div>'
       + '<input id="_renamePronInput" type="text" value="' + _esc(atual) + '" placeholder="PRONTUARIO_IRREGULAR_NOME" style="width:100%;padding:12px 13px;border:1.5px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;font-family:Inter,sans-serif;margin-bottom:18px;box-sizing:border-box">'

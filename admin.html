@@ -516,12 +516,20 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Usuários -->
       <section id="v-users" style="display:none;flex-direction:column;gap:16px">
+        <!-- Stats cards -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Total</div><div style="font-size:22px;font-weight:800" id="usStatTotal">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Ativos</div><div style="font-size:22px;font-weight:800;color:#22c55e" id="usStatActive">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Pausados</div><div style="font-size:22px;font-weight:800;color:#f59e0b" id="usStatPaused">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Banidos</div><div style="font-size:22px;font-weight:800;color:#ef4444" id="usStatBanned">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Online agora</div><div style="font-size:22px;font-weight:800;color:#06b6d4" id="usStatOnline">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Novos hoje</div><div style="font-size:22px;font-weight:800;color:var(--accent)" id="usStatToday">0</div></div>
+        </div>
         <div class="chipbar" id="userChips"></div>
         <div class="card">
           <div class="card-b">
-            <p class="explain">Use a busca para achar por nome, e-mail ou telefone. <b>Detalhes</b> mostra a ficha da conta. <b>Pausar</b> suspende o acesso temporariamente. <b>Banir</b> bloqueia a conta até você desbanir. Para ver os documentos gerados, use a aba <b>Documentos</b>.</p>
             <div class="filters">
-              <input class="input" id="fUserSearch" placeholder="Buscar por nome, e-mail ou telefone">
+              <input class="input" id="fUserSearch" placeholder="Buscar por nome, e-mail ou telefone" style="flex:2">
               <select class="select" id="fUserStatus">
                 <option value="">Todos os status</option>
                 <option value="active">Ativos</option>
@@ -532,10 +540,11 @@ tbody tr:hover{background:#f8fafb}
                 <option value="">Online e offline</option>
                 <option value="on">Somente online (últimos 5 min)</option>
               </select>
+              <button class="btn btn-ghost btn-sm" id="btnExportUsers" title="Exportar CSV">📥 CSV</button>
             </div>
           </div>
           <div class="tbl-wrap scroll"><table>
-            <thead><tr><th>Usuário</th><th>Cidade / UF</th><th>Último acesso</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Usuário</th><th>Créditos</th><th>Docs</th><th>Cidade / UF</th><th>Último acesso</th><th>Status</th><th></th></tr></thead>
             <tbody id="usersBody"></tbody>
           </table></div>
         </div>
@@ -544,17 +553,34 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Documentos -->
       <section id="v-docs" style="display:none;flex-direction:column;gap:16px">
+        <!-- Stats cards -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Total</div><div style="font-size:22px;font-weight:800" id="dcStatTotal">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Finais</div><div style="font-size:22px;font-weight:800;color:#22c55e" id="dcStatFinal">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Prévias</div><div style="font-size:22px;font-weight:800;color:#f59e0b" id="dcStatPrevia">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Hoje</div><div style="font-size:22px;font-weight:800;color:var(--accent)" id="dcStatToday">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Categorias</div><div style="font-size:22px;font-weight:800;color:#06b6d4" id="dcStatCats">0</div></div>
+        </div>
         <div class="chipbar" id="docChips"></div>
         <div class="card">
           <div class="card-b">
-            <p class="explain">Todos os documentos gerados pelos clientes. <b>Detalhes</b> mostra os dados do documento. <b>PDF</b> abre o arquivo guardado. O PDF guardado é o último gerado para cada CPF.</p>
             <div class="filters">
-              <input class="input" id="fDocSearch" placeholder="Buscar por nome, CPF ou e-mail">
+              <input class="input" id="fDocSearch" placeholder="Buscar por nome, CPF ou e-mail" style="flex:2">
               <select class="select" id="fDocType">
                 <option value="">Finais e prévias</option>
                 <option value="FINAL">Somente finais</option>
                 <option value="PREVIA">Somente prévias</option>
               </select>
+              <select class="select" id="fDocCategory">
+                <option value="">Todas categorias</option>
+              </select>
+              <select class="select" id="fDocPeriod">
+                <option value="">Todos os períodos</option>
+                <option value="today">Hoje</option>
+                <option value="week">Últimos 7 dias</option>
+                <option value="month">Últimos 30 dias</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="btnExportDocs" title="Exportar CSV">📥 CSV</button>
             </div>
           </div>
           <div class="tbl-wrap scroll"><table>
@@ -621,10 +647,32 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Atividade / log de auditoria -->
       <section id="v-log" style="display:none;flex-direction:column;gap:16px">
+        <!-- Stats cards -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Total de ações</div><div style="font-size:22px;font-weight:800" id="lgStatTotal">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Hoje</div><div style="font-size:22px;font-weight:800;color:var(--accent)" id="lgStatToday">0</div></div>
+          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Admins ativos</div><div style="font-size:22px;font-weight:800;color:#06b6d4" id="lgStatAdmins">0</div></div>
+        </div>
         <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Registro das ações feitas no painel: quem baniu, pausou, mudou limite, editou aviso, ajustou crédito etc. Só leitura — não dá pra apagar, pra manter a trilha confiável.</p>
-            <input class="input" id="fLogSearch" placeholder="Buscar por admin, ação ou alvo" style="max-width:280px">
+          <div class="card-b" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <input class="input" id="fLogSearch" placeholder="Buscar por admin, ação ou alvo" style="flex:2;min-width:200px">
+            <select class="select" id="fLogAction" style="min-width:140px">
+              <option value="">Todas as ações</option>
+              <option value="ban">Banir</option>
+              <option value="unban">Desbanir</option>
+              <option value="pause">Pausar</option>
+              <option value="unpause">Despausar</option>
+              <option value="credit">Créditos</option>
+              <option value="config">Configuração</option>
+              <option value="aviso">Aviso</option>
+            </select>
+            <select class="select" id="fLogPeriod" style="min-width:140px">
+              <option value="">Todo o período</option>
+              <option value="today">Hoje</option>
+              <option value="week">Últimos 7 dias</option>
+              <option value="month">Últimos 30 dias</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btnExportLog" title="Exportar CSV">📥 CSV</button>
           </div>
         </div>
         <div class="card">
@@ -633,6 +681,7 @@ tbody tr:hover{background:#f8fafb}
             <tbody id="logBody"></tbody>
           </table></div>
         </div>
+        <div style="color:var(--mt);font-size:12px;text-align:right" id="logCount"></div>
       </section>
 
       <!-- CNH do Brasil -->
@@ -2268,9 +2317,23 @@ function renderUsers(){
     return hay.includes(qText) || (q && String(u.tel || '').replace(/\D/g,'').includes(q));
   });
   renderUserChips();
-  $('usersBody').innerHTML = S.shownUsers.length ? S.shownUsers.map((u, i) => `
-    <tr>
+  // Stats cards
+  const today = new Date().toISOString().slice(0,10);
+  if($('usStatTotal')) $('usStatTotal').textContent = S.users.length;
+  if($('usStatActive')) $('usStatActive').textContent = S.users.filter(u => statusOf(u) === 'active').length;
+  if($('usStatPaused')) $('usStatPaused').textContent = S.users.filter(u => statusOf(u) === 'paused').length;
+  if($('usStatBanned')) $('usStatBanned').textContent = S.users.filter(u => statusOf(u) === 'banned').length;
+  if($('usStatOnline')) $('usStatOnline').textContent = S.users.filter(isOnline).length;
+  if($('usStatToday')) $('usStatToday').textContent = S.users.filter(u => (u.registered_at||'').slice(0,10) === today).length;
+  // Render table with credits + docs columns
+  $('usersBody').innerHTML = S.shownUsers.length ? S.shownUsers.map((u, i) => {
+    const w = S.wallets.find(w => w.user_id === u.id);
+    const cred = w ? (w.balance || 0) : '—';
+    const docs = S.docCount[u.email] || 0;
+    return `<tr>
       <td>${nameCell(u.nome, [u.email, u.tel].filter(Boolean).join(' · '))}</td>
+      <td style="font-weight:600;text-align:center">${cred}</td>
+      <td style="text-align:center">${docs}</td>
       <td>${esc([u.city, u.region].filter(Boolean).join(' / ') || '—')}</td>
       <td>${isOnline(u) ? '<span class="pill ok">● Online</span>' : fmtDT(u.last_seen)}</td>
       <td>${statusPill(u)}</td>
@@ -2279,12 +2342,25 @@ function renderUsers(){
         ${statusOf(u) === 'banned' ? '' : `<button class="btn btn-warn btn-sm" data-act="pause" data-i="${i}">${u.paused_at ? 'Reativar' : 'Pausar'}</button>`}
         <button class="btn ${u.banned_at ? 'btn-ghost' : 'btn-danger'} btn-sm" data-act="ban" data-i="${i}">${u.banned_at ? 'Desbanir' : 'Banir'}</button>
       </div></td>
-    </tr>`).join('') : `<tr><td colspan="5" class="empty"><div class="ic">👥</div>Nenhum usuário encontrado com esses filtros.</td></tr>`;
+    </tr>`;
+  }).join('') : `<tr><td colspan="7" class="empty"><div class="ic">👥</div>Nenhum usuário encontrado com esses filtros.</td></tr>`;
   $('usersCount').textContent = `${S.shownUsers.length} de ${S.users.length} usuários`;
 }
 ['fUserSearch','fUserStatus','fUserOnline'].forEach(id => $(id).addEventListener('input', renderUsers));
 $('fUserStatus').addEventListener('change', renderUsers);
 $('fUserOnline').addEventListener('change', renderUsers);
+// CSV export users
+if($('btnExportUsers')) $('btnExportUsers').addEventListener('click', () => {
+  const rows = [['Nome','Email','Telefone','Cidade','UF','Status','Créditos','Docs','Cadastro','Último acesso']];
+  (S.shownUsers || S.users).forEach(u => {
+    const w = S.wallets.find(w => w.user_id === u.id);
+    rows.push([u.nome||'', u.email||'', u.tel||'', u.city||'', u.region||'', statusOf(u), w?(w.balance||0):'', S.docCount[u.email]||0, u.registered_at||'', u.last_seen||'']);
+  });
+  const csv = rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='usuarios_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  toast('CSV exportado','ok');
+});
 
 $('usersBody').addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
@@ -2467,13 +2543,39 @@ $('docChips').addEventListener('click', e => {
 function renderDocs(){
   const q = $('fDocSearch').value.trim().toLowerCase();
   const type = $('fDocType').value;
+  const catFilter = $('fDocCategory') ? $('fDocCategory').value : '';
+  const periodFilter = $('fDocPeriod') ? $('fDocPeriod').value : '';
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0,10);
   S.shownDocs = S.docs.filter(d => {
     if (type && d.type !== type) return false;
+    if (catFilter && d.cat !== catFilter) return false;
+    if (periodFilter) {
+      const dt = new Date(d.created_at);
+      if (periodFilter === 'today' && dt.toISOString().slice(0,10) !== todayStr) return false;
+      if (periodFilter === 'week' && (now - dt) > 7*86400000) return false;
+      if (periodFilter === 'month' && (now - dt) > 30*86400000) return false;
+    }
     if (!q) return true;
     const hay = [d.nome, d.cpf, d.user_email, d.user_key, d.cat].map(x => String(x || '').toLowerCase()).join(' ');
     return hay.includes(q);
   });
   renderDocChips();
+  // Stats cards
+  if($('dcStatTotal')) $('dcStatTotal').textContent = S.docs.length;
+  if($('dcStatFinal')) $('dcStatFinal').textContent = S.docs.filter(d => d.type === 'FINAL').length;
+  if($('dcStatPrevia')) $('dcStatPrevia').textContent = S.docs.filter(d => d.type === 'PREVIA').length;
+  if($('dcStatToday')) $('dcStatToday').textContent = S.docs.filter(d => (d.created_at||'').slice(0,10) === todayStr).length;
+  const cats = {}; S.docs.forEach(d => { if(d.cat) cats[d.cat]=1; });
+  if($('dcStatCats')) $('dcStatCats').textContent = Object.keys(cats).length;
+  // Populate category dropdown
+  if($('fDocCategory')){
+    const sel = $('fDocCategory');
+    const cur = sel.value;
+    const opts = ['<option value="">Todas categorias</option>'];
+    Object.keys(cats).sort().forEach(c => opts.push('<option value="'+esc(c)+'"'+(c===cur?' selected':'')+'>'+esc(c)+'</option>'));
+    sel.innerHTML = opts.join('');
+  }
   $('docsBody').innerHTML = S.shownDocs.length ? S.shownDocs.map((d, i) => `
     <tr>
       <td class="muted">${fmtDT(d.created_at)}</td>
@@ -2490,6 +2592,19 @@ function renderDocs(){
   $('docsCount').textContent = `${S.shownDocs.length} de ${S.docs.length} documentos`;
 }
 ['fDocSearch','fDocType'].forEach(id => { $(id).addEventListener('input', renderDocs); $(id).addEventListener('change', renderDocs); });
+if($('fDocCategory')) $('fDocCategory').addEventListener('change', renderDocs);
+if($('fDocPeriod')) $('fDocPeriod').addEventListener('change', renderDocs);
+// CSV export docs
+if($('btnExportDocs')) $('btnExportDocs').addEventListener('click', () => {
+  const rows = [['Data','Titular','Categoria','CPF','Tipo','Gerado por']];
+  (S.shownDocs || S.docs).forEach(d => {
+    rows.push([d.created_at||'', d.nome||'', d.cat||'', d.cpf||d.user_key||'', d.type||'', d.user_email||'']);
+  });
+  const csv = rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='documentos_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  toast('CSV exportado','ok');
+});
 $('docsBody').addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
@@ -3118,11 +3233,32 @@ const ACTION_LABELS = {
 };
 function renderLog(){
   const q = ($('fLogSearch').value || '').trim().toLowerCase();
-  const rows = S.adminLog.filter(l => !q ||
-    String(l.admin_email||'').toLowerCase().includes(q) ||
-    String(l.action||'').toLowerCase().includes(q) ||
-    String(l.alvo||'').toLowerCase().includes(q) ||
-    String(l.detalhe||'').toLowerCase().includes(q));
+  const actionFilter = $('fLogAction') ? $('fLogAction').value : '';
+  const periodFilter = $('fLogPeriod') ? $('fLogPeriod').value : '';
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0,10);
+  const rows = S.adminLog.filter(l => {
+    if (actionFilter && !(l.action||'').toLowerCase().includes(actionFilter)) return false;
+    if (periodFilter) {
+      const dt = new Date(l.created_at);
+      if (periodFilter === 'today' && dt.toISOString().slice(0,10) !== todayStr) return false;
+      if (periodFilter === 'week' && (now - dt) > 7*86400000) return false;
+      if (periodFilter === 'month' && (now - dt) > 30*86400000) return false;
+    }
+    if (!q) return true;
+    return String(l.admin_email||'').toLowerCase().includes(q) ||
+      String(l.action||'').toLowerCase().includes(q) ||
+      String(l.alvo||'').toLowerCase().includes(q) ||
+      String(l.detalhe||'').toLowerCase().includes(q);
+  });
+  // Stats cards
+  if($('lgStatTotal')) $('lgStatTotal').textContent = S.adminLog.length;
+  if($('lgStatToday')) $('lgStatToday').textContent = S.adminLog.filter(l => (l.created_at||'').slice(0,10) === todayStr).length;
+  if($('lgStatAdmins')){
+    const admins = {}; S.adminLog.forEach(l => { if(l.admin_email) admins[l.admin_email]=1; });
+    $('lgStatAdmins').textContent = Object.keys(admins).length;
+  }
+  S._shownLog = rows;
   $('logBody').innerHTML = rows.length ? rows.map(l => `
     <tr>
       <td class="muted">${fmtDT(l.created_at)}</td>
@@ -3131,8 +3267,22 @@ function renderLog(){
       <td class="muted">${esc(l.alvo || '—')}</td>
       <td class="muted">${esc(l.detalhe || '')}</td>
     </tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhuma ação registrada ainda.</td></tr>`;
+  if($('logCount')) $('logCount').textContent = rows.length + ' de ' + S.adminLog.length + ' registros';
 }
 $('fLogSearch').addEventListener('input', renderLog);
+if($('fLogAction')) $('fLogAction').addEventListener('change', renderLog);
+if($('fLogPeriod')) $('fLogPeriod').addEventListener('change', renderLog);
+// CSV export log
+if($('btnExportLog')) $('btnExportLog').addEventListener('click', () => {
+  const rows = [['Quando','Admin','Ação','Alvo','Detalhe']];
+  (S._shownLog || S.adminLog).forEach(l => {
+    rows.push([l.created_at||'', l.admin_email||'', l.action||'', l.alvo||'', l.detalhe||'']);
+  });
+  const csv = rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='atividade_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  toast('CSV exportado','ok');
+});
 
 // ── Bloqueados ──
 function renderBanned(){
@@ -4359,24 +4509,28 @@ async function _drawPdfPage(){
     }
     const pdfData = Uint8Array.from(atob(m.pdf_base_b64), c => c.charCodeAt(0));
     var pdfWidth, pdfHeight;
-    // Use pdf.js to render the actual PDF page visually
+    // Use pdf.js to render the actual PDF page visually (HiDPI for sharpness)
     if(typeof pdfjsLib !== 'undefined'){
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
       const pdfDoc = await pdfjsLib.getDocument({ data: pdfData }).promise;
       const pageIdx = Math.min(_vePage, pdfDoc.numPages - 1);
       const page = await pdfDoc.getPage(pageIdx + 1);
+      const dpr = window.devicePixelRatio || 1;
       const viewport = page.getViewport({ scale: _veZoom });
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
+      const hiDpiViewport = page.getViewport({ scale: _veZoom * dpr });
+      canvas.width = hiDpiViewport.width;
+      canvas.height = hiDpiViewport.height;
+      canvas.style.width = viewport.width + 'px';
+      canvas.style.height = viewport.height + 'px';
       const ctx = canvas.getContext('2d');
-      await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+      await page.render({ canvasContext: ctx, viewport: hiDpiViewport }).promise;
       if($('vePageNum')) $('vePageNum').textContent = (pageIdx+1) + '/' + pdfDoc.numPages;
       if($('veShowGrid') && $('veShowGrid').checked){
         const gridSize = parseInt($('veGridSize').value) || 10;
-        ctx.strokeStyle = 'rgba(0,0,0,.08)';
-        ctx.lineWidth = 0.5;
-        for(let x = 0; x < canvas.width; x += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
-        for(let y = 0; y < canvas.height; y += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(0,0,0,.12)';
+        ctx.lineWidth = dpr * 0.5;
+        for(let x = 0; x < hiDpiViewport.width; x += gridSize * _veZoom * dpr){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, hiDpiViewport.height); ctx.stroke(); }
+        for(let y = 0; y < hiDpiViewport.height; y += gridSize * _veZoom * dpr){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(hiDpiViewport.width, y); ctx.stroke(); }
       }
       pdfWidth = viewport.width / _veZoom;
       pdfHeight = viewport.height / _veZoom;
@@ -4422,17 +4576,16 @@ async function _drawPdfPage(){
       div.dataset.fieldIdx = i;
       // Drag
       let startX, startY, origX, origY;
-      div.addEventListener('mousedown', e => {
-        e.preventDefault();
+      function _startDrag(sx, sy){
         _veSelected = i;
         markers.querySelectorAll('.pdf-field-marker').forEach(m => m.classList.remove('selected'));
         div.classList.add('selected');
-        startX = e.clientX; startY = e.clientY;
+        startX = sx; startY = sy;
         origX = coord.x; origY = coord.y;
         const snap = $('veGridSnap').checked ? (parseInt($('veGridSize').value)||10) : 1;
-        function onMove(ev){
-          const dx = (ev.clientX - startX) / scale;
-          const dy = -(ev.clientY - startY) / scale;
+        function doMove(cx, cy){
+          const dx = (cx - startX) / scale;
+          const dy = -(cy - startY) / scale;
           let nx = origX + dx, ny = origY + dy;
           if(snap > 1){ nx = Math.round(nx / snap) * snap; ny = Math.round(ny / snap) * snap; }
           coord.x = Math.max(0, Math.min(pdfWidth, nx));
@@ -4440,13 +4593,17 @@ async function _drawPdfPage(){
           div.style.left = (coord.x * scale) + 'px';
           div.style.top = ((pdfHeight - coord.y) * scale) + 'px';
         }
-        function onUp(){
-          document.removeEventListener('mousemove', onMove);
-          document.removeEventListener('mouseup', onUp);
-        }
-        document.addEventListener('mousemove', onMove);
-        document.addEventListener('mouseup', onUp);
-      });
+        function onMouseMove(ev){ doMove(ev.clientX, ev.clientY); }
+        function onMouseUp(){ document.removeEventListener('mousemove', onMouseMove); document.removeEventListener('mouseup', onMouseUp); }
+        function onTouchMove(ev){ ev.preventDefault(); const t=ev.touches[0]; doMove(t.clientX, t.clientY); }
+        function onTouchEnd(){ document.removeEventListener('touchmove', onTouchMove); document.removeEventListener('touchend', onTouchEnd); }
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+        document.addEventListener('touchmove', onTouchMove, {passive:false});
+        document.addEventListener('touchend', onTouchEnd);
+      }
+      div.addEventListener('mousedown', e => { e.preventDefault(); _startDrag(e.clientX, e.clientY); });
+      div.addEventListener('touchstart', e => { e.preventDefault(); const t=e.touches[0]; _startDrag(t.clientX, t.clientY); }, {passive:false});
       div.addEventListener('dblclick', () => _openFieldEditor(i));
       markers.appendChild(div);
     });
@@ -4460,6 +4617,21 @@ $('vePrevPage').addEventListener('click', () => { if(_vePage > 0){ _vePage--; _d
 $('veNextPage').addEventListener('click', () => { _vePage++; _drawPdfPage(); });
 $('veShowGrid').addEventListener('change', () => _drawPdfPage());
 $('veGridSize').addEventListener('change', () => _drawPdfPage());
+if($('veShowRulers')) $('veShowRulers').addEventListener('change', () => {
+  const wrap = $('veEditorWrap');
+  if(!wrap) return;
+  const on = $('veShowRulers').checked;
+  let ruler = wrap.querySelector('.ve-ruler-top');
+  if(on && !ruler){
+    const rTop = document.createElement('div');
+    rTop.className = 've-ruler-top';
+    rTop.style.cssText = 'position:sticky;top:0;left:0;height:20px;background:#1e293b;z-index:5;font-size:9px;color:#94a3b8;display:flex;align-items:flex-end;overflow:hidden;border-bottom:1px solid #334155';
+    let marks = '';
+    for(let i=0;i<800;i+=50) marks += '<span style="position:absolute;left:'+i+'px;bottom:1px">'+i+'</span>';
+    rTop.innerHTML = marks;
+    wrap.prepend(rTop);
+  } else if(!on && ruler){ ruler.remove(); }
+});
 
 // Alignment tools
 $('veAlignLeft').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; const sel = m.campos.filter((_,i)=>m.coordenadas[i] && (m.coordenadas[i].pagina||1)-1===_vePage); const minX = Math.min(...sel.map((_,i)=>m.coordenadas[i]?.x||0)); m.coordenadas[_veSelected].x = minX; _drawPdfPage(); });

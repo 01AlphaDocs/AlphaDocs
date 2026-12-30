@@ -2652,9 +2652,11 @@ function _hideAllScreens(){
 function openModule(id){
   _hideAllScreens();
   if(id === 'cnh'){
+    console.log('[NAV] Abrindo módulo HARDCODED: cnh');
     document.getElementById('cnh-topbar').style.display = 'block';
     document.getElementById('cnh-wrap').style.display = 'block';
   } else if(id === 'atestado'){
+    console.log('[NAV] Abrindo módulo HARDCODED: atestado');
     document.getElementById('atestado-topbar').style.display = 'block';
     document.getElementById('atestado-wrap').style.display = 'block';
   } else if(id === 'pix'){
@@ -2663,6 +2665,7 @@ function openModule(id){
     if(typeof openPix === 'function') openPix();
   } else if(id.startsWith('custom_')){
     // Custom module — load from DB and render dynamic form
+    console.log('[NAV] Abrindo módulo CUSTOMIZADO id=' + id);
     const modId = id.replace('custom_', '');
     _cmOpenModule(modId);
   } else {
@@ -2789,7 +2792,18 @@ function _cmRenderForm(){
   const currentSection = sections[_cmCurrentStep] || sections[0];
   if(!currentSection) { body.innerHTML = '<p style="color:var(--mt)">Nenhum campo definido neste módulo.</p>'; return; }
 
-  let html = `<div style="font-size:11px;color:var(--sf);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">${_esc(currentSection.title)}</div>`;
+  let html = '';
+  // Visual banner confirming this is a CUSTOM module (not hardcoded CNH/Atestado)
+  if(_cmCurrentStep === 0){
+    html += `<div style="background:linear-gradient(135deg,${m.cor||'var(--g1)'},${m.cor||'var(--g2)'});border-radius:14px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:28px">${m.icone||'📄'}</span>
+      <div>
+        <div style="font-size:14px;font-weight:800;color:#fff">${_esc(m.nome||'Módulo')}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.75);margin-top:2px">🛠️ Módulo customizado · ${campos.length} campo${campos.length!==1?'s':''}</div>
+      </div>
+    </div>`;
+  }
+  html += `<div style="font-size:11px;color:var(--sf);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">${_esc(currentSection.title)}</div>`;
 
   currentSection.fields.forEach(({f, fi}) => {
     // Check conditional visibility
@@ -2808,11 +2822,23 @@ function _cmRenderForm(){
       }
     }
     if(f.hidden) return;
+    if(f.formHidden) return; // hidden in form, but rendered in PDF
 
-    const fieldId = 'cm_field_' + (f.nome || 'f' + fi);
+    // Ensure nome exists (auto-derive from label if missing)
+    if(!f.nome) f.nome = (f.label||'campo').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'').slice(0,40) || ('f'+fi);
+    const fieldId = 'cm_field_' + f.nome;
     const req = f.obrigatorio ? ' <span style="color:#f87171">*</span>' : '';
     const tooltip = f.tooltip ? `<div style="font-size:10px;color:var(--mt);margin-top:2px">${_esc(f.tooltip)}</div>` : '';
     const savedVal = _cmGetFieldVal(f.nome);
+    const rdOnly = f.readOnly ? 'readonly' : '';
+    const rdStyle = f.readOnly ? 'opacity:.65;cursor:not-allowed;' : '';
+    const maxLenAttr = f.maxLen > 0 ? `maxlength="${f.maxLen}"` : '';
+
+    // SyncId: if another field has same syncId, copy its value
+    if(f.syncId && !savedVal){
+      const syncedCampo = campos.find(c => c !== f && c.syncId === f.syncId && _cmFieldValues[c.nome]);
+      if(syncedCampo) _cmFieldValues[f.nome] = _cmFieldValues[syncedCampo.nome];
+    }
 
     html += `<div class="field" style="margin-bottom:4px">`;
     html += `<label style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:4px;display:block">${_esc(f.label || f.nome || 'Campo')}${req}</label>`;
@@ -2826,11 +2852,11 @@ function _cmRenderForm(){
       case 'cid':
       case 'crm':
         const mask = f.mascara || (f.tipo === 'cpf' ? '###.###.###-##' : f.tipo === 'telefone' ? '(##) #####-####' : '');
-        html += `<input class="input" id="${fieldId}" type="text" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" data-mask="${_esc(mask)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value);_cmApplyMask(this)">`;
+        html += `<input class="input" id="${fieldId}" type="text" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" data-mask="${_esc(mask)}" ${rdOnly} ${maxLenAttr} style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);${rdStyle}" oninput="_cmSaveField('${_esc(f.nome)}',this.value);_cmApplyMask(this)">`;
         break;
       case 'numero':
       case 'moeda':
-        html += `<input class="input" id="${fieldId}" type="number" step="${f.tipo==='moeda'?'0.01':'1'}" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
+        html += `<input class="input" id="${fieldId}" type="number" step="${f.tipo==='moeda'?'0.01':'1'}" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" ${rdOnly} style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);${rdStyle}" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
         break;
       case 'data':
         html += `<input class="input" id="${fieldId}" type="date" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" onchange="_cmSaveField('${_esc(f.nome)}',this.value)">`;
@@ -2839,7 +2865,7 @@ function _cmRenderForm(){
         html += `<input class="input" id="${fieldId}" type="time" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" onchange="_cmSaveField('${_esc(f.nome)}',this.value)">`;
         break;
       case 'textarea':
-        html += `<textarea class="input" id="${fieldId}" rows="3" placeholder="${_esc(f.placeholder || '')}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);resize:vertical" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">${_esc(savedVal)}</textarea>`;
+        html += `<textarea class="input" id="${fieldId}" rows="3" placeholder="${_esc(f.placeholder || '')}" ${rdOnly} ${maxLenAttr} style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);resize:vertical;${rdStyle}" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">${_esc(savedVal)}</textarea>`;
         break;
       case 'select':
         const opts = (f.options || []).map(o => `<option value="${_esc(o)}" ${savedVal === o ? 'selected' : ''}>${_esc(o)}</option>`).join('');
@@ -2869,7 +2895,7 @@ function _cmRenderForm(){
         html += `<input class="input" id="${fieldId}" type="text" readonly placeholder="Calculado automaticamente" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--mt);opacity:.7">`;
         break;
       default:
-        html += `<input class="input" id="${fieldId}" type="text" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
+        html += `<input class="input" id="${fieldId}" type="text" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" ${rdOnly} ${maxLenAttr} style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);${rdStyle}" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
     }
     html += `</div>`;
   });
@@ -2949,6 +2975,19 @@ function _cmSaveField(name, val){
     }
   }
   _cmFieldValues[name] = val;
+  // SyncId: propagate value to other fields with same syncId
+  if(m && m.campos){
+    const fDef = m.campos.find(c => c.nome === name);
+    if(fDef && fDef.syncId){
+      m.campos.forEach(c => {
+        if(c !== fDef && c.syncId === fDef.syncId){
+          _cmFieldValues[c.nome] = val;
+          const syncEl = document.getElementById('cm_field_' + c.nome);
+          if(syncEl && syncEl.value !== val) syncEl.value = val;
+        }
+      });
+    }
+  }
   // Recalculate computed fields
   _cmRecalcFields();
 }
@@ -3112,7 +3151,9 @@ async function _cmGerarPdf(isFinal){
       if(pageIdx >= pages.length) continue;
       const page = pages[pageIdx];
       const { height } = page.getSize();
-      const val = _cmFieldValues[f.nome] || f.valor_padrao || '';
+      let val = _cmFieldValues[f.nome] || f.valor_padrao || '';
+      // formHidden fields: use previewText or valor_padrao if no user value
+      if(f.formHidden && !val) val = f.previewText || f.valor_padrao || '';
       if(!val && f.tipo !== 'foto' && f.tipo !== 'assinatura' && f.tipo !== 'imagem_estatica') continue;
 
       // Determine font
@@ -3169,21 +3210,40 @@ async function _cmGerarPdf(isFinal){
           opacity
         });
       } else {
+        // Draw erase background if set
+        if(c.eraseColor && c.eraseColor !== '#ffffff' && c.eraseColor !== ''){
+          const ec = _hexToRgb(c.eraseColor);
+          const fH = c.h || (fontSize * (c.lineHeight || 1.2) + 4);
+          page.drawRectangle({
+            x: x - 1, y: y - fH + fontSize * 0.3,
+            width: maxW + 2, height: fH,
+            color: rgb(ec.r, ec.g, ec.b),
+            borderWidth: 0,
+            opacity
+          });
+        }
+        // Apply formHidden field defaults
+        let textVal = val;
+        if(!textVal && f.formHidden && f.previewText) textVal = f.previewText;
+        if(!textVal && f.formHidden && f.valor_padrao) textVal = f.valor_padrao;
+        if(!textVal) textVal = val;
         // Text field — handle word wrapping
-        const lines = _cmWrapText(val, font, fontSize, maxW);
+        const lines = _cmWrapText(textVal, font, fontSize, maxW);
         const lineH = fontSize * (c.lineHeight || 1.2);
+        const tox = c.textOffsetX || 0;
+        const toy = c.textOffsetY || 0;
         lines.forEach((line, li) => {
-          let lx = x;
+          let lx = x + tox;
           if(c.textAlign === 'center'){
             const w = font.widthOfTextAtSize(line, fontSize);
-            lx = x + (maxW - w) / 2;
+            lx = x + tox + (maxW - w) / 2;
           } else if(c.textAlign === 'right'){
             const w = font.widthOfTextAtSize(line, fontSize);
-            lx = x + maxW - w;
+            lx = x + tox + maxW - w;
           }
           page.drawText(line, {
             x: lx,
-            y: y - (li * lineH),
+            y: y - (li * lineH) + toy,
             size: fontSize,
             font,
             color: rgb(color.r, color.g, color.b),
@@ -3345,9 +3405,12 @@ async function _loadCustomModules(){
       }
       return;
     }
-    if(!data || !data.length) return;
+    if(!data || !data.length){ console.log('[CM] Nenhum módulo customizado ativo encontrado.'); return; }
+    console.log('[CM] Carregados ' + data.length + ' módulos customizados:', data.map(m=>m.nome).join(', '));
     const list = document.getElementById('moduleList');
     if(!list) return;
+    // Insert BEFORE hardcoded cards so custom modules appear first
+    const firstCard = list.querySelector('.module-card');
     data.forEach(m => {
       const price = (m.preco_creditos && m.preco_creditos > 0)
         ? '<span style="background:rgba(251,191,36,.12);color:#fbbf24;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.2)">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
@@ -3373,7 +3436,9 @@ async function _loadCustomModules(){
           '<span class="ac-link" style="font-size:13px;font-weight:600">Abrir →</span>' +
         '</div>';
       card.addEventListener('click', () => openModule('custom_' + m.id));
-      list.appendChild(card);
+      // Insert before hardcoded cards so custom modules appear at top
+      if(firstCard) list.insertBefore(card, firstCard);
+      else list.appendChild(card);
     });
   } catch(e){
     console.warn('Exceção ao carregar módulos customizados:', e);

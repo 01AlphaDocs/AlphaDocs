@@ -1578,6 +1578,8 @@ tbody tr:hover{background:#f8fafb}
             </div>
           </div>
           <div style="flex:1"></div>
+          <button class="btn btn-ghost btn-sm" id="btnUndo" title="Desfazer (Ctrl+Z)" style="font-size:14px;padding:2px 6px">↩️</button>
+          <button class="btn btn-ghost btn-sm" id="btnRedo" title="Refazer (Ctrl+Shift+Z)" style="font-size:14px;padding:2px 6px">↪️</button>
           <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer" title="Modo multi-seleção"><input type="checkbox" id="mbMultiSelectMode" style="width:13px;height:13px"> Multi</label>
           <span class="muted" style="font-size:11px" id="mbFieldCount">0 campos</span>
         </div>
@@ -1590,12 +1592,17 @@ tbody tr:hover{background:#f8fafb}
         <div class="mb-batch-bar" id="mbBatchBar">
           <span class="batch-count" id="mbBatchCount">0 selecionados</span>
           <span class="batch-sep"></span>
-          <button class="btn btn-ghost btn-sm" onclick="_mbBatchSetProp('bold',true)" title="Negrito todos">B</button>
-          <button class="btn btn-ghost btn-sm" onclick="_mbBatchSetProp('italic',true)" title="Itálico todos">I</button>
+          <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('bold')" title="Toggle Negrito"><b>B</b></button>
+          <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('italic')" title="Toggle Itálico"><i>I</i></button>
+          <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('uppercase')" title="Toggle Maiúsculas" style="font-size:10px">AA</button>
           <input type="color" id="mbBatchColor" title="Cor de todos" style="width:28px;height:24px;cursor:pointer;border:none;background:none">
           <input type="number" id="mbBatchFontSize" placeholder="Tam" title="Tamanho de todos" style="width:50px;font-size:11px;padding:3px 6px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)" min="4" max="120">
+          <button class="btn btn-ghost btn-sm" onclick="_mbBatchNudgeFS(-1)" title="Diminuir fonte">A−</button>
+          <button class="btn btn-ghost btn-sm" onclick="_mbBatchNudgeFS(1)" title="Aumentar fonte">A+</button>
           <select id="mbBatchAlign" title="Alinhamento" style="font-size:11px;padding:3px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)"><option value="">Align</option><option value="left">Esq</option><option value="center">Centro</option><option value="right">Dir</option></select>
+          <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('locked')" title="Toggle Travar">🔒</button>
           <span class="batch-sep"></span>
+          <button class="btn btn-ghost btn-sm" onclick="_mbBatchDuplicate()" title="Duplicar selecionados">📋</button>
           <button class="btn btn-danger btn-sm" onclick="_mbBatchDelete()" title="Remover selecionados">🗑</button>
           <button class="btn btn-ghost btn-sm" onclick="_mbClearMultiSel()" title="Limpar seleção">✕</button>
         </div>
@@ -1867,26 +1874,65 @@ tbody tr:hover{background:#f8fafb}
       </div>
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin-top:4px"><input type="checkbox" id="feCondObrig" style="width:14px;height:14px"> Obrigatório somente quando visível</label>
 
+      <!-- ══ PROPRIEDADES EXTRAS DO CAMPO (GeradorModulo) ══ -->
+      <div class="section-t">Propriedades avançadas</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Texto de preview (prévia no PDF)</label><input class="input" id="fePreviewText" placeholder="Ex: João da Silva"></div>
+        <div class="field"><label>Máx. caracteres (0=∞)</label><input class="input" id="feMaxLen" type="number" min="0" max="9999" value="0"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Sync ID (vincular campos)</label><input class="input" id="feSyncId" placeholder="Ex: nome_paciente" title="Campos com mesmo syncId compartilham o valor"></div>
+        <div class="field"><label>Erase Color (fundo do campo)</label><input class="input" id="feEraseColor" type="color" value="#ffffff" style="height:36px" title="Cor de fundo atrás do texto no PDF"></div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="feReadOnly" style="width:15px;height:15px"> Somente leitura</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="feFormHidden" style="width:15px;height:15px"> Oculto no form (render no PDF)</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="feFixedFontSize" style="width:15px;height:15px"> Tamanho fixo (não encolhe)</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="feLocked" style="width:15px;height:15px"> 🔒 Travado (impede mover)</label>
+      </div>
+
       <div class="section-t">Coordenadas no PDF</div>
       <p class="muted" style="font-size:12px;margin:0">Posição onde o valor será escrito. Use o Editor Visual para posicionar com drag.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
-        <div class="field"><label>X</label><input class="input" id="feCX" type="number" value="50"></div>
-        <div class="field"><label>Y</label><input class="input" id="feCY" type="number" value="50"></div>
-        <div class="field"><label>Font Size</label><input class="input" id="feCFontSize" type="number" value="12"></div>
+        <div class="field"><label>X</label><input class="input" id="feCX" type="number" value="50" step="0.5"></div>
+        <div class="field"><label>Y</label><input class="input" id="feCY" type="number" value="50" step="0.5"></div>
+        <div class="field"><label>Largura (W)</label><input class="input" id="feCMaxWidth" type="number" value="200" step="0.5"></div>
+        <div class="field"><label>Altura (H)</label><input class="input" id="feCHeight" type="number" value="20" step="0.5" min="2"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>Font Size</label><input class="input" id="feCFontSize" type="number" value="12" step="0.5" min="3" max="72"></div>
         <div class="field"><label>Página</label><input class="input" id="feCPagina" type="number" min="1" value="1"></div>
+        <div class="field"><label>Offset X (texto)</label><input class="input" id="feCTextOffsetX" type="number" value="0" step="0.5" title="Deslocamento fino do texto dentro da caixa"></div>
+        <div class="field"><label>Offset Y (texto)</label><input class="input" id="feCTextOffsetY" type="number" value="0" step="0.5" title="Deslocamento fino do texto dentro da caixa"></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
         <div class="field"><label>Fonte</label><select class="select" id="feCFontFamily"><option>Helvetica</option><option>Helvetica-Bold</option><option>Helvetica-Oblique</option><option>Helvetica-BoldOblique</option><option>Courier</option><option>Courier-Bold</option><option>Courier-Oblique</option><option>Times-Roman</option><option>Times-Bold</option><option>Times-Italic</option></select></div>
-        <div class="field"><label>Cor</label><input class="input" id="feCColor" type="color" value="#000000" style="height:36px"></div>
-        <div class="field"><label>Rotação (°)</label><input class="input" id="feCRotation" type="number" min="-360" max="360" value="0"></div>
-        <div class="field"><label>MaxWidth</label><input class="input" id="feCMaxWidth" type="number" value="200"></div>
+        <div class="field"><label>Cor texto</label><input class="input" id="feCColor" type="color" value="#000000" style="height:36px"></div>
+        <div class="field"><label>Erase Color</label><input class="input" id="feCEraseColor" type="color" value="#ffffff" style="height:36px" title="Cor de fundo atrás do texto"></div>
+        <div class="field"><label>Borda raio</label><input class="input" id="feCBorderRadius" type="number" min="0" max="50" value="0" title="Border radius do fundo"></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>Rotação (°)</label>
+          <div style="display:flex;gap:4px;align-items:center">
+            <button class="btn btn-ghost btn-sm" id="feRotLeft" title="Rotação −1°" style="padding:2px 6px;font-size:11px">↶</button>
+            <input class="input" id="feCRotation" type="number" min="-360" max="360" value="0" style="flex:1">
+            <button class="btn btn-ghost btn-sm" id="feRotRight" title="Rotação +1°" style="padding:2px 6px;font-size:11px">↷</button>
+          </div>
+        </div>
         <div class="field"><label>Opacidade (%)</label><input class="input" id="feCOpacity" type="number" min="0" max="100" value="100"></div>
-        <div class="field"><label>Line height</label><input class="input" id="feCLineH" type="number" min="1" value="1.2" step="0.1"></div>
+        <div class="field"><label>Line height</label><input class="input" id="feCLineH" type="number" min="0.5" value="1.2" step="0.1"></div>
         <div class="field"><label>Z-index (layer)</label><input class="input" id="feCZIndex" type="number" min="0" value="0"></div>
-        <div class="field"><label>Alinhamento</label><select class="select" id="feCAlign"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></div>
       </div>
+      <div style="display:grid;grid-template-columns:1fr;gap:10px">
+        <div class="field"><label>Alinhamento</label>
+          <div style="display:flex;gap:4px">
+            <button class="btn btn-ghost btn-sm fe-align-btn" data-align="left" id="feAlignLeft" style="flex:1;font-size:14px" title="Esquerda">≡</button>
+            <button class="btn btn-ghost btn-sm fe-align-btn" data-align="center" id="feAlignCenter" style="flex:1;font-size:14px" title="Centro">≡</button>
+            <button class="btn btn-ghost btn-sm fe-align-btn" data-align="right" id="feAlignRight" style="flex:1;font-size:14px" title="Direita">≡</button>
+          </div>
+        </div>
+      </div>
+      <input type="hidden" id="feCAlign" value="left">
       <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px">
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;font-weight:700"><input type="checkbox" id="feCBold" style="width:16px;height:16px"> <b>Negrito</b></label>
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;font-style:italic"><input type="checkbox" id="feCItalic" style="width:16px;height:16px"> <i>Itálico</i></label>
@@ -4707,7 +4753,7 @@ function _openFieldEditor(idx){
   const m = _modBuilderState;
   const isNew = idx === -1;
   const f = isNew ? { tipo: 'texto', label: '', placeholder: '', obrigatorio: false, validacao: '', valor_padrao: '', condicional_campo: '', condicional_valor: '', condicional_op: '==', grupo: '', mascara: '', tooltip: '', hidden: false } : m.campos[idx];
-  const _defCoord = { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1, opacity: 100, lineHeight: 1.2, zIndex: 0, bold: false, italic: false, textAlign: 'left' };
+  const _defCoord = { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, h: 20, pagina: 1, opacity: 100, lineHeight: 1.2, zIndex: 0, bold: false, italic: false, textAlign: 'left', eraseColor: '', borderRadius: 0, textOffsetX: 0, textOffsetY: 0 };
   const coord = isNew ? {..._defCoord} : (m.coordenadas[idx] ? {..._defCoord, ...m.coordenadas[idx]} : {..._defCoord});
   $('feLabel').value = f.label;
   $('feTipo').value = f.tipo;
@@ -4738,6 +4784,28 @@ function _openFieldEditor(idx){
   if($('feCItalic')) $('feCItalic').checked = !!coord.italic;
   if($('feCUppercase')) $('feCUppercase').checked = !!f.uppercase;
   if($('feCAlign')) $('feCAlign').value = coord.textAlign || 'left';
+  // Height
+  if($('feCHeight')) $('feCHeight').value = coord.h || 20;
+  // Erase color (coordinate level)
+  if($('feCEraseColor')) $('feCEraseColor').value = coord.eraseColor || '#ffffff';
+  if($('feCBorderRadius')) $('feCBorderRadius').value = coord.borderRadius || 0;
+  // Text offset
+  if($('feCTextOffsetX')) $('feCTextOffsetX').value = coord.textOffsetX || 0;
+  if($('feCTextOffsetY')) $('feCTextOffsetY').value = coord.textOffsetY || 0;
+  // Advanced field properties
+  if($('fePreviewText')) $('fePreviewText').value = f.previewText || '';
+  if($('feMaxLen')) $('feMaxLen').value = f.maxLen || 0;
+  if($('feSyncId')) $('feSyncId').value = f.syncId || '';
+  if($('feEraseColor')) $('feEraseColor').value = /^#[0-9a-f]{6}$/i.test(f.eraseColor||'') ? f.eraseColor : '#ffffff';
+  if($('feReadOnly')) $('feReadOnly').checked = !!f.readOnly;
+  if($('feFormHidden')) $('feFormHidden').checked = !!f.formHidden;
+  if($('feFixedFontSize')) $('feFixedFontSize').checked = !!f.fixedFontSize;
+  if($('feLocked')) $('feLocked').checked = !!f.locked;
+  // Alignment buttons active state
+  document.querySelectorAll('.fe-align-btn').forEach(b => {
+    b.style.background = b.dataset.align === (coord.textAlign||'left') ? '#6366f1' : '';
+    b.style.color = b.dataset.align === (coord.textAlign||'left') ? '#fff' : '';
+  });
   // Format system
   if($('feGrpSym')) $('feGrpSym').value = f.grpSym || '';
   if($('feGrpN')) $('feGrpN').value = f.grpN || 0;
@@ -4828,6 +4896,83 @@ if($('feFmtPreset')) $('feFmtPreset').addEventListener('change', () => {
   if(v && $('feFmt')) $('feFmt').value = v;
 });
 
+// ═══ ALIGNMENT BUTTONS ═══
+document.querySelectorAll('.fe-align-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const align = btn.dataset.align;
+    if($('feCAlign')) $('feCAlign').value = align;
+    document.querySelectorAll('.fe-align-btn').forEach(b => {
+      b.style.background = b.dataset.align === align ? '#6366f1' : '';
+      b.style.color = b.dataset.align === align ? '#fff' : '';
+    });
+    // Live update if editing existing field
+    const idx = parseInt($('feIdx').value);
+    if(idx >= 0 && _modBuilderState && _modBuilderState.coordenadas[idx]){
+      _modBuilderState.coordenadas[idx].textAlign = align;
+      _drawPdfPage();
+    }
+  });
+});
+
+// ═══ ROTATION STEP BUTTONS ═══
+if($('feRotLeft')) $('feRotLeft').addEventListener('click', () => {
+  const cur = parseInt($('feCRotation').value) || 0;
+  $('feCRotation').value = cur - 1;
+  const idx = parseInt($('feIdx').value);
+  if(idx >= 0 && _modBuilderState && _modBuilderState.coordenadas[idx]){
+    _modBuilderState.coordenadas[idx].rotation = cur - 1;
+    _drawPdfPage();
+  }
+});
+if($('feRotRight')) $('feRotRight').addEventListener('click', () => {
+  const cur = parseInt($('feCRotation').value) || 0;
+  $('feCRotation').value = cur + 1;
+  const idx = parseInt($('feIdx').value);
+  if(idx >= 0 && _modBuilderState && _modBuilderState.coordenadas[idx]){
+    _modBuilderState.coordenadas[idx].rotation = cur + 1;
+    _drawPdfPage();
+  }
+});
+
+// ═══ UNDO / REDO HISTORY ═══
+let _undoHistory = [], _redoHistory = [], _undoMax = 50;
+function _saveHistory(){
+  const m = _modBuilderState; if(!m) return;
+  _undoHistory.push(JSON.stringify({ campos: m.campos, coordenadas: m.coordenadas }));
+  if(_undoHistory.length > _undoMax) _undoHistory.shift();
+  _redoHistory = [];
+}
+function _undoAction(){
+  if(!_undoHistory.length) return toast('Nada para desfazer','warn');
+  const m = _modBuilderState; if(!m) return;
+  _redoHistory.push(JSON.stringify({ campos: m.campos, coordenadas: m.coordenadas }));
+  const prev = JSON.parse(_undoHistory.pop());
+  m.campos = prev.campos;
+  m.coordenadas = prev.coordenadas;
+  _renderBuilderFields();
+  _drawPdfPage();
+  if(typeof _renderLivePreview === 'function') _renderLivePreview();
+  toast('Desfeito ↩️','ok');
+}
+function _redoAction(){
+  if(!_redoHistory.length) return toast('Nada para refazer','warn');
+  const m = _modBuilderState; if(!m) return;
+  _undoHistory.push(JSON.stringify({ campos: m.campos, coordenadas: m.coordenadas }));
+  const next = JSON.parse(_redoHistory.pop());
+  m.campos = next.campos;
+  m.coordenadas = next.coordenadas;
+  _renderBuilderFields();
+  _drawPdfPage();
+  if(typeof _renderLivePreview === 'function') _renderLivePreview();
+  toast('Refeito ↪️','ok');
+}
+// Keyboard shortcut: Ctrl+Z / Ctrl+Shift+Z
+document.addEventListener('keydown', e => {
+  if(!_modBuilderState) return;
+  if(e.ctrlKey && e.key === 'z' && !e.shiftKey){ e.preventDefault(); _undoAction(); }
+  if(e.ctrlKey && (e.key === 'Z' || (e.key === 'z' && e.shiftKey))){ e.preventDefault(); _redoAction(); }
+});
+
 $('btnAddFieldGroup').addEventListener('click', () => {
   const name = prompt('Nome da seção/grupo:');
   if(!name) return;
@@ -4838,15 +4983,22 @@ $('btnAddFieldGroup').addEventListener('click', () => {
   toast('Seção "' + name + '" criada. Adicione campos com o mesmo grupo.', 'ok');
 });
 
+// Wire undo/redo buttons
+if($('btnUndo')) $('btnUndo').addEventListener('click', _undoAction);
+if($('btnRedo')) $('btnRedo').addEventListener('click', _redoAction);
+
 $('feSalvar').addEventListener('click', () => {
   const m = _modBuilderState;
   if(!m) return;
+  _saveHistory(); // snapshot before change
   const label = $('feLabel').value.trim();
   if(!label){ $('feErr').textContent = 'Label é obrigatório.'; $('feErr').style.display = ''; return; }
   const idx = parseInt($('feIdx').value);
   const tipo = $('feTipo').value;
+  // Auto-generate nome from label (snake_case, used as field key on client)
+  const _autoNome = label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'').slice(0,40) || ('campo_' + Date.now());
   const f = {
-    tipo, label, placeholder: $('fePlaceholder').value.trim(),
+    tipo, label, nome: _autoNome, placeholder: $('fePlaceholder').value.trim(),
     obrigatorio: $('feObrigatorio').checked, validacao: $('feValidacao').value.trim(),
     valor_padrao: $('feValorPadrao').value.trim(),
     condicional_campo: $('feCondCampo').value.trim(), condicional_valor: $('feCondValor').value.trim(),
@@ -4877,6 +5029,15 @@ $('feSalvar').addEventListener('click', () => {
     msgBg: $('feMsgBg') ? $('feMsgBg').value : '#12503a',
     msgFs: $('feMsgFs') ? parseInt($('feMsgFs').value) || 13 : 13,
     msgDur: $('feMsgDur') ? parseFloat($('feMsgDur').value) : 2.6,
+    // Advanced properties (GeradorModulo)
+    previewText: $('fePreviewText') ? $('fePreviewText').value.trim() : '',
+    maxLen: $('feMaxLen') ? parseInt($('feMaxLen').value) || 0 : 0,
+    syncId: $('feSyncId') ? $('feSyncId').value.trim() : '',
+    eraseColor: $('feEraseColor') ? $('feEraseColor').value : '',
+    readOnly: $('feReadOnly') ? $('feReadOnly').checked : false,
+    formHidden: $('feFormHidden') ? $('feFormHidden').checked : false,
+    fixedFontSize: $('feFixedFontSize') ? $('feFixedFontSize').checked : false,
+    locked: $('feLocked') ? $('feLocked').checked : false,
   };
   // Type-specific
   if(tipo === 'select' && $('feSelectOpts')) f.options = $('feSelectOpts').value.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -4905,12 +5066,17 @@ $('feSalvar').addEventListener('click', () => {
     x: parseFloat($('feCX').value)||50, y: parseFloat($('feCY').value)||50,
     fontSize: parseFloat($('feCFontSize').value)||12, fontFamily: _baseFont,
     color: $('feCColor').value||'#000000', rotation: parseInt($('feCRotation').value)||0,
-    maxWidth: parseInt($('feCMaxWidth').value)||200, pagina: parseInt($('feCPagina').value)||1,
+    maxWidth: parseFloat($('feCMaxWidth').value)||200, h: parseFloat($('feCHeight')?.value)||20,
+    pagina: parseInt($('feCPagina').value)||1,
     opacity: parseInt($('feCOpacity').value) ?? 100,
     lineHeight: parseFloat($('feCLineH').value) || 1.2,
     zIndex: parseInt($('feCZIndex').value) || 0,
     bold: _bold, italic: _italic,
     textAlign: $('feCAlign') ? $('feCAlign').value : 'left',
+    eraseColor: $('feCEraseColor') ? $('feCEraseColor').value : '',
+    borderRadius: parseInt($('feCBorderRadius')?.value) || 0,
+    textOffsetX: parseFloat($('feCTextOffsetX')?.value) || 0,
+    textOffsetY: parseFloat($('feCTextOffsetY')?.value) || 0,
   };
   if(idx === -1){
     m.campos.push(f);
@@ -5026,8 +5192,14 @@ async function _drawPdfPage(){
       // Label with size info + lock indicator
       const icon = FIELD_TYPE_ICONS[f.tipo]||'';
       const label = f.label || 'Campo ' + (i+1);
-      const lockIcon = coord._locked ? ' 🔒' : '';
-      div.innerHTML = icon + ' ' + esc(label) + lockIcon + '<span class="fm-coords" id="fmCoord'+i+'">'+Math.round(coord.x)+','+Math.round(coord.y)+'</span>' + (coord._locked ? '' : '<div class="fm-resize"></div>');
+      const isLocked = coord._locked || f.locked;
+      if(coord.eraseColor && coord.eraseColor !== '#ffffff' && coord.eraseColor !== '') {
+        div.style.backgroundColor = coord.eraseColor;
+        if(coord.borderRadius) div.style.borderRadius = coord.borderRadius + 'px';
+      }
+      if(coord.h) div.style.minHeight = Math.max(10, coord.h * scale * 0.3) + 'px';
+      const lockIcon = isLocked ? ' 🔒' : '';
+      div.innerHTML = icon + ' ' + esc(label) + lockIcon + '<span class="fm-coords" id="fmCoord'+i+'">'+Math.round(coord.x)+','+Math.round(coord.y)+'</span>' + (isLocked ? '' : '<div class="fm-resize"></div>');
       div.dataset.fieldIdx = i;
       // Drag
       let startX, startY, origX, origY;
@@ -5069,13 +5241,13 @@ async function _drawPdfPage(){
       }
       div.addEventListener('mousedown', e => {
         if(e.target.classList.contains('fm-resize')) return;
-        if(coord._locked){ _veSelected = i; markers.querySelectorAll('.pdf-field-marker').forEach(m=>m.classList.remove('selected')); div.classList.add('selected'); _veUpdatePropsPanel(); return; }
-        e.preventDefault(); _startDrag(e.clientX, e.clientY);
+        if(isLocked){ _veSelected = i; markers.querySelectorAll('.pdf-field-marker').forEach(m=>m.classList.remove('selected')); div.classList.add('selected'); _veUpdatePropsPanel(); return; }
+        e.preventDefault(); _saveHistory(); _startDrag(e.clientX, e.clientY);
         _veUpdatePropsPanel();
       });
       div.addEventListener('touchstart', e => {
         if(e.target.classList.contains('fm-resize')) return;
-        if(coord._locked){ _veSelected = i; return; }
+        if(isLocked){ _veSelected = i; return; }
         e.preventDefault(); const t=e.touches[0]; _startDrag(t.clientX, t.clientY);
         _veUpdatePropsPanel();
       }, {passive:false});
@@ -5603,6 +5775,7 @@ function _mbBatchSetProp(prop, val){
 function _mbBatchDelete(){
   const m = _modBuilderState; if(!m) return;
   if(!confirm('Remover ' + _mbMultiSel.size + ' campos selecionados?')) return;
+  _saveHistory();
   const idxs = [..._mbMultiSel].sort((a,b) => b-a);
   idxs.forEach(i => { m.campos.splice(i,1); m.coordenadas.splice(i,1); });
   _mbMultiSel.clear();
@@ -5610,6 +5783,49 @@ function _mbBatchDelete(){
   _renderBuilderFields();
   _drawPdfPage();
   toast(idxs.length + ' campos removidos', 'ok');
+}
+function _mbBatchToggle(prop){
+  const m = _modBuilderState; if(!m) return;
+  _saveHistory();
+  _mbMultiSel.forEach(idx => {
+    if(prop === 'uppercase' && idx < m.campos.length){
+      m.campos[idx].uppercase = !m.campos[idx].uppercase;
+    } else if(prop === 'locked' && idx < m.campos.length){
+      m.campos[idx].locked = !m.campos[idx].locked;
+    } else if(idx < m.coordenadas.length){
+      m.coordenadas[idx][prop] = !m.coordenadas[idx][prop];
+    }
+  });
+  _renderBuilderFields(); _drawPdfPage();
+  toast(_mbMultiSel.size + ' campos: ' + prop + ' toggled', 'ok');
+}
+function _mbBatchNudgeFS(dir){
+  const m = _modBuilderState; if(!m) return;
+  _saveHistory();
+  _mbMultiSel.forEach(idx => {
+    if(idx < m.coordenadas.length){
+      m.coordenadas[idx].fontSize = Math.max(4, (m.coordenadas[idx].fontSize||12) + dir * 0.5);
+    }
+  });
+  _drawPdfPage();
+  toast(_mbMultiSel.size + ' campos: fonte ' + (dir > 0 ? '+' : '−') + '0.5', 'ok');
+}
+function _mbBatchDuplicate(){
+  const m = _modBuilderState; if(!m) return;
+  _saveHistory();
+  const idxs = [..._mbMultiSel].sort((a,b) => a-b);
+  idxs.forEach(i => {
+    const f = JSON.parse(JSON.stringify(m.campos[i]));
+    const c = JSON.parse(JSON.stringify(m.coordenadas[i]));
+    f.label = f.label + ' (cópia)';
+    f.nome = f.nome + '_copy_' + Date.now();
+    c.x = (c.x||50) + 15;
+    c.y = (c.y||50) - 15;
+    m.campos.push(f);
+    m.coordenadas.push(c);
+  });
+  _renderBuilderFields(); _drawPdfPage();
+  toast(idxs.length + ' campos duplicados', 'ok');
 }
 // Batch color
 if($('mbBatchColor')) $('mbBatchColor').addEventListener('input', () => {
@@ -5991,7 +6207,21 @@ function _lvBuildFieldEditor(f, idx, m){
   s += '<label><input type="checkbox" data-lvck="bold"'+(coord.bold?' checked':'')+'> Negrito</label>';
   s += '<label><input type="checkbox" data-lvck="italic"'+(coord.italic?' checked':'')+'> Itálico</label>';
   s += '<label><input type="checkbox" data-lvk="uppercase"'+(f.uppercase?' checked':'')+'> MAIÚSCULAS</label>';
+  s += '<label><input type="checkbox" data-lvk="readOnly"'+(f.readOnly?' checked':'')+'> Somente leitura</label>';
+  s += '<label><input type="checkbox" data-lvk="formHidden"'+(f.formHidden?' checked':'')+'> Oculto no form</label>';
+  s += '<label><input type="checkbox" data-lvk="locked"'+(f.locked?' checked':'')+'> 🔒 Travado</label>';
+  s += '<label><input type="checkbox" data-lvk="fixedFontSize"'+(f.fixedFontSize?' checked':'')+'> Tam. fixo</label>';
   s += '</div>';
+
+  // Height + Erase + advanced coords
+  s += row('Altura (H)', '<input type="number" data-lvck="h" value="'+(coord.h||20)+'" step="0.5" min="2">');
+  s += row('Erase Color', '<input type="color" data-lvck="eraseColor" value="'+(coord.eraseColor||'#ffffff')+'">');
+  s += row('Borda raio', '<input type="number" data-lvck="borderRadius" value="'+(coord.borderRadius||0)+'" min="0" max="50">');
+  s += row('Offset X', '<input type="number" data-lvck="textOffsetX" value="'+(coord.textOffsetX||0)+'" step="0.5">');
+  s += row('Offset Y', '<input type="number" data-lvck="textOffsetY" value="'+(coord.textOffsetY||0)+'" step="0.5">');
+  s += row('Preview txt', '<input data-lvk="previewText" value="'+esc(f.previewText||'')+'" placeholder="Texto de preview">');
+  s += row('Máx chars', '<input type="number" data-lvk="maxLen" value="'+(f.maxLen||0)+'" min="0">');
+  s += row('Sync ID', '<input data-lvk="syncId" value="'+esc(f.syncId||'')+'" placeholder="Vincular campos">');
 
   // ── Nudge inline ──
   s += '<div style="grid-column:1/-1;font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.04em;margin-top:4px;border-bottom:1px solid #e2e6ec">Nudge</div>';

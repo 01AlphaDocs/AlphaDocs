@@ -332,9 +332,26 @@ tbody tr:hover{background:#f8fafb}
 .pdf-editor-toolbar{display:flex;gap:6px;padding:8px;background:var(--cd);border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:center}
 .pdf-editor-toolbar .btn{min-height:28px;padding:3px 8px;font-size:11px}
 .pdf-editor-toolbar select,.pdf-editor-toolbar input{min-height:28px;padding:2px 6px;font-size:11px;border:1px solid var(--bd);border-radius:6px}
-.pdf-field-marker{position:absolute;border:2px dashed var(--g2);background:rgba(37,99,235,.08);padding:2px 4px;font-size:9px;font-weight:700;color:var(--g1);cursor:move;border-radius:4px;user-select:none;z-index:2;white-space:nowrap}
-.pdf-field-marker.selected{border-color:#ef4444;background:rgba(239,68,68,.1);z-index:3}
+.pdf-field-marker{position:absolute;border:2px dashed var(--g2);background:rgba(37,99,235,.08);padding:2px 6px;font-size:9px;font-weight:700;color:var(--g1);cursor:move;border-radius:4px;user-select:none;z-index:2;white-space:nowrap;transition:box-shadow .15s}
+.pdf-field-marker.selected{border-color:#ef4444;background:rgba(239,68,68,.1);z-index:3;box-shadow:0 0 0 2px rgba(239,68,68,.3)}
 .pdf-field-marker:hover{background:rgba(37,99,235,.15)}
+.pdf-field-marker .fm-resize{position:absolute;right:-4px;bottom:-4px;width:8px;height:8px;background:#ef4444;border:1px solid #fff;border-radius:2px;cursor:nwse-resize;pointer-events:auto;display:none}
+.pdf-field-marker.selected .fm-resize{display:block}
+.pdf-field-marker .fm-coords{position:absolute;top:-16px;left:0;font-size:8px;color:#ef4444;white-space:nowrap;pointer-events:none;display:none}
+.pdf-field-marker.dragging .fm-coords{display:block}
+/* Visual editor panels */
+.ve-props-panel{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rs);padding:10px 12px;font-size:11px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ve-props-panel .ve-prop{display:flex;align-items:center;gap:4px}
+.ve-props-panel .ve-prop label{font-weight:600;color:var(--mt);font-size:10px;white-space:nowrap}
+.ve-props-panel .ve-prop input,.ve-props-panel .ve-prop select{width:56px;min-height:26px;padding:2px 6px;font-size:11px;border:1px solid var(--bd);border-radius:4px}
+.ve-props-panel .ve-prop input[type="color"]{width:28px;height:26px;padding:1px;cursor:pointer}
+.ve-props-panel .ve-prop input[type="checkbox"]{width:14px;height:14px}
+.ve-toolbar-group{display:flex;align-items:center;gap:4px;padding:0 6px;border-right:1px solid var(--bd)}
+.ve-toolbar-group:last-child{border-right:none}
+.ve-crosshair-h,.ve-crosshair-v{position:absolute;pointer-events:none;z-index:10;display:none}
+.ve-crosshair-h{left:0;width:100%;height:1px;border-top:1px dashed rgba(239,68,68,.5)}
+.ve-crosshair-v{top:0;height:100%;width:1px;border-left:1px dashed rgba(239,68,68,.5)}
+.ve-ruler-left{position:absolute;top:0;left:0;width:20px;height:100%;background:#1e293b;z-index:5;font-size:9px;color:#94a3b8;overflow:hidden}
 .pdf-grid-overlay{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.3}
 .pdf-ruler-h,.pdf-ruler-v{position:absolute;background:#f0f0f0;z-index:4}
 .pdf-ruler-h{top:0;left:20px;right:0;height:20px;border-bottom:1px solid #ccc}
@@ -1493,40 +1510,66 @@ tbody tr:hover{background:#f8fafb}
       </div>
 
       <div class="mb-tab-content" id="mbTabVisual">
-        <p class="muted" style="font-size:12px;margin:0 0 12px">Arraste os campos sobre o PDF para posicionar. Use as ferramentas de alinhamento e grid para precisão.</p>
-        <div class="pdf-editor-toolbar">
-          <label style="display:flex;align-items:center;gap:4px;font-size:11px"><input type="checkbox" id="veGridSnap" checked style="width:14px;height:14px"> Grid snap</label>
-          <select id="veGridSize" style="width:60px"><option value="5">5px</option><option value="10" selected>10px</option><option value="20">20px</option><option value="50">50px</option></select>
-          <label style="display:flex;align-items:center;gap:4px;font-size:11px"><input type="checkbox" id="veShowGrid" style="width:14px;height:14px"> Mostrar grid</label>
-          <label style="display:flex;align-items:center;gap:4px;font-size:11px"><input type="checkbox" id="veShowRulers" style="width:14px;height:14px"> Réguas</label>
-          <div style="flex:1"></div>
-          <span class="muted" style="font-size:11px">Página:</span>
-          <button class="btn btn-ghost btn-sm" id="vePrevPage">◀</button>
-          <span id="vePageNum" style="font-size:12px;font-weight:700">1/1</span>
-          <button class="btn btn-ghost btn-sm" id="veNextPage">▶</button>
-          <div class="zoom-controls">
-            <button class="btn btn-ghost" id="veZoomOut">−</button>
-            <span id="veZoomLevel">100%</span>
-            <button class="btn btn-ghost" id="veZoomIn">+</button>
+        <p class="muted" style="font-size:12px;margin:0 0 8px">Arraste campos no PDF. Setas do teclado movem 1px (ou grid). Duplo-clique para editar.</p>
+        <!-- Toolbar row 1: grid + page + zoom -->
+        <div class="pdf-editor-toolbar" style="flex-wrap:wrap;gap:6px">
+          <div class="ve-toolbar-group">
+            <label style="display:flex;align-items:center;gap:3px;font-size:11px"><input type="checkbox" id="veGridSnap" checked style="width:13px;height:13px"> Snap</label>
+            <select id="veGridSize" style="width:62px;font-size:11px"><option value="1">1px</option><option value="2">2px</option><option value="5">5px</option><option value="10" selected>10px</option><option value="15">15px</option><option value="20">20px</option><option value="25">25px</option><option value="50">50px</option></select>
+            <label style="display:flex;align-items:center;gap:3px;font-size:11px"><input type="checkbox" id="veShowGrid" style="width:13px;height:13px"> Grid</label>
+            <label style="display:flex;align-items:center;gap:3px;font-size:11px"><input type="checkbox" id="veShowRulers" style="width:13px;height:13px"> Réguas</label>
+            <label style="display:flex;align-items:center;gap:3px;font-size:11px"><input type="checkbox" id="veCrosshair" style="width:13px;height:13px"> Cruz</label>
+          </div>
+          <div class="ve-toolbar-group">
+            <button class="btn btn-ghost btn-sm" id="vePrevPage" style="padding:2px 6px">◀</button>
+            <span id="vePageNum" style="font-size:11px;font-weight:700;min-width:28px;text-align:center">1/1</span>
+            <button class="btn btn-ghost btn-sm" id="veNextPage" style="padding:2px 6px">▶</button>
+          </div>
+          <div class="ve-toolbar-group" style="border-right:none">
+            <button class="btn btn-ghost btn-sm" id="veZoomOut" style="padding:2px 6px">−</button>
+            <span id="veZoomLevel" style="font-size:11px;font-weight:700;min-width:36px;text-align:center">100%</span>
+            <button class="btn btn-ghost btn-sm" id="veZoomIn" style="padding:2px 6px">+</button>
           </div>
         </div>
-        <div class="pdf-editor-wrap" id="veEditorWrap" style="max-height:500px;overflow:auto;position:relative">
+        <!-- Canvas area -->
+        <div class="pdf-editor-wrap" id="veEditorWrap" style="max-height:520px;overflow:auto;position:relative" tabindex="0">
           <div id="veCanvasWrap" style="position:relative;display:inline-block">
             <canvas id="veCanvas" style="display:block"></canvas>
-            <div id="veFieldMarkers"></div>
-            <svg id="veGridSvg" class="pdf-grid-overlay" style="display:none"></svg>
+            <div id="veFieldMarkers" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none"></div>
+            <div id="veCrosshairH" class="ve-crosshair-h"></div>
+            <div id="veCrosshairV" class="ve-crosshair-v"></div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-          <button class="btn btn-ghost btn-sm" id="veAlignLeft" title="Alinhar à esquerda">⬅ Esq</button>
-          <button class="btn btn-ghost btn-sm" id="veAlignCenter" title="Alinhar ao centro">↔ Centro</button>
-          <button class="btn btn-ghost btn-sm" id="veAlignRight" title="Alinhar à direita">➡ Dir</button>
-          <button class="btn btn-ghost btn-sm" id="veAlignTop" title="Alinhar ao topo">⬆ Topo</button>
-          <button class="btn btn-ghost btn-sm" id="veAlignMiddle" title="Alinhar ao meio">↕ Meio</button>
-          <button class="btn btn-ghost btn-sm" id="veCopyFmt" title="Copiar formatação do campo selecionado">🎨 Copiar fmt</button>
-          <button class="btn btn-ghost btn-sm" id="vePasteFmt" title="Colar formatação">📋 Colar fmt</button>
-          <button class="btn btn-ghost btn-sm" id="veLayerUp" title="Mover para frente">⬆ Layer +</button>
-          <button class="btn btn-ghost btn-sm" id="veLayerDown" title="Mover para trás">⬇ Layer −</button>
+        <!-- Toolbar row 2: alignment + tools -->
+        <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;align-items:center">
+          <span style="font-size:10px;font-weight:700;color:var(--mt);margin-right:2px">ALINHAR</span>
+          <button class="btn btn-ghost btn-sm" id="veAlignLeft" title="Alinhar à esquerda" style="padding:3px 6px;font-size:11px">⬅</button>
+          <button class="btn btn-ghost btn-sm" id="veAlignCenter" title="Centralizar X" style="padding:3px 6px;font-size:11px">↔</button>
+          <button class="btn btn-ghost btn-sm" id="veAlignRight" title="Alinhar à direita" style="padding:3px 6px;font-size:11px">➡</button>
+          <button class="btn btn-ghost btn-sm" id="veAlignTop" title="Alinhar ao topo" style="padding:3px 6px;font-size:11px">⬆</button>
+          <button class="btn btn-ghost btn-sm" id="veAlignMiddle" title="Centralizar Y" style="padding:3px 6px;font-size:11px">↕</button>
+          <span style="width:1px;height:18px;background:var(--bd);margin:0 4px"></span>
+          <span style="font-size:10px;font-weight:700;color:var(--mt);margin-right:2px">EDITAR</span>
+          <button class="btn btn-ghost btn-sm" id="veCopyFmt" title="Copiar formatação" style="padding:3px 6px;font-size:11px">🎨 Copiar</button>
+          <button class="btn btn-ghost btn-sm" id="vePasteFmt" title="Colar formatação" style="padding:3px 6px;font-size:11px">📋 Colar</button>
+          <button class="btn btn-ghost btn-sm" id="veLayerUp" title="Layer acima" style="padding:3px 6px;font-size:11px">⬆ Lyr</button>
+          <button class="btn btn-ghost btn-sm" id="veLayerDown" title="Layer abaixo" style="padding:3px 6px;font-size:11px">⬇ Lyr</button>
+          <button class="btn btn-ghost btn-sm" id="veDeleteField" title="Remover campo selecionado" style="padding:3px 6px;font-size:11px;color:var(--dg)">🗑</button>
+        </div>
+        <!-- Inline property panel (selected field) -->
+        <div class="ve-props-panel" id="vePropsPanel" style="margin-top:8px;display:none">
+          <span style="font-size:10px;font-weight:700;color:var(--mt)">CAMPO:</span>
+          <span id="vePropLabel" style="font-weight:700;font-size:12px;color:var(--tx);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+          <div class="ve-prop"><label>X</label><input class="input" id="vePropX" type="number" step="1"></div>
+          <div class="ve-prop"><label>Y</label><input class="input" id="vePropY" type="number" step="1"></div>
+          <div class="ve-prop"><label>Tam</label><input class="input" id="vePropFontSize" type="number" min="4" max="120" step="1"></div>
+          <div class="ve-prop"><label>Larg</label><input class="input" id="vePropMaxW" type="number" min="10" step="5"></div>
+          <div class="ve-prop"><label>Cor</label><input id="vePropColor" type="color"></div>
+          <div class="ve-prop"><label>Fonte</label><select id="vePropFont"><option>Helvetica</option><option>Helvetica-Bold</option><option>Helvetica-Oblique</option><option>Helvetica-BoldOblique</option><option>Courier</option><option>Courier-Bold</option><option>Courier-Oblique</option><option>Times-Roman</option><option>Times-Bold</option><option>Times-Italic</option></select></div>
+          <div class="ve-prop"><label><b>B</b></label><input type="checkbox" id="vePropBold" title="Negrito"></div>
+          <div class="ve-prop"><label><i>I</i></label><input type="checkbox" id="vePropItalic" title="Itálico"></div>
+          <div class="ve-prop"><label>Alinhamento</label><select id="vePropAlign" style="width:66px"><option value="left">Esq</option><option value="center">Centro</option><option value="right">Dir</option></select></div>
+          <div class="ve-prop"><label>Rot</label><input class="input" id="vePropRotation" type="number" min="-360" max="360" step="1" style="width:46px"></div>
         </div>
       </div>
 
@@ -1689,15 +1732,20 @@ tbody tr:hover{background:#f8fafb}
         <div class="field"><label>Página</label><input class="input" id="feCPagina" type="number" min="1" value="1"></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
-        <div class="field"><label>Fonte</label><select class="select" id="feCFontFamily"><option>Helvetica</option><option>Courier</option><option>Times-Roman</option></select></div>
+        <div class="field"><label>Fonte</label><select class="select" id="feCFontFamily"><option>Helvetica</option><option>Helvetica-Bold</option><option>Helvetica-Oblique</option><option>Helvetica-BoldOblique</option><option>Courier</option><option>Courier-Bold</option><option>Courier-Oblique</option><option>Times-Roman</option><option>Times-Bold</option><option>Times-Italic</option></select></div>
         <div class="field"><label>Cor</label><input class="input" id="feCColor" type="color" value="#000000" style="height:36px"></div>
         <div class="field"><label>Rotação (°)</label><input class="input" id="feCRotation" type="number" min="-360" max="360" value="0"></div>
         <div class="field"><label>MaxWidth</label><input class="input" id="feCMaxWidth" type="number" value="200"></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
         <div class="field"><label>Opacidade (%)</label><input class="input" id="feCOpacity" type="number" min="0" max="100" value="100"></div>
         <div class="field"><label>Line height</label><input class="input" id="feCLineH" type="number" min="1" value="1.2" step="0.1"></div>
         <div class="field"><label>Z-index (layer)</label><input class="input" id="feCZIndex" type="number" min="0" value="0"></div>
+        <div class="field"><label>Alinhamento</label><select class="select" id="feCAlign"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></div>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;font-weight:700"><input type="checkbox" id="feCBold" style="width:16px;height:16px"> <b>Negrito</b></label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;font-style:italic"><input type="checkbox" id="feCItalic" style="width:16px;height:16px"> <i>Itálico</i></label>
       </div>
       <div id="feErr" style="color:#ef4444;font-size:12px;display:none"></div>
     </div>
@@ -4361,7 +4409,8 @@ function _openFieldEditor(idx){
   const m = _modBuilderState;
   const isNew = idx === -1;
   const f = isNew ? { tipo: 'texto', label: '', placeholder: '', obrigatorio: false, validacao: '', valor_padrao: '', condicional_campo: '', condicional_valor: '', condicional_op: '==', grupo: '', mascara: '', tooltip: '', hidden: false } : m.campos[idx];
-  const coord = isNew ? { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1, opacity: 100, lineHeight: 1.2, zIndex: 0 } : (m.coordenadas[idx] || { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1, opacity: 100, lineHeight: 1.2, zIndex: 0 });
+  const _defCoord = { x: 50, y: 50, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1, opacity: 100, lineHeight: 1.2, zIndex: 0, bold: false, italic: false, textAlign: 'left' };
+  const coord = isNew ? {..._defCoord} : (m.coordenadas[idx] ? {..._defCoord, ...m.coordenadas[idx]} : {..._defCoord});
   $('feLabel').value = f.label;
   $('feTipo').value = f.tipo;
   $('fePlaceholder').value = f.placeholder || '';
@@ -4387,6 +4436,9 @@ function _openFieldEditor(idx){
   $('feCOpacity').value = coord.opacity ?? 100;
   $('feCLineH').value = coord.lineHeight ?? 1.2;
   $('feCZIndex').value = coord.zIndex ?? 0;
+  if($('feCBold')) $('feCBold').checked = !!coord.bold;
+  if($('feCItalic')) $('feCItalic').checked = !!coord.italic;
+  if($('feCAlign')) $('feCAlign').value = coord.textAlign || 'left';
   $('feIdx').value = isNew ? '-1' : idx;
   $('feErr').style.display = 'none';
   _showTypeOpts(f.tipo);
@@ -4415,7 +4467,7 @@ $('btnAddFieldGroup').addEventListener('click', () => {
   if(!name) return;
   const m = _modBuilderState;
   m.campos.push({ tipo: 'texto', label: '—', grupo: name, placeholder: '', obrigatorio: false });
-  m.coordenadas.push({ x: 0, y: 0, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1 });
+  m.coordenadas.push({ x: 0, y: 0, fontSize: 12, fontFamily: 'Helvetica', color: '#000000', rotation: 0, maxWidth: 200, pagina: 1, bold: false, italic: false, textAlign: 'left' });
   _renderBuilderFields();
   toast('Seção "' + name + '" criada. Adicione campos com o mesmo grupo.', 'ok');
 });
@@ -4458,14 +4510,20 @@ $('feSalvar').addEventListener('click', () => {
   if(tipo === 'numero_seq') { f.seq_fmt = $('feSeqFmt')?.value||'simple'; }
   if(tipo === 'imagem_estatica') { f.static_w = parseInt($('feStaticW')?.value)||100; f.static_h = parseInt($('feStaticH')?.value)||100; }
 
+  const _bold = $('feCBold') ? $('feCBold').checked : false;
+  const _italic = $('feCItalic') ? $('feCItalic').checked : false;
+  // Auto-derive fontFamily from base + bold/italic
+  let _baseFont = $('feCFontFamily').value || 'Helvetica';
   const coord = {
     x: parseFloat($('feCX').value)||50, y: parseFloat($('feCY').value)||50,
-    fontSize: parseFloat($('feCFontSize').value)||12, fontFamily: $('feCFontFamily').value||'Helvetica',
+    fontSize: parseFloat($('feCFontSize').value)||12, fontFamily: _baseFont,
     color: $('feCColor').value||'#000000', rotation: parseInt($('feCRotation').value)||0,
     maxWidth: parseInt($('feCMaxWidth').value)||200, pagina: parseInt($('feCPagina').value)||1,
     opacity: parseInt($('feCOpacity').value) ?? 100,
     lineHeight: parseFloat($('feCLineH').value) || 1.2,
     zIndex: parseInt($('feCZIndex').value) || 0,
+    bold: _bold, italic: _italic,
+    textAlign: $('feCAlign') ? $('feCAlign').value : 'left',
   };
   if(idx === -1){
     m.campos.push(f);
@@ -4564,6 +4622,8 @@ async function _drawPdfPage(){
     const markers = $('veFieldMarkers');
     if(!markers) return;
     markers.innerHTML = '';
+    window._vePdfWidth = pdfWidth;
+    window._vePdfHeight = pdfHeight;
     m.campos.forEach((f, i) => {
       const coord = m.coordenadas[i];
       if(!coord || (coord.pagina||1)-1 !== _vePage) return;
@@ -4572,7 +4632,14 @@ async function _drawPdfPage(){
       div.style.left = (coord.x * scale) + 'px';
       div.style.top = ((pdfHeight - coord.y) * scale) + 'px';
       div.style.fontSize = Math.max(8, (coord.fontSize||12) * scale * 0.7) + 'px';
-      div.textContent = (FIELD_TYPE_ICONS[f.tipo]||'') + ' ' + (f.label || 'Campo ' + (i+1));
+      if(coord.maxWidth) div.style.minWidth = Math.max(30, coord.maxWidth * scale * 0.3) + 'px';
+      if(coord.bold) div.style.fontWeight = '900';
+      if(coord.italic) div.style.fontStyle = 'italic';
+      div.style.pointerEvents = 'auto';
+      // Label with size info
+      const icon = FIELD_TYPE_ICONS[f.tipo]||'';
+      const label = f.label || 'Campo ' + (i+1);
+      div.innerHTML = icon + ' ' + esc(label) + '<span class="fm-coords" id="fmCoord'+i+'">'+Math.round(coord.x)+','+Math.round(coord.y)+'</span><div class="fm-resize"></div>';
       div.dataset.fieldIdx = i;
       // Drag
       let startX, startY, origX, origY;
@@ -4580,9 +4647,11 @@ async function _drawPdfPage(){
         _veSelected = i;
         markers.querySelectorAll('.pdf-field-marker').forEach(m => m.classList.remove('selected'));
         div.classList.add('selected');
+        div.classList.add('dragging');
         startX = sx; startY = sy;
         origX = coord.x; origY = coord.y;
         const snap = $('veGridSnap').checked ? (parseInt($('veGridSize').value)||10) : 1;
+        const coordLabel = div.querySelector('.fm-coords');
         function doMove(cx, cy){
           const dx = (cx - startX) / scale;
           const dy = -(cy - startY) / scale;
@@ -4592,21 +4661,64 @@ async function _drawPdfPage(){
           coord.y = Math.max(0, Math.min(pdfHeight, ny));
           div.style.left = (coord.x * scale) + 'px';
           div.style.top = ((pdfHeight - coord.y) * scale) + 'px';
+          if(coordLabel) coordLabel.textContent = Math.round(coord.x)+','+Math.round(coord.y);
+          // Crosshair
+          if($('veCrosshair') && $('veCrosshair').checked){
+            const ch = $('veCrosshairH'), cv = $('veCrosshairV');
+            if(ch){ ch.style.display='block'; ch.style.top=((pdfHeight - coord.y)*scale)+'px'; }
+            if(cv){ cv.style.display='block'; cv.style.left=(coord.x*scale)+'px'; }
+          }
+          _veUpdatePropsPanel();
         }
         function onMouseMove(ev){ doMove(ev.clientX, ev.clientY); }
-        function onMouseUp(){ document.removeEventListener('mousemove', onMouseMove); document.removeEventListener('mouseup', onMouseUp); }
+        function onMouseUp(){ document.removeEventListener('mousemove', onMouseMove); document.removeEventListener('mouseup', onMouseUp); div.classList.remove('dragging'); _hideCrosshair(); }
         function onTouchMove(ev){ ev.preventDefault(); const t=ev.touches[0]; doMove(t.clientX, t.clientY); }
-        function onTouchEnd(){ document.removeEventListener('touchmove', onTouchMove); document.removeEventListener('touchend', onTouchEnd); }
+        function onTouchEnd(){ document.removeEventListener('touchmove', onTouchMove); document.removeEventListener('touchend', onTouchEnd); div.classList.remove('dragging'); _hideCrosshair(); }
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
         document.addEventListener('touchmove', onTouchMove, {passive:false});
         document.addEventListener('touchend', onTouchEnd);
       }
-      div.addEventListener('mousedown', e => { e.preventDefault(); _startDrag(e.clientX, e.clientY); });
-      div.addEventListener('touchstart', e => { e.preventDefault(); const t=e.touches[0]; _startDrag(t.clientX, t.clientY); }, {passive:false});
+      div.addEventListener('mousedown', e => {
+        if(e.target.classList.contains('fm-resize')) return;
+        e.preventDefault(); _startDrag(e.clientX, e.clientY);
+        _veUpdatePropsPanel();
+      });
+      div.addEventListener('touchstart', e => {
+        if(e.target.classList.contains('fm-resize')) return;
+        e.preventDefault(); const t=e.touches[0]; _startDrag(t.clientX, t.clientY);
+        _veUpdatePropsPanel();
+      }, {passive:false});
       div.addEventListener('dblclick', () => _openFieldEditor(i));
+      // Resize handle
+      const resizeH = div.querySelector('.fm-resize');
+      if(resizeH){
+        let rStartX, rOrigW;
+        function startResize(sx){
+          rStartX = sx; rOrigW = coord.maxWidth || 200;
+          function doResize(cx){
+            coord.maxWidth = Math.max(20, Math.round(rOrigW + (cx - rStartX) / scale));
+            div.style.minWidth = Math.max(30, coord.maxWidth * scale * 0.3) + 'px';
+            _veUpdatePropsPanel();
+          }
+          function endResize(){ document.removeEventListener('mousemove', onRMove); document.removeEventListener('mouseup', endResize); }
+          function onRMove(ev){ doResize(ev.clientX); }
+          document.addEventListener('mousemove', onRMove);
+          document.addEventListener('mouseup', endResize);
+        }
+        resizeH.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); startResize(e.clientX); });
+      }
+      // Click to select
+      div.addEventListener('click', e => {
+        e.stopPropagation();
+        _veSelected = i;
+        markers.querySelectorAll('.pdf-field-marker').forEach(m => m.classList.remove('selected'));
+        div.classList.add('selected');
+        _veUpdatePropsPanel();
+      });
       markers.appendChild(div);
     });
+    _veUpdatePropsPanel();
   } catch(e){ $('veCanvasWrap').innerHTML = '<div class="muted" style="padding:20px;text-align:center">Erro ao renderizar PDF: ' + esc(e.message) + '</div>'; }
 }
 
@@ -4621,16 +4733,32 @@ if($('veShowRulers')) $('veShowRulers').addEventListener('change', () => {
   const wrap = $('veEditorWrap');
   if(!wrap) return;
   const on = $('veShowRulers').checked;
-  let ruler = wrap.querySelector('.ve-ruler-top');
-  if(on && !ruler){
+  let rulerT = wrap.querySelector('.ve-ruler-top');
+  let rulerL = wrap.querySelector('.ve-ruler-left');
+  if(on && !rulerT){
+    // Top ruler
     const rTop = document.createElement('div');
     rTop.className = 've-ruler-top';
-    rTop.style.cssText = 'position:sticky;top:0;left:0;height:20px;background:#1e293b;z-index:5;font-size:9px;color:#94a3b8;display:flex;align-items:flex-end;overflow:hidden;border-bottom:1px solid #334155';
-    let marks = '';
-    for(let i=0;i<800;i+=50) marks += '<span style="position:absolute;left:'+i+'px;bottom:1px">'+i+'</span>';
-    rTop.innerHTML = marks;
+    rTop.style.cssText = 'position:sticky;top:0;left:0;height:20px;background:#1e293b;z-index:5;font-size:8px;color:#94a3b8;display:flex;align-items:flex-end;overflow:hidden;border-bottom:1px solid #334155;width:100%';
+    let marksT = '';
+    const step = _veZoom >= 1.5 ? 25 : 50;
+    for(let i=0;i<1200;i+=step) marksT += '<span style="position:absolute;left:'+(i*_veZoom)+'px;bottom:1px">'+i+'</span>';
+    rTop.innerHTML = marksT;
     wrap.prepend(rTop);
-  } else if(!on && ruler){ ruler.remove(); }
+    // Left ruler
+    const rLeft = document.createElement('div');
+    rLeft.className = 've-ruler-left';
+    rLeft.style.cssText = 'position:absolute;top:20px;left:0;width:20px;background:#1e293b;z-index:4;font-size:8px;color:#94a3b8;overflow:hidden;border-right:1px solid #334155;height:' + ((window._vePdfHeight||792)*_veZoom) + 'px';
+    let marksL = '';
+    for(let i=0;i<1200;i+=step) marksL += '<span style="position:absolute;top:'+(i*_veZoom)+'px;left:2px;writing-mode:initial;transform:none;white-space:nowrap">'+i+'</span>';
+    rLeft.innerHTML = marksL;
+    wrap.style.paddingLeft = '20px';
+    wrap.appendChild(rLeft);
+  } else if(!on){
+    if(rulerT) rulerT.remove();
+    if(rulerL) rulerL.remove();
+    wrap.style.paddingLeft = '';
+  }
 });
 
 // Alignment tools
@@ -4647,6 +4775,124 @@ $('vePasteFmt').addEventListener('click', () => { const m = _modBuilderState; if
 // Layer controls
 $('veLayerUp').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; m.coordenadas[_veSelected].zIndex = (m.coordenadas[_veSelected].zIndex||0) + 1; _drawPdfPage(); });
 $('veLayerDown').addEventListener('click', () => { const m = _modBuilderState; if(!m || _veSelected<0) return; m.coordenadas[_veSelected].zIndex = Math.max(0, (m.coordenadas[_veSelected].zIndex||0) - 1); _drawPdfPage(); });
+
+// ── Crosshair hide helper ──
+function _hideCrosshair(){
+  const ch = $('veCrosshairH'), cv = $('veCrosshairV');
+  if(ch) ch.style.display='none';
+  if(cv) cv.style.display='none';
+}
+
+// ── Inline property panel ──
+function _veUpdatePropsPanel(){
+  const panel = $('vePropsPanel');
+  if(!panel) return;
+  const m = _modBuilderState;
+  if(!m || _veSelected < 0 || _veSelected >= m.campos.length){
+    panel.style.display = 'none'; return;
+  }
+  panel.style.display = 'flex';
+  const f = m.campos[_veSelected];
+  const c = m.coordenadas[_veSelected];
+  if(!c) return;
+  $('vePropLabel').textContent = f.label || 'Campo ' + (_veSelected+1);
+  $('vePropX').value = Math.round(c.x);
+  $('vePropY').value = Math.round(c.y);
+  $('vePropFontSize').value = c.fontSize || 12;
+  $('vePropMaxW').value = c.maxWidth || 200;
+  $('vePropColor').value = c.color || '#000000';
+  $('vePropFont').value = c.fontFamily || 'Helvetica';
+  $('vePropBold').checked = !!c.bold;
+  $('vePropItalic').checked = !!c.italic;
+  $('vePropAlign').value = c.textAlign || 'left';
+  $('vePropRotation').value = c.rotation || 0;
+}
+// Bind inline prop changes
+['vePropX','vePropY','vePropFontSize','vePropMaxW','vePropRotation'].forEach(id => {
+  const el = $(id);
+  if(!el) return;
+  el.addEventListener('input', () => {
+    const m = _modBuilderState;
+    if(!m || _veSelected < 0) return;
+    const c = m.coordenadas[_veSelected]; if(!c) return;
+    if(id === 'vePropX') c.x = parseFloat(el.value) || 0;
+    else if(id === 'vePropY') c.y = parseFloat(el.value) || 0;
+    else if(id === 'vePropFontSize') c.fontSize = parseFloat(el.value) || 12;
+    else if(id === 'vePropMaxW') c.maxWidth = parseInt(el.value) || 200;
+    else if(id === 'vePropRotation') c.rotation = parseInt(el.value) || 0;
+    _drawPdfPage();
+  });
+});
+if($('vePropColor')) $('vePropColor').addEventListener('input', () => {
+  const m = _modBuilderState; if(!m || _veSelected<0) return;
+  m.coordenadas[_veSelected].color = $('vePropColor').value;
+  _drawPdfPage();
+});
+if($('vePropFont')) $('vePropFont').addEventListener('change', () => {
+  const m = _modBuilderState; if(!m || _veSelected<0) return;
+  m.coordenadas[_veSelected].fontFamily = $('vePropFont').value;
+  _drawPdfPage();
+});
+if($('vePropBold')) $('vePropBold').addEventListener('change', () => {
+  const m = _modBuilderState; if(!m || _veSelected<0) return;
+  m.coordenadas[_veSelected].bold = $('vePropBold').checked;
+  _drawPdfPage();
+});
+if($('vePropItalic')) $('vePropItalic').addEventListener('change', () => {
+  const m = _modBuilderState; if(!m || _veSelected<0) return;
+  m.coordenadas[_veSelected].italic = $('vePropItalic').checked;
+  _drawPdfPage();
+});
+if($('vePropAlign')) $('vePropAlign').addEventListener('change', () => {
+  const m = _modBuilderState; if(!m || _veSelected<0) return;
+  m.coordenadas[_veSelected].textAlign = $('vePropAlign').value;
+  _drawPdfPage();
+});
+
+// ── Delete selected field from visual editor ──
+if($('veDeleteField')) $('veDeleteField').addEventListener('click', () => {
+  const m = _modBuilderState; if(!m || _veSelected<0) return;
+  if(!confirm('Remover campo "' + (m.campos[_veSelected]?.label||'') + '"?')) return;
+  m.campos.splice(_veSelected, 1);
+  m.coordenadas.splice(_veSelected, 1);
+  _veSelected = -1;
+  _drawPdfPage();
+  _renderBuilderFields();
+});
+
+// ── Keyboard navigation for visual editor ──
+const veWrap = $('veEditorWrap');
+if(veWrap) veWrap.addEventListener('keydown', e => {
+  const m = _modBuilderState;
+  if(!m || _veSelected < 0) return;
+  const c = m.coordenadas[_veSelected]; if(!c) return;
+  const snap = $('veGridSnap').checked ? (parseInt($('veGridSize').value)||10) : 1;
+  let handled = false;
+  if(e.key === 'ArrowLeft')  { c.x = Math.max(0, c.x - snap); handled = true; }
+  if(e.key === 'ArrowRight') { c.x = Math.min(window._vePdfWidth||612, c.x + snap); handled = true; }
+  if(e.key === 'ArrowUp')    { c.y = Math.min(window._vePdfHeight||792, c.y + snap); handled = true; }
+  if(e.key === 'ArrowDown')  { c.y = Math.max(0, c.y - snap); handled = true; }
+  if(e.key === 'Delete' || e.key === 'Backspace') {
+    if(confirm('Remover campo "' + (m.campos[_veSelected]?.label||'') + '"?')){
+      m.campos.splice(_veSelected, 1); m.coordenadas.splice(_veSelected, 1);
+      _veSelected = -1; _drawPdfPage(); _renderBuilderFields();
+    }
+    handled = true;
+  }
+  if(e.key === 'Escape'){ _veSelected = -1; _drawPdfPage(); handled = true; }
+  // Tab = next field
+  if(e.key === 'Tab'){
+    e.preventDefault();
+    const pageFields = m.campos.map((f,i)=>({i,c:m.coordenadas[i]})).filter(x=>x.c && (x.c.pagina||1)-1===_vePage);
+    if(pageFields.length){
+      const curIdx = pageFields.findIndex(x=>x.i===_veSelected);
+      _veSelected = e.shiftKey ? pageFields[(curIdx-1+pageFields.length)%pageFields.length].i : pageFields[(curIdx+1)%pageFields.length].i;
+      _drawPdfPage();
+    }
+    handled = true;
+  }
+  if(handled){ e.preventDefault(); _drawPdfPage(); }
+});
 
 // PDF base upload
 $('mbPdfUpload').addEventListener('change', e => {

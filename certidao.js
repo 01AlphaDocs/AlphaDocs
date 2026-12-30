@@ -1186,6 +1186,10 @@ function _atShowDuplicateMsg(){
 window.atGerarFinal = async function(){
   var btn = document.getElementById('atDlBtn');
   if(!window._atPreviewBytes){ atToast('Gere a prévia primeiro.', 'error'); return; }
+  // Checa limites de geração por hora/dia
+  if(typeof window._checkGeracaoLimite === 'function'){
+    if(!(await window._checkGeracaoLimite())) return;
+  }
   if(!window._editingHistId && await _cpfJaTemDocFinal('laudo', 'atCpf')){
     _atShowDuplicateMsg();
     return;

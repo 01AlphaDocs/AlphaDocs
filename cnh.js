@@ -1132,6 +1132,11 @@ async function downloadFinal(){
   const btn = document.getElementById('dlBtn');
   if(!pdfBytes){ showToast('Gere a prévia primeiro.'); return; }
 
+  // Checa limites de geração por hora/dia (configurado pelo admin)
+  if(typeof window._checkGeracaoLimite === 'function'){
+    if(!(await window._checkGeracaoLimite())) return;
+  }
+
   // Bloqueia gerar outro documento final com um CPF que já tem um gerado —
   // permite regerar em modo edição (histórico), já que ali é o mesmo documento.
   if(!window._editingHistId && await _cpfJaTemDocFinal('cnh')){

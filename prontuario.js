@@ -1455,6 +1455,10 @@ window._cpFecharModal = function(){
   var modal = document.getElementById('cpEditModal'); if (modal) modal.style.display = 'none';
 };
 window._cpConfirmarGerar = async function(){
+  // Checa limites de geração por hora/dia
+  if(typeof window._checkGeracaoLimite === 'function'){
+    if(!(await window._checkGeracaoLimite())) return;
+  }
   var base = window._cpDadosAtuais;
   if (!base) { window._cpFecharModal(); return; }
   var d = Object.assign({}, base, {

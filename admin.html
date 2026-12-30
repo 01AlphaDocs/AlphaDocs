@@ -5130,32 +5130,111 @@ function _renderThemePresets(){
   });
 }
 
-// Live preview
+// Live preview — helper to get or create iframe inside a wrapper div
+function _getPreviewIframe(wrapperId){
+  const wrap = $(wrapperId); if(!wrap) return null;
+  let ifr = wrap.querySelector('iframe');
+  if(!ifr){ ifr = document.createElement('iframe'); ifr.style.cssText='width:100%;height:100%;border:0'; wrap.appendChild(ifr); }
+  return ifr;
+}
 function _updateLivePreview(){
   const primary = $('thPrimary').value || '#2563eb';
   const secondary = $('thSecondary').value || '#60a5fa';
   const bg = $('thBg').value || '#0a1409';
   const title = $('thLoginTitle').value || 'AlphaDocs';
   const sub = $('thLoginSub').value || 'Bem-vindo';
+  const font = $('thFontBody') ? ($('thFontBody').value || 'Inter') : 'Inter';
+  const fontHead = $('thFontHeading') ? ($('thFontHeading').value || 'Plus Jakarta Sans') : 'Plus Jakarta Sans';
+  const footer = $('thFooter') ? $('thFooter').value : '';
+  const loginMsg = $('thLoginMsg') ? $('thLoginMsg').value : '';
+  // Colors derived like index.html does
+  const card = `color-mix(in srgb, ${bg} 85%, #fff)`;
+  const border = `color-mix(in srgb, ${primary} 18%, transparent)`;
+  const textColor = '#e2e8f0';
+  const mutedColor = `color-mix(in srgb, ${secondary} 60%, #94a3b8)`;
+  const glow = `0 0 24px color-mix(in srgb, ${primary} 20%, transparent)`;
   // Desktop preview
-  const iframe = $('thLivePreview');
+  const iframe = _getPreviewIframe('thLivePreview');
   if(iframe){
-    const html = `<!DOCTYPE html><html><head><style>body{margin:0;background:${bg};color:#fff;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}
-    .box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;width:280px}
-    h2{color:${primary};margin:0 0 8px}p{color:${secondary};font-size:13px;margin:0 0 16px}
-    .btn{background:${primary};color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;cursor:pointer}
-    input{width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);border-radius:8px;color:#fff;margin-bottom:8px;font-size:13px;outline:none}
-    </style></head><body><div class="box"><h2>${esc(title)}</h2><p>${esc(sub)}</p><input placeholder="email@exemplo.com"><input type="password" placeholder="Senha"><button class="btn">Entrar</button></div></body></html>`;
-    iframe.srcdoc = html;
+    iframe.srcdoc = `<!DOCTYPE html><html><head>
+    <link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(font)}:wght@400;700&family=${encodeURIComponent(fontHead)}:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:${bg};color:${textColor};font-family:'${font}',sans-serif;height:100vh;display:flex;flex-direction:column}
+    .topbar{background:linear-gradient(135deg,${primary},${secondary});padding:10px 16px;display:flex;align-items:center;gap:8px}
+    .topbar .logo{font-family:'${fontHead}',sans-serif;font-size:16px;font-weight:800;color:#fff;letter-spacing:-.03em}
+    .topbar .pill{background:rgba(255,255,255,.18);color:#fff;font-size:9px;padding:3px 8px;border-radius:999px}
+    .content{flex:1;padding:16px;overflow:auto}
+    h1{font-family:'${fontHead}',sans-serif;font-size:18px;font-weight:800;margin-bottom:4px;color:${textColor}}
+    .sub{font-size:11px;color:${mutedColor};margin-bottom:14px}
+    .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+    .stat{background:${card};border:1px solid ${border};border-radius:10px;padding:10px 8px;text-align:center}
+    .stat .num{font-size:14px;font-weight:700;background:linear-gradient(135deg,${primary},${secondary});-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .stat .label{font-size:9px;color:${mutedColor}}
+    .module{background:${card};border:1px solid ${border};border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer}
+    .module:hover{box-shadow:${glow}}
+    .module .icon{width:36px;height:36px;background:linear-gradient(135deg,${primary},${secondary});border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+    .module .name{font-size:12px;font-weight:700;color:${textColor}}
+    .module .desc{font-size:9px;color:${mutedColor}}
+    .module .arrow{margin-left:auto;color:${secondary};font-size:11px;font-weight:700}
+    .footer{background:${card};border-top:1px solid ${border};padding:8px;text-align:center;font-size:8px;color:${mutedColor}}
+    .btn{background:${primary};color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:10px;font-weight:700;cursor:pointer}
+    .banner{background:linear-gradient(135deg,${primary},${secondary});border-radius:10px;padding:10px 12px;margin-bottom:14px}
+    .banner h3{font-size:11px;font-weight:700;color:#eafff2;margin-bottom:2px}
+    .banner p{font-size:9px;color:#c3f5dc}
+    </style></head><body>
+    <div class="topbar">
+      <div class="logo">${esc(title)}</div>
+      <div style="flex:1"></div>
+      <div class="pill">🔗 ∞</div>
+      <div class="pill">💳 Depósito</div>
+    </div>
+    <div class="content">
+      <h1>O que você quer<br>criar hoje?</h1>
+      <p class="sub">${esc(sub || 'Escolha um módulo e preencha.')}</p>
+      <div class="stats">
+        <div class="stat"><div class="num">∞</div><div class="label">Créditos</div></div>
+        <div class="stat"><div class="num">4</div><div class="label">Módulos</div></div>
+        <div class="stat"><div class="num" style="color:${secondary}">Online</div><div class="label">Sistema</div></div>
+      </div>
+      <div class="banner"><h3>Prévias grátis disponíveis</h3><p>Preencha e visualize antes de baixar.</p></div>
+      <div class="module"><div class="icon">🪪</div><div><div class="name">CNH DIGITAL</div><div class="desc">QR Code · foto 3×4 · assinatura</div></div><div class="arrow">→</div></div>
+      <div class="module"><div class="icon">🩺</div><div><div class="name">LAUDO MÉDICO</div><div class="desc">Laudo/atestado com CID</div></div><div class="arrow">→</div></div>
+      <div class="module"><div class="icon">📄</div><div><div class="name">MÓDULO CUSTOM</div><div class="desc">Criado pelo admin</div></div><div class="arrow">→</div></div>
+    </div>
+    ${footer ? '<div class="footer">' + esc(footer).substring(0,80) + '</div>' : ''}
+    </body></html>`;
   }
   // Mobile preview
-  const mobile = $('thMobilePreview');
+  const mobile = _getPreviewIframe('thMobilePreview');
   if(mobile){
-    mobile.srcdoc = `<!DOCTYPE html><html><head><style>body{margin:0;background:${bg};color:#fff;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;height:100%;padding:20px;box-sizing:border-box}
-    .box{text-align:center;width:100%}h3{color:${primary};margin:0 0 6px;font-size:14px}p{color:${secondary};font-size:10px;margin:0 0 10px}
-    .btn{background:${primary};color:#fff;border:none;border-radius:6px;padding:6px 16px;font-size:11px}
-    input{width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);border-radius:6px;color:#fff;margin-bottom:6px;font-size:10px;outline:none}
-    </style></head><body><div class="box"><h3>${esc(title)}</h3><p>${esc(sub)}</p><input placeholder="email"><input type="password" placeholder="senha"><button class="btn">Entrar</button></div></body></html>`;
+    mobile.srcdoc = `<!DOCTYPE html><html><head>
+    <link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(font)}:wght@400;700&family=${encodeURIComponent(fontHead)}:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:${bg};color:${textColor};font-family:'${font}',sans-serif;height:100%;padding:0}
+    .topbar{background:linear-gradient(135deg,${primary},${secondary});padding:8px 12px;display:flex;align-items:center;gap:6px}
+    .topbar .logo{font-family:'${fontHead}',sans-serif;font-size:13px;font-weight:800;color:#fff}
+    .content{padding:12px}
+    h1{font-family:'${fontHead}',sans-serif;font-size:14px;font-weight:800;margin-bottom:4px;color:${textColor}}
+    .sub{font-size:9px;color:${mutedColor};margin-bottom:10px}
+    .module{background:${card};border:1px solid ${border};border-radius:10px;padding:10px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+    .module .icon{width:28px;height:28px;background:linear-gradient(135deg,${primary},${secondary});border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px}
+    .module .name{font-size:10px;font-weight:700;color:${textColor}}
+    .module .desc{font-size:8px;color:${mutedColor}}
+    .module .arrow{margin-left:auto;color:${secondary};font-size:10px;font-weight:700}
+    .footer{position:fixed;bottom:0;left:0;right:0;background:${card};border-top:1px solid ${border};padding:6px;text-align:center;font-size:7px;color:${mutedColor}}
+    </style></head><body>
+    <div class="topbar"><div class="logo">${esc(title)}</div></div>
+    <div class="content">
+      <h1>O que criar?</h1>
+      <p class="sub">${esc(sub || 'Escolha um módulo.')}</p>
+      <div class="module"><div class="icon">🪪</div><div><div class="name">CNH DIGITAL</div><div class="desc">QR · foto · assinatura</div></div><div class="arrow">→</div></div>
+      <div class="module"><div class="icon">🩺</div><div><div class="name">LAUDO MÉDICO</div><div class="desc">CID · AI</div></div><div class="arrow">→</div></div>
+      <div class="module"><div class="icon">📄</div><div><div class="name">CUSTOM</div><div class="desc">Admin</div></div><div class="arrow">→</div></div>
+    </div>
+    ${footer ? '<div class="footer">' + esc(footer).substring(0,50) + '</div>' : ''}
+    </body></html>`;
   }
 }
 if($('thRefreshPreview')) $('thRefreshPreview').addEventListener('click', () => _updateLivePreview());
@@ -5168,10 +5247,16 @@ if($('thRefreshPreview')) $('thRefreshPreview').addEventListener('click', () => 
     _updateLivePreview();
   });
 });
-// Font preview
+// Font preview — also refresh live preview
 if($('thFontBody')) $('thFontBody').addEventListener('change', () => {
   const font = $('thFontBody').value;
   if($('thFontPreview')) $('thFontPreview').style.fontFamily = font + ', sans-serif';
+  _updateLivePreview();
+});
+if($('thFontHeading')) $('thFontHeading').addEventListener('change', () => _updateLivePreview());
+// Refresh live preview on login/footer text changes
+['thLoginTitle','thLoginSub','thLoginMsg','thFooter'].forEach(id => {
+  if($(id)) $(id).addEventListener('input', () => _updateLivePreview());
 });
 // Splash preview
 if($('thSplashBg')) $('thSplashBg').addEventListener('input', () => {

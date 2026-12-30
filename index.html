@@ -537,7 +537,7 @@ window.showToast = function(msg, type){
     var scr = document.getElementById('qrViewerScreen');
     scr.style.display = 'block';
     document.addEventListener('DOMContentLoaded', function(){
-      ['authScreen','homeScreen','histScreen','cnh-topbar','cnh-wrap','bottomNav'].forEach(function(id){
+      ['authScreen','homeScreen','histScreen','cnh-topbar','cnh-wrap','atestado-topbar','atestado-wrap','custom-mod-topbar','custom-mod-wrap','bottomNav'].forEach(function(id){
         var el = document.getElementById(id); if(el) el.style.display='none';
       });
     });
@@ -2603,25 +2603,674 @@ async function renderPdfToCanvas(pdfBytesArr){
   </div>
 </div><!-- /atestado-wrap -->
 
+<!-- ══ CUSTOM MODULE SCREEN ══ -->
+<div id="custom-mod-topbar" style="display:none">
+<div class="topbar">
+  <button onclick="goHome()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:7px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>
+  <div style="flex:1">
+    <div id="cmModTitle" style="font-size:14px;font-weight:700">Módulo</div>
+    <div id="cmModSub" style="font-size:11px;opacity:.65">Preencha os campos</div>
+  </div>
+  <button onclick="_cmClearForm()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 10px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer" title="Limpar formulário">🗑️</button>
+</div>
+</div>
+
+<div class="wrap" id="custom-mod-wrap" style="display:none;padding:16px 18px 100px">
+  <!-- Progress bar -->
+  <div class="pb"><div class="pf" id="cmProgress" style="width:0%"></div></div>
+  <!-- Steps / Groups tabs -->
+  <div id="cmStepsBar" style="display:flex;gap:6px;overflow-x:auto;padding:12px 0;margin-bottom:8px"></div>
+  <!-- Dynamic form -->
+  <div id="cmFormBody" style="display:flex;flex-direction:column;gap:14px"></div>
+  <!-- Preview + Download -->
+  <div id="cmResultArea" style="display:none;margin-top:20px">
+    <div style="text-align:center;margin-bottom:12px">
+      <canvas id="cmPdfCanvas" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--bd);box-shadow:var(--sh)"></canvas>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="cmBtnPreview" onclick="_cmGerarPdf(false)" style="background:var(--g1);border:1.5px solid var(--g1);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;font-size:14px">👁️ Gerar prévia</button>
+      <button class="btn" id="cmBtnFinal" onclick="_cmGerarPdf(true)" style="background:var(--g2);border:1.5px solid var(--g2);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;font-size:14px">📄 Gerar final</button>
+    </div>
+  </div>
+  <!-- Action buttons (when no preview yet) -->
+  <div id="cmActionBtns" style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button class="btn" onclick="_cmGerarPdf(false)" style="background:var(--g1);border:1.5px solid var(--g1);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;font-size:14px;width:100%">👁️ Gerar prévia (com marca d'água)</button>
+    <button class="btn" onclick="_cmGerarPdf(true)" style="background:var(--g2);border:1.5px solid var(--g2);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;font-size:14px;width:100%">📄 Gerar documento final</button>
+  </div>
+</div>
+
 <script>
+// ══════════════════════════════════════
+// NAVIGATION — route modules correctly
+// ══════════════════════════════════════
+const _ALL_SCREENS = ['homeScreen','cnh-topbar','cnh-wrap','atestado-topbar','atestado-wrap','custom-mod-topbar','custom-mod-wrap'];
+
+function _hideAllScreens(){
+  _ALL_SCREENS.forEach(id => { const el = document.getElementById(id); if(el) el.style.display = 'none'; });
+}
+
 function openModule(id){
-  document.getElementById('homeScreen').style.display='none';
-  document.getElementById('cnh-topbar').style.display='block';
-  document.getElementById('cnh-wrap').style.display='block';
+  _hideAllScreens();
+  if(id === 'cnh'){
+    document.getElementById('cnh-topbar').style.display = 'block';
+    document.getElementById('cnh-wrap').style.display = 'block';
+  } else if(id === 'atestado'){
+    document.getElementById('atestado-topbar').style.display = 'block';
+    document.getElementById('atestado-wrap').style.display = 'block';
+  } else if(id === 'pix'){
+    // PIX/deposit — reuse CNH screen for now or specific handler
+    document.getElementById('homeScreen').style.display = 'flex';
+    if(typeof openPix === 'function') openPix();
+  } else if(id.startsWith('custom_')){
+    // Custom module — load from DB and render dynamic form
+    const modId = id.replace('custom_', '');
+    _cmOpenModule(modId);
+  } else {
+    // Fallback
+    document.getElementById('homeScreen').style.display = 'flex';
+  }
 }
+
 function goHome(){
-  document.getElementById('homeScreen').style.display='flex';
-  document.getElementById('cnh-topbar').style.display='none';
-  document.getElementById('cnh-wrap').style.display='none';
+  _hideAllScreens();
+  document.getElementById('homeScreen').style.display = 'flex';
+  // Reset custom module state
+  _cmCurrentModule = null;
 }
+
 function filterModules(q){
-  const cards=document.querySelectorAll('.module-card');
-  cards.forEach(c=>{
-    c.style.display=c.textContent.toLowerCase().includes(q.toLowerCase())?'block':'none';
+  const cards = document.querySelectorAll('.module-card');
+  cards.forEach(c => {
+    c.style.display = c.textContent.toLowerCase().includes(q.toLowerCase()) ? 'block' : 'none';
   });
 }
 
-// ── Carrega módulos customizados do admin (custom_modules ativos) ──
+// ══════════════════════════════════════
+// CUSTOM MODULE — dynamic form + PDF
+// ══════════════════════════════════════
+let _cmCurrentModule = null;
+let _cmCurrentStep = 0;
+let _cmPdfBytes = null;
+
+async function _cmOpenModule(modId){
+  try {
+    const { data, error } = await _supa.from('custom_modules')
+      .select('*')
+      .eq('id', modId)
+      .single();
+    if(error || !data){ alert('Erro ao carregar módulo: ' + (error?.message || 'não encontrado')); goHome(); return; }
+
+    // Parse JSON fields
+    ['campos','coordenadas','regras','watermark','static_images','validation_steps','field_validations'].forEach(k => {
+      if(typeof data[k] === 'string') try { data[k] = JSON.parse(data[k]); } catch(e){ data[k] = k === 'regras' || k === 'watermark' ? {} : []; }
+    });
+    if(!Array.isArray(data.campos)) data.campos = [];
+    if(!Array.isArray(data.coordenadas)) data.coordenadas = [];
+
+    _cmCurrentModule = data;
+    _cmCurrentStep = 0;
+    _cmPdfBytes = null;
+
+    // Set topbar
+    document.getElementById('cmModTitle').textContent = data.nome || 'Módulo';
+    document.getElementById('cmModSub').textContent = data.descricao || 'Preencha os campos abaixo';
+
+    // Show screen
+    document.getElementById('custom-mod-topbar').style.display = 'block';
+    document.getElementById('custom-mod-wrap').style.display = 'block';
+
+    // Render form
+    _cmRenderForm();
+  } catch(e){
+    alert('Erro: ' + e.message);
+    goHome();
+  }
+}
+
+function _cmRenderForm(){
+  const m = _cmCurrentModule;
+  if(!m) return;
+  const campos = m.campos || [];
+  const steps = m.validation_steps || [];
+  const body = document.getElementById('cmFormBody');
+  const stepsBar = document.getElementById('cmStepsBar');
+  const resultArea = document.getElementById('cmResultArea');
+  resultArea.style.display = 'none';
+
+  // ── Group fields by grupo or validation_steps ──
+  let sections = [];
+  if(steps.length > 0){
+    // Use validation_steps as sections
+    steps.forEach((s, si) => {
+      const stepCampos = (s.campos || []);
+      const fields = campos.map((f, fi) => ({f, fi})).filter(({f}) => stepCampos.includes(f.nome));
+      sections.push({ title: s.titulo || 'Etapa ' + (si+1), fields, idx: si });
+    });
+    // Add remaining fields not in any step
+    const usedNames = steps.flatMap(s => s.campos || []);
+    const remaining = campos.map((f, fi) => ({f, fi})).filter(({f}) => !usedNames.includes(f.nome));
+    if(remaining.length) sections.push({ title: 'Outros', fields: remaining, idx: steps.length });
+  } else {
+    // Group by grupo field
+    const groups = {};
+    campos.forEach((f, fi) => {
+      const g = f.grupo || 'Campos';
+      if(!groups[g]) groups[g] = [];
+      groups[g].push({f, fi});
+    });
+    let idx = 0;
+    for(const [gname, fields] of Object.entries(groups)){
+      sections.push({ title: gname, fields, idx: idx++ });
+    }
+  }
+  if(sections.length === 0) sections.push({ title: 'Campos', fields: campos.map((f,fi) => ({f,fi})), idx: 0 });
+
+  // ── Steps bar ──
+  if(sections.length > 1){
+    stepsBar.style.display = 'flex';
+    stepsBar.innerHTML = sections.map((s, i) =>
+      `<div class="step ${i === _cmCurrentStep ? 'active' : ''}" onclick="_cmGoStep(${i})" style="display:flex;align-items:center;gap:5px;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;background:${i === _cmCurrentStep ? 'var(--g1)' : 'var(--cd)'};color:${i === _cmCurrentStep ? '#fff' : 'var(--mt)'};border:1px solid ${i === _cmCurrentStep ? 'var(--g1)' : 'var(--bd)'};transition:all .2s">
+        <span style="width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:${i === _cmCurrentStep ? 'rgba(255,255,255,.25)' : 'rgba(255,255,255,.08)'}">${i+1}</span>
+        ${_esc(s.title)}
+      </div>`
+    ).join('');
+  } else {
+    stepsBar.style.display = 'none';
+  }
+
+  // ── Progress ──
+  const progress = sections.length > 1 ? Math.round(((_cmCurrentStep + 1) / sections.length) * 100) : 100;
+  document.getElementById('cmProgress').style.width = progress + '%';
+
+  // ── Render fields for current step ──
+  const currentSection = sections[_cmCurrentStep] || sections[0];
+  if(!currentSection) { body.innerHTML = '<p style="color:var(--mt)">Nenhum campo definido neste módulo.</p>'; return; }
+
+  let html = `<div style="font-size:11px;color:var(--sf);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">${_esc(currentSection.title)}</div>`;
+
+  currentSection.fields.forEach(({f, fi}) => {
+    // Check conditional visibility
+    if(f.condicional_campo){
+      const depEl = document.getElementById('cm_field_' + f.condicional_campo);
+      if(depEl){
+        const depVal = depEl.type === 'checkbox' ? depEl.checked.toString() : depEl.value;
+        const op = f.condicional_op || '==';
+        const target = f.condicional_valor || '';
+        let show = false;
+        if(op === '==') show = depVal === target;
+        else if(op === '!=') show = depVal !== target;
+        else if(op === 'contains') show = depVal.includes(target);
+        else if(op === 'not_empty') show = !!depVal;
+        if(!show) return; // hide this field
+      }
+    }
+    if(f.hidden) return;
+
+    const fieldId = 'cm_field_' + (f.nome || 'f' + fi);
+    const req = f.obrigatorio ? ' <span style="color:#f87171">*</span>' : '';
+    const tooltip = f.tooltip ? `<div style="font-size:10px;color:var(--mt);margin-top:2px">${_esc(f.tooltip)}</div>` : '';
+    const savedVal = _cmGetFieldVal(f.nome);
+
+    html += `<div class="field" style="margin-bottom:4px">`;
+    html += `<label style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:4px;display:block">${_esc(f.label || f.nome || 'Campo')}${req}</label>`;
+    html += tooltip;
+
+    switch(f.tipo){
+      case 'texto':
+      case 'cpf':
+      case 'telefone':
+      case 'endereco':
+      case 'cid':
+      case 'crm':
+        const mask = f.mascara || (f.tipo === 'cpf' ? '###.###.###-##' : f.tipo === 'telefone' ? '(##) #####-####' : '');
+        html += `<input class="input" id="${fieldId}" type="text" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" data-mask="${_esc(mask)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value);_cmApplyMask(this)">`;
+        break;
+      case 'numero':
+      case 'moeda':
+        html += `<input class="input" id="${fieldId}" type="number" step="${f.tipo==='moeda'?'0.01':'1'}" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
+        break;
+      case 'data':
+        html += `<input class="input" id="${fieldId}" type="date" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" onchange="_cmSaveField('${_esc(f.nome)}',this.value)">`;
+        break;
+      case 'hora':
+        html += `<input class="input" id="${fieldId}" type="time" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" onchange="_cmSaveField('${_esc(f.nome)}',this.value)">`;
+        break;
+      case 'textarea':
+        html += `<textarea class="input" id="${fieldId}" rows="3" placeholder="${_esc(f.placeholder || '')}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);resize:vertical" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">${_esc(savedVal)}</textarea>`;
+        break;
+      case 'select':
+        const opts = (f.options || []).map(o => `<option value="${_esc(o)}" ${savedVal === o ? 'selected' : ''}>${_esc(o)}</option>`).join('');
+        html += `<select class="select" id="${fieldId}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" onchange="_cmSaveField('${_esc(f.nome)}',this.value)"><option value="">Selecione...</option>${opts}</select>`;
+        break;
+      case 'checkbox':
+        html += `<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="${fieldId}" ${savedVal === 'true' ? 'checked' : ''} style="width:18px;height:18px" onchange="_cmSaveField('${_esc(f.nome)}',this.checked.toString())"> ${_esc(f.placeholder || 'Sim')}</label>`;
+        break;
+      case 'foto':
+        html += `<div style="display:flex;align-items:center;gap:12px">
+          <div id="${fieldId}_preview" style="width:${f.foto_w||90}px;height:${f.foto_h||120}px;border:2px dashed var(--bd);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;background:var(--cd)">${savedVal ? '<img src="'+savedVal+'" style="width:100%;height:100%;object-fit:cover">' : '📷'}</div>
+          <div><input type="file" accept="image/*" id="${fieldId}" style="font-size:12px" onchange="_cmHandlePhoto('${_esc(f.nome)}',this)"><div style="font-size:10px;color:var(--mt);margin-top:4px">${f.foto_w||90}×${f.foto_h||120}px</div></div>
+        </div>`;
+        break;
+      case 'assinatura':
+        html += `<div style="border:2px solid var(--bd);border-radius:10px;overflow:hidden;background:#fff">
+          <canvas id="${fieldId}" width="${f.sig_w||300}" height="${f.sig_h||100}" style="width:100%;cursor:crosshair;touch-action:none"></canvas>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-ghost btn-sm" onclick="_cmClearSig('${fieldId}')">Limpar</button></div>`;
+        break;
+      case 'data_auto':
+        const today = new Date().toLocaleDateString('pt-BR');
+        html += `<input class="input" id="${fieldId}" type="text" value="${today}" readonly style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--mt);opacity:.7">`;
+        _cmFieldValues[f.nome] = today;
+        break;
+      case 'calculado':
+        html += `<input class="input" id="${fieldId}" type="text" readonly placeholder="Calculado automaticamente" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--mt);opacity:.7">`;
+        break;
+      default:
+        html += `<input class="input" id="${fieldId}" type="text" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
+    }
+    html += `</div>`;
+  });
+
+  // Nav buttons
+  if(sections.length > 1){
+    html += `<div style="display:flex;gap:10px;margin-top:12px;justify-content:space-between">`;
+    if(_cmCurrentStep > 0) html += `<button class="btn btn-ghost" onclick="_cmGoStep(${_cmCurrentStep - 1})" style="padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600">← Anterior</button>`;
+    else html += `<div></div>`;
+    if(_cmCurrentStep < sections.length - 1) html += `<button class="btn" onclick="_cmGoStep(${_cmCurrentStep + 1})" style="background:var(--g1);border:1.5px solid var(--g1);color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600">Próximo →</button>`;
+    html += `</div>`;
+  }
+
+  body.innerHTML = html;
+
+  // Init signature canvases
+  currentSection.fields.forEach(({f, fi}) => {
+    if(f.tipo === 'assinatura') _cmInitSig('cm_field_' + (f.nome || 'f' + fi));
+  });
+}
+
+// ── Field value storage ──
+let _cmFieldValues = {};
+
+function _cmSaveField(name, val){
+  _cmFieldValues[name] = val;
+  // Recalculate computed fields
+  _cmRecalcFields();
+}
+
+function _cmGetFieldVal(name){
+  return _cmFieldValues[name] || '';
+}
+
+function _cmClearForm(){
+  _cmFieldValues = {};
+  _cmCurrentStep = 0;
+  _cmPdfBytes = null;
+  document.getElementById('cmResultArea').style.display = 'none';
+  _cmRenderForm();
+}
+
+function _cmGoStep(idx){
+  _cmCurrentStep = idx;
+  _cmRenderForm();
+  document.getElementById('custom-mod-wrap').scrollTo(0, 0);
+}
+
+function _cmRecalcFields(){
+  const m = _cmCurrentModule; if(!m) return;
+  (m.campos || []).forEach(f => {
+    if(f.tipo === 'calculado' && f.formula){
+      try {
+        let expr = f.formula;
+        (m.campos || []).forEach(cf => {
+          const re = new RegExp('\\{' + cf.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\}', 'g');
+          expr = expr.replace(re, parseFloat(_cmFieldValues[cf.nome]) || 0);
+        });
+        const result = Function('"use strict";return (' + expr + ')')();
+        _cmFieldValues[f.nome] = String(result);
+        const el = document.getElementById('cm_field_' + f.nome);
+        if(el) el.value = result;
+      } catch(e){ /* ignore calc errors */ }
+    }
+    if(f.tipo === 'data_formula' && f.formula_base){
+      try {
+        const baseVal = _cmFieldValues[f.formula_base];
+        if(baseVal){
+          let d;
+          if(baseVal.includes('/')) { const p = baseVal.split('/'); d = new Date(p[2], p[1]-1, p[0]); }
+          else d = new Date(baseVal);
+          if(!isNaN(d.getTime())){
+            d.setFullYear(d.getFullYear() + (parseInt(f.formula_anos)||0));
+            d.setMonth(d.getMonth() + (parseInt(f.formula_meses)||0));
+            d.setDate(d.getDate() + (parseInt(f.formula_dias)||0));
+            const fmt = f.formula_fmt || 'DD/MM/YYYY';
+            let out = '';
+            if(fmt === 'DD/MM/YYYY') out = d.toLocaleDateString('pt-BR');
+            else if(fmt === 'YYYY-MM-DD') out = d.toISOString().slice(0,10);
+            else out = d.toLocaleDateString('pt-BR', {day:'numeric',month:'long',year:'numeric'});
+            _cmFieldValues[f.nome] = out;
+            const el = document.getElementById('cm_field_' + f.nome);
+            if(el) el.value = out;
+          }
+        }
+      } catch(e){ /* ignore */ }
+    }
+  });
+}
+
+// ── Mask ──
+function _cmApplyMask(el){
+  const mask = el.dataset.mask;
+  if(!mask) return;
+  let val = el.value.replace(/\D/g, '');
+  let result = '', vi = 0;
+  for(let mi = 0; mi < mask.length && vi < val.length; mi++){
+    if(mask[mi] === '#') result += val[vi++];
+    else result += mask[mi];
+  }
+  el.value = result;
+  _cmSaveField(el.id.replace('cm_field_',''), result);
+}
+
+// ── Photo handler ──
+function _cmHandlePhoto(name, input){
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    _cmFieldValues[name] = reader.result;
+    const preview = document.getElementById('cm_field_' + name + '_preview');
+    if(preview) preview.innerHTML = '<img src="' + reader.result + '" style="width:100%;height:100%;object-fit:cover">';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Signature canvas ──
+function _cmInitSig(canvasId){
+  const c = document.getElementById(canvasId); if(!c) return;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+  let drawing = false;
+  const getPos = e => {
+    const r = c.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * (c.width / r.width), y: (t.clientY - r.top) * (c.height / r.height) };
+  };
+  const start = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+  const move = e => { if(!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.stroke(); e.preventDefault(); };
+  const end = () => { drawing = false; const name = canvasId.replace('cm_field_',''); _cmFieldValues[name] = c.toDataURL('image/png'); };
+  c.addEventListener('mousedown', start); c.addEventListener('mousemove', move); c.addEventListener('mouseup', end);
+  c.addEventListener('touchstart', start, {passive:false}); c.addEventListener('touchmove', move, {passive:false}); c.addEventListener('touchend', end);
+}
+
+function _cmClearSig(canvasId){
+  const c = document.getElementById(canvasId); if(!c) return;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+  const name = canvasId.replace('cm_field_','');
+  delete _cmFieldValues[name];
+}
+
+// ══════════════════════════════════════
+// PDF GENERATION for custom modules
+// ══════════════════════════════════════
+async function _cmGerarPdf(isFinal){
+  const m = _cmCurrentModule;
+  if(!m){ alert('Módulo não carregado.'); return; }
+  if(!m.pdf_base_b64){ alert('Este módulo não possui template PDF. Faça upload de um PDF no painel admin.'); return; }
+
+  try {
+    // Check pdf-lib
+    if(typeof PDFLib === 'undefined'){ alert('Erro: PDFLib não carregada. Recarregue a página.'); return; }
+
+    const { PDFDocument, rgb, StandardFonts, degrees } = PDFLib;
+
+    // Load base PDF
+    let pdfBytes;
+    const b64 = m.pdf_base_b64;
+    if(b64.startsWith('data:')) pdfBytes = Uint8Array.from(atob(b64.split(',')[1]), c => c.charCodeAt(0));
+    else pdfBytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+    const pdfDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+
+    // Embed fonts
+    const fonts = {};
+    fonts['Helvetica'] = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    fonts['Helvetica-Bold'] = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    fonts['Helvetica-Oblique'] = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
+    fonts['Helvetica-BoldOblique'] = await pdfDoc.embedFont(StandardFonts.HelveticaBoldOblique);
+    fonts['Courier'] = await pdfDoc.embedFont(StandardFonts.Courier);
+    fonts['Courier-Bold'] = await pdfDoc.embedFont(StandardFonts.CourierBold);
+    fonts['Times-Roman'] = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+    fonts['Times-Bold'] = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
+    fonts['Times-Italic'] = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
+
+    const pages = pdfDoc.getPages();
+
+    // Draw each field at its coordinates
+    const campos = m.campos || [];
+    const coords = m.coordenadas || [];
+
+    for(let i = 0; i < campos.length; i++){
+      const f = campos[i];
+      const c = coords[i] || {};
+      const pageIdx = (c.pagina || 1) - 1;
+      if(pageIdx >= pages.length) continue;
+      const page = pages[pageIdx];
+      const { height } = page.getSize();
+      const val = _cmFieldValues[f.nome] || f.valor_padrao || '';
+      if(!val && f.tipo !== 'foto' && f.tipo !== 'assinatura' && f.tipo !== 'imagem_estatica') continue;
+
+      // Determine font
+      let fontKey = c.fontFamily || 'Helvetica';
+      if(c.bold && !fontKey.includes('Bold')){
+        if(fontKey === 'Helvetica') fontKey = 'Helvetica-Bold';
+        else if(fontKey === 'Courier') fontKey = 'Courier-Bold';
+        else if(fontKey === 'Times-Roman') fontKey = 'Times-Bold';
+      }
+      if(c.italic && !fontKey.includes('Oblique') && !fontKey.includes('Italic')){
+        if(fontKey === 'Helvetica') fontKey = 'Helvetica-Oblique';
+        else if(fontKey === 'Helvetica-Bold') fontKey = 'Helvetica-BoldOblique';
+        else if(fontKey === 'Times-Roman') fontKey = 'Times-Italic';
+      }
+      const font = fonts[fontKey] || fonts['Helvetica'];
+      const fontSize = c.fontSize || 12;
+      const color = _hexToRgb(c.color || '#000000');
+      const x = c.x || 0;
+      const y = height - (c.y || 0); // PDF coords: bottom-up
+      const maxW = c.maxWidth || 500;
+      const rotation = c.rotation ? degrees(c.rotation) : undefined;
+      const opacity = (c.opacity ?? 100) / 100;
+
+      if(f.tipo === 'foto' || f.tipo === 'assinatura'){
+        // Embed image
+        if(val && val.startsWith('data:image')){
+          try {
+            let img;
+            if(val.includes('image/png')) img = await pdfDoc.embedPng(val);
+            else img = await pdfDoc.embedJpg(val);
+            const w = f.tipo === 'foto' ? (f.foto_w || 90) : (f.sig_w || 150);
+            const h = f.tipo === 'foto' ? (f.foto_h || 120) : (f.sig_h || 50);
+            page.drawImage(img, { x, y: y - h, width: w, height: h, opacity, rotate: rotation });
+          } catch(e){ /* skip bad image */ }
+        }
+      } else if(f.tipo === 'pdf_line'){
+        const lc = _hexToRgb(f.line_color || c.color || '#000000');
+        page.drawLine({
+          start: { x: f.line_x1||50, y: height - (f.line_y1||400) },
+          end: { x: f.line_x2||550, y: height - (f.line_y2||400) },
+          thickness: f.line_thick || 1,
+          color: rgb(lc.r, lc.g, lc.b),
+          opacity
+        });
+      } else if(f.tipo === 'pdf_rect'){
+        const fc = _hexToRgb(f.rect_fill || '#ffffff');
+        const bc = _hexToRgb(f.rect_border || '#000000');
+        page.drawRectangle({
+          x, y: y - (f.rect_h||30),
+          width: f.rect_w || 200, height: f.rect_h || 30,
+          color: rgb(fc.r, fc.g, fc.b),
+          borderColor: rgb(bc.r, bc.g, bc.b),
+          borderWidth: f.rect_border_w || 1,
+          opacity
+        });
+      } else {
+        // Text field — handle word wrapping
+        const lines = _cmWrapText(val, font, fontSize, maxW);
+        const lineH = fontSize * (c.lineHeight || 1.2);
+        lines.forEach((line, li) => {
+          let lx = x;
+          if(c.textAlign === 'center'){
+            const w = font.widthOfTextAtSize(line, fontSize);
+            lx = x + (maxW - w) / 2;
+          } else if(c.textAlign === 'right'){
+            const w = font.widthOfTextAtSize(line, fontSize);
+            lx = x + maxW - w;
+          }
+          page.drawText(line, {
+            x: lx,
+            y: y - (li * lineH),
+            size: fontSize,
+            font,
+            color: rgb(color.r, color.g, color.b),
+            rotate: rotation,
+            opacity,
+            maxWidth: maxW
+          });
+        });
+      }
+    }
+
+    // Watermark for preview
+    if(!isFinal){
+      const wm = m.watermark || {};
+      const wmText = wm.text || 'PRÉVIA';
+      const wmFont = fonts['Helvetica-Bold'];
+      const wmSize = wm.size || 60;
+      const wmColor = _hexToRgb(wm.color || '#ff0000');
+      const wmOpacity = (wm.opacity || 30) / 100;
+      const wmRotation = wm.rotation || -45;
+      pages.forEach(page => {
+        const { width, height } = page.getSize();
+        page.drawText(wmText, {
+          x: width / 2 - wmFont.widthOfTextAtSize(wmText, wmSize) / 2,
+          y: height / 2,
+          size: wmSize,
+          font: wmFont,
+          color: rgb(wmColor.r, wmColor.g, wmColor.b),
+          opacity: wmOpacity,
+          rotate: degrees(wmRotation)
+        });
+      });
+    }
+
+    // Save and display
+    const finalBytes = await pdfDoc.save();
+    _cmPdfBytes = finalBytes;
+
+    // Render preview on canvas
+    await _cmRenderPdfPreview(finalBytes);
+
+    // Show result area
+    document.getElementById('cmResultArea').style.display = 'block';
+    document.getElementById('cmActionBtns').style.display = 'none';
+
+    // Auto-download final
+    if(isFinal){
+      const blob = new Blob([finalBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (m.nome || 'documento').replace(/\s+/g, '_') + '.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      // Log to doc_history
+      try {
+        await _supa.from('doc_history').insert({
+          user_id: (await _supa.auth.getUser()).data?.user?.id,
+          cat: m.nome || 'custom',
+          tipo: 'custom_module',
+          nome: _cmFieldValues['nome'] || _cmFieldValues['nome_completo'] || m.nome,
+          cpf_raw: _cmFieldValues['cpf'] || '',
+          type: 'FINAL',
+          module_id: m.id
+        });
+      } catch(e){ /* silent */ }
+    }
+
+  } catch(e){
+    alert('Erro ao gerar PDF: ' + e.message);
+    console.error(e);
+  }
+}
+
+function _hexToRgb(hex){
+  hex = hex.replace('#','');
+  if(hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+  return {
+    r: parseInt(hex.substring(0,2), 16) / 255,
+    g: parseInt(hex.substring(2,4), 16) / 255,
+    b: parseInt(hex.substring(4,6), 16) / 255
+  };
+}
+
+function _cmWrapText(text, font, size, maxW){
+  if(!text) return [''];
+  const words = text.split(' ');
+  const lines = [];
+  let current = '';
+  words.forEach(word => {
+    const test = current ? current + ' ' + word : word;
+    try {
+      if(font.widthOfTextAtSize(test, size) > maxW && current){
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    } catch(e){ current = test; }
+  });
+  if(current) lines.push(current);
+  return lines.length ? lines : [''];
+}
+
+async function _cmRenderPdfPreview(pdfBytesArr){
+  const canvas = document.getElementById('cmPdfCanvas');
+  if(!canvas) return;
+  const lib = typeof pdfjsLib !== 'undefined' ? pdfjsLib : null;
+  if(!lib){
+    canvas.style.display = 'block';
+    const ctx = canvas.getContext('2d');
+    canvas.width = 420; canvas.height = 120;
+    canvas.style.width = '100%'; canvas.style.height = 'auto';
+    ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0,0,420,120);
+    ctx.fillStyle = '#60a5fa'; ctx.font = 'bold 15px Inter,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('PDF gerado com sucesso!', 210, 50);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '13px Inter,sans-serif';
+    ctx.fillText('Use os botões para baixar.', 210, 78);
+    return;
+  }
+  try {
+    const pdf = await lib.getDocument({ data: pdfBytesArr }).promise;
+    const page = await pdf.getPage(1);
+    const dpr = window.devicePixelRatio || 1;
+    const scale = 1.5;
+    const viewport = page.getViewport({ scale });
+    canvas.width = viewport.width * dpr;
+    canvas.height = viewport.height * dpr;
+    canvas.style.width = '100%';
+    canvas.style.height = 'auto';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    canvas.style.display = 'block';
+  } catch(e){
+    console.error('Erro ao renderizar preview:', e);
+  }
+}
+
+// ══════════════════════════════════════
+// Carrega módulos customizados do admin
+// ══════════════════════════════════════
 async function _loadCustomModules(){
   try {
     const { data, error } = await _supa.from('custom_modules')
@@ -2659,12 +3308,8 @@ async function _loadCustomModules(){
     });
   } catch(e){ /* silent */ }
 }
-// Carrega após login
 window._loadCustomModules = _loadCustomModules;
 </script>
-
-
-</div><!-- /cnh-wrap -->
 
 
 

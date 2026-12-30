@@ -348,6 +348,32 @@ tbody tr:hover{background:#f8fafb}
 .ve-props-panel .ve-prop input[type="checkbox"]{width:14px;height:14px}
 .ve-toolbar-group{display:flex;align-items:center;gap:4px;padding:0 6px;border-right:1px solid var(--bd)}
 .ve-toolbar-group:last-child{border-right:none}
+/* ── GeradorModulo-ported styles ── */
+.mb-search-bar{display:flex;align-items:center;gap:6px;margin-bottom:10px;position:relative}
+.mb-search-bar input{flex:1;font-size:12px;padding:6px 10px 6px 28px;border-radius:8px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)}
+.mb-search-bar .search-icon{position:absolute;left:10px;font-size:12px;color:var(--mt);pointer-events:none}
+.mb-search-bar input:focus{border-color:var(--accent);outline:none}
+.mb-field-pack-menu{position:absolute;top:100%;left:0;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:60;min-width:200px;padding:4px;display:none}
+.mb-field-pack-menu.open{display:block}
+.mb-field-pack-menu .pack-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px;color:var(--tx);transition:background .12s}
+.mb-field-pack-menu .pack-item:hover{background:var(--accent);color:#fff}
+.mb-field-pack-menu .pack-item .pack-desc{font-size:10px;color:var(--mt)}
+.mb-field-pack-menu .pack-item:hover .pack-desc{color:rgba(255,255,255,.7)}
+.mb-batch-bar{display:none;align-items:center;gap:6px;padding:8px 12px;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:10px;margin-bottom:10px;flex-wrap:wrap}
+.mb-batch-bar.on{display:flex}
+.mb-batch-bar .batch-count{font-size:12px;font-weight:700;color:var(--accent)}
+.mb-batch-bar .batch-sep{width:1px;height:18px;background:var(--bd)}
+.field-card-multi{border-left:3px solid var(--accent)!important}
+.ve-ctx-menu{position:fixed;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:999;min-width:160px;padding:4px;display:none}
+.ve-ctx-menu.open{display:block}
+.ve-ctx-menu .ctx-item{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:7px;cursor:pointer;font-size:12px;color:var(--tx);transition:background .1s}
+.ve-ctx-menu .ctx-item:hover{background:var(--accent);color:#fff}
+.ve-ctx-menu .ctx-item.danger{color:var(--dg)}
+.ve-ctx-menu .ctx-item.danger:hover{background:var(--dg);color:#fff}
+.ve-ctx-menu .ctx-sep{height:1px;background:var(--bd);margin:3px 8px}
+.ve-eyedrop-fb{position:fixed;pointer-events:none;border-radius:50%;width:30px;height:30px;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.5);z-index:999;opacity:0;transition:opacity .4s}
+.mb-cat-badge{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.mb-lock-indicator{font-size:9px;color:var(--dg);margin-left:2px}
 .ve-crosshair-h,.ve-crosshair-v{position:absolute;pointer-events:none;z-index:10;display:none}
 .ve-crosshair-h{left:0;width:100%;height:1px;border-top:1px dashed rgba(239,68,68,.5)}
 .ve-crosshair-v{top:0;height:100%;width:1px;border-left:1px dashed rgba(239,68,68,.5)}
@@ -1500,11 +1526,39 @@ tbody tr:hover{background:#f8fafb}
       </div>
 
       <div class="mb-tab-content" id="mbTabFields">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-          <button class="btn btn-info btn-sm" id="btnAddField">+ Adicionar campo</button>
-          <button class="btn btn-ghost btn-sm" id="btnAddFieldGroup">+ Adicionar seção</button>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+          <button class="btn btn-info btn-sm" id="btnAddField">+ Campo</button>
+          <button class="btn btn-ghost btn-sm" id="btnAddFieldGroup">+ Seção</button>
+          <div style="position:relative;display:inline-block">
+            <button class="btn btn-ghost btn-sm" id="btnFieldPacks" title="Pacotes de campos prontos">📦 Pacotes</button>
+            <div class="mb-field-pack-menu" id="mbFieldPackMenu">
+              <div class="pack-item" data-pack="generic"><span>📄</span><div><b>Genérico</b><div class="pack-desc">Nome, Data, Assinatura</div></div></div>
+              <div class="pack-item" data-pack="doc"><span>🪪</span><div><b>Documento ID</b><div class="pack-desc">Nome, Foto, Assinatura, Data, Estado, Cidade</div></div></div>
+              <div class="pack-item" data-pack="medico"><span>🩺</span><div><b>Médico</b><div class="pack-desc">Nome, CRM, CID, Data, Assinatura</div></div></div>
+              <div class="pack-item" data-pack="endereco"><span>📍</span><div><b>Endereço</b><div class="pack-desc">CEP, Rua, Número, Bairro, Cidade, UF</div></div></div>
+            </div>
+          </div>
           <div style="flex:1"></div>
+          <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer" title="Modo multi-seleção"><input type="checkbox" id="mbMultiSelectMode" style="width:13px;height:13px"> Multi</label>
           <span class="muted" style="font-size:11px" id="mbFieldCount">0 campos</span>
+        </div>
+        <!-- Search/filter bar -->
+        <div class="mb-search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="mbFieldSearch" placeholder="Buscar campos..." autocomplete="off">
+        </div>
+        <!-- Batch edit bar (shown when multi-selecting) -->
+        <div class="mb-batch-bar" id="mbBatchBar">
+          <span class="batch-count" id="mbBatchCount">0 selecionados</span>
+          <span class="batch-sep"></span>
+          <button class="btn btn-ghost btn-sm" onclick="_mbBatchSetProp('bold',true)" title="Negrito todos">B</button>
+          <button class="btn btn-ghost btn-sm" onclick="_mbBatchSetProp('italic',true)" title="Itálico todos">I</button>
+          <input type="color" id="mbBatchColor" title="Cor de todos" style="width:28px;height:24px;cursor:pointer;border:none;background:none">
+          <input type="number" id="mbBatchFontSize" placeholder="Tam" title="Tamanho de todos" style="width:50px;font-size:11px;padding:3px 6px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)" min="4" max="120">
+          <select id="mbBatchAlign" title="Alinhamento" style="font-size:11px;padding:3px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)"><option value="">Align</option><option value="left">Esq</option><option value="center">Centro</option><option value="right">Dir</option></select>
+          <span class="batch-sep"></span>
+          <button class="btn btn-danger btn-sm" onclick="_mbBatchDelete()" title="Remover selecionados">🗑</button>
+          <button class="btn btn-ghost btn-sm" onclick="_mbClearMultiSel()" title="Limpar seleção">✕</button>
         </div>
         <div id="mbFieldsList"></div>
       </div>
@@ -1555,6 +1609,12 @@ tbody tr:hover{background:#f8fafb}
           <button class="btn btn-ghost btn-sm" id="veLayerUp" title="Layer acima" style="padding:3px 6px;font-size:11px">⬆ Lyr</button>
           <button class="btn btn-ghost btn-sm" id="veLayerDown" title="Layer abaixo" style="padding:3px 6px;font-size:11px">⬇ Lyr</button>
           <button class="btn btn-ghost btn-sm" id="veDeleteField" title="Remover campo selecionado" style="padding:3px 6px;font-size:11px;color:var(--dg)">🗑</button>
+          <span style="width:1px;height:18px;background:var(--bd);margin:0 4px"></span>
+          <span style="font-size:10px;font-weight:700;color:var(--mt);margin-right:2px">EXTRA</span>
+          <button class="btn btn-ghost btn-sm" id="veDuplicateField" title="Duplicar campo selecionado" style="padding:3px 6px;font-size:11px">📋 Duplicar</button>
+          <button class="btn btn-ghost btn-sm" id="veEyedropper" title="Conta-gotas — amostrar cor do PDF" style="padding:3px 6px;font-size:11px">💧 Cor</button>
+          <button class="btn btn-ghost btn-sm" id="veAutoFontColor" title="Cor automática por contraste" style="padding:3px 6px;font-size:11px">🎯 Auto</button>
+          <button class="btn btn-ghost btn-sm" id="veLockAll" title="Travar/destravar todos os campos" style="padding:3px 6px;font-size:11px">🔒 Lock</button>
         </div>
         <!-- Inline property panel (selected field) -->
         <div class="ve-props-panel" id="vePropsPanel" style="margin-top:8px;display:none">
@@ -1625,6 +1685,21 @@ tbody tr:hover{background:#f8fafb}
     </div>
   </div>
 </div>
+
+<!-- Context Menu (visual editor) -->
+<div class="ve-ctx-menu" id="veCtxMenu">
+  <div class="ctx-item" data-ctx="edit">✏️ Editar campo</div>
+  <div class="ctx-item" data-ctx="duplicate">📋 Duplicar</div>
+  <div class="ctx-item" data-ctx="copyfmt">🎨 Copiar formatação</div>
+  <div class="ctx-item" data-ctx="pastefmt">📋 Colar formatação</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-ctx="lock">🔒 Travar/Destravar</div>
+  <div class="ctx-item" data-ctx="autofont">🎯 Cor automática</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" data-ctx="delete">🗑 Remover campo</div>
+</div>
+<!-- Eyedropper feedback dot -->
+<div class="ve-eyedrop-fb" id="veEyedropFb"></div>
 
 <!-- Modal Field Editor -->
 <div class="overlay hidden" id="mFieldEditor">
@@ -4277,28 +4352,47 @@ function _renderBuilderFields(){
   const container = $('mbFieldsList');
   if(!container) return;
   if($('mbFieldCount')) $('mbFieldCount').textContent = m.campos.length + ' campos';
+  const isMulti = $('mbMultiSelectMode') && $('mbMultiSelectMode').checked;
+  // Apply search filter
+  const filterQ = _mbFieldFilter || '';
   // Group fields by grupo
   const groups = {};
-  m.campos.forEach((f, i) => { const g = f.grupo || ''; if(!groups[g]) groups[g] = []; groups[g].push({f, i}); });
+  m.campos.forEach((f, i) => {
+    if(filterQ && !(f.label||'').toLowerCase().includes(filterQ) && !(f.tipo||'').toLowerCase().includes(filterQ) && !(f.grupo||'').toLowerCase().includes(filterQ)) return;
+    const g = f.grupo || ''; if(!groups[g]) groups[g] = []; groups[g].push({f, i});
+  });
+  // Category colors (cycle through for distinct groups)
+  const CAT_COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#84cc16'];
+  const groupNames = Object.keys(groups).filter(Boolean);
+  const groupColorMap = {};
+  groupNames.forEach((g,idx) => { groupColorMap[g] = CAT_COLORS[idx % CAT_COLORS.length]; });
   let html = '';
   for(const [group, items] of Object.entries(groups)){
-    if(group) html += `<div class="section-t" style="margin-top:12px">${esc(group)}</div>`;
+    if(group){
+      const gColor = groupColorMap[group] || '#666';
+      html += `<div class="section-t" style="margin-top:12px"><span class="mb-cat-badge" style="background:${gColor}"></span>${esc(group)} <span class="muted" style="font-size:10px">(${items.length})</span></div>`;
+    }
     html += items.map(({f, i}) => {
       const icon = FIELD_TYPE_ICONS[f.tipo] || '📝';
       const badges = [];
       if(f.obrigatorio) badges.push('<span class="pill ok" style="font-size:9px;padding:1px 5px">req</span>');
       if(f.condicional_campo) badges.push('<span class="pill info" style="font-size:9px;padding:1px 5px">cond</span>');
+      if(f.mascara) badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#6366f1;color:#fff">mask</span>');
+      const isSelected = _mbMultiSel.has(i);
       const typeBadge = ['foto','assinatura','tabela','calculado','barcode','repetidor','data_auto','numero_seq'].includes(f.tipo) ?
         `<span class="field-type-badge ${f.tipo}">${esc(f.tipo)}</span>` : '';
-      return `<div class="card" style="margin-bottom:6px" data-field-idx="${i}">
+      const lockBadge = m.coordenadas[i]?._locked ? '<span class="mb-lock-indicator">🔒</span>' : '';
+      return `<div class="card${isSelected?' field-card-multi':''}" style="margin-bottom:6px" data-field-idx="${i}">
         <div class="card-b" style="display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap">
+          ${isMulti ? `<input type="checkbox" class="mb-multi-cb" data-multi-idx="${i}" ${isSelected?'checked':''} style="width:14px;height:14px;cursor:pointer">` : ''}
           <span style="font-size:14px;cursor:grab" class="drag-handle" draggable="true" data-drag-idx="${i}">⠿</span>
           <span style="font-size:14px">${icon}</span>
           <div style="flex:1;min-width:100px">
-            <div style="font-weight:700;font-size:12.5px">${esc(f.label || 'Campo ' + (i+1))} ${typeBadge}</div>
+            <div style="font-weight:700;font-size:12.5px">${esc(f.label || 'Campo ' + (i+1))} ${typeBadge} ${lockBadge}</div>
             <div class="muted" style="font-size:10px">${esc(f.tipo)} ${badges.join(' ')}</div>
           </div>
           <div style="display:flex;gap:4px">
+            <button class="btn btn-ghost btn-sm" data-dup-field="${i}" title="Duplicar">📋</button>
             <button class="btn btn-ghost btn-sm" data-move-up="${i}" title="Mover para cima" ${i===0?'disabled':''}>↑</button>
             <button class="btn btn-ghost btn-sm" data-move-down="${i}" title="Mover para baixo" ${i===m.campos.length-1?'disabled':''}>↓</button>
             <button class="btn btn-ghost btn-sm" data-edit-field="${i}">Editar</button>
@@ -4317,8 +4411,17 @@ function _renderBuilderFields(){
     btn.addEventListener('click', () => {
       m.campos.splice(parseInt(btn.dataset.delField), 1);
       m.coordenadas.splice(parseInt(btn.dataset.delField), 1);
+      _mbMultiSel.delete(parseInt(btn.dataset.delField));
       _renderBuilderFields();
     });
+  });
+  // Duplicate field buttons
+  container.querySelectorAll('[data-dup-field]').forEach(btn => {
+    btn.addEventListener('click', () => _mbDuplicateField(parseInt(btn.dataset.dupField)));
+  });
+  // Multi-select checkboxes
+  container.querySelectorAll('.mb-multi-cb').forEach(cb => {
+    cb.addEventListener('change', () => _mbToggleMultiSel(parseInt(cb.dataset.multiIdx)));
   });
   // Move up/down
   container.querySelectorAll('[data-move-up]').forEach(btn => {
@@ -4636,10 +4739,11 @@ async function _drawPdfPage(){
       if(coord.bold) div.style.fontWeight = '900';
       if(coord.italic) div.style.fontStyle = 'italic';
       div.style.pointerEvents = 'auto';
-      // Label with size info
+      // Label with size info + lock indicator
       const icon = FIELD_TYPE_ICONS[f.tipo]||'';
       const label = f.label || 'Campo ' + (i+1);
-      div.innerHTML = icon + ' ' + esc(label) + '<span class="fm-coords" id="fmCoord'+i+'">'+Math.round(coord.x)+','+Math.round(coord.y)+'</span><div class="fm-resize"></div>';
+      const lockIcon = coord._locked ? ' 🔒' : '';
+      div.innerHTML = icon + ' ' + esc(label) + lockIcon + '<span class="fm-coords" id="fmCoord'+i+'">'+Math.round(coord.x)+','+Math.round(coord.y)+'</span>' + (coord._locked ? '' : '<div class="fm-resize"></div>');
       div.dataset.fieldIdx = i;
       // Drag
       let startX, startY, origX, origY;
@@ -4681,15 +4785,18 @@ async function _drawPdfPage(){
       }
       div.addEventListener('mousedown', e => {
         if(e.target.classList.contains('fm-resize')) return;
+        if(coord._locked){ _veSelected = i; markers.querySelectorAll('.pdf-field-marker').forEach(m=>m.classList.remove('selected')); div.classList.add('selected'); _veUpdatePropsPanel(); return; }
         e.preventDefault(); _startDrag(e.clientX, e.clientY);
         _veUpdatePropsPanel();
       });
       div.addEventListener('touchstart', e => {
         if(e.target.classList.contains('fm-resize')) return;
+        if(coord._locked){ _veSelected = i; return; }
         e.preventDefault(); const t=e.touches[0]; _startDrag(t.clientX, t.clientY);
         _veUpdatePropsPanel();
       }, {passive:false});
       div.addEventListener('dblclick', () => _openFieldEditor(i));
+      div.addEventListener('contextmenu', e => _veShowCtxMenu(e, i));
       // Resize handle
       const resizeH = div.querySelector('.fm-resize');
       if(resizeH){
@@ -4719,6 +4826,8 @@ async function _drawPdfPage(){
       markers.appendChild(div);
     });
     _veUpdatePropsPanel();
+    // Eyedropper click on canvas
+    canvas.onclick = e => { if(_veEyedropperActive) _veDoEyedrop(e); };
   } catch(e){ $('veCanvasWrap').innerHTML = '<div class="muted" style="padding:20px;text-align:center">Erro ao renderizar PDF: ' + esc(e.message) + '</div>'; }
 }
 
@@ -4908,16 +5017,15 @@ $('mbPdfUpload').addEventListener('change', e => {
   reader.readAsDataURL(file);
 });
 
-// Test fill with fake data
+// Test fill with SMART auto-fill (ported from GeradorModulo _smartVal)
 $('mbTestFill').addEventListener('click', () => {
   const m = _modBuilderState;
   if(!m || !m.campos.length){ toast('Adicione campos primeiro', 'error'); return; }
-  const fakeData = { texto:'João da Silva', numero:'12345', cpf:'123.456.789-00', telefone:'(11)99999-0000', data:'01/01/1990', email:'joao@email.com', select:'Opção 1', textarea:'Texto de exemplo longo para testar quebra de linha automática.', moeda:'R$ 1.234,56', hora:'14:30', endereco:'Rua Exemplo, 123 - Centro, São Paulo/SP', cid:'J06.9 - Infecção aguda das vias aéreas superiores', crm:'CRM/SP 123456', data_auto: new Date().toLocaleDateString('pt-BR'), numero_seq: 'DOC-00001', checkbox: 'Sim', checkbox_visual:'✓', radio_visual:'Masculino' };
-  const filled = m.campos.map(f => ({ label: f.label, tipo: f.tipo, valor: fakeData[f.tipo] || 'Exemplo' }));
-  let msg = '🧪 Teste de preenchimento:\n\n';
-  filled.forEach(f => { msg += `${f.label}: ${f.valor}\n`; });
+  const filled = m.campos.map(f => ({ label: f.label, tipo: f.tipo, valor: _mbSmartVal(f) }));
+  let msg = '🧪 Teste inteligente de preenchimento:\n\n';
+  filled.forEach(f => { if(f.valor && !f.valor.startsWith('[')) msg += `${f.label}: ${f.valor}\n`; });
   alert(msg);
-  toast('Teste concluído — verifique os valores', 'ok');
+  toast('Teste inteligente concluído — valores baseados nos labels dos campos', 'ok');
 });
 
 // Validation steps
@@ -5020,12 +5128,15 @@ $('mbSalvar').addEventListener('click', async () => {
       nome: m.nome, icone: m.icone, cor: m.cor, descricao: m.descricao,
       categoria: m.categoria, preco_creditos: m.preco_creditos, status: m.status,
       pdf_base_b64: m.pdf_base_b64, paginas: m.paginas,
-      campos: JSON.stringify(m.campos), coordenadas: JSON.stringify(m.coordenadas),
-      regras: JSON.stringify(m.regras),
+      // jsonb columns — pass raw objects, NOT JSON.stringify (double-encodes!)
+      campos: m.campos,
+      coordenadas: m.coordenadas,
+      regras: m.regras,
+      validation_steps: m.validation_steps || [],
+      field_validations: m.field_validations || [],
+      // text columns — these DO need JSON.stringify
       watermark: JSON.stringify(m.watermark),
       static_images: JSON.stringify(m.static_images || []),
-      validation_steps: JSON.stringify(m.validation_steps || []),
-      field_validations: JSON.stringify(m.field_validations || []),
       seq_num: m.seq_num, seq_prefix: m.seq_prefix,
       updated_at: new Date().toISOString(),
     };
@@ -5045,6 +5156,351 @@ $('mbSalvar').addEventListener('click', async () => {
     await loadAll();
   } catch(e){ toast('Erro: ' + e.message, 'error'); }
   finally { $('mbSalvar').disabled = false; }
+});
+
+// ══════════════════════════════════════════════════════════════
+//  GERADOR MÓDULO FEATURES (ported from GeradorModulo repo)
+// ══════════════════════════════════════════════════════════════
+
+// ── FIELD PACKS ──
+const _FIELD_PACKS = {
+  generic: [
+    { tipo:'texto', label:'Nome completo', placeholder:'Nome completo', obrigatorio:true, grupo:'Dados pessoais' },
+    { tipo:'data', label:'Data de emissão', placeholder:'DD/MM/AAAA', grupo:'Dados pessoais' },
+    { tipo:'assinatura', label:'Assinatura', grupo:'Dados pessoais', sig_w:300, sig_h:100 },
+  ],
+  doc: [
+    { tipo:'texto', label:'Nome completo', placeholder:'Nome completo', obrigatorio:true, grupo:'Identificação' },
+    { tipo:'foto', label:'Foto 3x4', grupo:'Identificação', foto_w:90, foto_h:120 },
+    { tipo:'assinatura', label:'Assinatura', grupo:'Identificação', sig_w:300, sig_h:100 },
+    { tipo:'data', label:'Data de emissão', placeholder:'DD/MM/AAAA', grupo:'Identificação' },
+    { tipo:'select', label:'Estado', options:['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'], grupo:'Localidade' },
+    { tipo:'texto', label:'Cidade', placeholder:'Cidade', grupo:'Localidade' },
+  ],
+  medico: [
+    { tipo:'texto', label:'Nome do paciente', placeholder:'Nome completo', obrigatorio:true, grupo:'Paciente' },
+    { tipo:'cpf', label:'CPF do paciente', mascara:'###.###.###-##', grupo:'Paciente' },
+    { tipo:'cid', label:'CID-10', placeholder:'J06.9', grupo:'Diagnóstico' },
+    { tipo:'textarea', label:'Descrição clínica', placeholder:'Descrição do quadro', grupo:'Diagnóstico' },
+    { tipo:'crm', label:'CRM do médico', placeholder:'CRM/UF 000000', grupo:'Profissional' },
+    { tipo:'data', label:'Data de emissão', placeholder:'DD/MM/AAAA', grupo:'Profissional' },
+    { tipo:'assinatura', label:'Assinatura do médico', grupo:'Profissional', sig_w:300, sig_h:100 },
+  ],
+  endereco: [
+    { tipo:'texto', label:'CEP', placeholder:'00000-000', mascara:'#####-###', grupo:'Endereço' },
+    { tipo:'texto', label:'Rua / Logradouro', placeholder:'Rua, Avenida...', grupo:'Endereço' },
+    { tipo:'texto', label:'Número', placeholder:'Nº', grupo:'Endereço' },
+    { tipo:'texto', label:'Complemento', placeholder:'Apt, Sala...', grupo:'Endereço' },
+    { tipo:'texto', label:'Bairro', placeholder:'Bairro', grupo:'Endereço' },
+    { tipo:'texto', label:'Cidade', placeholder:'Cidade', grupo:'Endereço' },
+    { tipo:'select', label:'UF', options:['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'], grupo:'Endereço' },
+  ]
+};
+
+$('btnFieldPacks').addEventListener('click', e => {
+  e.stopPropagation();
+  $('mbFieldPackMenu').classList.toggle('open');
+});
+document.addEventListener('click', () => $('mbFieldPackMenu').classList.remove('open'));
+$('mbFieldPackMenu').addEventListener('click', e => {
+  const item = e.target.closest('.pack-item');
+  if(!item) return;
+  const kind = item.dataset.pack;
+  _mbAddFieldPack(kind);
+  $('mbFieldPackMenu').classList.remove('open');
+});
+
+function _mbAddFieldPack(kind){
+  const m = _modBuilderState; if(!m) return;
+  const pack = _FIELD_PACKS[kind]; if(!pack) return;
+  const existing = new Set((m.campos||[]).map(f => (f.label||'').toLowerCase()));
+  const toAdd = pack.filter(p => !existing.has(p.label.toLowerCase()));
+  if(!toAdd.length){ toast('Todos os campos desse pacote já existem', 'info'); return; }
+  let curY = 50 + m.campos.length * 30;
+  toAdd.forEach(p => {
+    const f = { ...p, nome: p.label.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,''), validacao:'', valor_padrao:'', condicional_campo:'', condicional_valor:'', condicional_op:'==', tooltip:'', hidden:false };
+    if(!f.obrigatorio) f.obrigatorio = false;
+    if(!f.mascara) f.mascara = '';
+    if(!f.placeholder) f.placeholder = '';
+    m.campos.push(f);
+    m.coordenadas.push({ x:50, y:Math.max(50, 700-curY), fontSize:12, fontFamily:'Helvetica', color:'#000000', rotation:0, maxWidth:200, pagina:1, opacity:100, lineHeight:1.2, zIndex:0, bold:false, italic:false, textAlign:'left' });
+    curY += 30;
+  });
+  _renderBuilderFields();
+  toast('✨ ' + toAdd.length + ' campo(s) adicionado(s) — ' + (pack.length - toAdd.length) + ' já existiam', 'ok');
+}
+
+// ── SMART AUTO-FILL ──
+const _SMART_NAMES = ['João da Silva','Maria Oliveira Santos','Carlos Eduardo Pereira','Ana Paula Ferreira','Pedro Henrique Costa','Juliana Mendes Souza','Lucas Gabriel Lima','Fernanda Rodrigues','Rafael Almeida Neto','Camila Barbosa'];
+const _SMART_CITIES = ['São Paulo','Rio de Janeiro','Belo Horizonte','Curitiba','Porto Alegre','Salvador','Recife','Fortaleza','Brasília','Goiânia','Manaus','Florianópolis','Campinas','Belém','Vitória'];
+const _SMART_ORGS = ['SSP','DETRAN','IFP','DGPC','SDS','PC','SSPDS','SESP','SSP/SJDS'];
+function _rnd(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function _rndCPF(){ const d=()=>Math.floor(Math.random()*10); return ''+d()+d()+d()+'.'+d()+d()+d()+'.'+d()+d()+d()+'-'+d()+d(); }
+function _rndRG(){ const d=()=>Math.floor(Math.random()*10); return ''+d()+d()+'.'+d()+d()+d()+'.'+d()+d()+d()+'-'+d(); }
+function _rndDate(past){ const y=past?(1970+Math.floor(Math.random()*40)):(2024+Math.floor(Math.random()*5)); const m=1+Math.floor(Math.random()*12); const d=1+Math.floor(Math.random()*28); return String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y; }
+function _rndNum(len){ let s=''; for(let i=0;i<len;i++) s+=Math.floor(Math.random()*10); return s; }
+function _rndAlpha(len){ const c='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; let s=''; for(let i=0;i<len;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+
+function _mbSmartVal(f){
+  const lbl = (f.label||'').toLowerCase();
+  const tipo = f.tipo;
+  if(tipo === 'foto') return '[foto_base64]';
+  if(tipo === 'assinatura') return '[assinatura_base64]';
+  if(tipo === 'data_auto') return new Date().toLocaleDateString('pt-BR');
+  if(tipo === 'checkbox' || tipo === 'checkbox_visual') return 'Sim';
+  if(tipo === 'select' && f.options?.length) return _rnd(f.options);
+  if(tipo === 'moeda') return 'R$ ' + (Math.floor(Math.random()*10000)/100).toFixed(2).replace('.',',');
+  if(tipo === 'hora') return String(Math.floor(Math.random()*24)).padStart(2,'0')+':'+String(Math.floor(Math.random()*60)).padStart(2,'0');
+  if(/cpf/.test(lbl)) return _rndCPF();
+  if(/rg|registro geral/.test(lbl)) return _rndRG();
+  if(/cnh|habilitação|habilitacao|renach/.test(lbl)) return _rndAlpha(11);
+  if(/data.*nasc|nascimento/.test(lbl)) return _rndDate(true);
+  if(/validade|vencimento/.test(lbl)) return _rndDate(false);
+  if(/data|emiss[aã]o/.test(lbl)) return _rndDate(false);
+  if(/categ/.test(lbl)) return _rnd(['A','B','AB','C','D','E','AC','AD','AE']);
+  if(/cidade|munic[íi]pio|local/.test(lbl)) return _rnd(_SMART_CITIES);
+  if(/estado|uf$/.test(lbl)) return _rnd(['SP','RJ','MG','PR','RS','BA','CE','PE','GO','SC']);
+  if(/[óo]rg[aã]o|orgao|emissor/.test(lbl)) return _rnd(_SMART_ORGS);
+  if(/cep/.test(lbl)) return _rndNum(5)+'-'+_rndNum(3);
+  if(/telefone|cel|fone/.test(lbl)) return '('+_rndNum(2)+') 9'+_rndNum(4)+'-'+_rndNum(4);
+  if(/email|e-mail/.test(lbl)) return _rnd(_SMART_NAMES).split(' ')[0].toLowerCase()+'@email.com';
+  if(/n[uú]mero|num/.test(lbl)) return _rndNum(7);
+  if(/crm/.test(lbl)) return 'CRM/'+_rnd(['SP','RJ','MG'])+' '+_rndNum(6);
+  if(/cid/.test(lbl)) return _rnd(['J06.9','A09','K29.7','I10','E11','M54.5','G43.9']);
+  if(/rua|logradouro/.test(lbl)) return 'Rua '+_rnd(_SMART_NAMES).split(' ').pop()+', '+Math.floor(Math.random()*2000+1);
+  if(/bairro/.test(lbl)) return _rnd(['Centro','Jardins','Vila Nova','Boa Vista','Santa Cruz','São José','Liberdade']);
+  if(/complemento/.test(lbl)) return _rnd(['Apto 42','Sala 10','Bloco B','','Casa 3']);
+  if(/obs|observ/.test(lbl)) return 'Sem observações';
+  if(/sobrenome/.test(lbl)) return _rnd(_SMART_NAMES).split(' ').pop();
+  if(/nome/.test(lbl)) return _rnd(_SMART_NAMES);
+  if(/pais|country/.test(lbl)) return 'Brasil';
+  if(tipo === 'numero') return String(Math.floor(Math.random()*99999));
+  if(tipo === 'textarea') return 'Texto de exemplo para testar a quebra de linha automática no campo de texto longo do documento.';
+  return _rnd(_SMART_NAMES);
+}
+
+// ── FIELD SEARCH / FILTER ──
+let _mbFieldFilter = '';
+$('mbFieldSearch').addEventListener('input', () => {
+  _mbFieldFilter = $('mbFieldSearch').value.trim().toLowerCase();
+  _renderBuilderFields();
+});
+
+// ── MULTI-SELECT / BATCH EDIT ──
+let _mbMultiSel = new Set();
+function _mbToggleMultiSel(idx){
+  if(_mbMultiSel.has(idx)) _mbMultiSel.delete(idx);
+  else _mbMultiSel.add(idx);
+  _mbUpdateBatchBar();
+  _renderBuilderFields();
+}
+function _mbClearMultiSel(){
+  _mbMultiSel.clear();
+  if($('mbMultiSelectMode')) $('mbMultiSelectMode').checked = false;
+  _mbUpdateBatchBar();
+  _renderBuilderFields();
+}
+function _mbUpdateBatchBar(){
+  const bar = $('mbBatchBar');
+  if(!bar) return;
+  bar.classList.toggle('on', _mbMultiSel.size > 1);
+  if($('mbBatchCount')) $('mbBatchCount').textContent = _mbMultiSel.size + ' selecionados';
+}
+function _mbBatchSetProp(prop, val){
+  const m = _modBuilderState; if(!m) return;
+  _mbMultiSel.forEach(idx => {
+    if(idx < m.coordenadas.length){
+      m.coordenadas[idx][prop] = val;
+    }
+  });
+  _drawPdfPage();
+  toast(_mbMultiSel.size + ' campos atualizados', 'ok');
+}
+function _mbBatchDelete(){
+  const m = _modBuilderState; if(!m) return;
+  if(!confirm('Remover ' + _mbMultiSel.size + ' campos selecionados?')) return;
+  const idxs = [..._mbMultiSel].sort((a,b) => b-a);
+  idxs.forEach(i => { m.campos.splice(i,1); m.coordenadas.splice(i,1); });
+  _mbMultiSel.clear();
+  _mbUpdateBatchBar();
+  _renderBuilderFields();
+  _drawPdfPage();
+  toast(idxs.length + ' campos removidos', 'ok');
+}
+// Batch color
+if($('mbBatchColor')) $('mbBatchColor').addEventListener('input', () => {
+  _mbBatchSetProp('color', $('mbBatchColor').value);
+});
+// Batch font size
+if($('mbBatchFontSize')) $('mbBatchFontSize').addEventListener('change', () => {
+  const v = parseInt($('mbBatchFontSize').value);
+  if(v >= 4 && v <= 120) _mbBatchSetProp('fontSize', v);
+});
+// Batch align
+if($('mbBatchAlign')) $('mbBatchAlign').addEventListener('change', () => {
+  const v = $('mbBatchAlign').value;
+  if(v) _mbBatchSetProp('textAlign', v);
+  $('mbBatchAlign').value = '';
+});
+
+// ── DUPLICATE FIELD ──
+function _mbDuplicateField(idx){
+  const m = _modBuilderState; if(!m || idx < 0 || idx >= m.campos.length) return;
+  const fClone = JSON.parse(JSON.stringify(m.campos[idx]));
+  fClone.label = fClone.label + ' (cópia)';
+  fClone.nome = (fClone.nome||'') + '_copia';
+  const cClone = JSON.parse(JSON.stringify(m.coordenadas[idx] || {}));
+  cClone.x = (cClone.x || 50) + 20;
+  cClone.y = (cClone.y || 50) - 20;
+  m.campos.splice(idx+1, 0, fClone);
+  m.coordenadas.splice(idx+1, 0, cClone);
+  _renderBuilderFields();
+  _drawPdfPage();
+  toast('Campo duplicado: ' + fClone.label, 'ok');
+}
+
+// ── EYEDROPPER TOOL ──
+let _veEyedropperActive = false;
+$('veEyedropper').addEventListener('click', () => {
+  _veEyedropperActive = !_veEyedropperActive;
+  $('veEyedropper').style.background = _veEyedropperActive ? 'var(--accent)' : '';
+  $('veEyedropper').style.color = _veEyedropperActive ? '#fff' : '';
+  const canvas = $('veCanvas');
+  if(canvas) canvas.style.cursor = _veEyedropperActive ? 'crosshair' : '';
+  if(_veEyedropperActive) toast('Clique no PDF para amostrar uma cor', 'info');
+});
+
+function _veDoEyedrop(e){
+  if(!_veEyedropperActive) return;
+  const canvas = $('veCanvas'); if(!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const cx = (e.clientX - rect.left) * dpr;
+  const cy = (e.clientY - rect.top) * dpr;
+  const ctx = canvas.getContext('2d');
+  try {
+    const px = ctx.getImageData(Math.round(cx), Math.round(cy), 1, 1).data;
+    const hex = '#' + [px[0],px[1],px[2]].map(v => v.toString(16).padStart(2,'0')).join('');
+    // Apply to selected field
+    const m = _modBuilderState;
+    if(m && _veSelected >= 0 && m.coordenadas[_veSelected]){
+      m.coordenadas[_veSelected].color = hex;
+      _drawPdfPage();
+    }
+    // Visual feedback
+    const fb = $('veEyedropFb');
+    if(fb){
+      fb.style.left = (e.clientX - 15) + 'px';
+      fb.style.top = (e.clientY - 15) + 'px';
+      fb.style.background = hex;
+      fb.style.opacity = '1';
+      setTimeout(() => fb.style.opacity = '0', 600);
+    }
+    toast('Cor amostrada: ' + hex, 'ok');
+    // Deactivate
+    _veEyedropperActive = false;
+    $('veEyedropper').style.background = '';
+    $('veEyedropper').style.color = '';
+    canvas.style.cursor = '';
+  } catch(err){}
+}
+
+// ── AUTO FONT COLOR ──
+$('veAutoFontColor').addEventListener('click', () => {
+  const m = _modBuilderState; if(!m || _veSelected < 0) return;
+  const canvas = $('veCanvas'); if(!canvas) return;
+  const coord = m.coordenadas[_veSelected]; if(!coord) return;
+  const dpr = window.devicePixelRatio || 1;
+  const scale = _veZoom;
+  const pdfH = window._vePdfHeight || 792;
+  // Sample background color at field position
+  const sx = Math.round(coord.x * scale * dpr);
+  const sy = Math.round((pdfH - coord.y) * scale * dpr);
+  const ctx = canvas.getContext('2d');
+  try {
+    const size = 10;
+    const imgData = ctx.getImageData(Math.max(0,sx-size), Math.max(0,sy-size), size*2, size*2);
+    const d = imgData.data;
+    let rSum=0, gSum=0, bSum=0, n=0;
+    for(let i=0; i<d.length; i+=4){ rSum+=d[i]; gSum+=d[i+1]; bSum+=d[i+2]; n++; }
+    const rAvg = rSum/n, gAvg = gSum/n, bAvg = bSum/n;
+    const lum = (0.299*rAvg + 0.587*gAvg + 0.114*bAvg) / 255;
+    const newColor = lum < 0.5 ? '#ffffff' : '#000000';
+    coord.color = newColor;
+    _drawPdfPage();
+    toast('Cor auto: ' + newColor + (lum < 0.5 ? ' (fundo escuro)' : ' (fundo claro)'), 'ok');
+  } catch(err){ toast('Erro ao amostrar cor', 'error'); }
+});
+
+// ── LOCK ALL FIELDS ──
+let _veLockAll = false;
+$('veLockAll').addEventListener('click', () => {
+  _veLockAll = !_veLockAll;
+  $('veLockAll').textContent = _veLockAll ? '🔓 Unlock' : '🔒 Lock';
+  const m = _modBuilderState;
+  if(m && m.coordenadas){
+    m.coordenadas.forEach(c => { c._locked = _veLockAll; });
+  }
+  _drawPdfPage();
+  toast(_veLockAll ? 'Campos travados — não movem' : 'Campos destravados', 'ok');
+});
+
+// ── CONTEXT MENU (right-click on field markers) ──
+function _veShowCtxMenu(e, fieldIdx){
+  e.preventDefault();
+  e.stopPropagation();
+  const menu = $('veCtxMenu');
+  if(!menu) return;
+  _veSelected = fieldIdx;
+  menu.style.left = e.clientX + 'px';
+  menu.style.top = e.clientY + 'px';
+  menu.classList.add('open');
+  // Update lock item text
+  const m = _modBuilderState;
+  const lockItem = menu.querySelector('[data-ctx="lock"]');
+  if(lockItem && m && m.coordenadas[fieldIdx]){
+    lockItem.textContent = m.coordenadas[fieldIdx]._locked ? '🔓 Destravar' : '🔒 Travar';
+  }
+}
+document.addEventListener('click', () => {
+  const menu = $('veCtxMenu');
+  if(menu) menu.classList.remove('open');
+});
+$('veCtxMenu').addEventListener('click', e => {
+  const item = e.target.closest('.ctx-item');
+  if(!item) return;
+  const action = item.dataset.ctx;
+  const m = _modBuilderState;
+  if(!m || _veSelected < 0) return;
+  switch(action){
+    case 'edit': _openFieldEditor(_veSelected); break;
+    case 'duplicate': _mbDuplicateField(_veSelected); break;
+    case 'copyfmt':
+      _veCopiedFmt = {...m.coordenadas[_veSelected]};
+      delete _veCopiedFmt.x; delete _veCopiedFmt.y; delete _veCopiedFmt.pagina;
+      toast('Formatação copiada', 'ok'); break;
+    case 'pastefmt':
+      if(_veCopiedFmt){ Object.assign(m.coordenadas[_veSelected], _veCopiedFmt); _drawPdfPage(); toast('Formatação colada', 'ok'); }
+      else toast('Nada para colar — copie antes', 'error'); break;
+    case 'lock':
+      m.coordenadas[_veSelected]._locked = !m.coordenadas[_veSelected]._locked;
+      _drawPdfPage();
+      toast(m.coordenadas[_veSelected]._locked ? 'Campo travado' : 'Campo destravado', 'ok'); break;
+    case 'autofont':
+      $('veAutoFontColor').click(); break;
+    case 'delete':
+      if(confirm('Remover campo "' + (m.campos[_veSelected]?.label||'') + '"?')){
+        m.campos.splice(_veSelected,1); m.coordenadas.splice(_veSelected,1);
+        _veSelected = -1; _drawPdfPage(); _renderBuilderFields();
+      } break;
+  }
+  $('veCtxMenu').classList.remove('open');
+});
+
+// ── DUPLICATE FIELD BUTTON (visual editor) ──
+$('veDuplicateField').addEventListener('click', () => {
+  if(_veSelected >= 0) _mbDuplicateField(_veSelected);
+  else toast('Selecione um campo primeiro', 'error');
 });
 
 // ══════════════════════════════════════════════════════════════

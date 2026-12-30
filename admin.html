@@ -480,11 +480,11 @@ tbody tr:hover{background:#f8fafb}
       <span class="sub" id="lastSync" style="font-size:11px;white-space:nowrap"></span>
       <div class="top-actions" style="display:flex;gap:4px;align-items:center;flex-wrap:nowrap">
         <button class="btn btn-ghost btn-sm notif-bell" id="notifBellBtn" style="position:relative;font-size:16px;padding:4px 8px" title="Notificações">🔔<span id="notifBadge" style="display:none;position:absolute;top:-2px;right:-4px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;text-align:center;line-height:16px;padding:0 4px">0</span></button>
-        <button class="btn btn-ghost btn-sm" id="backupBtn" title="Fazer backup">📦</button>
-        <button class="btn btn-ghost btn-sm" id="backupsAutoBtn" title="Backups automáticos">🗓️</button>
-        <button class="btn btn-ghost btn-sm" id="desbloquearCpfBtn" title="Desbloquear CPF">🔓</button>
+        <button class="btn btn-ghost btn-sm" id="backupBtn" title="Fazer backup" style="display:none">📦</button>
+        <button class="btn btn-ghost btn-sm" id="backupsAutoBtn" title="Backups automáticos" style="display:none">🗓️</button>
+        <button class="btn btn-ghost btn-sm" id="desbloquearCpfBtn" title="Desbloquear CPF" style="display:none">🔓</button>
         <button class="btn btn-ghost btn-sm" id="darkModeBtn" title="Modo escuro">🌙</button>
-        <button class="btn btn-ghost btn-sm" id="exportCsvBtn" title="Exportar CSV">📊</button>
+        <button class="btn btn-ghost btn-sm" id="exportCsvBtn" title="Exportar CSV" style="display:none">📊</button>
         <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Atualizar dados">↻</button>
       </div>
     </header>
@@ -1785,6 +1785,7 @@ async function enterApp(session){
   $('login').classList.add('hidden');
   $('app').classList.remove('hidden');
   await loadAll();
+  showView(S.view || 'dashboard');
   if (S.timer) clearInterval(S.timer);
   S.timer = setInterval(loadAll, REFRESH_MS);
 }

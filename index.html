@@ -699,6 +699,102 @@ const SUPA_URL = 'https://bfxyoqvgdufhalvsdepn.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmeHlvcXZnZHVmaGFsdnNkZXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTk2OTYsImV4cCI6MjExMTI5NTY5Nn0.l0nWj6JZIKshRXCpk_qYyByndH2bB8asFYWJKDm3iQ8';
 const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 
+// ── Carrega configurações públicas do admin (aparência, tema, textos) ──
+// Roda antes do login — usa policy anon para ler apenas keys públicas.
+(async function _loadPublicSettings(){
+  try {
+    const { data, error } = await _supa.from('app_settings').select('key,value').limit(100);
+    if(error || !data) return;
+    const s = {};
+    data.forEach(r => { s[r.key] = r.value; });
+    window._appSettings = s;
+
+    // Título da página
+    if(s.app_name) document.title = s.app_name;
+
+    // Cores do tema — aplica nas CSS variables
+    const root = document.documentElement;
+    if(s.theme_primary){
+      root.style.setProperty('--g2', s.theme_primary);
+      root.style.setProperty('--gbtn', s.theme_primary);
+      root.style.setProperty('--bf', s.theme_primary);
+    }
+    if(s.theme_secondary){
+      root.style.setProperty('--g1', s.theme_secondary);
+      root.style.setProperty('--g3', s.theme_secondary);
+    }
+    if(s.theme_bg){
+      const auth = document.getElementById('authScreen');
+      if(auth) auth.style.background = s.theme_bg;
+    }
+
+    // Fontes
+    if(s.font_body && s.font_body !== 'Inter'){
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(s.font_body) + ':wght@400;500;600;700&display=swap';
+      document.head.appendChild(link);
+      root.style.fontFamily = "'" + s.font_body + "', sans-serif";
+    }
+
+    // Título e subtítulo do login
+    const titleEls = document.querySelectorAll('#authScreen [data-login-title]');
+    const subEls = document.querySelectorAll('#authScreen [data-login-sub]');
+    if(s.login_title){
+      // Atualiza todos os elementos com o título do app
+      titleEls.forEach(el => { el.textContent = s.login_title; });
+      // Se não encontrou elementos com data-attr, busca o título principal
+      if(!titleEls.length){
+        const splashTitle = document.querySelector('#authSplash > div:first-child');
+        if(splashTitle) splashTitle.innerHTML = '<span style="color:#fff">' + s.login_title.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
+        const formTitle = document.querySelector('#authFormWrap > div:first-child > div:first-child');
+        if(formTitle) formTitle.innerHTML = '<span style="color:#fff">' + s.login_title.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
+      }
+    }
+    if(s.login_subtitle){
+      subEls.forEach(el => { el.textContent = s.login_subtitle; });
+    }
+
+    // Logo customizada
+    if(s.logo_url){
+      const logoImg = document.createElement('img');
+      logoImg.src = s.logo_url;
+      logoImg.style.cssText = 'max-width:160px;max-height:80px;margin-bottom:8px';
+      const splashTitle = document.querySelector('#authSplash > div:first-child');
+      if(splashTitle) { splashTitle.innerHTML = ''; splashTitle.appendChild(logoImg); }
+    }
+
+    // Favicon
+    if(s.favicon_url){
+      let fav = document.querySelector('link[rel="icon"]');
+      if(!fav){ fav = document.createElement('link'); fav.rel = 'icon'; document.head.appendChild(fav); }
+      fav.href = s.favicon_url;
+    }
+
+    // Manutenção — bloqueia login (exibe mensagem)
+    if(s.maintenance_mode === 'true'){
+      const msg = s.maintenance_msg || 'Sistema em manutenção. Tente novamente mais tarde.';
+      const auth = document.getElementById('authFormWrap');
+      if(auth) auth.innerHTML = '<div style="text-align:center;padding:40px 20px"><div style="font-size:48px;margin-bottom:16px">🔧</div><h2 style="color:#fff;margin:0 0 12px">Manutenção</h2><p style="color:#94a3b8;font-size:14px;line-height:1.6">' + msg.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>') + '</p></div>';
+      // Bloqueia cadastro e login
+      const splash = document.getElementById('authSplash');
+      if(splash) splash.style.display = 'none';
+      if(auth) auth.style.display = 'block';
+    }
+
+    // Bloquear novos cadastros
+    if(s.allow_signups === 'false'){
+      window._signupsDisabled = true;
+    }
+
+    // Footer
+    if(s.footer_text){
+      window._customFooter = s.footer_text;
+    }
+
+  } catch(e){ /* silencioso — usa defaults hardcoded */ }
+})();
+
 // Log best-effort de falhas reais (PDF que não gerou, histórico que não salvou
 // etc.) pro admin ver na "visão rápida" do painel — nunca trava o fluxo do cliente.
 function _logSystemError(tipo, mensagem, detalhe){
@@ -1371,6 +1467,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
     const senha=document.getElementById('cadSenha').value;
     const conf=document.getElementById('cadConf').value;
     if(!nome){ showErr('cadErr','Informe seu nome.'); return; }
+    if(window._signupsDisabled){ showErr('cadErr','Novos cadastros estão temporariamente desativados.'); return; }
     if(!validEmail(email)){ showErr('cadErr','Informe um e-mail v\u00e1lido.'); return; }
     if(tel.replace(/\D/g,'').length<10){ showErr('cadErr','Informe um telefone v\u00e1lido.'); return; }
     if(senha.length<6){ showErr('cadErr','Senha deve ter no m\u00ednimo 6 caracteres.'); return; }

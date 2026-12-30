@@ -4342,7 +4342,23 @@ async function _drawPdfPage(){
   const m = _modBuilderState;
   if(!m || !m.pdf_base_b64) return;
   try {
+    // Ensure canvas exists (may have been replaced by error message)
+    let canvas = $('veCanvas');
+    if(!canvas){
+      const wrap = $('veCanvasWrap');
+      wrap.innerHTML = '<canvas id="veCanvas" style="display:block"></canvas>';
+      canvas = $('veCanvas');
+    }
+    // Ensure field markers container exists
+    if(!$('veFieldMarkers')){
+      const wrap = $('veCanvasWrap');
+      const mk = document.createElement('div');
+      mk.id = 'veFieldMarkers';
+      mk.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none';
+      wrap.appendChild(mk);
+    }
     const pdfData = Uint8Array.from(atob(m.pdf_base_b64), c => c.charCodeAt(0));
+    var pdfWidth, pdfHeight;
     // Use pdf.js to render the actual PDF page visually
     if(typeof pdfjsLib !== 'undefined'){
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -4350,49 +4366,49 @@ async function _drawPdfPage(){
       const pageIdx = Math.min(_vePage, pdfDoc.numPages - 1);
       const page = await pdfDoc.getPage(pageIdx + 1);
       const viewport = page.getViewport({ scale: _veZoom });
-      const canvas = $('veCanvas');
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       const ctx = canvas.getContext('2d');
       await page.render({ canvasContext: ctx, viewport: viewport }).promise;
-      $('vePageNum').textContent = (pageIdx+1) + '/' + pdfDoc.numPages;
-      // Draw grid over the rendered page
-      if($('veShowGrid').checked){
+      if($('vePageNum')) $('vePageNum').textContent = (pageIdx+1) + '/' + pdfDoc.numPages;
+      if($('veShowGrid') && $('veShowGrid').checked){
         const gridSize = parseInt($('veGridSize').value) || 10;
         ctx.strokeStyle = 'rgba(0,0,0,.08)';
         ctx.lineWidth = 0.5;
         for(let x = 0; x < canvas.width; x += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
         for(let y = 0; y < canvas.height; y += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
       }
-      // Use viewport dimensions for field marker positioning
-      var pdfWidth = viewport.width / _veZoom;
-      var pdfHeight = viewport.height / _veZoom;
-    } else {
+      pdfWidth = viewport.width / _veZoom;
+      pdfHeight = viewport.height / _veZoom;
+    } else if(typeof PDFLib !== 'undefined'){
       // Fallback: use pdf-lib for dimensions only (blank canvas)
       const pdf = await PDFLib.PDFDocument.load(pdfData);
       const pages = pdf.getPages();
       const pg = pages[Math.min(_vePage, pages.length-1)];
       const { width, height } = pg.getSize();
-      $('vePageNum').textContent = (_vePage+1) + '/' + pages.length;
-      const canvas = $('veCanvas');
+      if($('vePageNum')) $('vePageNum').textContent = (_vePage+1) + '/' + pages.length;
       canvas.width = width * _veZoom;
       canvas.height = height * _veZoom;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if($('veShowGrid').checked){
+      if($('veShowGrid') && $('veShowGrid').checked){
         const gridSize = parseInt($('veGridSize').value) || 10;
         ctx.strokeStyle = 'rgba(0,0,0,.08)';
         ctx.lineWidth = 0.5;
         for(let x = 0; x < canvas.width; x += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
         for(let y = 0; y < canvas.height; y += gridSize * _veZoom){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
       }
-      var pdfWidth = width;
-      var pdfHeight = height;
+      pdfWidth = width;
+      pdfHeight = height;
+    } else {
+      $('veCanvasWrap').innerHTML = '<div class="muted" style="padding:20px;text-align:center">Bibliotecas PDF não carregaram. Recarregue a página.</div>';
+      return;
     }
     // Draw field markers
     const scale = _veZoom;
     const markers = $('veFieldMarkers');
+    if(!markers) return;
     markers.innerHTML = '';
     m.campos.forEach((f, i) => {
       const coord = m.coordenadas[i];

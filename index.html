@@ -565,27 +565,29 @@ window.showToast = function(msg, type){
 </script>
 
 <!-- ══ AUTH SCREEN ══ -->
-<div id="authScreen" style="position:fixed;inset:0;background:#0a1409;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 20px 40px;font-family:'Inter',sans-serif;overflow-y:auto">
+<div id="authScreen" style="position:fixed;inset:0;background:var(--bg,#0a1409);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 20px 40px;font-family:'Inter',sans-serif;overflow-y:auto">
   <style>
     /* Textura de papel de segurança — linhas finas em diagonal, como o fundo
        guilhoché de um documento oficial. É decoração proposital pro tema do
        site (documentos), não um gradiente genérico. */
     #authScreen::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.5;
-      background-image:repeating-linear-gradient(118deg,transparent 0 26px,rgba(96,165,250,.05) 26px 27px,transparent 27px 52px,rgba(96,165,250,.025) 52px 53px)}
-    .doc-chip{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:9px;background:rgba(96,165,250,.05);border-left:3px solid #60a5fa}
+      background-image:repeating-linear-gradient(118deg,transparent 0 26px,color-mix(in srgb,var(--g3,#60a5fa) 5%,transparent) 26px 27px,transparent 27px 52px,color-mix(in srgb,var(--g3,#60a5fa) 2.5%,transparent) 52px 53px)}
+    .doc-chip{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:9px;background:color-mix(in srgb,var(--g3,#60a5fa) 5%,transparent);border-left:3px solid var(--g3,#60a5fa)}
     .doc-chip .ser{font-family:'Courier New',monospace;font-size:10px;letter-spacing:.03em;color:#5f8f76;white-space:nowrap}
     .doc-chip .lbl{font-size:12.5px;color:#d9e8df;line-height:1.4}
     .doc-chip .lbl b{color:#fff;font-weight:600}
     .auth-field label{display:block;font-size:12.5px;color:#9fc3ab;margin-bottom:6px}
+    #authScreen input:focus{border-color:var(--g3,#60a5fa) !important}
+    .bp{background:linear-gradient(135deg,var(--g3,#60a5fa),var(--g2,#2563eb)) !important;border-top-color:var(--g3,#60a5fa) !important}
     @keyframes authSpin{to{transform:rotate(360deg)}}
   </style>
 
   <!-- Splash de checagem de sessão — evita "piscar" a tela de login antes do auto-login resolver -->
   <div id="authSplash" style="display:flex;flex-direction:column;align-items:center;gap:14px;position:relative">
     <div style="font-size:28px;font-weight:900;letter-spacing:-.04em">
-      <span style="background:linear-gradient(135deg,#60a5fa,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
+      <span style="background:linear-gradient(135deg,var(--g3,#60a5fa),var(--g2,#3b82f6));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
     </div>
-    <div style="width:28px;height:28px;border-radius:50%;border:3px solid rgba(96,165,250,.2);border-top-color:#60a5fa;animation:authSpin .7s linear infinite"></div>
+    <div style="width:28px;height:28px;border-radius:50%;border:3px solid color-mix(in srgb,var(--g3,#60a5fa) 20%,transparent);border-top-color:var(--g3,#60a5fa);animation:authSpin .7s linear infinite"></div>
   </div>
 
   <div id="authFormWrap" style="width:100%;max-width:400px;display:none;position:relative">
@@ -593,7 +595,7 @@ window.showToast = function(msg, type){
     <!-- Logo + o que o site faz, em termos concretos (não um slogan genérico) -->
     <div style="text-align:center;margin-bottom:22px">
       <div style="font-size:28px;font-weight:900;letter-spacing:-.04em;margin-bottom:10px">
-        <span style="background:linear-gradient(135deg,#60a5fa,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
+        <span style="background:linear-gradient(135deg,var(--g3,#60a5fa),var(--g2,#3b82f6));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha</span><span style="color:#fff">Docs</span>
       </div>
       <p class="auth-tagline" style="font-size:13.5px;color:#c3d9ca;line-height:1.5;max-width:320px;margin:0 auto">Você preenche os dados do cliente, confere a prévia na hora e gera o documento final em PDF — sem precisar de design ou sistema próprio.</p>
     </div>
@@ -606,7 +608,7 @@ window.showToast = function(msg, type){
 
     <!-- Tabs -->
     <div style="display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:22px;border:1px solid rgba(255,255,255,.08)">
-      <button id="tabLoginBtn" onclick="authTab('login')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:#1e3a5f;color:#60a5fa">Entrar</button>
+      <button id="tabLoginBtn" onclick="authTab('login')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:color-mix(in srgb,var(--g2,#2563eb) 30%,transparent);color:var(--g3,#60a5fa)">Entrar</button>
       <button id="tabCadBtn" onclick="authTab('cad')" style="flex:1;padding:10px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:#9ca3af">Cadastrar</button>
     </div>
 
@@ -630,11 +632,11 @@ window.showToast = function(msg, type){
           </div>
         </div>
         <div id="loginErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doLogin()" style="width:100%;padding:14px;background:#2563eb;color:#fff;border:none;border-top:2px solid #60a5fa;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+        <button class="bp" onclick="doLogin()" style="width:100%;padding:14px;background:var(--g2,#2563eb);color:#fff;border:none;border-top:2px solid var(--g3,#60a5fa);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
           Entrar
         </button>
       </div>
-      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:#60a5fa;cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
+      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -682,11 +684,11 @@ window.showToast = function(msg, type){
             onkeydown="if(event.key==='Enter')doCad()">
         </div>
         <div id="cadErr" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:#f87171;margin-bottom:14px"></div>
-        <button onclick="doCad()" style="width:100%;padding:14px;background:#2563eb;color:#fff;border:none;border-top:2px solid #60a5fa;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+        <button class="bp" onclick="doCad()" style="width:100%;padding:14px;background:var(--g2,#2563eb);color:#fff;border:none;border-top:2px solid var(--g3,#60a5fa);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
           Criar conta
         </button>
       </div>
-      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Já tem conta? <span onclick="authTab('login')" style="color:#60a5fa;cursor:pointer;font-weight:600">Entrar</span></p>
+      <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Já tem conta? <span onclick="authTab('login')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Entrar</span></p>
     </div>
 
   </div>
@@ -701,7 +703,8 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
 
 // ── Carrega configurações públicas do admin (aparência, tema, textos) ──
 // Roda antes do login — usa policy anon para ler apenas keys públicas.
-(async function _loadPublicSettings(){
+// window._settingsReady é a Promise que checkSession() aguarda antes de entrar.
+window._settingsReady = (async function _loadPublicSettings(){
   try {
     const { data, error } = await _supa.from('app_settings').select('key,value').limit(100);
     if(error || !data) return;
@@ -712,20 +715,69 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     // Título da página
     if(s.app_name) document.title = s.app_name;
 
-    // Cores do tema — aplica nas CSS variables
-    const root = document.documentElement;
-    if(s.theme_primary){
-      root.style.setProperty('--g2', s.theme_primary);
-      root.style.setProperty('--gbtn', s.theme_primary);
-      root.style.setProperty('--bf', s.theme_primary);
+    // ── Cores do tema — injeta <style> que sobrescreve TODOS os temas ──
+    const p = s.theme_primary;
+    const sc = s.theme_secondary;
+    const bg = s.theme_bg;
+    if(p || sc || bg){
+      // Calcula variações de opacidade para badges, glows, etc.
+      const pHex = p || '#2563eb';
+      const sHex = sc || '#60a5fa';
+      // Gera um bloco CSS que cobre :root, dark e light
+      const css = `
+        :root, :root[data-theme="dark"], :root[data-theme="light"] {
+          ${p ? '--g1:'+pHex+';--g2:'+pHex+';--gbtn:'+pHex+';--bf:'+pHex+';' : ''}
+          ${sc ? '--g3:'+sHex+';' : ''}
+          ${p ? '--glow:0 6px 20px '+pHex+'33;' : ''}
+          ${bg ? '--bg:'+bg+';--bg2:'+bg+';' : ''}
+          ${p ? '--gc:'+pHex+'44;--gl:'+pHex+'18;' : ''}
+        }
+        @media(prefers-color-scheme:dark){
+          :root:not([data-theme="light"]){
+            ${p ? '--g1:'+sHex+';--g2:'+pHex+';--gbtn:'+pHex+';--bf:'+sHex+';' : ''}
+            ${sc ? '--g3:'+sHex+';' : ''}
+            ${p ? '--glow:0 6px 24px '+pHex+'40;' : ''}
+            ${bg ? '--bg:'+bg+';--bg2:'+bg+';' : ''}
+            ${p ? '--gc:'+pHex+'44;--gl:'+pHex+'22;' : ''}
+          }
+        }
+      `;
+      const style = document.createElement('style');
+      style.id = 'adminThemeOverride';
+      style.textContent = css;
+      document.head.appendChild(style);
     }
-    if(s.theme_secondary){
-      root.style.setProperty('--g1', s.theme_secondary);
-      root.style.setProperty('--g3', s.theme_secondary);
-    }
-    if(s.theme_bg){
+    // Background da tela de login
+    if(bg){
       const auth = document.getElementById('authScreen');
-      if(auth) auth.style.background = s.theme_bg;
+      if(auth) auth.style.background = bg;
+    }
+    // Troca cores inline hardcoded na tela de auth
+    if(p || sc){
+      const authEl = document.getElementById('authScreen');
+      if(authEl){
+        // Spinner border-top-color
+        const spinner = authEl.querySelector('[style*="border-top-color"]');
+        if(spinner && sc) spinner.style.borderTopColor = sc;
+        // Gradient texts
+        authEl.querySelectorAll('[style*="background:linear-gradient"]').forEach(el => {
+          if(p) el.style.background = 'linear-gradient(135deg,' + (sc||p) + ',' + p + ')';
+          el.style.webkitBackgroundClip = 'text';
+          el.style.webkitTextFillColor = 'transparent';
+        });
+        // Accent colors (#60a5fa → secondary, #2563eb → primary)
+        authEl.querySelectorAll('[style*="color:#60a5fa"]').forEach(el => { if(sc) el.style.color = sc; });
+        authEl.querySelectorAll('[style*="color:#2563eb"]').forEach(el => { if(p) el.style.color = p; });
+        authEl.querySelectorAll('[style*="border-color:rgba(96,165,250"]').forEach(el => { if(sc) el.style.borderColor = sc+'33'; });
+        authEl.querySelectorAll('[style*="border-left:3px solid #60a5fa"]').forEach(el => { if(sc) el.style.borderLeftColor = sc; });
+        // Buttons
+        authEl.querySelectorAll('[style*="background:linear-gradient(135deg,#60a5fa"]').forEach(el => {
+          if(p) el.style.background = 'linear-gradient(135deg,' + (sc||p) + ',' + p + ')';
+        });
+        authEl.querySelectorAll('.bp').forEach(el => {
+          if(p) el.style.background = 'linear-gradient(135deg,' + (sc||p) + ',' + p + ')';
+        });
+      }
     }
 
     // Fontes
@@ -734,25 +786,19 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
       link.rel = 'stylesheet';
       link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(s.font_body) + ':wght@400;500;600;700&display=swap';
       document.head.appendChild(link);
-      root.style.fontFamily = "'" + s.font_body + "', sans-serif";
+      document.documentElement.style.fontFamily = "'" + s.font_body + "', sans-serif";
     }
 
     // Título e subtítulo do login
-    const titleEls = document.querySelectorAll('#authScreen [data-login-title]');
-    const subEls = document.querySelectorAll('#authScreen [data-login-sub]');
     if(s.login_title){
-      // Atualiza todos os elementos com o título do app
-      titleEls.forEach(el => { el.textContent = s.login_title; });
-      // Se não encontrou elementos com data-attr, busca o título principal
-      if(!titleEls.length){
-        const splashTitle = document.querySelector('#authSplash > div:first-child');
-        if(splashTitle) splashTitle.innerHTML = '<span style="color:#fff">' + s.login_title.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
-        const formTitle = document.querySelector('#authFormWrap > div:first-child > div:first-child');
-        if(formTitle) formTitle.innerHTML = '<span style="color:#fff">' + s.login_title.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
-      }
+      const splashTitle = document.querySelector('#authSplash > div:first-child');
+      if(splashTitle) splashTitle.innerHTML = '<span style="color:#fff;font-size:28px;font-weight:900;letter-spacing:-.04em">' + s.login_title.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
+      const formTitle = document.querySelector('#authFormWrap > div:first-child > div:first-child');
+      if(formTitle) formTitle.innerHTML = '<span style="color:#fff;font-size:28px;font-weight:900;letter-spacing:-.04em">' + s.login_title.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
     }
     if(s.login_subtitle){
-      subEls.forEach(el => { el.textContent = s.login_subtitle; });
+      const sub = document.querySelector('#authFormWrap > div:first-child > div:nth-child(2)');
+      if(sub) sub.textContent = s.login_subtitle;
     }
 
     // Logo customizada
@@ -771,15 +817,10 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
       fav.href = s.favicon_url;
     }
 
-    // Manutenção — bloqueia login (exibe mensagem)
+    // Manutenção — seta flag global (checkSession vai bloquear)
     if(s.maintenance_mode === 'true'){
-      const msg = s.maintenance_msg || 'Sistema em manutenção. Tente novamente mais tarde.';
-      const auth = document.getElementById('authFormWrap');
-      if(auth) auth.innerHTML = '<div style="text-align:center;padding:40px 20px"><div style="font-size:48px;margin-bottom:16px">🔧</div><h2 style="color:#fff;margin:0 0 12px">Manutenção</h2><p style="color:#94a3b8;font-size:14px;line-height:1.6">' + msg.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>') + '</p></div>';
-      // Bloqueia cadastro e login
-      const splash = document.getElementById('authSplash');
-      if(splash) splash.style.display = 'none';
-      if(auth) auth.style.display = 'block';
+      window._maintenanceOn = true;
+      window._maintenanceMsg = s.maintenance_msg || 'Sistema em manutenção. Tente novamente mais tarde.';
     }
 
     // Bloquear novos cadastros
@@ -788,9 +829,7 @@ const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
     }
 
     // Footer
-    if(s.footer_text){
-      window._customFooter = s.footer_text;
-    }
+    if(s.footer_text) window._customFooter = s.footer_text;
 
   } catch(e){ /* silencioso — usa defaults hardcoded */ }
 })();
@@ -1035,10 +1074,12 @@ window.addEventListener('pagehide', () => _adStore.flush());
     document.getElementById('cadPanel').style.display=login?'none':'block';
     const tl=document.getElementById('tabLoginBtn');
     const tc=document.getElementById('tabCadBtn');
-    tl.style.background=login?'#1e3a5f':'transparent';
-    tl.style.color=login?'#60a5fa':'#9ca3af';
-    tc.style.background=login?'transparent':'#1e3a5f';
-    tc.style.color=login?'#9ca3af':'#60a5fa';
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--g3').trim()||'#60a5fa';
+    const pri = getComputedStyle(document.documentElement).getPropertyValue('--g2').trim()||'#2563eb';
+    tl.style.background=login?'color-mix(in srgb,'+pri+' 30%,transparent)':'transparent';
+    tl.style.color=login?accent:'#9ca3af';
+    tc.style.background=login?'transparent':'color-mix(in srgb,'+pri+' 30%,transparent)';
+    tc.style.color=login?'#9ca3af':accent;
     document.getElementById('loginErr').style.display='none';
     document.getElementById('cadErr').style.display='none';
   }
@@ -1291,6 +1332,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       // ou ainda não tiver carregado, o módulo Laudo usa o catálogo padrão (fallback).
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
+      if(typeof window._loadCustomModules === 'function') window._loadCustomModules();
       _updatePreviaStatus();
     },400);
   }
@@ -1304,6 +1346,24 @@ window.addEventListener('pagehide', () => _adStore.flush());
     if(form) form.style.display='block';
   }
 
+  // Tela de manutenção — bloqueia TUDO, inclusive quem já tem sessão
+  function _showMaintenanceScreen(){
+    const msg = window._maintenanceMsg || 'Sistema em manutenção. Tente novamente mais tarde.';
+    const p = (window._appSettings && window._appSettings.theme_primary) || '#2563eb';
+    const auth = document.getElementById('authScreen');
+    if(auth) auth.style.display = 'flex';
+    document.getElementById('homeScreen').style.display = 'none';
+    const nav = document.getElementById('bottomNav');
+    if(nav) nav.style.display = 'none';
+    const splash = document.getElementById('authSplash');
+    if(splash) splash.style.display = 'none';
+    const form = document.getElementById('authFormWrap');
+    if(form){
+      form.style.display = 'block';
+      form.innerHTML = '<div style="text-align:center;padding:60px 20px"><div style="font-size:64px;margin-bottom:20px">🔧</div><h2 style="color:#fff;margin:0 0 16px;font-size:24px;font-weight:700">Manutenção</h2><p style="color:#94a3b8;font-size:15px;line-height:1.7;max-width:320px;margin:0 auto">' + msg.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>') + '</p><div style="margin-top:24px;padding:12px 20px;border-radius:8px;background:'+p+'18;border:1px solid '+p+'33;color:'+p+';font-size:13px">Tente novamente mais tarde</div></div>';
+    }
+  }
+
   // Auto-login: sessao do Supabase Auth. Ban/pausa sao revalidados no servidor a cada abertura.
   // Espera a página inteira terminar de carregar antes de rodar — chama funções
   // definidas em blocos <script> bem mais adiante no arquivo (_loadHistFromServer,
@@ -1314,13 +1374,21 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(document.readyState !== 'complete'){
         await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
       }
+      // Aguarda settings carregarem (manutenção, cores, etc.)
+      if(window._settingsReady) await window._settingsReady;
+      // Se manutenção ativa, bloqueia TUDO — inclusive sessões salvas
+      if(window._maintenanceOn){
+        try{ await _supa.auth.signOut(); }catch(e){}
+        _adStore.remove('ad_sess');
+        _showMaintenanceScreen();
+        return;
+      }
       const {data:{session}}=await _supa.auth.getSession();
       if(!session){ _adStore.remove('ad_sess'); _showAuthForm(); return; }
       const {data:user,error}=await _supa.from('users').select('nome,email,banned_at,paused_at').eq('user_id',session.user.id).maybeSingle();
       if(!error) await _adStore.load(session.user.id); else _adStore.userId = session.user.id;
       await _loadHistFromServer();
       if(error){
-        // sem rede: entra com os dados guardados da ultima sessao confirmada
         const sess=JSON.parse(_adStore.get('ad_sess')||'null');
         if(sess && sess.nome){ enterApp(sess.nome, true); return; }
         _showAuthForm();
@@ -1406,6 +1474,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
   }
 
   async function doLogin(){
+    if(window._maintenanceOn){ _showMaintenanceScreen(); return; }
     document.getElementById('loginErr').style.display='none';
     const email=document.getElementById('loginEmail').value.trim().toLowerCase();
     const senha=document.getElementById('loginSenha').value;
@@ -1518,10 +1587,10 @@ window.addEventListener('pagehide', () => _adStore.flush());
         <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
         <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px"></span>
       </button>
-      <div style="font-size:22px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(135deg,#60a5fa,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha<span style="-webkit-text-fill-color:#fff">Docs</span></div>
+      <div style="font-size:22px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(135deg,var(--g3,#60a5fa),var(--g2,#3b82f6));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alpha<span style="-webkit-text-fill-color:#fff">Docs</span></div>
       <div style="display:flex;align-items:center;gap:7px">
 
-        <div id="homeCredPill" onclick="openModule('pix')" style="font-size:11px;color:#60a5fa;background:rgba(96,165,250,.12);padding:4px 10px;border-radius:999px;border:1px solid rgba(96,165,250,.2);cursor:pointer;display:flex;align-items:center;gap:4px">🔗 <span id="homeCredCount">0</span></div>
+        <div id="homeCredPill" onclick="openModule('pix')" style="font-size:11px;color:var(--g3,#60a5fa);background:color-mix(in srgb,var(--g3,#60a5fa) 12%,transparent);padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--g3,#60a5fa) 20%,transparent);cursor:pointer;display:flex;align-items:center;gap:4px">🔗 <span id="homeCredCount">0</span></div>
         <button onclick="openModule('pix')" style="font-size:11px;color:#00b4d8;background:rgba(0,180,216,.12);padding:4px 10px;border-radius:999px;border:1px solid rgba(0,180,216,.2);cursor:pointer;font-family:Inter,sans-serif;font-weight:600">💳 Depósito</button>
       </div>
     </div>
@@ -2297,6 +2366,47 @@ function filterModules(q){
     c.style.display=c.textContent.toLowerCase().includes(q.toLowerCase())?'block':'none';
   });
 }
+
+// ── Carrega módulos customizados do admin (custom_modules ativos) ──
+async function _loadCustomModules(){
+  try {
+    const { data, error } = await _supa.from('custom_modules')
+      .select('id,nome,icone,cor,descricao,categoria,preco_creditos,status')
+      .eq('status','ativo')
+      .order('created_at',{ascending:false});
+    if(error || !data || !data.length) return;
+    const list = document.getElementById('moduleList');
+    if(!list) return;
+    data.forEach(m => {
+      const price = (m.preco_creditos && m.preco_creditos > 0)
+        ? '<span style="background:rgba(251,191,36,.12);color:#fbbf24;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.2)">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
+        : '<span style="background:rgba(96,165,250,.1);color:#60a5fa;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(96,165,250,.2)">🆓 Grátis</span>';
+      const catBadge = m.categoria
+        ? '<span style="background:rgba(96,165,250,.1);color:#60a5fa;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(96,165,250,.2)">' + _esc(m.categoria) + '</span>'
+        : '';
+      const card = document.createElement('div');
+      card.className = 'module-card';
+      card.style.cssText = 'background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)';
+      card.innerHTML =
+        '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">' +
+          '<div style="width:50px;height:50px;background:linear-gradient(135deg,' + (m.cor || 'var(--g1)') + ',' + (m.cor || 'var(--g2)') + ');border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">' + (m.icone || '📄') + '</div>' +
+          '<div>' +
+            (catBadge ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' + catBadge + '</div>' : '') +
+            '<div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">' + _esc(m.nome || 'Módulo') + '</div>' +
+            '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _esc(m.descricao || '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between">' +
+          price +
+          '<span style="color:#60a5fa;font-size:13px;font-weight:600">Abrir →</span>' +
+        '</div>';
+      card.addEventListener('click', () => openModule('custom_' + m.id));
+      list.appendChild(card);
+    });
+  } catch(e){ /* silent */ }
+}
+// Carrega após login
+window._loadCustomModules = _loadCustomModules;
 </script>
 
 

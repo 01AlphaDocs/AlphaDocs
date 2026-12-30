@@ -428,6 +428,44 @@ tbody tr:hover{background:#f8fafb}
 .mb-tab-content{display:none}
 .mb-tab-content.on{display:block}
 
+/* ── Live Preview Panel ── */
+.mb-live-wrap{display:flex;gap:16px;min-height:480px}
+.mb-live-wrap .mb-live-editor{flex:1;min-width:0}
+.mb-live-wrap .mb-live-panel{width:380px;min-width:300px;background:#f4f5f7;border:1px solid var(--bd);border-radius:var(--rad);display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:860px){.mb-live-wrap{flex-direction:column}.mb-live-wrap .mb-live-panel{width:100%}}
+.lv-toolbar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--bd);background:#fff;flex-wrap:wrap}
+.lv-toolbar label{font-size:11px;font-weight:600;color:var(--mt)}
+.lv-toolbar input,.lv-toolbar select{font-size:11px;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:#fff;color:var(--tx)}
+.lv-toolbar input[type="color"]{width:28px;height:24px;border:none;cursor:pointer;padding:0}
+.lv-body{flex:1;overflow-y:auto;padding:12px;--lv-acc:#2563eb}
+.lv-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin-bottom:12px}
+.lv-title{font-size:16px;font-weight:800;margin-bottom:2px}
+.lv-sub{font-size:11px;color:#888;margin-bottom:12px}
+.lv-notice{font-size:12px;padding:8px 12px;border-radius:8px;margin-bottom:12px}
+.lv-sec{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:6px 0 4px;margin-top:10px;border-bottom:2px solid currentColor;display:flex;align-items:center;gap:6px}
+.lv-fg{padding:6px 0;border-bottom:1px solid #eee}
+.lv-fg:last-child{border-bottom:none}
+.lv-head{display:flex;align-items:center;gap:4px;margin-bottom:3px}
+.lv-head label{font-size:12px;font-weight:600;color:#333;flex:1}
+.lv-head .req{color:#e53e3e;margin-left:2px}
+.lv-in{width:100%;padding:6px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fafbfc;color:#111;outline:none}
+.lv-in:focus{border-color:var(--lv-acc);box-shadow:0 0 0 2px rgba(37,99,235,.12)}
+.lv-ph{width:100%;height:48px;background:#f0f2f5;border:2px dashed #ccc;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#999}
+.lv-help{font-size:11px;color:#888;margin-top:2px;font-style:italic}
+.lv-btn{width:100%;padding:10px;border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:700;cursor:default;margin-top:14px;text-align:center}
+.lv-mini{background:none;border:none;cursor:pointer;font-size:11px;padding:1px 4px;border-radius:4px;color:#666}
+.lv-mini:hover{background:#e5e7eb;color:#111}
+.lv-edit{background:#f8f9fa;border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lv-erow{display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:600;color:#555}
+.lv-erow input,.lv-erow select,.lv-erow textarea{font-size:12px;padding:4px 8px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111}
+.lv-chk{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;align-items:center;grid-column:1/-1}
+.lv-chk label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.lv-mini{width:24px;height:24px;border:1px solid #d1d5db;border-radius:4px;background:#fff;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#333;padding:0;line-height:1}
+.lv-mini:hover{background:#e0e7ff;border-color:#818cf8}
+.lv-cfg-row{display:grid;grid-template-columns:60px 1fr;gap:6px;align-items:center;font-size:11px;color:var(--mt);font-weight:600}
+.lv-cfg-row input,.lv-cfg-row select{font-size:11px;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:#fff;color:var(--tx)}
+.lv-cfg-row input[type="color"]{width:28px;height:24px;border:none;cursor:pointer;padding:0}
+
 /* ── Signature pad ── */
 .sig-pad-wrap{border:2px solid var(--bd);border-radius:10px;overflow:hidden;background:#fff}
 .sig-pad-wrap canvas{display:block;cursor:crosshair}
@@ -1467,7 +1505,7 @@ tbody tr:hover{background:#f8fafb}
 
 <!-- Modal Module Builder -->
 <div class="overlay hidden" id="mModBuilder">
-  <div class="modal" style="max-width:900px;max-height:92vh;overflow:auto">
+  <div class="modal" style="max-width:1060px;max-height:92vh;overflow:auto">
     <div class="modal-h"><h2 id="mbTitle">Criar / Editar Módulo</h2><button class="btn btn-ghost btn-sm" id="mbDuplicar" title="Duplicar módulo" style="margin-left:auto">📋 Duplicar</button><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
     <div class="mb-tabs" id="mbTabs">
       <button class="mb-tab on" data-mbtab="identity">Identidade</button>
@@ -1477,6 +1515,7 @@ tbody tr:hover{background:#f8fafb}
       <button class="mb-tab" data-mbtab="rules">Regras</button>
       <button class="mb-tab" data-mbtab="validation">Validação</button>
       <button class="mb-tab" data-mbtab="watermark">Marca d'água</button>
+      <button class="mb-tab" data-mbtab="livepreview" style="color:var(--ok)">👁️ Live</button>
     </div>
     <div class="modal-b" style="display:flex;flex-direction:column;gap:16px;min-height:400px">
 
@@ -1677,6 +1716,36 @@ tbody tr:hover{background:#f8fafb}
         <button class="btn btn-ghost btn-sm" id="btnAddStaticImg" style="margin-top:8px">+ Adicionar imagem estática</button>
       </div>
 
+      <div class="mb-tab-content" id="mbTabLivepreview">
+        <div class="mb-live-wrap">
+          <div class="mb-live-editor">
+            <div class="section-t" style="margin-bottom:8px">Configuração do formulário</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+              <div class="lv-cfg-row"><label>Título</label><input class="input" id="lvTitle" placeholder="Título do formulário"></div>
+              <div class="lv-cfg-row"><label>Cor</label><input id="lvColor" type="color" value="#2563eb"></div>
+              <div class="lv-cfg-row"><label>Botão</label><input class="input" id="lvBtnText" placeholder="Gerar Documento" value="Gerar Documento"></div>
+              <div class="lv-cfg-row"><label>Layout</label><select id="lvLayout"><option value="atual">Padrão</option><option value="flow">Flow (etapas)</option><option value="colunas">Colunas</option><option value="cartoes">Cartões</option></select></div>
+            </div>
+            <div class="lv-cfg-row" style="margin-bottom:8px"><label>Aviso</label><input class="input" id="lvNotice" placeholder="Aviso que aparece antes dos campos"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+              <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer"><input type="checkbox" id="lvAllRequired" style="width:13px;height:13px"> Todos obrigatórios</label>
+              <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer"><input type="checkbox" id="lvShowLabels" checked style="width:13px;height:13px"> Mostrar rótulos</label>
+            </div>
+            <div class="section-t" style="margin-bottom:4px">Filtrar por página</div>
+            <select id="lvPageFilter" style="font-size:11px;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;margin-bottom:12px"><option value="">Todas</option></select>
+            <div style="border-top:1px solid var(--bd);padding-top:10px">
+              <p class="muted" style="font-size:11px;margin:0">O preview ao lado mostra como o formulário aparece para o cliente. Edições nos campos e coordenadas são refletidas em tempo real.</p>
+            </div>
+          </div>
+          <div class="mb-live-panel">
+            <div style="padding:8px 12px;background:#fff;border-bottom:1px solid var(--bd);font-size:11px;font-weight:700;color:var(--mt);display:flex;align-items:center;gap:6px">
+              <span style="font-size:14px">👁️</span> PREVIEW DO FORMULÁRIO
+            </div>
+            <div class="lv-body" id="lvBody"></div>
+          </div>
+        </div>
+      </div>
+
     </div>
     <div class="modal-f">
       <button class="btn btn-ghost" data-close>Cancelar</button>
@@ -1821,7 +1890,101 @@ tbody tr:hover{background:#f8fafb}
       <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px">
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;font-weight:700"><input type="checkbox" id="feCBold" style="width:16px;height:16px"> <b>Negrito</b></label>
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;font-style:italic"><input type="checkbox" id="feCItalic" style="width:16px;height:16px"> <i>Itálico</i></label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="feCUppercase" style="width:16px;height:16px"> MAIÚSCULAS</label>
       </div>
+
+      <!-- ══ NUDGE CONTROLS (X, Y, Font Size, Width) ══ -->
+      <div class="section-t">Ajuste rápido (Nudge)</div>
+      <p class="muted" style="font-size:11px;margin:0">Use os botões ↑↓←→ para ajustar posição, tamanho e largura com precisão.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="text-align:center">
+          <div style="font-size:10px;font-weight:700;color:var(--sf);margin-bottom:4px">POSIÇÃO</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+            <button class="btn btn-ghost btn-sm" id="feNudgeUp" title="Y −1">↑</button>
+            <div style="display:flex;gap:2px">
+              <button class="btn btn-ghost btn-sm" id="feNudgeLeft" title="X −1">←</button>
+              <span style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mt)">XY</span>
+              <button class="btn btn-ghost btn-sm" id="feNudgeRight" title="X +1">→</button>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="feNudgeDown" title="Y +1">↓</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px">
+            <span style="font-size:10px;color:var(--mt)">Passo:</span>
+            <select class="select" id="feNudgeStep" style="width:60px;font-size:10px;padding:2px 4px;min-height:0">
+              <option value="0.5">0.5</option><option value="1" selected>1</option><option value="5">5</option><option value="10">10</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div style="text-align:center">
+            <div style="font-size:10px;font-weight:700;color:var(--sf);margin-bottom:4px">TAM (pt)</div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <button class="btn btn-ghost btn-sm" id="feNudgeFSUp" title="Font +0.5">+</button>
+              <span id="feNudgeFSVal" style="font-size:12px;font-weight:700;color:var(--tx)">12</span>
+              <button class="btn btn-ghost btn-sm" id="feNudgeFSDown" title="Font −0.5">−</button>
+            </div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:10px;font-weight:700;color:var(--sf);margin-bottom:4px">LARGURA</div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <button class="btn btn-ghost btn-sm" id="feNudgeWUp" title="Width +5">W+</button>
+              <span id="feNudgeWVal" style="font-size:12px;font-weight:700;color:var(--tx)">200</span>
+              <button class="btn btn-ghost btn-sm" id="feNudgeWDown" title="Width −5">W−</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ FORMAT SYSTEM (from GeradorModulo) ══ -->
+      <div class="section-t">Formato e símbolos</div>
+      <p class="muted" style="font-size:11px;margin:0">Insere separadores automaticamente enquanto o cliente digita (ex: CPF, CNPJ, telefone).</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>Símbolo auto</label><input class="input" id="feGrpSym" placeholder="ex: ." maxlength="3"></div>
+        <div class="field"><label>A cada N chars</label><input class="input" id="feGrpN" type="number" min="0" max="40" value="0"><small class="muted" style="font-size:9px">0 = desligado</small></div>
+        <div class="field"><label>Contar</label><select class="select" id="feGrpType">
+          <option value="digit">Números</option><option value="letter">Letras</option><option value="alnum">Ambos</option><option value="any">Qualquer</option>
+        </select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Formato pronto</label><select class="select" id="feFmtPreset">
+          <option value="">Nenhum</option><option value="000.000.000-00">CPF</option><option value="00.000.000/0000-00">CNPJ</option><option value="(00) 00000-0000">Telefone</option><option value="00/00/0000">Data</option><option value="00:00">Hora</option>
+        </select></div>
+        <div class="field"><label>Formato custom (0=num A=letra X=ambos)</label><input class="input" id="feFmt" placeholder="ex: 000.000.000-00"></div>
+      </div>
+      <div class="field"><label>Símbolos permitidos</label><input class="input" id="feSymbols" placeholder="ex: .,?!()/-_"></div>
+
+      <!-- ══ AUTO-GENERATOR ══ -->
+      <div class="section-t">Gerador automático</div>
+      <p class="muted" style="font-size:11px;margin:0">Preenche o campo automaticamente ao abrir o formulário.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Modo</label><select class="select" id="feGenMode">
+          <option value="off">Desligado</option><option value="fixed">Texto fixo</option><option value="random">Aleatório</option><option value="seq">Sequencial</option><option value="renach">RENACH</option>
+        </select></div>
+        <div class="field"><label>Valor fixo</label><input class="input" id="feGenValue" placeholder="Texto fixo que preenche"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>Prefixo</label><input class="input" id="feGenPrefix" placeholder="ex: PR-"></div>
+        <div class="field"><label>Nº caracteres</label><input class="input" id="feGenMaxLen" type="number" min="1" max="30" value="11"></div>
+        <div class="field"><label>Charset</label><select class="select" id="feGenCharset">
+          <option value="">Auto</option><option value="digits">Só números</option><option value="alnum">Letras+números</option><option value="letters">Só letras</option>
+        </select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Início sequencial</label><input class="input" id="feGenSeqStart" type="number" min="1" value="1"></div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding-top:18px"><input type="checkbox" id="feGenAuto" style="width:16px;height:16px"> Gerar ao abrir formulário</label>
+      </div>
+
+      <!-- ══ CLICK WARNING / HELP MESSAGE ══ -->
+      <div class="section-t">Aviso ao clicar</div>
+      <p class="muted" style="font-size:11px;margin:0">Mensagem que aparece quando o cliente clicar neste campo.</p>
+      <div class="field"><label>Mensagem de ajuda</label><textarea class="input" id="feHelpMsg" rows="2" placeholder="Aviso que aparece ao clicar" style="resize:vertical"></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>Cor texto</label><input class="input" id="feMsgColor" type="color" value="#ffffff" style="height:36px"></div>
+        <div class="field"><label>Cor fundo</label><input class="input" id="feMsgBg" type="color" value="#12503a" style="height:36px"></div>
+        <div class="field"><label>Tamanho (px)</label><input class="input" id="feMsgFs" type="number" min="10" max="28" value="13"></div>
+        <div class="field"><label>Duração (s)</label><input class="input" id="feMsgDur" type="number" min="0" max="30" step="0.5" value="2.6"></div>
+      </div>
+
       <div id="feErr" style="color:#ef4444;font-size:12px;display:none"></div>
     </div>
     <div class="modal-f">
@@ -4178,9 +4341,11 @@ document.querySelectorAll('#mbTabs .mb-tab').forEach(tab => {
     document.querySelectorAll('.mb-tab-content').forEach(c => c.classList.remove('on'));
     tab.classList.add('on');
     const target = tab.dataset.mbtab;
-    const contentId = {identity:'mbTabIdentity',pdf:'mbTabPdf',fields:'mbTabFields',visual:'mbTabVisual',rules:'mbTabRules',validation:'mbTabValidation',watermark:'mbTabWatermark'}[target];
+    const contentId = {identity:'mbTabIdentity',pdf:'mbTabPdf',fields:'mbTabFields',visual:'mbTabVisual',rules:'mbTabRules',validation:'mbTabValidation',watermark:'mbTabWatermark',livepreview:'mbTabLivepreview'}[target];
     if(contentId) $(contentId).classList.add('on');
     if(target === 'visual') _renderVisualEditor();
+    if(target === 'livepreview') _initLivePreview();
+    else _closeLivePreview();
   });
 });
 
@@ -4206,6 +4371,7 @@ function openModuleBuilder(existing){
   $('mbTitle').textContent = _modBuilderState.id ? 'Editar: ' + esc(_modBuilderState.nome) : 'Criar novo módulo';
   $('mbDuplicar').style.display = _modBuilderState.id ? '' : 'none';
   _veZoom = 1; _vePage = 0; _veSelected = -1;
+  _closeLivePreview();
   // Reset to first tab
   document.querySelectorAll('#mbTabs .mb-tab').forEach(t => t.classList.remove('on'));
   document.querySelectorAll('.mb-tab-content').forEach(c => c.classList.remove('on'));
@@ -4377,11 +4543,16 @@ function _renderBuilderFields(){
       const badges = [];
       if(f.obrigatorio) badges.push('<span class="pill ok" style="font-size:9px;padding:1px 5px">req</span>');
       if(f.condicional_campo) badges.push('<span class="pill info" style="font-size:9px;padding:1px 5px">cond</span>');
-      if(f.mascara) badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#6366f1;color:#fff">mask</span>');
+      if(f.mascara || f.fmt) badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#6366f1;color:#fff">'+(f.fmt ? 'fmt:'+esc(f.fmt.slice(0,10)) : 'mask')+'</span>');
+      if(f.genMode && f.genMode !== 'off') badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#059669;color:#fff">gen:'+esc(f.genMode)+'</span>');
+      if(f.helpMsg) badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#d97706;color:#fff">msg</span>');
+      if(f.uppercase) badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#374151;color:#fff">ABC</span>');
       const isSelected = _mbMultiSel.has(i);
       const typeBadge = ['foto','assinatura','tabela','calculado','barcode','repetidor','data_auto','numero_seq'].includes(f.tipo) ?
         `<span class="field-type-badge ${f.tipo}">${esc(f.tipo)}</span>` : '';
       const lockBadge = m.coordenadas[i]?._locked ? '<span class="mb-lock-indicator">🔒</span>' : '';
+      const c = m.coordenadas[i] || {};
+      const coordInfo = `<span class="muted" style="font-size:9px;margin-left:4px">x:${Math.round(c.x||0)} y:${Math.round(c.y||0)} ${c.fontSize||12}pt w:${c.maxWidth||200}</span>`;
       return `<div class="card${isSelected?' field-card-multi':''}" style="margin-bottom:6px" data-field-idx="${i}">
         <div class="card-b" style="display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap">
           ${isMulti ? `<input type="checkbox" class="mb-multi-cb" data-multi-idx="${i}" ${isSelected?'checked':''} style="width:14px;height:14px;cursor:pointer">` : ''}
@@ -4389,9 +4560,18 @@ function _renderBuilderFields(){
           <span style="font-size:14px">${icon}</span>
           <div style="flex:1;min-width:100px">
             <div style="font-weight:700;font-size:12.5px">${esc(f.label || 'Campo ' + (i+1))} ${typeBadge} ${lockBadge}</div>
-            <div class="muted" style="font-size:10px">${esc(f.tipo)} ${badges.join(' ')}</div>
+            <div class="muted" style="font-size:10px">${esc(f.tipo)} ${coordInfo} ${badges.join(' ')}</div>
           </div>
-          <div style="display:flex;gap:4px">
+          <div style="display:flex;gap:3px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="y" data-dir="-1" title="Y −1" style="padding:2px 5px;font-size:10px">↑</button>
+            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="y" data-dir="1" title="Y +1" style="padding:2px 5px;font-size:10px">↓</button>
+            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="x" data-dir="-1" title="X −1" style="padding:2px 5px;font-size:10px">←</button>
+            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="x" data-dir="1" title="X +1" style="padding:2px 5px;font-size:10px">→</button>
+            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="fs" data-dir="1" title="Font +0.5" style="padding:2px 5px;font-size:10px">A+</button>
+            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="fs" data-dir="-1" title="Font −0.5" style="padding:2px 5px;font-size:10px">A−</button>
+            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="w" data-dir="1" title="Width +5" style="padding:2px 5px;font-size:10px">W+</button>
+            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="w" data-dir="-1" title="Width −5" style="padding:2px 5px;font-size:10px">W−</button>
+            <span style="width:1px;background:var(--bd);margin:0 2px"></span>
             <button class="btn btn-ghost btn-sm" data-dup-field="${i}" title="Duplicar">📋</button>
             <button class="btn btn-ghost btn-sm" data-move-up="${i}" title="Mover para cima" ${i===0?'disabled':''}>↑</button>
             <button class="btn btn-ghost btn-sm" data-move-down="${i}" title="Mover para baixo" ${i===m.campos.length-1?'disabled':''}>↓</button>
@@ -4463,6 +4643,21 @@ function _renderBuilderFields(){
       m.campos.splice(to, 0, fc);
       m.coordenadas.splice(to, 0, cc);
       _renderBuilderFields();
+    });
+  });
+  // Inline nudge buttons (X, Y, fontSize, maxWidth)
+  container.querySelectorAll('[data-inline-nudge]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = parseInt(btn.dataset.inlineNudge);
+      const axis = btn.dataset.axis;
+      const dir = parseInt(btn.dataset.dir);
+      const coord = m.coordenadas[i]; if(!coord) return;
+      if(axis === 'x') coord.x = Math.round((coord.x + dir) * 10) / 10;
+      else if(axis === 'y') coord.y = Math.round((coord.y + dir) * 10) / 10;
+      else if(axis === 'fs') coord.fontSize = Math.max(3, Math.round((coord.fontSize + dir * 0.5) * 10) / 10);
+      else if(axis === 'w') coord.maxWidth = Math.max(10, Math.round(coord.maxWidth + dir * 5));
+      _renderBuilderFields();
+      if(typeof _lvSchedRender === 'function') _lvSchedRender();
     });
   });
 }
@@ -4541,7 +4736,35 @@ function _openFieldEditor(idx){
   $('feCZIndex').value = coord.zIndex ?? 0;
   if($('feCBold')) $('feCBold').checked = !!coord.bold;
   if($('feCItalic')) $('feCItalic').checked = !!coord.italic;
+  if($('feCUppercase')) $('feCUppercase').checked = !!f.uppercase;
   if($('feCAlign')) $('feCAlign').value = coord.textAlign || 'left';
+  // Format system
+  if($('feGrpSym')) $('feGrpSym').value = f.grpSym || '';
+  if($('feGrpN')) $('feGrpN').value = f.grpN || 0;
+  if($('feGrpType')) $('feGrpType').value = f.grpType || 'digit';
+  if($('feFmt')) $('feFmt').value = f.fmt || '';
+  if($('feFmtPreset')){
+    const presets = ['','000.000.000-00','00.000.000/0000-00','(00) 00000-0000','00/00/0000','00:00'];
+    $('feFmtPreset').value = presets.includes(f.fmt||'') ? (f.fmt||'') : '';
+  }
+  if($('feSymbols')) $('feSymbols').value = f.symbols || '';
+  // Auto-generator
+  if($('feGenMode')) $('feGenMode').value = f.genMode || 'off';
+  if($('feGenValue')) $('feGenValue').value = f.genValue || '';
+  if($('feGenPrefix')) $('feGenPrefix').value = f.genPrefix || '';
+  if($('feGenMaxLen')) $('feGenMaxLen').value = f.genMaxLen || 11;
+  if($('feGenCharset')) $('feGenCharset').value = f.genCharset || '';
+  if($('feGenSeqStart')) $('feGenSeqStart').value = f.genSeqStart || 1;
+  if($('feGenAuto')) $('feGenAuto').checked = !!f.genAuto;
+  // Help message / click warning
+  if($('feHelpMsg')) $('feHelpMsg').value = f.helpMsg || '';
+  if($('feMsgColor')) $('feMsgColor').value = /^#[0-9a-f]{6}$/i.test(f.msgColor||'') ? f.msgColor : '#ffffff';
+  if($('feMsgBg')) $('feMsgBg').value = /^#[0-9a-f]{6}$/i.test(f.msgBg||'') ? f.msgBg : '#12503a';
+  if($('feMsgFs')) $('feMsgFs').value = f.msgFs > 0 ? f.msgFs : 13;
+  if($('feMsgDur')) $('feMsgDur').value = f.msgDur != null && f.msgDur >= 0 ? f.msgDur : 2.6;
+  // Nudge display values
+  if($('feNudgeFSVal')) $('feNudgeFSVal').textContent = coord.fontSize || 12;
+  if($('feNudgeWVal')) $('feNudgeWVal').textContent = coord.maxWidth || 200;
   $('feIdx').value = isNew ? '-1' : idx;
   $('feErr').style.display = 'none';
   _showTypeOpts(f.tipo);
@@ -4565,6 +4788,46 @@ function _openFieldEditor(idx){
   openM('mFieldEditor');
 }
 $('btnAddField').addEventListener('click', () => _openFieldEditor(-1));
+
+// ═══ NUDGE CONTROLS ═══
+function _feNudge(prop, delta){
+  const idx = parseInt($('feIdx').value);
+  if(idx < 0) return; // new field — just update the input
+  const m = _modBuilderState; if(!m) return;
+  const coord = m.coordenadas[idx]; if(!coord) return;
+  if(prop === 'x' || prop === 'y'){
+    const step = parseFloat($('feNudgeStep')?.value || 1) * delta;
+    coord[prop] = Math.round((coord[prop] + step) * 10) / 10;
+    $('feC' + prop.toUpperCase()).value = coord[prop];
+  } else if(prop === 'fontSize'){
+    coord.fontSize = Math.max(3, Math.round((coord.fontSize + delta * 0.5) * 10) / 10);
+    $('feCFontSize').value = coord.fontSize;
+    if($('feNudgeFSVal')) $('feNudgeFSVal').textContent = coord.fontSize;
+  } else if(prop === 'maxWidth'){
+    coord.maxWidth = Math.max(10, Math.round(coord.maxWidth + delta * 5));
+    $('feCMaxWidth').value = coord.maxWidth;
+    if($('feNudgeWVal')) $('feNudgeWVal').textContent = coord.maxWidth;
+  }
+}
+['feNudgeUp','feNudgeDown','feNudgeLeft','feNudgeRight','feNudgeFSUp','feNudgeFSDown','feNudgeWUp','feNudgeWDown'].forEach(id => {
+  const el = $(id); if(!el) return;
+  el.addEventListener('click', () => {
+    if(id === 'feNudgeUp') _feNudge('y', -1);
+    else if(id === 'feNudgeDown') _feNudge('y', 1);
+    else if(id === 'feNudgeLeft') _feNudge('x', -1);
+    else if(id === 'feNudgeRight') _feNudge('x', 1);
+    else if(id === 'feNudgeFSUp') _feNudge('fontSize', 1);
+    else if(id === 'feNudgeFSDown') _feNudge('fontSize', -1);
+    else if(id === 'feNudgeWUp') _feNudge('maxWidth', 1);
+    else if(id === 'feNudgeWDown') _feNudge('maxWidth', -1);
+  });
+});
+// Format preset → auto-fill custom format
+if($('feFmtPreset')) $('feFmtPreset').addEventListener('change', () => {
+  const v = $('feFmtPreset').value;
+  if(v && $('feFmt')) $('feFmt').value = v;
+});
+
 $('btnAddFieldGroup').addEventListener('click', () => {
   const name = prompt('Nome da seção/grupo:');
   if(!name) return;
@@ -4593,6 +4856,27 @@ $('feSalvar').addEventListener('click', () => {
     mascara: $('feMascara').value.trim(),
     tooltip: $('feTooltip').value.trim(),
     hidden: $('feHidden').checked,
+    uppercase: $('feCUppercase') ? $('feCUppercase').checked : false,
+    // Format system
+    grpSym: $('feGrpSym') ? $('feGrpSym').value.trim() : '',
+    grpN: $('feGrpN') ? parseInt($('feGrpN').value) || 0 : 0,
+    grpType: $('feGrpType') ? $('feGrpType').value : 'digit',
+    fmt: $('feFmt') ? $('feFmt').value.trim() : '',
+    symbols: $('feSymbols') ? $('feSymbols').value.trim() : '',
+    // Auto-generator
+    genMode: $('feGenMode') ? $('feGenMode').value : 'off',
+    genValue: $('feGenValue') ? $('feGenValue').value.trim() : '',
+    genPrefix: $('feGenPrefix') ? $('feGenPrefix').value.trim() : '',
+    genMaxLen: $('feGenMaxLen') ? parseInt($('feGenMaxLen').value) || 11 : 11,
+    genCharset: $('feGenCharset') ? $('feGenCharset').value : '',
+    genSeqStart: $('feGenSeqStart') ? parseInt($('feGenSeqStart').value) || 1 : 1,
+    genAuto: $('feGenAuto') ? $('feGenAuto').checked : false,
+    // Help message / click warning
+    helpMsg: $('feHelpMsg') ? $('feHelpMsg').value.trim() : '',
+    msgColor: $('feMsgColor') ? $('feMsgColor').value : '#ffffff',
+    msgBg: $('feMsgBg') ? $('feMsgBg').value : '#12503a',
+    msgFs: $('feMsgFs') ? parseInt($('feMsgFs').value) || 13 : 13,
+    msgDur: $('feMsgDur') ? parseFloat($('feMsgDur').value) : 2.6,
   };
   // Type-specific
   if(tipo === 'select' && $('feSelectOpts')) f.options = $('feSelectOpts').value.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -5502,6 +5786,380 @@ $('veDuplicateField').addEventListener('click', () => {
   if(_veSelected >= 0) _mbDuplicateField(_veSelected);
   else toast('Selecione um campo primeiro', 'error');
 });
+
+// ══════════════════════════════════════════════════════════════
+//  LIVE PREVIEW — real-time form preview in the module builder
+// ══════════════════════════════════════════════════════════════
+let _lvOpen = false;
+let _lvRaf = 0;
+let _lvFieldOpen = {}; // tracks which field inline editors are open
+let _lvCatEdit = {};   // tracks which category editors are open
+
+function _lvSchedRender(){ if(_lvOpen && !_lvRaf) _lvRaf = requestAnimationFrame(_renderLivePreview); }
+
+function _initLivePreview(){
+  _lvOpen = true;
+  const m = _modBuilderState; if(!m) return;
+  // populate config inputs
+  $('lvTitle').value = m._lvCfg?.title || m.nome || 'Formulário';
+  $('lvColor').value = m._lvCfg?.color || m.cor || '#2563eb';
+  $('lvBtnText').value = m._lvCfg?.btnText || 'Gerar Documento';
+  $('lvLayout').value = m._lvCfg?.layout || 'atual';
+  $('lvNotice').value = m._lvCfg?.notice || '';
+  if($('lvAllRequired')) $('lvAllRequired').checked = !!(m._lvCfg?.allRequired);
+  // page filter
+  const pf = $('lvPageFilter');
+  const np = Math.max(1, m.paginas || 1);
+  pf.innerHTML = '<option value="">Todas</option>' + Array.from({length:np}, (_,i) => '<option value="'+i+'">Página '+(i+1)+'</option>').join('');
+  _lvFieldOpen = {};
+  _lvCatEdit = {};
+  _renderLivePreview();
+}
+
+function _closeLivePreview(){
+  _lvOpen = false;
+  if(_lvRaf){ cancelAnimationFrame(_lvRaf); _lvRaf = 0; }
+}
+
+function _renderLivePreview(){
+  _lvRaf = 0;
+  if(!_lvOpen) return;
+  const m = _modBuilderState; if(!m) return;
+  const body = $('lvBody'); if(!body) return;
+
+  // read config from inputs
+  const cfg = m._lvCfg = m._lvCfg || {};
+  cfg.title = $('lvTitle').value;
+  cfg.color = $('lvColor').value;
+  cfg.btnText = $('lvBtnText').value;
+  cfg.layout = $('lvLayout').value;
+  cfg.notice = $('lvNotice').value;
+  cfg.allRequired = $('lvAllRequired')?.checked || false;
+  const showLabels = $('lvShowLabels')?.checked !== false;
+
+  const pageFilter = $('lvPageFilter')?.value;
+  const color = cfg.color || '#2563eb';
+
+  body.style.setProperty('--lv-acc', color);
+
+  // group fields by grupo
+  const fields = (m.campos || []).filter((f, i) => {
+    if(f._formHidden) return false;
+    if(pageFilter !== '' && pageFilter != null){
+      const coord = m.coordenadas[i];
+      const pg = coord ? (coord.pagina || 1) - 1 : 0;
+      if(pg !== parseInt(pageFilter)) return false;
+    }
+    return true;
+  });
+
+  // Build group map
+  const groupMap = new Map();
+  const ungrouped = { id: null, name: 'Outros dados', color: color, fields: [] };
+
+  // extract unique groups from campos in order
+  fields.forEach((f, fi) => {
+    const gName = f.grupo || '';
+    if(gName){
+      if(!groupMap.has(gName)){
+        groupMap.set(gName, { id: gName, name: gName, color: f.grupoCor || color, fields: [] });
+      }
+      groupMap.get(gName).fields.push({ field: f, idx: m.campos.indexOf(f) });
+    } else {
+      ungrouped.fields.push({ field: f, idx: m.campos.indexOf(f) });
+    }
+  });
+
+  const groups = [...groupMap.values()];
+  if(ungrouped.fields.length) groups.push(ungrouped);
+
+  const UF = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+
+  let h = '<div class="lv-card">';
+  h += '<div class="lv-title" style="color:'+esc(color)+'">'+esc(cfg.title || 'Formulário')+'</div>';
+  h += '<div class="lv-sub">'+fields.length+' campo(s) · '+groups.filter(g=>g.fields.length).length+' seção(ões)</div>';
+
+  if(cfg.notice){
+    h += '<div class="lv-notice" style="background:'+color+'1a;color:'+color+'">'+esc(cfg.notice)+'</div>';
+  }
+
+  groups.forEach(g => {
+    if(!g.fields.length) return;
+    const gc = g.color || color;
+    h += '<div class="lv-sec" style="color:'+gc+';border-color:'+gc+'">'+esc(g.name);
+    if(g.id != null){
+      h += ' <button class="lv-mini" data-lvcatedit="'+esc(g.id)+'" title="Editar seção">✎</button>';
+    }
+    h += '</div>';
+
+    // category inline editor
+    if(g.id != null && _lvCatEdit[g.id]){
+      h += '<div class="lv-edit" data-lvcid="'+esc(g.id)+'">';
+      h += '<label class="lv-erow"><span>Nome da seção</span><input data-lvcat="name" value="'+esc(g.name)+'"></label>';
+      h += '<label class="lv-erow"><span>Cor</span><input type="color" data-lvcat="color" value="'+(/^#[0-9a-f]{6}$/i.test(gc)?gc:'#2563eb')+'"></label>';
+      h += '</div>';
+    }
+
+    g.fields.forEach(({ field: f, idx }) => {
+      const req = (f.obrigatorio || cfg.allRequired) ? '<span class="req">*</span>' : '';
+      const fsPx = Math.round(Math.min(22, Math.max(11, (+(f.fontSize||12))*1.2)));
+      const coord = m.coordenadas[idx] || {};
+      const fc = coord.color || '#111';
+      const isBold = coord.bold || f.bold;
+      const align = coord.textAlign || 'left';
+      const st = 'font-size:'+fsPx+'px;color:'+fc+';font-weight:'+(isBold?700:400)+';text-align:'+align;
+
+      const isSelected = (_veSelected === idx);
+      h += '<div class="lv-fg" data-lvfid="'+idx+'"'+(isSelected?' style="outline:2px solid '+color+';outline-offset:3px;border-radius:6px"':'')+'>';
+      h += '<div class="lv-head">';
+      if(showLabels) h += '<label>'+esc(f.label || f.id || 'Campo')+req+'</label>';
+      h += '<button class="lv-mini" data-lvsel="'+idx+'" title="Selecionar no editor visual">◎</button>';
+      h += '<button class="lv-mini" data-lvedit="'+idx+'" title="Editar campo inline">✎</button>';
+      h += '</div>';
+
+      // render input based on type
+      const tipo = f.tipo || 'texto';
+      if(tipo === 'foto'){
+        h += '<div class="lv-ph">📷 Foto</div>';
+      } else if(tipo === 'assinatura'){
+        h += '<div class="lv-ph">✍ Assinatura</div>';
+      } else if(tipo === 'select'){
+        const opts = Array.isArray(f.options) ? f.options : (f.opcoes || '').split('\n').filter(Boolean);
+        h += '<select class="lv-in" style="'+st+'"><option>Selecione...</option>'+opts.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>';
+      } else if(tipo === 'checkbox'){
+        h += '<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" style="width:16px;height:16px"> '+esc(f.label || '')+'</label>';
+      } else if(tipo === 'textarea'){
+        h += '<textarea class="lv-in" style="'+st+';min-height:60px" rows="3" placeholder="'+esc(f.placeholder||f.label||'')+'"></textarea>';
+      } else if(tipo === 'data' || tipo === 'data_auto'){
+        h += '<input class="lv-in" type="date" style="'+st+'">';
+      } else if(tipo === 'hora'){
+        h += '<input class="lv-in" type="time" style="'+st+'">';
+      } else if(tipo === 'numero' || tipo === 'moeda'){
+        h += '<input class="lv-in" type="number" style="'+st+'" placeholder="'+esc(f.placeholder||f.label||'')+'">';
+      } else {
+        // texto, cpf, telefone, endereco, cid, crm, calculado, etc
+        const ph = f.placeholder || f.mascara || f.label || '';
+        h += '<input class="lv-in" style="'+st+'" placeholder="'+esc(ph)+'">';
+      }
+
+      if(f.ajuda) h += '<div class="lv-help">'+esc(f.ajuda)+'</div>';
+
+      // inline field editor (expanded)
+      if(_lvFieldOpen[idx]){
+        h += _lvBuildFieldEditor(f, idx, m);
+      }
+
+      h += '</div>';
+    });
+  });
+
+  if(!fields.length){
+    h += '<p style="color:#888;font-size:13px;margin-top:14px">Nenhum campo editável ainda. Crie campos na aba "Campos" e eles aparecem aqui.</p>';
+  }
+
+  h += '<button class="lv-btn" style="background:'+color+'">'+esc(cfg.btnText || 'Gerar Documento')+'</button>';
+  h += '</div>';
+
+  body.innerHTML = h;
+}
+
+function _lvBuildFieldEditor(f, idx, m){
+  const coord = m.coordenadas[idx] || {};
+  const row = (lbl, inner) => '<label class="lv-erow"><span>'+lbl+'</span>'+inner+'</label>';
+  const txt = (k, v) => '<input data-lvk="'+k+'" value="'+esc(v||'')+'">';
+
+  let s = '<div class="lv-edit" data-lvfidx="'+idx+'">';
+  s += '<div style="grid-column:1/-1;font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #e2e6ec">Propriedades</div>';
+  s += row('Rótulo', txt('label', f.label));
+  s += row('Tipo', '<select data-lvk="tipo"><option value="texto"'+(f.tipo==='texto'?' selected':'')+'>Texto</option><option value="cpf"'+(f.tipo==='cpf'?' selected':'')+'>CPF</option><option value="telefone"'+(f.tipo==='telefone'?' selected':'')+'>Telefone</option><option value="numero"'+(f.tipo==='numero'?' selected':'')+'>Número</option><option value="data"'+(f.tipo==='data'?' selected':'')+'>Data</option><option value="hora"'+(f.tipo==='hora'?' selected':'')+'>Hora</option><option value="select"'+(f.tipo==='select'?' selected':'')+'>Seleção</option><option value="textarea"'+(f.tipo==='textarea'?' selected':'')+'>Texto longo</option><option value="foto"'+(f.tipo==='foto'?' selected':'')+'>Foto</option><option value="assinatura"'+(f.tipo==='assinatura'?' selected':'')+'>Assinatura</option><option value="checkbox"'+(f.tipo==='checkbox'?' selected':'')+'>Checkbox</option><option value="moeda"'+(f.tipo==='moeda'?' selected':'')+'>Moeda</option><option value="endereco"'+(f.tipo==='endereco'?' selected':'')+'>Endereço</option><option value="cid"'+(f.tipo==='cid'?' selected':'')+'>CID</option><option value="crm"'+(f.tipo==='crm'?' selected':'')+'>CRM</option><option value="data_auto"'+(f.tipo==='data_auto'?' selected':'')+'>Data automática</option><option value="calculado"'+(f.tipo==='calculado'?' selected':'')+'>Calculado</option></select>');
+  if(f.tipo === 'select') s += row('Opções (uma por linha)', '<textarea data-lvk="_selectOpts" rows="3">'+esc(Array.isArray(f.options) ? f.options.join('\n') : (f.opcoes||''))+'</textarea>');
+  s += row('Placeholder', txt('placeholder', f.placeholder));
+  s += row('Grupo/Seção', txt('grupo', f.grupo));
+  s += row('Cor do grupo', '<input type="color" data-lvk="grupoCor" value="'+(f.grupoCor||'#2563eb')+'">');
+
+  s += '<div style="grid-column:1/-1;font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.04em;margin-top:4px;border-bottom:1px solid #e2e6ec">Coordenadas</div>';
+  s += row('X', '<input type="number" data-lvck="x" value="'+(coord.x||0)+'" step="1">');
+  s += row('Y', '<input type="number" data-lvck="y" value="'+(coord.y||0)+'" step="1">');
+  s += row('Tamanho (pt)', '<input type="number" data-lvck="fontSize" value="'+(coord.fontSize||10)+'" step="0.5" min="4" max="72">');
+  s += row('Largura máx', '<input type="number" data-lvck="maxWidth" value="'+(coord.maxWidth||200)+'" step="5" min="10">');
+  const col = /^#[0-9a-f]{6}$/i.test(coord.color||'') ? coord.color : '#000000';
+  s += row('Cor PDF', '<input type="color" data-lvck="color" value="'+col+'">');
+  s += row('Alinhamento', '<select data-lvck="textAlign"><option value="left"'+((coord.textAlign||'left')==='left'?' selected':'')+'>Esquerda</option><option value="center"'+((coord.textAlign)==='center'?' selected':'')+'>Centro</option><option value="right"'+((coord.textAlign)==='right'?' selected':'')+'>Direita</option></select>');
+
+  s += '<div class="lv-chk">';
+  s += '<label><input type="checkbox" data-lvk="obrigatorio"'+(f.obrigatorio?' checked':'')+'> Obrigatório</label>';
+  s += '<label><input type="checkbox" data-lvck="bold"'+(coord.bold?' checked':'')+'> Negrito</label>';
+  s += '<label><input type="checkbox" data-lvck="italic"'+(coord.italic?' checked':'')+'> Itálico</label>';
+  s += '<label><input type="checkbox" data-lvk="uppercase"'+(f.uppercase?' checked':'')+'> MAIÚSCULAS</label>';
+  s += '</div>';
+
+  // ── Nudge inline ──
+  s += '<div style="grid-column:1/-1;font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.04em;margin-top:4px;border-bottom:1px solid #e2e6ec">Nudge</div>';
+  s += '<div style="grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap;align-items:center">';
+  s += '<button class="lv-mini" data-lvnudge="'+idx+'" data-na="y" data-nd="-1">↑</button>';
+  s += '<button class="lv-mini" data-lvnudge="'+idx+'" data-na="y" data-nd="1">↓</button>';
+  s += '<button class="lv-mini" data-lvnudge="'+idx+'" data-na="x" data-nd="-1">←</button>';
+  s += '<button class="lv-mini" data-lvnudge="'+idx+'" data-na="x" data-nd="1">→</button>';
+  s += '<span style="width:1px;height:16px;background:#ddd;margin:0 2px"></span>';
+  s += '<button class="lv-mini" data-lvnudge="'+idx+'" data-na="fs" data-nd="1">A+</button>';
+  s += '<button class="lv-mini" data-lvnudge="'+idx+'" data-na="fs" data-nd="-1">A−</button>';
+  s += '<button class="lv-mini" data-lvnudge="'+idx+'" data-na="w" data-nd="1">W+</button>';
+  s += '<button class="lv-mini" data-lvnudge="'+idx+'" data-na="w" data-nd="-1">W−</button>';
+  s += '</div>';
+
+  // ── Format system ──
+  s += '<div style="grid-column:1/-1;font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.04em;margin-top:4px;border-bottom:1px solid #e2e6ec">Formato</div>';
+  s += row('Símbolo auto', '<input data-lvk="grpSym" value="'+esc(f.grpSym||'')+'" placeholder="." maxlength="3">');
+  s += row('A cada N', '<input type="number" data-lvk="grpN" value="'+(f.grpN||0)+'" min="0" max="40">');
+  s += row('Formato', '<input data-lvk="fmt" value="'+esc(f.fmt||'')+'" placeholder="000.000.000-00">');
+
+  // ── Generator ──
+  s += '<div style="grid-column:1/-1;font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.04em;margin-top:4px;border-bottom:1px solid #e2e6ec">Gerador</div>';
+  s += row('Modo', '<select data-lvk="genMode"><option value="off"'+((f.genMode||'off')==='off'?' selected':'')+'>Desligado</option><option value="fixed"'+(f.genMode==='fixed'?' selected':'')+'>Fixo</option><option value="random"'+(f.genMode==='random'?' selected':'')+'>Aleatório</option><option value="seq"'+(f.genMode==='seq'?' selected':'')+'>Sequencial</option></select>');
+  if(f.genMode && f.genMode !== 'off'){
+    s += row('Valor', '<input data-lvk="genValue" value="'+esc(f.genValue||'')+'">');
+    s += row('Prefixo', '<input data-lvk="genPrefix" value="'+esc(f.genPrefix||'')+'">');
+  }
+
+  // ── Help msg ──
+  s += row('Msg ao clicar', '<textarea data-lvk="helpMsg" rows="2" placeholder="Aviso ao clicar">'+esc(f.helpMsg||'')+'</textarea>');
+
+  s += '</div>';
+  return s;
+}
+
+// ── Live Preview event delegation ──
+(function(){
+  const getBody = () => $('lvBody');
+
+  // clicks: select field, toggle edit, toggle cat edit
+  document.addEventListener('click', e => {
+    if(!_lvOpen) return;
+    const t = e.target.closest('[data-lvsel],[data-lvedit],[data-lvcatedit]');
+    if(!t) return;
+    const body = getBody();
+    if(!body || !body.contains(t)) return;
+
+    if(t.dataset.lvsel != null){
+      const idx = parseInt(t.dataset.lvsel);
+      _veSelected = idx;
+      // highlight the field in the preview
+      _renderLivePreview();
+      toast('Campo #'+(idx+1)+' selecionado — vá ao Editor Visual para vê-lo no PDF', 'ok');
+      return;
+    }
+    if(t.dataset.lvedit != null){
+      const idx = parseInt(t.dataset.lvedit);
+      _lvFieldOpen[idx] = !_lvFieldOpen[idx];
+      _renderLivePreview();
+      return;
+    }
+    if(t.dataset.lvcatedit != null){
+      const cid = t.dataset.lvcatedit;
+      _lvCatEdit[cid] = !_lvCatEdit[cid];
+      _renderLivePreview();
+      return;
+    }
+    // nudge from Live Preview inline buttons
+    if(t.dataset.lvnudge != null){
+      const idx = parseInt(t.dataset.lvnudge);
+      const coord = _modBuilderState && _modBuilderState.coordenadas[idx];
+      if(!coord) return;
+      const axis = t.dataset.na;
+      const delta = parseFloat(t.dataset.nd) || 0;
+      const step = 1;
+      if(axis === 'x') coord.x = (coord.x||0) + delta * step;
+      else if(axis === 'y') coord.y = (coord.y||0) + delta * step;
+      else if(axis === 'fs') coord.fontSize = Math.max(4, (coord.fontSize||10) + delta * 0.5);
+      else if(axis === 'w') coord.maxWidth = Math.max(10, (coord.maxWidth||200) + delta * 5);
+      _renderLivePreview();
+      _drawPdfPage();
+      return;
+    }
+  });
+
+  // change: field property edits from inline editor
+  document.addEventListener('change', e => {
+    if(!_lvOpen) return;
+    const el = e.target;
+    const body = getBody();
+    if(!body || !body.contains(el)) return;
+    const m = _modBuilderState; if(!m) return;
+
+    // category edit
+    if(el.dataset.lvcat){
+      const cw = el.closest('[data-lvcid]');
+      if(!cw) return;
+      const catName = cw.dataset.lvcid;
+      // update all fields in this group
+      m.campos.forEach(f => {
+        if(f.grupo === catName){
+          if(el.dataset.lvcat === 'name'){ f.grupo = el.value; }
+          if(el.dataset.lvcat === 'color'){ f.grupoCor = el.value; }
+        }
+      });
+      if(el.dataset.lvcat === 'name'){
+        // update _lvCatEdit key
+        _lvCatEdit[el.value] = _lvCatEdit[catName];
+        delete _lvCatEdit[catName];
+      }
+      _renderLivePreview();
+      _renderBuilderFields();
+      return;
+    }
+
+    // field property edit (campo)
+    if(el.dataset.lvk){
+      const wrap = el.closest('[data-lvfidx]');
+      if(!wrap) return;
+      const idx = parseInt(wrap.dataset.lvfidx);
+      const f = m.campos[idx]; if(!f) return;
+      const k = el.dataset.lvk;
+      if(k === '_selectOpts'){
+        // Special: convert textarea to options array
+        f.options = el.value.split('\n').map(s=>s.trim()).filter(Boolean);
+      } else {
+        let v = el.type === 'checkbox' ? el.checked : el.value;
+        f[k] = v;
+      }
+      _renderLivePreview();
+      _renderBuilderFields();
+      return;
+    }
+
+    // coordinate property edit
+    if(el.dataset.lvck){
+      const wrap = el.closest('[data-lvfidx]');
+      if(!wrap) return;
+      const idx = parseInt(wrap.dataset.lvfidx);
+      const coord = m.coordenadas[idx]; if(!coord) return;
+      const k = el.dataset.lvck;
+      let v = el.type === 'checkbox' ? el.checked : (el.type === 'number' ? parseFloat(el.value) : el.value);
+      if(el.type === 'number' && isNaN(v)) return;
+      coord[k] = v;
+      _renderLivePreview();
+      _drawPdfPage();
+      return;
+    }
+  });
+
+  // config inputs trigger re-render
+  ['lvTitle','lvColor','lvBtnText','lvLayout','lvNotice','lvPageFilter'].forEach(id => {
+    const el = $(id);
+    if(el) el.addEventListener('input', _lvSchedRender);
+  });
+  ['lvAllRequired','lvShowLabels'].forEach(id => {
+    const el = $(id);
+    if(el) el.addEventListener('change', _lvSchedRender);
+  });
+})();
+
+// Auto-refresh live preview when fields change (hook into _renderBuilderFields)
+const _origRenderBuilderFields = _renderBuilderFields;
+_renderBuilderFields = function(){
+  _origRenderBuilderFields();
+  _lvSchedRender();
+};
 
 // ══════════════════════════════════════════════════════════════
 //  THEME EDITOR (cores, logo, login, footer, termos)

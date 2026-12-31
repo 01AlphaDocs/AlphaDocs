@@ -615,23 +615,28 @@ window.showToast = function(msg, type){
     </div>
     <script>
     // Load custom module chips on login screen (anon role, before login)
-    (async()=>{
+    // NOTE: _esc and _supa are NOT yet defined here (they're in later <script> blocks),
+    // so we must wait for them. Using window.addEventListener('load', ...) to defer.
+    window.addEventListener('load', async function(){
       try {
-        const { data } = await _supa.from('custom_modules')
+        if(typeof _supa === 'undefined') return;
+        var _e = function(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+        var resp = await _supa.from('custom_modules')
           .select('id,nome,icone,descricao').eq('status','ativo').order('created_at',{ascending:false}).limit(10);
+        var data = resp.data;
         if(data && data.length){
-          const host = document.getElementById('loginModuleChips');
+          var host = document.getElementById('loginModuleChips');
           if(!host) return;
-          data.forEach((m,i)=>{
-            const chip = document.createElement('div');
+          data.forEach(function(m,i){
+            var chip = document.createElement('div');
             chip.className = 'doc-chip';
             chip.style.borderColor = 'rgba(139,92,246,.3)';
-            chip.innerHTML = '<span class="ser" style="background:rgba(139,92,246,.2);color:#c4b5fd">'+(i+3).toString().padStart(2,'0')+'·'+(m.icone||'📄')+'</span><span class="lbl"><b>'+_esc(m.nome||'Módulo')+'</b> '+ _esc(m.descricao||'Módulo customizado')+'</span>';
+            chip.innerHTML = '<span class="ser" style="background:rgba(139,92,246,.2);color:#c4b5fd">'+(i+3).toString().padStart(2,'0')+'·'+_e(m.icone||'📄')+'</span><span class="lbl"><b>'+_e(m.nome||'Módulo')+'</b> '+_e(m.descricao||'Módulo customizado')+'</span>';
             host.appendChild(chip);
           });
         }
-      } catch(e){ /* silent on login screen */ }
-    })();
+      } catch(e){ console.warn('[LOGIN-CHIPS]', e.message); }
+    });
     </script>
 
     <!-- Tabs -->
@@ -3646,6 +3651,10 @@ async function _loadCustomModules(){
   }
 }
 window._loadCustomModules = _loadCustomModules;
+window.openModule = openModule;
+window.goHome = goHome;
+window._cmOpenModule = _cmOpenModule;
+window._cmRenderForm = _cmRenderForm;
 </script>
 
 
@@ -4265,5 +4274,140 @@ window._loadCustomModules = _loadCustomModules;
     document.getElementById('_renamePronOk').onclick = doSave;
     inp.addEventListener('keydown', function(e){ if (e.key==='Enter') doSave(); });
   };
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     FAILSAFE: Garante que módulos customizados apareçam no homeScreen.
+     Este script roda DEPOIS de todos os outros, quando _supa, _esc,
+     _loadCustomModules e openModule já existem no escopo global.
+     ══════════════════════════════════════════════════════════════════ -->
+<script>
+(function(){
+  // Detecta quando o homeScreen fica visível (login concluído)
+  var _failsafeRan = false;
+  var _obs = new MutationObserver(function(mutations){
+    var home = document.getElementById('homeScreen');
+    if(!home || home.style.display === 'none' || _failsafeRan) return;
+    _failsafeRan = true;
+    _obs.disconnect();
+    // Aguarda 1.5s para dar tempo ao _loadCMWithRetry normal
+    setTimeout(function(){ _failsafeCheck(); }, 1500);
+  });
+  var homeEl = document.getElementById('homeScreen');
+  if(homeEl) _obs.observe(homeEl, { attributes: true, attributeFilter: ['style'] });
+
+  async function _failsafeCheck(){
+    var existing = document.querySelectorAll('.custom-module-card');
+    if(existing.length > 0){
+      console.log('%c[FAILSAFE] ✓ ' + existing.length + ' card(s) customizado(s) já no DOM — OK','color:#22c55e;font-weight:bold');
+      return; // Já carregou normalmente, nada a fazer
+    }
+    console.warn('%c[FAILSAFE] ⚠ Nenhum card customizado no DOM após 1.5s — executando carregamento de emergência...','color:#f59e0b;font-weight:bold;font-size:14px');
+
+    // Tenta carregar diretamente
+    try {
+      if(typeof _supa === 'undefined'){
+        console.error('[FAILSAFE] _supa não definido!');
+        _showFailsafeBanner('_supa não inicializado');
+        return;
+      }
+      var resp = await _supa.from('custom_modules')
+        .select('id,nome,icone,cor,descricao,categoria,preco_creditos,status')
+        .eq('status','ativo')
+        .order('created_at',{ascending:false});
+
+      if(resp.error){
+        console.error('[FAILSAFE] Erro Supabase:', resp.error.message);
+        _showFailsafeBanner('Erro DB: ' + resp.error.message);
+        return;
+      }
+      if(!resp.data || !resp.data.length){
+        console.log('[FAILSAFE] Nenhum módulo ativo no banco.');
+        return;
+      }
+
+      console.log('%c[FAILSAFE] Encontrados ' + resp.data.length + ' módulo(s) — inserindo cards...','color:#a855f7;font-weight:bold');
+      var _e = (typeof _esc === 'function') ? _esc : (typeof window._esc === 'function') ? window._esc : function(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+      var list = document.getElementById('moduleList');
+      if(!list){ console.error('[FAILSAFE] #moduleList não encontrado!'); return; }
+
+      // Remove duplicatas
+      document.querySelectorAll('.custom-module-card, #cm-section-header, #cm-separator').forEach(function(el){ el.remove(); });
+
+      // Header
+      var header = document.createElement('div');
+      header.id = 'cm-section-header';
+      header.style.cssText = 'background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(99,102,241,.08));border:2px solid rgba(139,92,246,.25);border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px';
+      header.innerHTML = '<span style="font-size:20px">🛠️</span><div><div style="font-size:14px;font-weight:800;color:var(--tx)">Seus Módulos Customizados</div><div style="font-size:11px;color:var(--mt);margin-top:2px">Criados no painel admin · Clique para abrir</div></div>';
+      var firstHardcoded = list.querySelector('.module-card:not(.custom-module-card)');
+      if(firstHardcoded) list.insertBefore(header, firstHardcoded);
+      else list.appendChild(header);
+
+      // Cards
+      resp.data.forEach(function(m){
+        var price = (m.preco_creditos && m.preco_creditos > 0)
+          ? '<span style="background:rgba(251,191,36,.12);color:#fbbf24;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.2)">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
+          : '<span style="background:rgba(34,197,94,.1);color:#22c55e;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,197,94,.2)">Grátis</span>';
+        var card = document.createElement('div');
+        card.className = 'module-card custom-module-card';
+        card.setAttribute('data-custom-id', m.id);
+        card.style.cssText = 'background:linear-gradient(135deg,rgba(139,92,246,.06),rgba(99,102,241,.03));border:2px solid rgba(139,92,246,.35);border-radius:var(--rad);padding:18px;margin-bottom:12px;cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(139,92,246,.12)';
+        card.innerHTML =
+          '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">' +
+            '<div style="width:50px;height:50px;background:linear-gradient(135deg,' + (m.cor || '#7c3aed') + ',' + (m.cor ? m.cor+'cc' : '#a855f7') + ');border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:0 4px 12px rgba(139,92,246,.3)">' + (m.icone || '📄') + '</div>' +
+            '<div style="flex:1;min-width:0">' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px">' +
+                '<span style="background:rgba(139,92,246,.2);color:#c4b5fd;font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid rgba(139,92,246,.3);letter-spacing:.03em">CUSTOMIZADO</span>' +
+                '<span style="background:rgba(139,92,246,.1);color:#a78bfa;font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid rgba(139,92,246,.15)">ID:' + m.id + '</span>' +
+              '</div>' +
+              '<div style="font-size:16px;font-weight:800;color:var(--tx);line-height:1.3">' + _e(m.nome || 'Módulo') + '</div>' +
+              '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _e(m.descricao || 'Módulo criado no painel admin') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between">' +
+            price +
+            '<span style="color:#a855f7;font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px">Abrir <span style="font-size:16px">→</span></span>' +
+          '</div>';
+        card.addEventListener('click', function(){
+          console.log('%c[FAILSAFE] CLICK → openModule("custom_' + m.id + '")','color:#a855f7;font-weight:bold');
+          if(typeof openModule === 'function') openModule('custom_' + m.id);
+          else if(typeof window.openModule === 'function') window.openModule('custom_' + m.id);
+          else alert('Erro: openModule não definido');
+        });
+        // Insert BEFORE hardcoded cards
+        var anchor = list.querySelector('.module-card:not(.custom-module-card)');
+        if(anchor) list.insertBefore(card, anchor);
+        else list.appendChild(card);
+      });
+
+      // Separator
+      var anchor2 = list.querySelector('.module-card:not(.custom-module-card)');
+      if(anchor2){
+        var sep = document.createElement('div');
+        sep.id = 'cm-separator';
+        sep.style.cssText = 'display:flex;align-items:center;gap:10px;margin:16px 0 12px;padding:0 4px';
+        sep.innerHTML = '<div style="flex:1;height:1px;background:var(--bd)"></div><span style="font-size:11px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap">Módulos Padrão</span><div style="flex:1;height:1px;background:var(--bd)"></div>';
+        list.insertBefore(sep, anchor2);
+      }
+
+      console.log('%c[FAILSAFE] ✓ ' + resp.data.length + ' card(s) inserido(s) com sucesso!','color:#22c55e;font-weight:bold;font-size:14px');
+    } catch(e){
+      console.error('[FAILSAFE] Exceção:', e);
+      _showFailsafeBanner(e.message);
+    }
+  }
+
+  function _showFailsafeBanner(msg){
+    var list = document.getElementById('moduleList');
+    if(!list) return;
+    var banner = document.createElement('div');
+    banner.className = 'custom-module-card';
+    banner.style.cssText = 'background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(239,68,68,.06));border:2px solid rgba(239,68,68,.35);border-radius:14px;padding:14px 16px;margin-bottom:12px';
+    banner.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">❌</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos</div><div style="font-size:11px;color:var(--mt);margin-top:3px">' + String(msg||'').replace(/</g,'&lt;') + '</div><button onclick="location.reload()" style="margin-top:8px;background:#7c3aed;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">🔄 Recarregar</button></div></div>';
+    var first = list.querySelector('.module-card:not(.custom-module-card)');
+    if(first) list.insertBefore(banner, first);
+    else list.appendChild(banner);
+  }
 })();
 </script>

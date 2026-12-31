@@ -2879,6 +2879,7 @@ function filterModules(q){
 let _cmCurrentModule = null;
 let _cmCurrentStep = 0;
 let _cmPdfBytes = null;
+const FIELD_TYPE_ICONS_CM = {texto:'📝',cpf:'🪪',telefone:'📞',endereco:'📍',cid:'🏥',crm:'🔢',numero:'🔢',moeda:'💰',data:'📅',hora:'🕐',textarea:'📄',select:'📋',checkbox:'☑️',foto:'📷',assinatura:'✍️',button_group:'🔘',toggle_cards:'🃏',chips:'🏷️',generate:'✦',password:'🔒',estado:'🗺️',color:'🎨',email:'✉️',url:'🔗',range:'📊',separator:'──',info:'ℹ️'};
 
 async function _cmOpenModule(modId){
   try {
@@ -3007,6 +3008,23 @@ function _cmRenderForm(){
         <div style="font-size:12px;color:rgba(255,255,255,.85);margin-top:3px;font-weight:600">🛠️ MÓDULO CUSTOMIZADO · ${campos.length} campo${campos.length!==1?'s':''} · ID: ${m.id}</div>
       </div>
     </div>`;
+    // Instructions card for custom module
+    html += `<div style="background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:14px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,${m.cor||'#7c3aed'},${m.cor||'#a855f7'});color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Preencha os ${campos.length} campo${campos.length!==1?'s':''} abaixo — todos foram configurados no painel admin.</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,${m.cor||'#7c3aed'},${m.cor||'#a855f7'});color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere a prévia para conferir — sai com marca d'água.</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,${m.cor||'#7c3aed'},${m.cor||'#a855f7'});color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere o documento final sem marca d'água usando créditos.</div>
+        </div>
+      </div>
+    </div>`;
   }
   html += `<div style="font-size:11px;color:var(--sf);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">${_esc(currentSection.title)}</div>`;
 
@@ -3045,8 +3063,8 @@ function _cmRenderForm(){
       if(syncedCampo) _cmFieldValues[f.nome] = _cmFieldValues[syncedCampo.nome];
     }
 
-    html += `<div class="field" style="margin-bottom:4px">`;
-    html += `<label style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:4px;display:block">${_esc(f.label || f.nome || 'Campo')}${req}</label>`;
+    html += `<div class="field" style="margin-bottom:8px;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px 16px">`;
+    html += `<label style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:6px;display:flex;align-items:center;gap:6px"><span style="font-size:14px">${FIELD_TYPE_ICONS_CM[f.tipo]||'📝'}</span> ${_esc(f.label || f.nome || 'Campo')}${req}</label>`;
     html += tooltip;
 
     switch(f.tipo){

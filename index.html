@@ -8,7 +8,10 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AlphaDocs</title>
-<meta name="alphadocs-version" content="2.5.0-custom-modules">
+<meta name="alphadocs-version" content="3.2.0-rls-fix">
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="pragma" content="no-cache">
+<meta http-equiv="expires" content="0">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
 <style>
@@ -2027,7 +2030,8 @@ window.addEventListener('pagehide', () => _adStore.flush());
   <!-- Modules section -->
   <div style="padding:0 18px 80px">
     <div style="font-size:11px;color:var(--sf);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Módulos disponíveis</div>
-    <div id="cmLoadStatus" style="display:none;padding:8px 14px;border-radius:10px;margin-bottom:10px;font-size:11px;font-weight:600"></div>
+    <div id="cmLoadStatus" style="display:none;padding:10px 14px;border-radius:12px;margin-bottom:10px;font-size:12px;font-weight:700"></div>
+    <div id="cmDebugVersion" style="padding:6px 12px;border-radius:8px;margin-bottom:8px;font-size:10px;font-weight:600;color:#94a3b8;background:rgba(148,163,184,.08);border:1px dashed rgba(148,163,184,.2);text-align:center">v3.2.0-rls-fix · Carregando módulos...</div>
     <div id="moduleList" data-role="modules-grid">
       <!-- CNH MODULE CARD -->
       <div class="module-card" onclick="openModule('cnh')" style="background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;active-transform:scale(.98);box-shadow:var(--sh)">
@@ -4012,6 +4016,8 @@ async function _loadCustomModules(){
       .order('created_at',{ascending:false});
     if(error){
       console.error('%c[CM] ✗ ERRO ao carregar módulos: ' + error.message,'color:red;font-weight:bold;font-size:16px');
+      const dbgVE = document.getElementById('cmDebugVersion');
+      if(dbgVE){ dbgVE.style.color='#f87171'; dbgVE.style.background='rgba(239,68,68,.1)'; dbgVE.style.border='1px solid rgba(239,68,68,.3)'; dbgVE.textContent='v3.2.0 ❌ ERRO: ' + error.message; }
       const statusElE = document.getElementById('cmLoadStatus');
       if(statusElE){ statusElE.style.display='block'; statusElE.style.background='rgba(239,68,68,.08)'; statusElE.style.border='1px solid rgba(239,68,68,.3)'; statusElE.style.color='#f87171'; statusElE.textContent='❌ Erro ao carregar módulos: ' + error.message; }
       const list = document.getElementById('moduleList');
@@ -4026,11 +4032,16 @@ async function _loadCustomModules(){
     }
     if(!data || !data.length){
       console.log('%c[CM] ℹ Nenhum módulo customizado ativo no banco.','color:#f59e0b;font-weight:bold;font-size:13px');
+      const dbgV0 = document.getElementById('cmDebugVersion');
+      if(dbgV0) dbgV0.textContent = 'v3.2.0 ⚠️ Nenhum módulo extra ativo';
       const statusEl0 = document.getElementById('cmLoadStatus');
       if(statusEl0){ statusEl0.style.display='block'; statusEl0.style.background='rgba(251,191,36,.08)'; statusEl0.style.border='1px solid rgba(251,191,36,.3)'; statusEl0.style.color='#f59e0b'; statusEl0.textContent='⚠️ Nenhum módulo extra disponível no momento.'; }
       return;
     }
     console.log('%c[CM] ✓ ' + data.length + ' módulo(s) customizado(s): ' + data.map(m=>m.nome+' (ID:'+m.id+')').join(', '),'color:#22c55e;font-weight:bold;font-size:13px');
+    // Debug version banner
+    const dbgV = document.getElementById('cmDebugVersion');
+    if(dbgV) dbgV.textContent = 'v3.2.0 ✅ ' + data.length + ' módulo(s): ' + data.map(m=>m.nome).join(', ');
     // Status banner
     const statusEl = document.getElementById('cmLoadStatus');
     if(statusEl){

@@ -170,6 +170,10 @@ tr:hover td{background:rgba(37,99,235,.02)}
 .pill.warn{background:var(--ambg);color:var(--am)}
 .pill.info{background:var(--blbg);color:var(--bl)}
 .pill.gray{background:#eef2f0;color:var(--mt)}
+[data-theme="dark"] .pill.gray{background:rgba(255,255,255,.08);color:var(--mt)}
+table tbody tr{transition:background .15s}
+table tbody tr:hover{background:rgba(0,0,0,.02)}
+[data-theme="dark"] table tbody tr:hover{background:rgba(255,255,255,.03)}
 .empty{text-align:center;padding:40px 16px;color:var(--mt);background:var(--bg);border-radius:var(--rs);margin:8px}
 .empty .ic{font-size:32px;margin-bottom:8px;opacity:.6}
 .empty .title{font-weight:700;font-size:14px;color:var(--tx);margin-top:4px}
@@ -1087,6 +1091,7 @@ tbody tr:hover{background:#f8fafb}
             <thead><tr><th>Usuário</th><th>Situação</th><th>Desde</th><th></th></tr></thead>
             <tbody id="bannedBody"></tbody>
           </table></div>
+          <div class="data-footer" id="bannedCount"></div>
         </div>
       </section>
 
@@ -1107,6 +1112,7 @@ tbody tr:hover{background:#f8fafb}
             <thead><tr><th>IP</th><th>Contas</th><th>Usuários</th></tr></thead>
             <tbody id="ipShareBody"></tbody>
           </table></div>
+          <div class="data-footer" id="ipCount"></div>
         </div>
       </section>
 
@@ -1130,6 +1136,7 @@ tbody tr:hover{background:#f8fafb}
             <thead><tr><th>Tipo de documento</th><th>Campos configurados</th><th>Última edição</th><th></th></tr></thead>
             <tbody id="tplBody"></tbody>
           </table></div>
+          <div class="data-footer" id="tplCount"></div>
         </div>
       </section>
 
@@ -1192,6 +1199,7 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div id="notifList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="data-footer" id="notifCount"></div>
       </section>
 
       <!-- Preço por tipo de documento -->
@@ -1289,6 +1297,7 @@ tbody tr:hover{background:#f8fafb}
             <thead><tr><th>E-mail</th><th>Adicionado em</th><th>User ID</th><th></th></tr></thead>
             <tbody id="adminsBody"></tbody>
           </table></div>
+          <div class="data-footer" id="adminsCount"></div>
         </div>
       </section>
 
@@ -1310,6 +1319,7 @@ tbody tr:hover{background:#f8fafb}
             <thead><tr><th>Código</th><th>Créditos</th><th>Usado</th><th>Limite</th><th>Expira em</th><th>Status</th><th></th></tr></thead>
             <tbody id="cuponsBody"></tbody>
           </table></div>
+          <div class="data-footer" id="cupCount"></div>
         </div>
       </section>
 
@@ -3017,15 +3027,15 @@ function renderDashboard(){
 
   const lu = S.users.slice(0, 10);
   $('dashUsers').innerHTML = lu.length ? lu.map(u => `
-    <tr><td><div class="name">${esc(u.nome || '—')}</div><div class="muted">${esc(u.email || '')}</div></td>
-    <td>${statusPill(u)}</td><td class="muted">${fmtD(u.registered_at)}</td></tr>`).join('')
-    : `<tr><td class="empty">Nenhum cadastro ainda.</td></tr>`;
+    <tr><td>${nameCell(u.nome || '—', u.email || '')}</td>
+    <td>${statusPill(u)}</td><td class="muted" style="white-space:nowrap">${fmtD(u.registered_at)}</td></tr>`).join('')
+    : `<tr><td colspan="3" class="empty"><div class="ic">👥</div>Nenhum cadastro ainda.</td></tr>`;
 
   const ld = S.docs.slice(0, 10);
   $('dashDocs').innerHTML = ld.length ? ld.map(d => `
-    <tr><td><div class="name">${esc(d.nome || '—')}</div><div class="muted">${esc(d.cat || '')} · ${fmtDT(d.created_at)}</div></td>
-    <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td></tr>`).join('')
-    : `<tr><td class="empty">Nenhum documento ainda.</td></tr>`;
+    <tr><td>${nameCell(d.nome || '—', (d.cat || '') + ' · ' + fmtDT(d.created_at))}</td>
+    <td>${d.type === 'FINAL' ? '<span class="pill ok">Final</span>' : '<span class="pill gray">Prévia</span>'}</td><td class="muted" style="white-space:nowrap">${fmtDT(d.created_at)}</td></tr>`).join('')
+    : `<tr><td colspan="3" class="empty"><div class="ic">📄</div>Nenhum documento ainda.</td></tr>`;
 
   renderVisaoRapida();
 }
@@ -3125,7 +3135,8 @@ function renderUsers(){
       </div></td>
     </tr>`;
   }).join('') : `<tr><td colspan="7" class="empty"><div class="ic">👥</div>Nenhum usuário encontrado com esses filtros.</td></tr>`;
-  $('usersCount').textContent = `${S.shownUsers.length} de ${S.users.length} usuários`;
+  const usOnline = S.users.filter(isOnline).length;
+  $('usersCount').textContent = `${S.shownUsers.length} de ${S.users.length} usuários · ${usOnline} online`;
 }
 ['fUserSearch','fUserStatus','fUserOnline'].forEach(id => $(id).addEventListener('input', renderUsers));
 $('fUserStatus').addEventListener('change', renderUsers);
@@ -3359,7 +3370,7 @@ function renderDocs(){
   }
   $('docsBody').innerHTML = S.shownDocs.length ? S.shownDocs.map((d, i) => `
     <tr>
-      <td class="muted">${fmtDT(d.created_at)}</td>
+      <td class="muted" style="white-space:nowrap">${fmtDT(d.created_at)}</td>
       <td>${nameCell(d.nome)}</td>
       <td>${d.cat ? '<span class="pill cat">' + esc(d.cat) + '</span>' : '<span class="muted">—</span>'}</td>
       <td>${esc(fmtCpf(d.cpf || d.user_key))}</td>
@@ -3370,7 +3381,8 @@ function renderDocs(){
         <button class="btn btn-info btn-sm" data-act="pdf" data-i="${i}">PDF</button>
       </div></td>
     </tr>`).join('') : `<tr><td colspan="7" class="empty"><div class="ic">📄</div>Nenhum documento encontrado com esses filtros.</td></tr>`;
-  $('docsCount').textContent = `${S.shownDocs.length} de ${S.docs.length} documentos`;
+  const docFinals = S.docs.filter(d => d.type === 'FINAL').length;
+  $('docsCount').textContent = `${S.shownDocs.length} de ${S.docs.length} documentos · ${docFinals} final(is)`;
 }
 ['fDocSearch','fDocType'].forEach(id => { $(id).addEventListener('input', renderDocs); $(id).addEventListener('change', renderDocs); });
 if($('fDocCategory')) $('fDocCategory').addEventListener('change', renderDocs);
@@ -3465,7 +3477,8 @@ function renderCnh(){
         <button class="btn btn-danger btn-sm" data-act="cnhdel" data-i="${i}">Apagar</button>
       </div></td>
     </tr>`).join('') : `<tr><td colspan="9" class="empty"><div class="ic">🪪</div>Nenhuma conta CNH do Brasil encontrada.</td></tr>`;
-  $('cnhCount').textContent = `${_cnhRows.length} de ${S.cnhAccounts.length} contas`;
+  const blocked = S.cnhAccounts.filter(a => a.blocked_at).length;
+  $('cnhCount').textContent = `${_cnhRows.length} de ${S.cnhAccounts.length} contas · ${blocked} bloqueada(s)`;
 }
 $('fCnhSearch').addEventListener('input', renderCnh);
 $('fCnhStatus').addEventListener('change', renderCnh);
@@ -3573,25 +3586,26 @@ function renderCredits(){
   const q = $('fCredSearch').value.trim().toLowerCase();
   const rows = S.wallets.filter(w => !q || String(w.user_email || '').toLowerCase().includes(q))
     .sort((a, b) => (b.balance || 0) - (a.balance || 0));
+  const totalBal = rows.reduce((a, w) => a + (w.balance || 0), 0);
   $('credBody').innerHTML = rows.length ? rows.map((w, i) => `
     <tr>
       <td>${esc(w.user_email)}</td>
-      <td><b>${esc(w.balance)}</b> ${w.balance === 1 ? 'crédito' : 'créditos'}</td>
+      <td style="font-weight:600">${esc(w.balance)} <span class="muted" style="font-weight:400">${w.balance === 1 ? 'crédito' : 'créditos'}</span></td>
       <td class="muted">${fmtBRL(Math.round(w.balance * S.precoCredito * 100))}</td>
       <td><button class="btn btn-ghost btn-sm" data-act="adj" data-i="${i}">Ajustar</button></td>
-    </tr>`).join('') : `<tr><td colspan="4" class="empty"><div class="ic">🪙</div>Nenhum saldo encontrado. Os saldos aparecem quando um cliente gera um Pix.</td></tr>`;
+    </tr>`).join('') + `<tr style="border-top:2px solid var(--bd);font-weight:700"><td>Total</td><td>${totalBal} créditos</td><td>${fmtBRL(Math.round(totalBal * S.precoCredito * 100))}</td><td></td></tr>` : `<tr><td colspan="4" class="empty"><div class="ic">🪙</div>Nenhum saldo encontrado. Os saldos aparecem quando um cliente gera um Pix.</td></tr>`;
   $('credBody').onclick = e => {
     const b = e.target.closest('[data-act="adj"]'); if (!b) return;
     const w = rows[+b.dataset.i]; if (w) openAdj(w);
   };
   $('ledgerBody').innerHTML = S.ledger.length ? S.ledger.map(l => `
     <tr>
-      <td class="muted">${fmtDT(l.created_at)}</td>
+      <td class="muted" style="white-space:nowrap">${fmtDT(l.created_at)}</td>
       <td>${esc(l.user_email)}</td>
       <td>${l.delta > 0 ? '<span class="pill ok">+' + esc(l.delta) + '</span>' : '<span class="pill off">' + esc(l.delta) + '</span>'}</td>
-      <td>${esc(l.reason)}${l.ref ? '<div class="muted">ref. ' + esc(l.ref) + '</div>' : ''}</td>
-      <td class="muted">${esc(l.admin_email || 'sistema')}</td>
-    </tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhuma movimentação ainda.</td></tr>`;
+      <td>${esc(l.reason)}${l.ref ? '<div class="muted" style="font-size:11px">ref. ' + esc(l.ref) + '</div>' : ''}</td>
+      <td class="muted" style="font-size:12px">${esc(l.admin_email || 'sistema')}</td>
+    </tr>`).join('') : `<tr><td colspan="5" class="empty"><div class="ic">📜</div>Nenhuma movimentação ainda.</td></tr>`;
 }
 $('btnSalvarPrecoCredito').addEventListener('click', async () => {
   const v = Number($('fPrecoCredito').value);
@@ -3641,17 +3655,24 @@ function renderDeposits(){
   const rows = S.pix.filter(p => (!st || p.status === st) &&
     (!q || String(p.user_email || '').toLowerCase().includes(q) || String(p.id || '').toLowerCase().includes(q)));
   const pill = s => s === 'paid' ? '<span class="pill ok">Pago</span>' : s === 'expired' ? '<span class="pill gray">Expirado</span>' : '<span class="pill warn">Pendente</span>';
+  // Stats bar
+  const paid = S.pix.filter(p => p.status === 'paid');
+  const pending = S.pix.filter(p => p.status === 'pending');
+  const totalRevenue = paid.reduce((a, p) => a + (p.valor_cents || 0), 0);
+  if($('depStatTotal')) $('depStatTotal').textContent = S.pix.length;
+  if($('depStatPaid')) $('depStatPaid').textContent = paid.length;
+  if($('depStatPending')) $('depStatPending').textContent = pending.length;
+  if($('depStatRevenue')) $('depStatRevenue').textContent = fmtBRL(totalRevenue);
   $('depBody').innerHTML = rows.length ? rows.map(p => `
     <tr>
       <td class="muted">${fmtDT(p.created_at)}</td>
       <td>${esc(p.user_email)}</td>
-      <td>${esc(fmtBRL(p.valor_cents))}</td>
-      <td>${esc(p.creditos)}</td>
+      <td style="font-weight:600">${esc(fmtBRL(p.valor_cents))}</td>
+      <td style="text-align:center">${esc(p.creditos)}</td>
       <td>${pill(p.status)}</td>
       <td class="muted">${p.paid_at ? fmtDT(p.paid_at) : '—'}</td>
     </tr>`).join('') : `<tr><td colspan="6" class="empty"><div class="ic">💳</div>Nenhuma cobrança encontrada.</td></tr>`;
-  const total = S.pix.filter(p => p.status === 'paid').reduce((a, p) => a + (p.valor_cents || 0), 0);
-  $('depCount').textContent = `${rows.length} de ${S.pix.length} cobranças · recebido: ${fmtBRL(total)}`;
+  $('depCount').textContent = `${rows.length} de ${S.pix.length} cobranças`;
 }
 ['fDepSearch','fDepStatus'].forEach(id => { $(id).addEventListener('input', renderDeposits); $(id).addEventListener('change', renderDeposits); });
 $('fCredSearch').addEventListener('input', renderCredits);
@@ -3941,7 +3962,8 @@ function renderDoencas(){
         <button class="btn btn-danger btn-sm" data-act="dzdel" data-i="${i}">Apagar</button>
       </div></td>
     </tr>`).join('') : `<tr><td colspan="5" class="empty"><div class="ic">🩺</div>Nenhum diagnóstico encontrado.</td></tr>`;
-  $('doencasCount').textContent = `${_doencasRows.length} de ${S.doencas.length} diagnósticos`;
+  const dzAtivos = S.doencas.filter(d => d.ativo).length;
+  $('doencasCount').textContent = `${_doencasRows.length} de ${S.doencas.length} diagnósticos · ${dzAtivos} ativo(s)`;
 }
 $('fDoencaSearch').addEventListener('input', renderDoencas);
 $('doencasBody').addEventListener('click', e => {
@@ -4040,14 +4062,20 @@ function renderLog(){
     $('lgStatAdmins').textContent = Object.keys(admins).length;
   }
   S._shownLog = rows;
+  const actionPill = act => {
+    if(act.includes('ban')||act.includes('block')||act.includes('apagar')||act.includes('remover')) return 'off';
+    if(act.includes('criar')||act.includes('adicionar')||act.includes('ativar')) return 'ok';
+    if(act.includes('pausar')||act.includes('desativar')) return 'warn';
+    return 'gray';
+  };
   $('logBody').innerHTML = rows.length ? rows.map(l => `
     <tr>
-      <td class="muted">${fmtDT(l.created_at)}</td>
+      <td class="muted" style="white-space:nowrap">${fmtDT(l.created_at)}</td>
       <td>${esc(l.admin_email || '—')}</td>
-      <td>${esc(ACTION_LABELS[l.action] || l.action)}</td>
-      <td class="muted">${esc(l.alvo || '—')}</td>
-      <td class="muted">${esc(l.detalhe || '')}</td>
-    </tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhuma ação registrada ainda.</td></tr>`;
+      <td><span class="pill ${actionPill(l.action)}">${esc(ACTION_LABELS[l.action] || l.action)}</span></td>
+      <td>${esc(l.alvo || '—')}</td>
+      <td class="muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(l.detalhe || '')}</td>
+    </tr>`).join('') : `<tr><td colspan="5" class="empty"><div class="ic">📋</div>Nenhuma ação registrada ainda.</td></tr>`;
   if($('logCount')) $('logCount').textContent = rows.length + ' de ' + S.adminLog.length + ' registros';
 }
 $('fLogSearch').addEventListener('input', renderLog);
@@ -4068,16 +4096,20 @@ if($('btnExportLog')) $('btnExportLog').addEventListener('click', () => {
 // ── Bloqueados ──
 function renderBanned(){
   const list = S.users.filter(u => statusOf(u) !== 'active');
+  const banned = list.filter(u => u.banned_at);
+  const paused = list.filter(u => u.paused_at && !u.banned_at);
   $('bannedBody').innerHTML = list.length ? list.map((u, i) => `
     <tr>
-      <td><div class="name">${esc(u.nome || '—')}</div><div class="muted">${esc(u.email || '')}</div></td>
+      <td>${nameCell(u.nome || '—', u.email || '')}</td>
       <td>${statusPill(u)}</td>
-      <td class="muted">${fmtDT(u.banned_at || u.paused_at)}</td>
+      <td class="muted" style="white-space:nowrap">${fmtDT(u.banned_at || u.paused_at)}</td>
       <td><div class="actions">
         ${u.paused_at && !u.banned_at ? `<button class="btn btn-warn btn-sm" data-act="pause" data-e="${esc(u.email)}">Reativar</button>` : ''}
         ${u.banned_at ? `<button class="btn btn-ghost btn-sm" data-act="ban" data-e="${esc(u.email)}">Desbanir</button>` : ''}
       </div></td>
     </tr>`).join('') : `<tr><td colspan="4" class="empty"><div class="ic">✅</div>Nenhuma conta bloqueada ou pausada.</td></tr>`;
+  const footer = $('bannedCount');
+  if(footer) footer.textContent = `${list.length} conta(s) — ${banned.length} banida(s), ${paused.length} pausada(s)`;
 }
 $('bannedBody').addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
@@ -4097,6 +4129,10 @@ function renderIpShare(){
       <td><b>${g.users.length}</b></td>
       <td>${g.users.map((u, j) => `<button class="btn btn-ghost btn-sm" data-gi="${i}" data-ui="${j}" style="margin:2px">${esc(u.email || u.nome || '—')}${statusOf(u) !== 'active' ? ' 🚫' : ''}</button>`).join('')}</td>
     </tr>`).join('') : `<tr><td colspan="3" class="empty"><div class="ic">✅</div>${q ? 'Nada encontrado.' : 'Nenhum IP com mais de uma conta até agora.'}</td></tr>`;
+  if($('ipCount')){
+    const allGroups = _ipGroups();
+    $('ipCount').textContent = `${groups.length} de ${allGroups.length} IPs compartilhados · ${allGroups.reduce((a,g)=>a+g.users.length,0)} contas envolvidas`;
+  }
   $('ipShareBody').onclick = e => {
     const b = e.target.closest('[data-gi]'); if (!b) return;
     const g = groups[+b.dataset.gi]; if (!g) return;
@@ -4172,6 +4208,7 @@ function renderTemplates(){
       <td><button class="btn btn-ghost btn-sm" data-tpl-edit="${i}">Editar</button></td>
     </tr>`;
   }).join('') : '<tr><td colspan="4" class="empty"><div class="ic">📐</div>Nenhum template cadastrado ainda.</td></tr>';
+  if($('tplCount')) $('tplCount').textContent = `${rows.length} de ${S.templates.length} templates`;
   $('tplBody').onclick = e => {
     const b = e.target.closest('[data-tpl-edit]');
     if (!b) return;
@@ -4236,7 +4273,8 @@ function renderProfissionais(){
         <button class="btn btn-ghost btn-sm ${p.banned ? 'btn-info' : 'btn-danger'}" data-prof-ban="${i}">${p.banned ? 'Desbloquear' : 'Bloquear'}</button>
       </td>
     </tr>`).join('') : '<tr><td colspan="6" class="empty"><div class="ic">👨‍⚕️</div>Nenhum profissional cadastrado.</td></tr>';
-  $('profCount').textContent = rows.length + ' de ' + S.profissionais.length + ' profissionais';
+  const profAtivos = S.profissionais.filter(p=>!p.banned&&!p.paused).length;
+  $('profCount').textContent = `${rows.length} de ${S.profissionais.length} profissionais · ${profAtivos} ativo(s)`;
   $('profBody').onclick = async e => {
     const edit = e.target.closest('[data-prof-edit]');
     const pause = e.target.closest('[data-prof-pause]');
@@ -4365,6 +4403,8 @@ function renderNotificacoes(){
         </div>
       </div>
     </div>`).join('') : '<div class="card"><div class="card-b empty"><div class="ic">🔔</div>Nenhuma notificação encontrada.</div></div>';
+  const unreadCount = rows.filter(n => !n.read).length;
+  if($('notifCount')) $('notifCount').textContent = `${rows.length} notificação(ões) · ${unreadCount} não lida(s)`;
   $('notifList').onclick = e => {
     const card = e.target.closest('[data-notif-idx]');
     if (!card) return;
@@ -4586,6 +4626,7 @@ function renderAdmins(){
         ${a.user_id !== (S.admin && S.admin.id) ? `<button class="btn btn-danger btn-sm" data-rm-admin="${esc(a.user_id)}">Remover</button>` : '<span class="pill ok">Você</span>'}
       </td>
     </tr>`).join('') : '<tr><td class="empty" colspan="4"><div class="ic">🛡️</div>Nenhum admin cadastrado.</td></tr>';
+  if($('adminsCount')) $('adminsCount').textContent = `${S.adminsList.length} administrador(es)`;
   $('adminsBody').querySelectorAll('[data-rm-admin]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const uid = btn.dataset.rmAdmin;
@@ -4638,6 +4679,8 @@ function renderCupons(){
       </td>
     </tr>`;
   }).join('') : '<tr><td class="empty" colspan="7"><div class="ic">🎟️</div>Nenhum cupom.</td></tr>';
+  const cupAtivos = S.cupons.filter(c => c.ativo && !(c.expira_em && new Date(c.expira_em) < new Date())).length;
+  if($('cupCount')) $('cupCount').textContent = `${list.length} de ${S.cupons.length} cupons · ${cupAtivos} ativo(s)`;
   $('cuponsBody').querySelectorAll('[data-edit-cup]').forEach(btn => {
     btn.addEventListener('click', () => {
       const c = S.cupons.find(x => x.id == btn.dataset.editCup);
@@ -4758,7 +4801,7 @@ function renderModulePanel(){
       <div class="card-b" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
         <div style="font-size:28px">${esc(m.icone||'📦')}</div>
         <div style="flex:1;min-width:140px">
-          <div style="font-weight:800;font-size:15px">${esc(m.nome)} <span class="pill info" style="font-size:10px">Custom</span></div>
+          <div style="font-weight:800;font-size:15px">${esc(m.nome)}</div>
           <div class="muted" style="font-size:12px">${esc(m.descricao||'')}</div>
           <div class="muted" style="font-size:11px;margin-top:4px">📊 ${count} docs total</div>
         </div>
@@ -4774,8 +4817,9 @@ function renderModulePanel(){
       </div>
     </div>`;
   }).join('');
-  $('modulePanelList').innerHTML = '<div class="section-t">Módulos nativos</div>' + html +
-    '<div class="section-t" style="margin-top:20px">Módulos customizados</div>' + (customHtml || '<div class="muted" style="font-size:13px;padding:8px 0">Nenhum módulo customizado criado ainda.</div>');
+  const nativeEnabled = BUILTIN_MODULES.filter(m => s['mod_' + m.key + '_enabled'] !== 'false').length;
+  $('modulePanelList').innerHTML = '<div class="section-t">Módulos nativos <span class="muted" style="font-weight:400;font-size:12px">(' + nativeEnabled + '/' + BUILTIN_MODULES.length + ' ativos)</span></div>' + html +
+    '<div class="section-t" style="margin-top:20px">Módulos customizados <span class="muted" style="font-weight:400;font-size:12px">(' + (S.customModules||[]).length + ')</span></div>' + (customHtml || '<div class="muted" style="font-size:13px;padding:8px 0">Nenhum módulo customizado criado ainda.</div>');
   // Bind toggle/price events
   $('modulePanelList').querySelectorAll('[data-mod-toggle]').forEach(cb => {
     cb.addEventListener('change', async () => {
@@ -7406,11 +7450,15 @@ function renderDashboardCharts(){
     S.docs.forEach(d => { const e = d.user_email || d.email || 'Anônimo'; clientCounts[e] = (clientCounts[e]||0)+1; });
     const topClients = Object.entries(clientCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
     if(topClients.length){
+      const maxC = topClients[0][1];
       $('chartTopClients').innerHTML = topClients.map(([email, count], i) => `
-        <div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px">
-          <span style="color:var(--muted);min-width:16px">${i+1}.</span>
-          <span style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(email)}</span>
-          <span style="font-weight:700;color:var(--primary)">${count}</span>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;border-bottom:1px solid var(--bd)">
+          <span style="color:var(--mt);min-width:18px;font-weight:600">${i+1}</span>
+          <div style="flex:1;min-width:0">
+            <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(email)}</div>
+            <div style="height:3px;border-radius:2px;margin-top:3px;background:var(--bd)"><div style="height:100%;border-radius:2px;background:linear-gradient(90deg,var(--g1),var(--g2));width:${Math.round(count/maxC*100)}%"></div></div>
+          </div>
+          <span style="font-weight:700;color:var(--g1);min-width:28px;text-align:right">${count}</span>
         </div>`).join('');
     } else {
       $('chartTopClients').innerHTML = '<div class="muted" style="font-size:12px;padding:20px;text-align:center">Sem dados.</div>';

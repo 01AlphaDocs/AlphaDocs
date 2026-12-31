@@ -8,6 +8,7 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AlphaDocs</title>
+<meta name="alphadocs-version" content="2.5.0-custom-modules">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
 <style>
@@ -720,37 +721,68 @@ window._settingsReady = (async function _loadPublicSettings(){
     // Título da página
     if(s.app_name) document.title = s.app_name;
 
-    // ── Cores do tema — injeta <style> que sobrescreve TODOS os temas ──
+    // ── Cores do tema — injeta <style> que sobrescreve TODOS os CSS vars ──
     const p = s.theme_primary;
     const sc = s.theme_secondary;
     const bg = s.theme_bg;
-    if(p || sc || bg){
-      // Calcula variações de opacidade para badges, glows, etc.
+    const tx = s.theme_text;
+    const cd = s.theme_card_bg;
+    const bd = s.theme_border;
+    if(p || sc || bg || tx || cd || bd){
       const pHex = p || '#2563eb';
       const sHex = sc || '#60a5fa';
-      // Gera um bloco CSS que cobre :root, dark e light
+      // Detecta se fundo é escuro pra ajustar automaticamente
+      const _isDark = (hex) => { if(!hex) return false; const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16); return (r*299+g*587+b*114)/1000 < 128; };
+      const bgDark = _isDark(bg);
+      // Auto-derive cores de texto/card/borda se não definidas
+      const txAuto = tx || (bgDark ? '#e2e8f0' : '#0f172a');
+      const sfAuto = bgDark ? '#94a3b8' : '#475569';
+      const mtAuto = bgDark ? '#64748b' : '#94a3b8';
+      const cdAuto = cd || (bgDark ? '#1e293b' : '#ffffff');
+      const bdAuto = bd || (bgDark ? '#334155' : '#cbd5e1');
+      const bg2Auto = bg ? (bgDark ? bg : bg) : '';
+      const shAuto = bgDark ? '0 2px 16px rgba(0,0,0,.3)' : '0 2px 16px rgba(15,23,42,.07)';
+
       const css = `
         :root, :root[data-theme="dark"], :root[data-theme="light"] {
-          ${p ? '--g1:'+pHex+';--g2:'+pHex+';--gbtn:'+pHex+';--bf:'+pHex+';' : ''}
-          ${sc ? '--g3:'+sHex+';' : ''}
+          ${p ? '--g1:'+pHex+';--gbtn:'+pHex+';--bf:'+pHex+';' : ''}
+          ${sc ? '--g2:'+sHex+';--g3:'+sHex+';' : (p ? '--g2:'+pHex+';' : '')}
           ${p ? '--glow:0 6px 20px '+pHex+'33;' : ''}
           ${bg ? '--bg:'+bg+';--bg2:'+bg+';' : ''}
           ${p ? '--gc:'+pHex+'44;--gl:'+pHex+'18;' : ''}
+          --tx:${txAuto};
+          --sf:${sfAuto};
+          --mt:${mtAuto};
+          --cd:${cdAuto};
+          --bd:${bdAuto};
+          --sh:${shAuto};
         }
-        @media(prefers-color-scheme:dark){
-          :root:not([data-theme="light"]){
-            ${p ? '--g1:'+sHex+';--g2:'+pHex+';--gbtn:'+pHex+';--bf:'+sHex+';' : ''}
-            ${sc ? '--g3:'+sHex+';' : ''}
-            ${p ? '--glow:0 6px 24px '+pHex+'40;' : ''}
-            ${bg ? '--bg:'+bg+';--bg2:'+bg+';' : ''}
-            ${p ? '--gc:'+pHex+'44;--gl:'+pHex+'22;' : ''}
-          }
-        }
+        /* Topbar gradient */
+        .topbar { background: linear-gradient(135deg, ${pHex}, ${sHex}) !important; }
+        /* Bottom nav accent */
+        .bnav .bnav-item.active svg, .bnav .bnav-item.active span { color: ${pHex} !important; }
+        /* Buttons */
+        .btn { background: ${pHex} !important; border-color: ${pHex} !important; }
+        .btn-ghost { background: transparent !important; border-color: ${bdAuto} !important; color: ${txAuto} !important; }
+        /* Inputs */
+        .input:focus, .select:focus { border-color: ${pHex} !important; box-shadow: 0 0 0 3px ${pHex}22 !important; }
+        /* Links */
+        .ac-link { color: ${pHex} !important; }
+        .ac-pill { border-color: ${pHex}44 !important; color: ${pHex} !important; }
+        /* Steps active */
+        .step.active { background: ${pHex} !important; color: #fff !important; border-color: ${pHex} !important; }
+        /* Cards */
+        .card, .module-card { background: ${cdAuto} !important; border-color: ${bdAuto} !important; }
+        /* Auth screen bg */
+        body { background: ${bg || '#f1f5f9'} !important; }
+        /* Progress bar */
+        .pf { background: linear-gradient(90deg, ${pHex}, ${sHex}) !important; }
       `;
       const style = document.createElement('style');
       style.id = 'adminThemeOverride';
       style.textContent = css;
       document.head.appendChild(style);
+      console.log('[THEME] Tema completo aplicado:', {primary:pHex,secondary:sHex,bg,tx:txAuto,card:cdAuto,border:bdAuto,dark:bgDark});
     }
     // Background da tela de login
     if(bg){
@@ -792,6 +824,16 @@ window._settingsReady = (async function _loadPublicSettings(){
       link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(s.font_body) + ':wght@400;500;600;700&display=swap';
       document.head.appendChild(link);
       document.documentElement.style.fontFamily = "'" + s.font_body + "', sans-serif";
+    }
+    // Fonte de títulos
+    if(s.font_heading && s.font_heading !== 'Inter' && s.font_heading !== s.font_body){
+      const hLink = document.createElement('link');
+      hLink.rel = 'stylesheet';
+      hLink.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(s.font_heading) + ':wght@600;700;800;900&display=swap';
+      document.head.appendChild(hLink);
+      const hStyle = document.createElement('style');
+      hStyle.textContent = `h1,h2,h3,h4,h5,h6,.topbar div,.module-card div[style*="font-weight:700"],.module-card div[style*="font-weight:800"] { font-family: '${s.font_heading}', sans-serif !important; }`;
+      document.head.appendChild(hStyle);
     }
 
     // Título e subtítulo do login
@@ -1586,7 +1628,8 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      if(typeof window._loadCustomModules === 'function') window._loadCustomModules();
+      console.log('%c[AlphaDocs v2.5.0] Build com módulos customizados ativo','color:#22c55e;font-weight:bold;font-size:14px');
+      if(typeof window._loadCustomModules === 'function'){ window._loadCustomModules(); } else { console.error('[AlphaDocs] ERRO CRÍTICO: _loadCustomModules NÃO EXISTE — versão antiga sem suporte a módulos customizados!'); }
       _updatePreviaStatus();
     },400);
   }
@@ -1928,6 +1971,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v2.5.0 · Custom Modules ✓</div>
   </div>
 </div>
 
@@ -2697,7 +2741,7 @@ let _cmPdfBytes = null;
 
 async function _cmOpenModule(modId){
   try {
-    console.log('[CM] Abrindo módulo customizado id=' + modId);
+    console.log('%c[CM] ★ ABRINDO MÓDULO CUSTOMIZADO id=' + modId + ' ★','color:#a855f7;font-weight:bold;font-size:16px;background:#faf5ff;padding:4px 8px;border-radius:4px');
     const { data, error } = await _supa.from('custom_modules')
       .select('*')
       .eq('id', modId)
@@ -2795,11 +2839,11 @@ function _cmRenderForm(){
   let html = '';
   // Visual banner confirming this is a CUSTOM module (not hardcoded CNH/Atestado)
   if(_cmCurrentStep === 0){
-    html += `<div style="background:linear-gradient(135deg,${m.cor||'var(--g1)'},${m.cor||'var(--g2)'});border-radius:14px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px">
-      <span style="font-size:28px">${m.icone||'📄'}</span>
+    html += `<div style="background:linear-gradient(135deg,${m.cor||'#7c3aed'},${m.cor||'#a855f7'});border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;border:2px solid rgba(255,255,255,.2)">
+      <span style="font-size:32px">${m.icone||'📄'}</span>
       <div>
-        <div style="font-size:14px;font-weight:800;color:#fff">${_esc(m.nome||'Módulo')}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,.75);margin-top:2px">🛠️ Módulo customizado · ${campos.length} campo${campos.length!==1?'s':''}</div>
+        <div style="font-size:16px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.2)">${_esc(m.nome||'Módulo')}</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.85);margin-top:3px;font-weight:600">🛠️ MÓDULO CUSTOMIZADO · ${campos.length} campo${campos.length!==1?'s':''} · ID: ${m.id}</div>
       </div>
     </div>`;
   }
@@ -3420,8 +3464,9 @@ async function _loadCustomModules(){
         : '';
       const customBadge = '<span style="background:rgba(139,92,246,.15);color:#a78bfa;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(139,92,246,.2)">🛠️ Customizado</span>';
       const card = document.createElement('div');
-      card.className = 'module-card';
-      card.style.cssText = 'background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)';
+      card.className = 'module-card custom-module-card';
+      card.setAttribute('data-custom-id', m.id);
+      card.style.cssText = 'background:var(--cd);border:2px solid rgba(139,92,246,.4);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;box-shadow:0 0 12px rgba(139,92,246,.15)';
       card.innerHTML =
         '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">' +
           '<div style="width:50px;height:50px;background:linear-gradient(135deg,' + (m.cor || 'var(--g1)') + ',' + (m.cor || 'var(--g2)') + ');border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">' + (m.icone || '📄') + '</div>' +

@@ -608,36 +608,32 @@ window.showToast = function(msg, type){
       <p class="auth-tagline" style="font-size:13.5px;color:#c3d9ca;line-height:1.5;max-width:320px;margin:0 auto">Você preenche os dados do cliente, confere a prévia na hora e gera o documento final em PDF — sem precisar de design ou sistema próprio.</p>
     </div>
 
-    <!-- O que dá pra gerar aqui, em concreto — não ícones genéricos -->
-    <div id="loginModuleChips" style="display:flex;flex-direction:column;gap:7px;margin-bottom:22px">
-      <div class="doc-chip"><span class="ser">01·CNH</span><span class="lbl"><b>CNH Digital</b> com foto, assinatura e QR Code, modelo SENATRAN</span></div>
-      <div class="doc-chip"><span class="ser">02·LAUDO</span><span class="lbl"><b>Laudo médico</b> Unimed, com CID e texto já pronto</span></div>
+    <!-- Como funciona — explicação do site -->
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px">
+      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px">
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">
+          <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--g1,#1d4ed8),var(--g2,#2563eb));display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">📋</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:3px">1. Escolha o módulo</div>
+            <div style="font-size:11.5px;color:#94a3b8;line-height:1.5">Selecione o tipo de documento que deseja gerar. Cada módulo tem campos específicos.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">
+          <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--g1,#1d4ed8),var(--g2,#2563eb));display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">👁</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:3px">2. Preencha e confira a prévia</div>
+            <div style="font-size:11.5px;color:#94a3b8;line-height:1.5">Complete os dados do cliente e gere uma prévia gratuita com marca d'água para conferir.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--g1,#1d4ed8),var(--g2,#2563eb));display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">📄</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:3px">3. Gere o documento final</div>
+            <div style="font-size:11.5px;color:#94a3b8;line-height:1.5">Após conferir, gere o PDF final sem marca d'água usando créditos. Fica salvo no histórico.</div>
+          </div>
+        </div>
+      </div>
     </div>
-    <script>
-    // Load custom module chips on login screen (anon role, before login)
-    // NOTE: _esc and _supa are NOT yet defined here (they're in later <script> blocks),
-    // so we must wait for them. Using window.addEventListener('load', ...) to defer.
-    window.addEventListener('load', async function(){
-      try {
-        if(typeof _supa === 'undefined') return;
-        var _e = function(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
-        var resp = await _supa.from('custom_modules')
-          .select('id,nome,icone,descricao').eq('status','ativo').order('created_at',{ascending:false}).limit(10);
-        var data = resp.data;
-        if(data && data.length){
-          var host = document.getElementById('loginModuleChips');
-          if(!host) return;
-          data.forEach(function(m,i){
-            var chip = document.createElement('div');
-            chip.className = 'doc-chip';
-            chip.style.borderColor = 'rgba(139,92,246,.3)';
-            chip.innerHTML = '<span class="ser" style="background:rgba(139,92,246,.2);color:#c4b5fd">'+(i+3).toString().padStart(2,'0')+'·'+_e(m.icone||'📄')+'</span><span class="lbl"><b>'+_e(m.nome||'Módulo')+'</b> '+_e(m.descricao||'Módulo customizado')+'</span>';
-            host.appendChild(chip);
-          });
-        }
-      } catch(e){ console.warn('[LOGIN-CHIPS]', e.message); }
-    });
-    </script>
 
     <!-- Tabs -->
     <div style="display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:22px;border:1px solid rgba(255,255,255,.08)">
@@ -1729,7 +1725,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
         if(list){
           const errBanner = document.createElement('div');
           errBanner.style.cssText = 'background:linear-gradient(135deg,rgba(239,68,68,.15),rgba(239,68,68,.08));border:2px solid rgba(239,68,68,.4);border-radius:14px;padding:14px 16px;margin-bottom:14px;animation:fadeIn .3s';
-          errBanner.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">⚠️</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos customizados</div><div style="font-size:11px;color:#fb923c;margin-top:3px">Recarregue a página ou verifique sua conexão.</div></div></div>';
+          errBanner.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">⚠️</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos</div><div style="font-size:11px;color:#fb923c;margin-top:3px">Recarregue a página ou verifique sua conexão.</div></div></div>';
           list.insertBefore(errBanner, list.firstChild);
         }
       })();
@@ -2754,25 +2750,17 @@ async function renderPdfToCanvas(pdfBytesArr){
 
 <!-- ══ CUSTOM MODULE SCREEN ══ -->
 <div id="custom-mod-topbar" style="display:none">
-<div class="topbar" style="background:linear-gradient(135deg,#7c3aed,#6d28d9)!important;border-bottom:2px solid #a855f7">
-  <button onclick="goHome()" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:30px;height:30px;border-radius:7px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>
+<div class="topbar">
+  <button onclick="goHome()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:7px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>
   <div style="flex:1">
-    <div style="display:flex;align-items:center;gap:6px">
-      <span style="background:rgba(255,255,255,.2);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:4px;letter-spacing:.05em">CUSTOM</span>
-      <span id="cmModTitle" style="font-size:14px;font-weight:700">Módulo</span>
-    </div>
-    <div id="cmModSub" style="font-size:11px;opacity:.75">Preencha os campos</div>
+    <div id="cmModTitle" style="font-size:14px;font-weight:700">Módulo</div>
+    <div id="cmModSub" style="font-size:11px;opacity:.65">Preencha os campos</div>
   </div>
-  <button onclick="_cmClearForm()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 10px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer" title="Limpar formulário">🗑️</button>
+  <button onclick="_cmClearForm()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 10px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer" title="Limpar formulário">🗑️</button>
 </div>
 </div>
 
-<div class="wrap" id="custom-mod-wrap" style="display:none;padding:16px 18px 100px;background:linear-gradient(180deg,rgba(124,58,237,.08) 0%,transparent 200px)!important">
-<!-- Debug: active custom module indicator -->
-<div id="cmDebugBar" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;padding:8px 14px;border-radius:10px;margin-bottom:12px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(124,58,237,.3)">
-  <span style="font-size:16px">🛠️</span>
-  <span id="cmDebugText">MÓDULO CUSTOMIZADO ATIVO</span>
-</div>
+<div class="wrap" id="custom-mod-wrap" style="display:none;padding:16px 18px 100px">
   <!-- Rascunho pendente -->
   <div id="cmRascunhoHost"></div>
   <!-- Progress bar -->
@@ -2790,7 +2778,7 @@ async function renderPdfToCanvas(pdfBytesArr){
   <!-- Loading animation (like CNH) -->
   <div class="card lc" id="cmLoadCard" style="display:none">
     <div style="font-size:10px;color:var(--g2);font-weight:600;margin-bottom:3px">Prévia grátis</div>
-    <div style="font-size:15px;font-weight:700;margin-bottom:12px" id="cmLoadTitle">MÓDULO CUSTOMIZADO</div>
+    <div style="font-size:15px;font-weight:700;margin-bottom:12px" id="cmLoadTitle">Carregando módulo...</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">
       <span style="font-size:12px;color:var(--mt)">Preparando sua prévia</span>
       <span id="cmLoadTimer" style="font-size:11px;color:var(--mt);font-weight:600"></span>
@@ -2859,7 +2847,7 @@ function openModule(id){
     document.getElementById('homeScreen').style.display = 'flex';
     if(typeof openPix === 'function') openPix();
   } else if(id.startsWith('custom_')){
-    console.log('%c[NAV] → Módulo CUSTOMIZADO id=' + id + ' (do banco de dados)','color:#a855f7;font-weight:bold;font-size:14px');
+    console.log('[NAV] → Módulo id=' + id);
     const modId = id.replace('custom_', '');
     _cmOpenModule(modId);
   } else {
@@ -2892,7 +2880,7 @@ const FIELD_TYPE_ICONS_CM = {texto:'📝',cpf:'🪪',telefone:'📞',endereco:'�
 
 async function _cmOpenModule(modId){
   try {
-    console.log('%c[CM] ★ ABRINDO MÓDULO CUSTOMIZADO id=' + modId + ' ★','color:#a855f7;font-weight:bold;font-size:16px;background:#faf5ff;padding:4px 8px;border-radius:4px');
+    console.log('[CM] Abrindo módulo id=' + modId);
     // Load WITHOUT pdf_base_b64 (can be 800KB+) — load it lazily only when generating PDF
     const { data, error } = await _supa.from('custom_modules')
       .select('id,nome,icone,cor,descricao,categoria,preco_creditos,status,paginas,campos,coordenadas,regras,watermark,static_images,validation_steps,field_validations,seq_num,seq_prefix')
@@ -2900,7 +2888,7 @@ async function _cmOpenModule(modId){
       .single();
     if(error || !data){
       console.error('[CM] FALHA ao carregar módulo id=' + modId + ':', error?.message);
-      alert('Erro ao carregar módulo customizado: ' + (error?.message || 'não encontrado'));
+      alert('Erro ao carregar módulo: ' + (error?.message || 'não encontrado'));
       goHome();
       return;
     }
@@ -2922,9 +2910,6 @@ async function _cmOpenModule(modId){
     // Set topbar
     document.getElementById('cmModTitle').textContent = data.nome || 'Módulo';
     document.getElementById('cmModSub').textContent = data.descricao || 'Preencha os campos abaixo';
-    // Debug bar
-    const dbg = document.getElementById('cmDebugText');
-    if(dbg) dbg.textContent = '🛠️ CUSTOM: ' + (data.nome||'?') + ' · ID:' + data.id + ' · ' + (data.campos||[]).length + ' campos';
 
     // Reset preview state
     document.getElementById('cmPreviewSec').style.display = 'none';
@@ -2933,7 +2918,20 @@ async function _cmOpenModule(modId){
     document.getElementById('cmRascunhoHost').innerHTML = '';
     _cmPvZoomLevel = 1; _cmPvPanX = 0; _cmPvPanY = 0;
 
-    // Show screen
+    // ═══ NUCLEAR FIX: force-hide ALL other screens before showing custom ═══
+    _hideAllScreens();
+    // Double-check CNH is hidden (belt AND suspenders)
+    const _cnhW = document.getElementById('cnh-wrap');
+    const _cnhT = document.getElementById('cnh-topbar');
+    const _attW = document.getElementById('atestado-wrap');
+    const _attT = document.getElementById('atestado-topbar');
+    if(_cnhW) _cnhW.style.display = 'none';
+    if(_cnhT) _cnhT.style.display = 'none';
+    if(_attW) _attW.style.display = 'none';
+    if(_attT) _attT.style.display = 'none';
+    document.getElementById('homeScreen').style.display = 'none';
+
+    // Show custom module screen
     document.getElementById('custom-mod-topbar').style.display = 'block';
     document.getElementById('custom-mod-wrap').style.display = 'block';
 
@@ -3013,26 +3011,25 @@ function _cmRenderForm(){
   let html = '';
   // Visual banner confirming this is a CUSTOM module (not hardcoded CNH/Atestado)
   if(_cmCurrentStep === 0){
-    html += `<div style="background:linear-gradient(135deg,${m.cor||'#7c3aed'},${m.cor||'#a855f7'});border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;border:2px solid rgba(255,255,255,.2)">
+    html += `<div style="background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;border:2px solid rgba(255,255,255,.2)">
       <span style="font-size:32px">${m.icone||'📄'}</span>
       <div>
         <div style="font-size:16px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.2)">${_esc(m.nome||'Módulo')}</div>
-        <div style="font-size:12px;color:rgba(255,255,255,.85);margin-top:3px;font-weight:600">🛠️ MÓDULO CUSTOMIZADO · ${campos.length} campo${campos.length!==1?'s':''} · ID: ${m.id}</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.85);margin-top:3px;font-weight:600">${campos.length} campo${campos.length!==1?'s':''} · Preencha abaixo</div>
       </div>
     </div>`;
-    // Instructions card for custom module
     html += `<div style="background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:14px">
       <div style="display:flex;flex-direction:column;gap:8px">
         <div style="display:flex;gap:10px;align-items:flex-start">
-          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,${m.cor||'#7c3aed'},${m.cor||'#a855f7'});color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
-          <div style="font-size:12px;color:var(--tx);line-height:1.55">Preencha os ${campos.length} campo${campos.length!==1?'s':''} abaixo — todos foram configurados no painel admin.</div>
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+          <div style="font-size:12px;color:var(--tx);line-height:1.55">Preencha os ${campos.length} campo${campos.length!==1?'s':''} abaixo com os dados do cliente.</div>
         </div>
         <div style="display:flex;gap:10px;align-items:flex-start">
-          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,${m.cor||'#7c3aed'},${m.cor||'#a855f7'});color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
           <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere a prévia para conferir — sai com marca d'água.</div>
         </div>
         <div style="display:flex;gap:10px;align-items:flex-start">
-          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,${m.cor||'#7c3aed'},${m.cor||'#a855f7'});color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
           <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere o documento final sem marca d'água usando créditos.</div>
         </div>
       </div>
@@ -3434,7 +3431,7 @@ function _cmPvZoomReset(){
 // ── Loading animation ──
 async function _cmShowLoading(title){
   const card = document.getElementById('cmLoadCard');
-  document.getElementById('cmLoadTitle').textContent = title || 'MÓDULO CUSTOMIZADO';
+  document.getElementById('cmLoadTitle').textContent = title || 'Carregando...';
   card.style.display = 'block';
   document.getElementById('cmActionBtns').style.display = 'none';
   const fill = document.getElementById('cmLoadFill');
@@ -3462,7 +3459,7 @@ async function _cmGerarPrevia(){
     alert('Preencha os campos obrigatórios: ' + missing.map(f => f.label || f.nome).join(', '));
     return;
   }
-  await _cmShowLoading(m.nome || 'MÓDULO CUSTOMIZADO');
+  await _cmShowLoading(m.nome || 'Carregando...');
   try {
     await _cmGerarPdf(false);
   } catch(e){
@@ -3482,7 +3479,7 @@ async function _cmGerarFinal(){
     return;
   }
   if(!confirm('Gerar documento final sem marca d\'água?\nIsso consumirá ' + (m.preco_creditos || 0) + ' crédito(s).')) return;
-  await _cmShowLoading(m.nome || 'MÓDULO CUSTOMIZADO');
+  await _cmShowLoading(m.nome || 'Carregando...');
   try {
     await _cmGerarPdf(true);
   } catch(e){
@@ -3674,7 +3671,7 @@ async function _cmGerarPdf(isFinal){
         .single();
       if(pdfErr || !pdfRow || !pdfRow.pdf_base_b64){
         console.error('[CM] Falha ao carregar PDF base:', pdfErr?.message);
-        alert('Este módulo não possui template PDF. Faça upload de um PDF no painel admin.');
+        alert('Este módulo não possui template PDF.');
         return;
       }
       m.pdf_base_b64 = pdfRow.pdf_base_b64;
@@ -3983,7 +3980,7 @@ async function _loadCustomModules(){
         const errDiv = document.createElement('div');
         errDiv.className = 'custom-module-card';
         errDiv.style.cssText = 'background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(239,68,68,.06));border:2px solid rgba(239,68,68,.4);border-radius:14px;padding:16px;margin-bottom:14px';
-        errDiv.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">❌</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos customizados</div><div style="font-size:11px;color:var(--mt);margin-top:3px">' + _esc(error.message) + '</div><button onclick="window._loadCustomModules()" style="margin-top:8px;background:#7c3aed;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">🔄 Tentar novamente</button></div></div>';
+        errDiv.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">❌</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos</div><div style="font-size:11px;color:var(--mt);margin-top:3px">' + _esc(error.message) + '</div><button onclick="window._loadCustomModules()" style="margin-top:8px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">🔄 Tentar novamente</button></div></div>';
         list.insertBefore(errDiv, list.firstChild);
       }
       throw new Error('DB error: ' + error.message);
@@ -3991,7 +3988,7 @@ async function _loadCustomModules(){
     if(!data || !data.length){
       console.log('%c[CM] ℹ Nenhum módulo customizado ativo no banco.','color:#f59e0b;font-weight:bold;font-size:13px');
       const statusEl0 = document.getElementById('cmLoadStatus');
-      if(statusEl0){ statusEl0.style.display='block'; statusEl0.style.background='rgba(251,191,36,.08)'; statusEl0.style.border='1px solid rgba(251,191,36,.3)'; statusEl0.style.color='#f59e0b'; statusEl0.textContent='⚠️ Nenhum módulo customizado ativo. Crie um no painel admin.'; }
+      if(statusEl0){ statusEl0.style.display='block'; statusEl0.style.background='rgba(251,191,36,.08)'; statusEl0.style.border='1px solid rgba(251,191,36,.3)'; statusEl0.style.color='#f59e0b'; statusEl0.textContent='⚠️ Nenhum módulo extra disponível no momento.'; }
       return;
     }
     console.log('%c[CM] ✓ ' + data.length + ' módulo(s) customizado(s): ' + data.map(m=>m.nome+' (ID:'+m.id+')').join(', '),'color:#22c55e;font-weight:bold;font-size:13px');
@@ -4002,53 +3999,42 @@ async function _loadCustomModules(){
       statusEl.style.background = 'linear-gradient(135deg,rgba(34,197,94,.1),rgba(34,197,94,.05))';
       statusEl.style.border = '1px solid rgba(34,197,94,.3)';
       statusEl.style.color = '#22c55e';
-      statusEl.textContent = '✅ ' + data.length + ' módulo(s) customizado(s) carregado(s): ' + data.map(m=>m.nome).join(', ');
+      statusEl.textContent = '✅ ' + data.length + ' módulo(s) extra(s) carregado(s)';
     }
 
     const list = document.getElementById('moduleList');
     if(!list) return;
 
-    // ── Section header for custom modules ──
-    const header = document.createElement('div');
-    header.id = 'cm-section-header';
-    header.style.cssText = 'background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(99,102,241,.08));border:2px solid rgba(139,92,246,.25);border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px';
-    header.innerHTML = '<span style="font-size:20px">🛠️</span><div><div style="font-size:14px;font-weight:800;color:var(--tx)">Seus Módulos Customizados</div><div style="font-size:11px;color:var(--mt);margin-top:2px">Criados no painel admin · Clique para abrir</div></div>';
-    list.insertBefore(header, list.firstChild);
-
-    // ── Custom module cards ──
+    // ── Custom module cards (same style as standard modules) ──
     const firstHardcoded = list.querySelector('.module-card:not(.custom-module-card)');
     data.forEach((m, idx) => {
       const price = (m.preco_creditos && m.preco_creditos > 0)
-        ? '<span style="background:rgba(251,191,36,.12);color:#fbbf24;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.2)">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
-        : '<span style="background:rgba(34,197,94,.1);color:#22c55e;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,197,94,.2)">Grátis</span>';
+        ? '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
+        : '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">🆓 Grátis</span>';
       const catBadge = m.categoria
-        ? '<span style="background:rgba(99,102,241,.12);color:#818cf8;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(99,102,241,.2)">' + _esc(m.categoria) + '</span>'
+        ? '<span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">' + _esc(m.categoria) + '</span>'
         : '';
       const card = document.createElement('div');
       card.className = 'module-card custom-module-card';
       card.setAttribute('data-custom-id', m.id);
-      card.style.cssText = 'background:linear-gradient(135deg,rgba(139,92,246,.06),rgba(99,102,241,.03));border:2px solid rgba(139,92,246,.35);border-radius:var(--rad);padding:18px;margin-bottom:12px;cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(139,92,246,.12),inset 0 1px 0 rgba(255,255,255,.05)';
+      card.style.cssText = 'background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)';
+      const seqNum = String(idx + 3).padStart(2, '0');
       card.innerHTML =
         '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">' +
-          '<div style="width:50px;height:50px;background:linear-gradient(135deg,' + (m.cor || '#7c3aed') + ',' + (m.cor ? m.cor+'cc' : '#a855f7') + ');border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:0 4px 12px rgba(139,92,246,.3)">' + (m.icone || '📄') + '</div>' +
+          '<div style="width:50px;height:50px;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">' + (m.icone || '📄') + '</div>' +
           '<div style="flex:1;min-width:0">' +
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px">' +
-              '<span style="background:rgba(139,92,246,.2);color:#c4b5fd;font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid rgba(139,92,246,.3);letter-spacing:.03em">CUSTOMIZADO</span>' +
-              '<span style="background:rgba(139,92,246,.1);color:#a78bfa;font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid rgba(139,92,246,.15)">ID:' + m.id + '</span>' +
-              (catBadge ? ' ' + catBadge : '') +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
+              (catBadge ? catBadge : '') +
             '</div>' +
-            '<div style="font-size:16px;font-weight:800;color:var(--tx);line-height:1.3">' + _esc(m.nome || 'Módulo') + '</div>' +
-            '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _esc(m.descricao || 'Módulo criado no painel admin') + '</div>' +
+            '<div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">' + seqNum + '·' + _esc(m.nome || 'Módulo').toUpperCase() + '</div>' +
+            '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _esc(m.descricao || 'Preencha os dados e gere o documento em PDF') + '</div>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;justify-content:space-between">' +
           price +
-          '<span style="color:#a855f7;font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px">Abrir <span style="font-size:16px">→</span></span>' +
+          '<div style="display:flex;align-items:center;gap:10px"><span class="ac-link" style="font-size:13px;font-weight:600">Abrir →</span></div>' +
         '</div>';
-      card.addEventListener('click', () => {
-        console.log('%c[CM] ✦ CLICK no card customizado: ' + m.nome + ' (ID:' + m.id + ') → openModule("custom_' + m.id + '")','color:#a855f7;font-weight:bold;font-size:14px;background:#faf5ff;padding:4px');
-        openModule('custom_' + m.id);
-      });
+      card.addEventListener('click', () => openModule('custom_' + m.id));
       if(firstHardcoded) list.insertBefore(card, firstHardcoded);
       else list.appendChild(card);
     });
@@ -4766,49 +4752,39 @@ window._cmHideLoading = _cmHideLoading;
       // Remove duplicatas
       document.querySelectorAll('.custom-module-card, #cm-section-header, #cm-separator').forEach(function(el){ el.remove(); });
 
-      // Header
-      var header = document.createElement('div');
-      header.id = 'cm-section-header';
-      header.style.cssText = 'background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(99,102,241,.08));border:2px solid rgba(139,92,246,.25);border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px';
-      header.innerHTML = '<span style="font-size:20px">🛠️</span><div><div style="font-size:14px;font-weight:800;color:var(--tx)">Seus Módulos Customizados</div><div style="font-size:11px;color:var(--mt);margin-top:2px">Criados no painel admin · Clique para abrir</div></div>';
+      // Cards (same style as standard modules — no CUSTOMIZADO labels, no admin references)
       var firstHardcoded = list.querySelector('.module-card:not(.custom-module-card)');
-      if(firstHardcoded) list.insertBefore(header, firstHardcoded);
-      else list.appendChild(header);
-
-      // Cards
-      resp.data.forEach(function(m){
+      resp.data.forEach(function(m, idx){
         var price = (m.preco_creditos && m.preco_creditos > 0)
-          ? '<span style="background:rgba(251,191,36,.12);color:#fbbf24;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.2)">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
-          : '<span style="background:rgba(34,197,94,.1);color:#22c55e;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,197,94,.2)">Grátis</span>';
+          ? '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
+          : '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">🆓 Grátis</span>';
+        var catBadge = m.categoria
+          ? '<span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">' + _e(m.categoria) + '</span>'
+          : '';
         var card = document.createElement('div');
         card.className = 'module-card custom-module-card';
         card.setAttribute('data-custom-id', m.id);
-        card.style.cssText = 'background:linear-gradient(135deg,rgba(139,92,246,.06),rgba(99,102,241,.03));border:2px solid rgba(139,92,246,.35);border-radius:var(--rad);padding:18px;margin-bottom:12px;cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(139,92,246,.12)';
+        card.style.cssText = 'background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)';
+        var seqNum = String(idx + 3).padStart(2, '0');
         card.innerHTML =
           '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">' +
-            '<div style="width:50px;height:50px;background:linear-gradient(135deg,' + (m.cor || '#7c3aed') + ',' + (m.cor ? m.cor+'cc' : '#a855f7') + ');border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:0 4px 12px rgba(139,92,246,.3)">' + (m.icone || '📄') + '</div>' +
+            '<div style="width:50px;height:50px;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">' + (m.icone || '📄') + '</div>' +
             '<div style="flex:1;min-width:0">' +
-              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px">' +
-                '<span style="background:rgba(139,92,246,.2);color:#c4b5fd;font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid rgba(139,92,246,.3);letter-spacing:.03em">CUSTOMIZADO</span>' +
-                '<span style="background:rgba(139,92,246,.1);color:#a78bfa;font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid rgba(139,92,246,.15)">ID:' + m.id + '</span>' +
-              '</div>' +
-              '<div style="font-size:16px;font-weight:800;color:var(--tx);line-height:1.3">' + _e(m.nome || 'Módulo') + '</div>' +
-              '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _e(m.descricao || 'Módulo criado no painel admin') + '</div>' +
+              (catBadge ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' + catBadge + '</div>' : '') +
+              '<div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">' + seqNum + '·' + _e(m.nome || 'Módulo').toUpperCase() + '</div>' +
+              '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _e(m.descricao || 'Preencha os dados e gere o documento em PDF') + '</div>' +
             '</div>' +
           '</div>' +
           '<div style="display:flex;align-items:center;justify-content:space-between">' +
             price +
-            '<span style="color:#a855f7;font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px">Abrir <span style="font-size:16px">→</span></span>' +
+            '<div style="display:flex;align-items:center;gap:10px"><span class="ac-link" style="font-size:13px;font-weight:600">Abrir →</span></div>' +
           '</div>';
         card.addEventListener('click', function(){
-          console.log('%c[FAILSAFE] CLICK → openModule("custom_' + m.id + '")','color:#a855f7;font-weight:bold');
           if(typeof openModule === 'function') openModule('custom_' + m.id);
           else if(typeof window.openModule === 'function') window.openModule('custom_' + m.id);
           else alert('Erro: openModule não definido');
         });
-        // Insert BEFORE hardcoded cards
-        var anchor = list.querySelector('.module-card:not(.custom-module-card)');
-        if(anchor) list.insertBefore(card, anchor);
+        if(firstHardcoded) list.insertBefore(card, firstHardcoded);
         else list.appendChild(card);
       });
 
@@ -4835,7 +4811,7 @@ window._cmHideLoading = _cmHideLoading;
     var banner = document.createElement('div');
     banner.className = 'custom-module-card';
     banner.style.cssText = 'background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(239,68,68,.06));border:2px solid rgba(239,68,68,.35);border-radius:14px;padding:14px 16px;margin-bottom:12px';
-    banner.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">❌</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos</div><div style="font-size:11px;color:var(--mt);margin-top:3px">' + String(msg||'').replace(/</g,'&lt;') + '</div><button onclick="location.reload()" style="margin-top:8px;background:#7c3aed;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">🔄 Recarregar</button></div></div>';
+    banner.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">❌</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos</div><div style="font-size:11px;color:var(--mt);margin-top:3px">' + String(msg||'').replace(/</g,'&lt;') + '</div><button onclick="location.reload()" style="margin-top:8px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">🔄 Recarregar</button></div></div>';
     var first = list.querySelector('.module-card:not(.custom-module-card)');
     if(first) list.insertBefore(banner, first);
     else list.appendChild(banner);

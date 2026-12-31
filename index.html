@@ -2834,13 +2834,17 @@ function _hideAllScreens(){
 
 function openModule(id){
   console.log('%c[NAV] openModule("' + id + '") chamado','color:#3b82f6;font-weight:bold;font-size:13px');
+  if(window._cmWatchdog) clearInterval(window._cmWatchdog);
+  // Restore normal positioning
+  _ALL_SCREENS.concat(['histScreen']).forEach(sid => {
+    const el = document.getElementById(sid);
+    if(el){ el.style.visibility = ''; el.style.position = ''; el.style.left = ''; }
+  });
   _hideAllScreens();
   if(id === 'cnh'){
-    console.log('%c[NAV] → Módulo PADRÃO CNH (hardcoded, NÃO customizado)','color:#f59e0b;font-weight:bold');
     document.getElementById('cnh-topbar').style.display = 'block';
     document.getElementById('cnh-wrap').style.display = 'block';
   } else if(id === 'atestado'){
-    console.log('%c[NAV] → Módulo PADRÃO Atestado (hardcoded)','color:#f59e0b;font-weight:bold');
     document.getElementById('atestado-topbar').style.display = 'block';
     document.getElementById('atestado-wrap').style.display = 'block';
   } else if(id === 'pix'){
@@ -2857,6 +2861,12 @@ function openModule(id){
 }
 
 function goHome(){
+  if(window._cmWatchdog) clearInterval(window._cmWatchdog);
+  // Restore normal positioning for all screens
+  _ALL_SCREENS.concat(['histScreen']).forEach(id => {
+    const el = document.getElementById(id);
+    if(el){ el.style.visibility = ''; el.style.position = ''; el.style.left = ''; }
+  });
   _hideAllScreens();
   document.getElementById('homeScreen').style.display = 'flex';
   // Reset custom module state
@@ -2920,26 +2930,45 @@ async function _cmOpenModule(modId){
 
     // ═══ NUCLEAR FIX: force-hide ALL other screens before showing custom ═══
     _hideAllScreens();
-    // Double-check CNH is hidden (belt AND suspenders)
-    const _cnhW = document.getElementById('cnh-wrap');
-    const _cnhT = document.getElementById('cnh-topbar');
-    const _attW = document.getElementById('atestado-wrap');
-    const _attT = document.getElementById('atestado-topbar');
-    if(_cnhW) _cnhW.style.display = 'none';
-    if(_cnhT) _cnhT.style.display = 'none';
-    if(_attW) _attW.style.display = 'none';
-    if(_attT) _attT.style.display = 'none';
-    document.getElementById('homeScreen').style.display = 'none';
+    // Triple-check: explicitly hide CNH, Atestado, Home
+    ['cnh-wrap','cnh-topbar','atestado-wrap','atestado-topbar','homeScreen','histScreen'].forEach(hid => {
+      const el = document.getElementById(hid);
+      if(el){ el.style.display = 'none'; el.style.visibility = 'hidden'; el.style.position = 'absolute'; el.style.left = '-9999px'; }
+    });
 
     // Show custom module screen
     document.getElementById('custom-mod-topbar').style.display = 'block';
     document.getElementById('custom-mod-wrap').style.display = 'block';
+
+    // ═══ WATCHDOG: keep checking every 300ms that CNH stays hidden ═══
+    if(window._cmWatchdog) clearInterval(window._cmWatchdog);
+    window._cmWatchdog = setInterval(() => {
+      const cmW = document.getElementById('custom-mod-wrap');
+      if(!cmW || cmW.style.display === 'none'){ clearInterval(window._cmWatchdog); return; }
+      const cnhW = document.getElementById('cnh-wrap');
+      if(cnhW && cnhW.style.display !== 'none'){
+        console.error('[WATCHDOG] cnh-wrap estava visível! Forçando hide.');
+        cnhW.style.display = 'none'; cnhW.style.visibility = 'hidden';
+      }
+    }, 300);
 
     // Load draft if exists
     _cmLoadDraft();
 
     // Render form
     _cmRenderForm();
+
+    // ═══ IDENTITY PROOF: show which module is loaded (visible at top of wrap) ═══
+    let idProof = document.getElementById('cmIdProof');
+    if(!idProof){
+      idProof = document.createElement('div');
+      idProof.id = 'cmIdProof';
+      const wrap = document.getElementById('custom-mod-wrap');
+      wrap.insertBefore(idProof, wrap.firstChild);
+    }
+    idProof.style.cssText = 'background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:11px;color:#22c55e;font-weight:600;display:flex;align-items:center;gap:8px';
+    const fieldNames = (data.campos||[]).slice(0,5).map(f => f.label||f.nome||'?').join(', ');
+    idProof.innerHTML = '✅ Módulo: <strong>' + _esc(data.nome) + '</strong> (ID ' + data.id + ') · ' + (data.campos||[]).length + ' campos' + (fieldNames ? ': ' + _esc(fieldNames) : '');
 
     // Auto-save draft on input
     document.getElementById('cmFormBody').addEventListener('input', () => _cmSaveDraft());
@@ -3009,29 +3038,39 @@ function _cmRenderForm(){
   if(!currentSection) { body.innerHTML = '<p style="color:var(--mt)">Nenhum campo definido neste módulo.</p>'; return; }
 
   let html = '';
-  // Visual banner confirming this is a CUSTOM module (not hardcoded CNH/Atestado)
+  // ═══ IDENTITY HEADER — unique to custom modules, NOT present in CNH form ═══
   if(_cmCurrentStep === 0){
-    html += `<div style="background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;border:2px solid rgba(255,255,255,.2)">
-      <span style="font-size:32px">${m.icone||'📄'}</span>
-      <div>
-        <div style="font-size:16px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.2)">${_esc(m.nome||'Módulo')}</div>
-        <div style="font-size:12px;color:rgba(255,255,255,.85);margin-top:3px;font-weight:600">${campos.length} campo${campos.length!==1?'s':''} · Preencha abaixo</div>
+    html += `<div id="cmIdentityBanner" style="background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:16px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+      <div style="position:absolute;bottom:-30px;left:30%;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.04)"></div>
+      <div style="display:flex;align-items:center;gap:14px;position:relative;z-index:1">
+        <div style="width:56px;height:56px;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;border:2px solid rgba(255,255,255,.3)">${m.icone||'📄'}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:18px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.2);line-height:1.2">${_esc(m.nome||'Módulo')}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:4px;font-weight:600">${campos.length} campo${campos.length!==1?'s':''} para preencher</div>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+            ${m.categoria ? '<span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;text-transform:uppercase;letter-spacing:.04em">'+_esc(m.categoria)+'</span>' : ''}
+            <span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);letter-spacing:.04em">ID #${m.id}</span>
+          </div>
+        </div>
       </div>
     </div>`;
-    html += `<div style="background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:14px">
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;gap:10px;align-items:flex-start">
-          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
-          <div style="font-size:12px;color:var(--tx);line-height:1.55">Preencha os ${campos.length} campo${campos.length!==1?'s':''} abaixo com os dados do cliente.</div>
-        </div>
-        <div style="display:flex;gap:10px;align-items:flex-start">
-          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
-          <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere a prévia para conferir — sai com marca d'água.</div>
-        </div>
-        <div style="display:flex;gap:10px;align-items:flex-start">
-          <div style="width:20px;height:20px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
-          <div style="font-size:12px;color:var(--tx);line-height:1.55">Gere o documento final sem marca d'água usando créditos.</div>
-        </div>
+    // Compact instructions — different layout from CNH (horizontal pills, not numbered steps)
+    html += `<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:120px;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;text-align:center">
+        <div style="font-size:18px;margin-bottom:4px">✏️</div>
+        <div style="font-size:10px;font-weight:700;color:var(--tx)">Preencher</div>
+        <div style="font-size:9px;color:var(--mt);margin-top:2px">${campos.length} campo${campos.length!==1?'s':''}</div>
+      </div>
+      <div style="flex:1;min-width:120px;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;text-align:center">
+        <div style="font-size:18px;margin-bottom:4px">👁️</div>
+        <div style="font-size:10px;font-weight:700;color:var(--tx)">Prévia</div>
+        <div style="font-size:9px;color:var(--mt);margin-top:2px">Com marca d'água</div>
+      </div>
+      <div style="flex:1;min-width:120px;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;text-align:center">
+        <div style="font-size:18px;margin-bottom:4px">📄</div>
+        <div style="font-size:10px;font-weight:700;color:var(--tx)">Final</div>
+        <div style="font-size:9px;color:var(--mt);margin-top:2px">PDF limpo</div>
       </div>
     </div>`;
   }

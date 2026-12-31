@@ -757,26 +757,73 @@ window._settingsReady = (async function _loadPublicSettings(){
           --bd:${bdAuto};
           --sh:${shAuto};
         }
+        /* ═══ GLOBAL THEME OVERRIDE — covers ALL elements ═══ */
+        /* Body & backgrounds */
+        html { background: ${bg || '#f1f5f9'} !important; }
+        body { background: linear-gradient(180deg, ${bg || '#f1f5f9'}, ${bg || '#f1f5f9'}) !important; color: ${txAuto} !important; }
         /* Topbar gradient */
         .topbar { background: linear-gradient(135deg, ${pHex}, ${sHex}) !important; }
         /* Bottom nav accent */
+        .bnav { background: ${cdAuto} !important; border-top-color: ${bdAuto} !important; }
         .bnav .bnav-item.active svg, .bnav .bnav-item.active span { color: ${pHex} !important; }
-        /* Buttons */
-        .btn { background: ${pHex} !important; border-color: ${pHex} !important; }
-        .btn-ghost { background: transparent !important; border-color: ${bdAuto} !important; color: ${txAuto} !important; }
-        /* Inputs */
-        .input:focus, .select:focus { border-color: ${pHex} !important; box-shadow: 0 0 0 3px ${pHex}22 !important; }
-        /* Links */
-        .ac-link { color: ${pHex} !important; }
-        .ac-pill { border-color: ${pHex}44 !important; color: ${pHex} !important; }
-        /* Steps active */
-        .step.active { background: ${pHex} !important; color: #fff !important; border-color: ${pHex} !important; }
+        .bnav .bnav-item span { color: ${mtAuto} !important; }
+        .bnav .bnav-item svg { color: ${mtAuto} !important; }
+        /* Primary buttons */
+        .bp, .btn, .bprev { background: linear-gradient(135deg, ${sHex}, ${pHex}) !important; border-color: ${pHex} !important; color: #fff !important; }
+        .bp:hover, .btn:hover, .bprev:hover { background: ${pHex} !important; }
+        /* Ghost/secondary buttons */
+        .bs, .btn-ghost, .bgg { background: ${cdAuto} !important; border-color: ${bdAuto} !important; color: ${txAuto} !important; }
+        .bgg { background: ${pHex}18 !important; color: ${pHex} !important; border-color: ${pHex}44 !important; }
+        /* Upload button */
+        .bup { background: ${cdAuto} !important; border-color: ${bdAuto} !important; color: ${sfAuto} !important; }
+        /* Inputs, selects, textareas */
+        input[type=text], select, textarea { background: ${bg || '#f1f5f9'} !important; border-color: ${bdAuto} !important; color: ${txAuto} !important; }
+        input:focus, select:focus, textarea:focus { border-color: ${pHex} !important; box-shadow: 0 0 0 3px ${pHex}22 !important; }
         /* Cards */
-        .card, .module-card { background: ${cdAuto} !important; border-color: ${bdAuto} !important; }
-        /* Auth screen bg */
-        body { background: ${bg || '#f1f5f9'} !important; }
+        .card, .module-card, .ps { background: ${cdAuto} !important; border-color: ${bdAuto} !important; }
+        .card { border-top-color: ${pHex} !important; }
+        /* Pill sections */
+        .ph { border-bottom-color: ${bdAuto} !important; }
+        .pi { background: ${pHex}18 !important; }
+        /* Steps */
+        .step { background: ${cdAuto} !important; border-color: ${bdAuto} !important; color: ${mtAuto} !important; }
+        .step.active { background: linear-gradient(135deg, ${pHex}, ${sHex}) !important; border-color: ${pHex} !important; color: #fff !important; box-shadow: 0 6px 20px ${pHex}33 !important; }
+        .step.done { background: ${pHex}18 !important; border-color: ${pHex} !important; color: ${pHex} !important; }
+        /* Toggle options */
+        .to { border-color: ${bdAuto} !important; background: ${cdAuto} !important; }
+        .to.sel { border-color: ${pHex} !important; background: ${pHex}18 !important; }
+        .to.sel h3 { color: ${pHex} !important; }
+        .to p { color: ${mtAuto} !important; }
+        /* Grid buttons */
+        .gbt { border-color: ${bdAuto} !important; background: ${cdAuto} !important; color: ${sfAuto} !important; }
+        .gbt.sel { background: linear-gradient(135deg, ${pHex}, ${sHex}) !important; border-color: ${pHex} !important; color: #fff !important; }
+        /* Option chips */
+        .oc { border-color: ${bdAuto} !important; color: ${sfAuto} !important; }
+        .oc.sel { background: linear-gradient(135deg, ${pHex}, ${sHex}) !important; border-color: ${pHex} !important; color: #fff !important; }
         /* Progress bar */
-        .pf { background: linear-gradient(90deg, ${pHex}, ${sHex}) !important; }
+        .pb { background: ${bdAuto} !important; }
+        .pf { background: linear-gradient(90deg, ${sHex}, ${pHex}) !important; }
+        .lbar { background: ${bdAuto} !important; }
+        /* Labels & text colors */
+        .field label { color: ${sfAuto} !important; }
+        .hint { color: ${mtAuto} !important; }
+        .ab { background: ${pHex}44 !important; color: ${pHex} !important; }
+        /* Links */
+        .ac-link, a { color: ${pHex} !important; }
+        .ac-pill { border-color: ${pHex}44 !important; color: ${pHex} !important; }
+        /* Module cards */
+        .module-card h3, .card h3 { color: ${txAuto} !important; }
+        .module-card p, .card p { color: ${sfAuto} !important; }
+        /* Photo box */
+        .pbox { border-color: ${bdAuto} !important; background: ${bg || '#f1f5f9'} !important; }
+        .pbox:hover { border-color: ${pHex} !important; }
+        /* Shadows */
+        .card, .module-card, .ps { box-shadow: ${shAuto} !important; }
+        /* Custom module wrap */
+        #custom-mod-wrap .card { background: ${cdAuto} !important; border-color: ${bdAuto} !important; }
+        /* Scrollbar */
+        ::-webkit-scrollbar-track { background: ${bg || '#f1f5f9'} !important; }
+        ::-webkit-scrollbar-thumb { background: ${bdAuto} !important; }
       `;
       const style = document.createElement('style');
       style.id = 'adminThemeOverride';
@@ -1628,7 +1675,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v2.5.0] Build com módulos customizados ativo','color:#22c55e;font-weight:bold;font-size:14px');
+      console.log('%c[AlphaDocs v3.0.0] Build com módulos customizados + tema completo','color:#22c55e;font-weight:bold;font-size:14px');
       if(typeof window._loadCustomModules === 'function'){ window._loadCustomModules(); } else { console.error('[AlphaDocs] ERRO CRÍTICO: _loadCustomModules NÃO EXISTE — versão antiga sem suporte a módulos customizados!'); }
       _updatePreviaStatus();
     },400);
@@ -1971,7 +2018,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
-    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v2.5.0 · Custom Modules ✓</div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.0.0 · Custom Modules + Full Theme ✓</div>
   </div>
 </div>
 

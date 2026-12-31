@@ -8,7 +8,7 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AlphaDocs</title>
-<meta name="alphadocs-version" content="3.2.0-rls-fix">
+<meta name="alphadocs-version" content="3.3.0-alert-debug">
 <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="pragma" content="no-cache">
 <meta http-equiv="expires" content="0">
@@ -668,7 +668,7 @@ window.showToast = function(msg, type){
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.2.0-rls-fix</div>
+      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.3.0-alert-debug</div>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -1700,37 +1700,30 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v3.1.0] Build com módulos customizados + tema completo','color:#22c55e;font-weight:bold;font-size:14px');
-      // Load custom modules with retry and visible feedback
+      console.log('%c[AlphaDocs v3.3.0] alert-debug build','color:#22c55e;font-weight:bold;font-size:14px');
+      // Load custom modules with retry and ALERT debugging
       (async function _loadCMWithRetry(){
+        try { document.title = 'AD v3.3-debug'; } catch(e){}
         const maxRetries = 3;
         for(let attempt = 1; attempt <= maxRetries; attempt++){
           try {
             if(typeof window._loadCustomModules !== 'function'){
-              console.error('[CM] Tentativa '+attempt+': _loadCustomModules não definida, aguardando...');
+              if(attempt === maxRetries) alert('[DEBUG] _loadCustomModules NÃO EXISTE após ' + maxRetries + ' tentativas');
               await new Promise(r => setTimeout(r, 500));
               continue;
             }
             await window._loadCustomModules();
-            // Verify cards actually appeared
             const cmCards = document.querySelectorAll('.custom-module-card');
-            console.log('%c[CM] ✓ Carregamento OK — '+cmCards.length+' card(s) customizado(s) no DOM','color:#22c55e;font-weight:bold;font-size:14px');
-            if(cmCards.length > 0) return; // success
-            // If no cards but no error, modules might not exist in DB - that's OK
-            console.log('[CM] Nenhum card customizado encontrado (pode não haver módulos ativos).');
+            if(cmCards.length > 0){
+              alert('[DEBUG v3.3] ✅ ' + cmCards.length + ' módulo(s) carregado(s) com sucesso!');
+              return;
+            }
+            alert('[DEBUG v3.3] ⚠️ Nenhum card customizado no DOM (mas sem erro)');
             return;
           } catch(e){
-            console.error('[CM] Tentativa '+attempt+' falhou:', e.message);
+            if(attempt === maxRetries) alert('[DEBUG v3.3] ❌ TODAS tentativas falharam: ' + e.message);
             if(attempt < maxRetries) await new Promise(r => setTimeout(r, 1000 * attempt));
           }
-        }
-        // All retries failed — show visible error on the module list
-        const list = document.getElementById('moduleList');
-        if(list){
-          const errBanner = document.createElement('div');
-          errBanner.style.cssText = 'background:linear-gradient(135deg,rgba(239,68,68,.15),rgba(239,68,68,.08));border:2px solid rgba(239,68,68,.4);border-radius:14px;padding:14px 16px;margin-bottom:14px;animation:fadeIn .3s';
-          errBanner.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">⚠️</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos</div><div style="font-size:11px;color:#fb923c;margin-top:3px">Recarregue a página ou verifique sua conexão.</div></div></div>';
-          list.insertBefore(errBanner, list.firstChild);
         }
       })();
       _updatePreviaStatus();
@@ -2032,7 +2025,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
   <div style="padding:0 18px 80px">
     <div style="font-size:11px;color:var(--sf);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Módulos disponíveis</div>
     <div id="cmLoadStatus" style="display:none;padding:10px 14px;border-radius:12px;margin-bottom:10px;font-size:12px;font-weight:700"></div>
-    <div id="cmDebugVersion" style="padding:6px 12px;border-radius:8px;margin-bottom:8px;font-size:10px;font-weight:600;color:#94a3b8;background:rgba(148,163,184,.08);border:1px dashed rgba(148,163,184,.2);text-align:center">v3.2.0-rls-fix · Carregando módulos...</div>
+    <div id="cmDebugVersion" style="padding:6px 12px;border-radius:8px;margin-bottom:8px;font-size:10px;font-weight:600;color:#94a3b8;background:rgba(148,163,184,.08);border:1px dashed rgba(148,163,184,.2);text-align:center">v3.3.0-alert-debug · Carregando módulos...</div>
     <div id="moduleList" data-role="modules-grid">
       <!-- CNH MODULE CARD -->
       <div class="module-card" onclick="openModule('cnh')" style="background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;active-transform:scale(.98);box-shadow:var(--sh)">
@@ -2856,7 +2849,7 @@ function openModule(id){
     document.getElementById('homeScreen').style.display = 'flex';
     if(typeof openPix === 'function') openPix();
   } else if(id.startsWith('custom_')){
-    console.log('[NAV] → Módulo id=' + id);
+    alert('[NAV] Abrindo módulo customizado: ' + id);
     const modId = id.replace('custom_', '');
     _cmOpenModule(modId);
   } else {
@@ -4007,7 +4000,6 @@ async function _cmRenderPdfPreview(pdfBytesArr){
 // ══════════════════════════════════════
 async function _loadCustomModules(){
   try {
-    console.log('%c[CM] ► Carregando módulos customizados...','color:#a855f7;font-weight:bold;font-size:14px');
     // Remove any previous custom module elements (avoid duplicates on retry)
     document.querySelectorAll('.custom-module-card, #cm-section-header, #cm-separator').forEach(el => el.remove());
 
@@ -4015,34 +4007,24 @@ async function _loadCustomModules(){
       .select('id,nome,icone,cor,descricao,categoria,preco_creditos,status')
       .eq('status','ativo')
       .order('created_at',{ascending:false});
+
     if(error){
-      console.error('%c[CM] ✗ ERRO ao carregar módulos: ' + error.message,'color:red;font-weight:bold;font-size:16px');
+      alert('[DEBUG v3.3] ❌ ERRO DB: ' + error.message);
       const dbgVE = document.getElementById('cmDebugVersion');
-      if(dbgVE){ dbgVE.style.color='#f87171'; dbgVE.style.background='rgba(239,68,68,.1)'; dbgVE.style.border='1px solid rgba(239,68,68,.3)'; dbgVE.textContent='v3.2.0 ❌ ERRO: ' + error.message; }
-      const statusElE = document.getElementById('cmLoadStatus');
-      if(statusElE){ statusElE.style.display='block'; statusElE.style.background='rgba(239,68,68,.08)'; statusElE.style.border='1px solid rgba(239,68,68,.3)'; statusElE.style.color='#f87171'; statusElE.textContent='❌ Erro ao carregar módulos: ' + error.message; }
-      const list = document.getElementById('moduleList');
-      if(list){
-        const errDiv = document.createElement('div');
-        errDiv.className = 'custom-module-card';
-        errDiv.style.cssText = 'background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(239,68,68,.06));border:2px solid rgba(239,68,68,.4);border-radius:14px;padding:16px;margin-bottom:14px';
-        errDiv.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">❌</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos</div><div style="font-size:11px;color:var(--mt);margin-top:3px">' + _esc(error.message) + '</div><button onclick="window._loadCustomModules()" style="margin-top:8px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">🔄 Tentar novamente</button></div></div>';
-        list.insertBefore(errDiv, list.firstChild);
-      }
+      if(dbgVE){ dbgVE.style.color='#f87171'; dbgVE.style.background='rgba(239,68,68,.1)'; dbgVE.style.border='1px solid rgba(239,68,68,.3)'; dbgVE.textContent='v3.3 ❌ ERRO: ' + error.message; }
       throw new Error('DB error: ' + error.message);
     }
     if(!data || !data.length){
-      console.log('%c[CM] ℹ Nenhum módulo customizado ativo no banco.','color:#f59e0b;font-weight:bold;font-size:13px');
+      alert('[DEBUG v3.3] ⚠️ Query OK mas 0 módulos ativos retornados');
       const dbgV0 = document.getElementById('cmDebugVersion');
-      if(dbgV0) dbgV0.textContent = 'v3.2.0 ⚠️ Nenhum módulo extra ativo';
-      const statusEl0 = document.getElementById('cmLoadStatus');
-      if(statusEl0){ statusEl0.style.display='block'; statusEl0.style.background='rgba(251,191,36,.08)'; statusEl0.style.border='1px solid rgba(251,191,36,.3)'; statusEl0.style.color='#f59e0b'; statusEl0.textContent='⚠️ Nenhum módulo extra disponível no momento.'; }
+      if(dbgV0) dbgV0.textContent = 'v3.3 ⚠️ Nenhum módulo extra ativo';
       return;
     }
-    console.log('%c[CM] ✓ ' + data.length + ' módulo(s) customizado(s): ' + data.map(m=>m.nome+' (ID:'+m.id+')').join(', '),'color:#22c55e;font-weight:bold;font-size:13px');
-    // Debug version banner
+
+    alert('[DEBUG v3.3] ✅ ' + data.length + ' módulo(s): ' + data.map(m=>m.nome).join(', '));
+
     const dbgV = document.getElementById('cmDebugVersion');
-    if(dbgV) dbgV.textContent = 'v3.2.0 ✅ ' + data.length + ' módulo(s): ' + data.map(m=>m.nome).join(', ');
+    if(dbgV) dbgV.textContent = 'v3.3 ✅ ' + data.length + ' módulo(s): ' + data.map(m=>m.nome).join(', ');
     // Status banner
     const statusEl = document.getElementById('cmLoadStatus');
     if(statusEl){

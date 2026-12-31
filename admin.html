@@ -361,78 +361,68 @@ tbody tr:hover{background:#f8fafb}
 .ve-tb-input{min-height:26px;padding:2px 6px;font-size:11px;border:1px solid #2a2a4a;border-radius:5px;background:#141428;color:#e2e8f0;outline:none;width:52px}
 .ve-tb-input:focus{border-color:var(--g2)}
 .ve-tb-select{min-height:26px;padding:2px 4px;font-size:11px;border:1px solid #2a2a4a;border-radius:5px;background:#141428;color:#e2e8f0;outline:none}
-/* Canvas — takes ALL available space */
+/* Main area: canvas + right inspector */
+.ve-main-area{display:flex;flex:1;overflow:hidden}
 .ve-canvas-area{flex:1;overflow:auto;background:#1e1e36;position:relative;display:flex;align-items:flex-start;justify-content:center;padding:24px}
 .ve-canvas-area:focus{outline:none}
 .ve-canvas-inner{position:relative;display:inline-block;box-shadow:0 8px 40px rgba(0,0,0,.5);border-radius:2px;overflow:visible}
-/* Bottom horizontal props bar — compact, always visible */
-.ve-bottom{flex-shrink:0;background:#0d0d1f;border-top:1px solid #2a2a4a;display:flex;flex-direction:column;max-height:50vh;transition:max-height .2s}
-.ve-bottom.collapsed{max-height:34px;overflow:hidden}
-/* Bottom tabs row */
-.ve-bottom-tabs{display:flex;align-items:center;border-bottom:1px solid #1e1e3a;flex-shrink:0;padding:0 6px}
-.ve-btab{padding:7px 14px;border:none;background:transparent;color:#64748b;font-size:11px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;white-space:nowrap}
+/* Right inspector panel */
+.ve-inspector{width:260px;min-width:200px;background:#0d0d1f;border-left:1px solid #2a2a4a;display:flex;flex-direction:column;flex-shrink:0;transition:width .2s,min-width .2s}
+.ve-inspector.collapsed{width:0;min-width:0;overflow:hidden;border-left:none}
+.ve-inspector-tabs{display:flex;align-items:center;border-bottom:1px solid #1e1e3a;flex-shrink:0;padding:0 4px;flex-wrap:wrap}
+.ve-btab{padding:6px 10px;border:none;background:transparent;color:#64748b;font-size:10px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;white-space:nowrap}
 .ve-btab:hover{color:#a0aec0}
 .ve-btab.on{color:#60a5fa;border-bottom-color:#60a5fa}
-.ve-btab-toggle{margin-left:auto;padding:4px 10px;border:none;background:transparent;color:#64748b;font-size:14px;cursor:pointer;transition:transform .2s}
-.ve-bottom.collapsed .ve-btab-toggle{transform:rotate(180deg)}
-/* Bottom panel content */
-.ve-bottom-body{overflow-y:auto;overflow-x:hidden;padding:0;flex:1}
-/* Props panel — HORIZONTAL grid layout */
-.ve-hprops{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0;padding:8px 10px;align-items:start}
-.ve-hprops-section{padding:4px 8px;border-right:1px solid #1e1e3a}
-.ve-hprops-section:last-child{border-right:none}
-.ve-hprops-title{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#4a5568;margin-bottom:4px;padding-bottom:2px;border-bottom:1px solid #1e1e3a}
-.ve-hprops label{display:flex;align-items:center;gap:3px;font-size:9px;color:#64748b;margin:2px 0;white-space:nowrap}
-.ve-hprops input[type=number],.ve-hprops input[type=text],.ve-hprops select{width:100%;min-width:0;padding:3px 5px;font-size:11px;border:1px solid #2a2a4a;border-radius:5px;background:#0d0d1a;color:#e2e8f0;outline:none;transition:border-color .15s}
-.ve-hprops input[type=number]:focus,.ve-hprops input[type=text]:focus,.ve-hprops select:focus{border-color:#2563eb}
-.ve-hprops input[type=color]{width:28px;height:22px;border:1px solid #2a2a4a;border-radius:5px;background:#0d0d1a;cursor:pointer;padding:1px}
-.ve-hprops input[type=checkbox]{accent-color:#2563eb;width:14px;height:14px;cursor:pointer}
-.ve-hprops input[type=range]{width:100%;accent-color:#2563eb;height:4px}
-.ve-hprop-row{display:flex;gap:4px}
-.ve-hprop{flex:1;min-width:0}
-.ve-hchecks{display:flex;gap:6px;align-items:center;margin:2px 0}
-.ve-hchecks label{font-size:10px;display:flex;align-items:center;gap:2px;color:#8892b0;cursor:pointer}
-.ve-halign{display:flex;gap:3px}
-.ve-hprop{display:flex;align-items:center;gap:4px;margin-bottom:3px}
-.ve-hprop label{font-size:9px;font-weight:600;color:#64748b;width:28px;flex-shrink:0;text-align:right}
-.ve-hprop input,.ve-hprop select{min-height:22px;padding:1px 4px;font-size:10px;border:1px solid #2a2a4a;border-radius:4px;background:#141428;color:#e2e8f0;outline:none;flex:1;min-width:0}
-.ve-hprop input:focus,.ve-hprop select:focus{border-color:var(--g2)}
-.ve-hprop input[type="color"]{padding:0;cursor:pointer;height:22px;width:30px;flex:0 0 30px}
-.ve-hprop input[type="checkbox"]{width:13px;height:13px;cursor:pointer;flex:0 0 13px}
-.ve-hprop-row{display:flex;gap:4px}
-.ve-hprop-row .ve-hprop{flex:1}
-.ve-halign{display:flex;gap:1px}
-.ve-halign button{width:24px;height:22px;border:1px solid #2a2a4a;border-radius:3px;background:transparent;color:#8892b0;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;transition:all .1s}
-.ve-halign button:hover{background:#252545}
-.ve-halign button.active{background:var(--g2);color:#fff;border-color:var(--g2)}
-.ve-hchecks{display:flex;gap:8px;flex-wrap:wrap}
-.ve-hchecks label{font-size:9px;color:#8892b0;cursor:pointer;display:flex;align-items:center;gap:3px}
-/* Field selected indicator in bottom bar */
-.ve-field-badge{display:flex;align-items:center;gap:5px;padding:4px 10px;background:#141428;border-radius:6px;border:1px solid #2a2a4a;margin-right:8px;flex-shrink:0}
-.ve-field-badge .vfb-icon{font-size:14px}
-.ve-field-badge .vfb-name{font-size:11px;font-weight:700;color:#60a5fa;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ve-btab-toggle{margin-left:auto;padding:4px 8px;border:none;background:transparent;color:#64748b;font-size:12px;cursor:pointer;transition:transform .2s}
+.ve-inspector.collapsed .ve-btab-toggle{transform:rotate(180deg)}
+.ve-inspector-body{overflow-y:auto;overflow-x:hidden;padding:0;flex:1}
+/* Props panel — VERTICAL layout for right inspector */
+.ve-vprops{display:flex;flex-direction:column;padding:6px 8px}
+.ve-vprops-section{padding:6px 0;border-bottom:1px solid #1e1e3a}
+.ve-vprops-section:last-child{border-bottom:none}
+.ve-vprops-title{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#4a5568;margin-bottom:4px;padding-bottom:2px;border-bottom:1px solid #1e1e3a}
+.ve-vprops label{display:flex;align-items:center;gap:3px;font-size:9px;color:#64748b;margin:2px 0;white-space:nowrap}
+.ve-vprops input[type=number],.ve-vprops input[type=text],.ve-vprops select{width:100%;min-width:0;padding:3px 5px;font-size:11px;border:1px solid #2a2a4a;border-radius:5px;background:#0d0d1a;color:#e2e8f0;outline:none;transition:border-color .15s}
+.ve-vprops input[type=number]:focus,.ve-vprops input[type=text]:focus,.ve-vprops select:focus{border-color:#2563eb}
+.ve-vprops input[type=color]{width:28px;height:22px;border:1px solid #2a2a4a;border-radius:5px;background:#0d0d1a;cursor:pointer;padding:1px}
+.ve-vprops input[type=checkbox]{accent-color:#2563eb;width:14px;height:14px;cursor:pointer}
+.ve-vprop-row{display:flex;gap:4px}
+.ve-vprop{display:flex;align-items:center;gap:4px;margin-bottom:3px;flex:1;min-width:0}
+.ve-vprop label{font-size:9px;font-weight:600;color:#64748b;width:28px;flex-shrink:0;text-align:right}
+.ve-vprop input,.ve-vprop select{min-height:22px;padding:1px 4px;font-size:10px;border:1px solid #2a2a4a;border-radius:4px;background:#141428;color:#e2e8f0;outline:none;flex:1;min-width:0}
+.ve-vprop input:focus,.ve-vprop select:focus{border-color:var(--g2)}
+.ve-vprop input[type="color"]{padding:0;cursor:pointer;height:22px;width:30px;flex:0 0 30px}
+.ve-vprop input[type="checkbox"]{width:13px;height:13px;cursor:pointer;flex:0 0 13px}
+.ve-vprop-row .ve-vprop{flex:1}
+.ve-valign{display:flex;gap:1px;margin:3px 0}
+.ve-valign button,.ve-align-btn{width:24px;height:22px;border:1px solid #2a2a4a;border-radius:3px;background:transparent;color:#8892b0;cursor:pointer;font-size:10px;display:inline-flex;align-items:center;justify-content:center;transition:all .1s}
+.ve-valign button:hover,.ve-align-btn:hover{background:#252545;color:#e2e8f0;border-color:#3a3a5a}
+.ve-valign button.active,.ve-align-btn.active{background:rgba(37,99,235,.2);color:#60a5fa;border-color:rgba(37,99,235,.4)}
+.ve-vchecks{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0}
+.ve-vchecks label{font-size:9px;color:#8892b0;cursor:pointer;display:flex;align-items:center;gap:3px}
+/* Field badge in inspector */
+.ve-field-badge{display:flex;align-items:center;gap:5px;padding:4px 8px;background:#141428;border-radius:6px;border:1px solid #2a2a4a;margin-right:6px;flex-shrink:0}
+.ve-field-badge .vfb-icon{font-size:12px}
+.ve-field-badge .vfb-name{font-size:10px;font-weight:700;color:#60a5fa;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ve-field-badge .vfb-type{font-size:8px;color:#4a5568;font-weight:700;text-transform:uppercase}
-/* Fields list panel (horizontal scrollable) */
-.ve-fields-panel{padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px;max-height:200px;overflow-y:auto}
-.ve-field-chip{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;cursor:pointer;font-size:11px;color:#8892b0;border:1px solid #2a2a4a;background:#141428;transition:all .12s;white-space:nowrap}
+/* Fields list in inspector */
+.ve-fields-panel{padding:6px 8px;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+.ve-field-chip{display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:8px;cursor:pointer;font-size:11px;color:#8892b0;border:1px solid #2a2a4a;background:#141428;transition:all .12s;white-space:nowrap}
 .ve-field-chip:hover{background:#1e1e3a;color:#e2e8f0;border-color:#3a3a5a}
 .ve-field-chip.selected{background:rgba(37,99,235,.15);color:#60a5fa;border-color:rgba(37,99,235,.4)}
 .ve-field-chip .fc-icon{font-size:12px}
 .ve-field-chip .fc-pg{font-size:8px;color:#4a5568;font-weight:700;margin-left:2px}
-/* Align buttons */
-.ve-align-btn{width:26px;height:26px;border:1px solid #2a2a4a;background:#141428;color:#64748b;border-radius:6px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center;transition:all .12s}
-.ve-align-btn:hover{background:#1e1e3a;color:#e2e8f0;border-color:#3a3a5a}
-.ve-align-btn.active{background:rgba(37,99,235,.2);color:#60a5fa;border-color:rgba(37,99,235,.4)}
-/* Empty state for props */
-.ve-empty-hint{text-align:center;padding:12px;color:#4a5568;font-size:11px}
+/* Empty state */
+.ve-empty-hint{text-align:center;padding:16px 12px;color:#4a5568;font-size:11px}
 /* Status bar */
 .ve-status-bar{display:flex;align-items:center;gap:8px;padding:3px 10px;background:#08081a;border-top:1px solid #1a1a30;font-size:9px;color:#4a5568;flex-shrink:0}
 .ve-status-bar span{display:flex;align-items:center;gap:3px}
-/* Responsive */
+/* Responsive — inspector goes below on mobile */
 @media(max-width:768px){
 .ve-studio{height:auto;min-height:0}
+.ve-main-area{flex-direction:column}
 .ve-canvas-area{min-height:300px}
-.ve-hprops{grid-template-columns:1fr 1fr}
+.ve-inspector{width:100%;min-width:0;border-left:none;border-top:1px solid #2a2a4a;max-height:40vh}
 .ve-fields-panel{max-height:150px}
 }
 /* ── Visual editor legacy cleanup ── */
@@ -534,6 +524,7 @@ tbody tr:hover{background:#f8fafb}
 .mb-content .mb-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mb-content .mb-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .mb-content .mb-grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.mb-cfg-divider{height:1px;background:linear-gradient(90deg,transparent,var(--bd),transparent);margin:20px 0 16px}
 @media(max-width:768px){
 .mb-content .mb-grid-2,.mb-content .mb-grid-3,.mb-content .mb-grid-4{grid-template-columns:1fr}
 .mb-sidebar{width:52px}.mb-nav-item span:not(.nav-icon){display:none}.mb-nav-item .nav-badge{display:none}
@@ -1670,25 +1661,23 @@ tbody tr:hover{background:#f8fafb}
   <!-- Body: Sidebar + Content -->
   <div class="mb-body">
     <div class="mb-sidebar">
-      <div class="mb-nav-label">Configuração</div>
-      <div class="mb-nav-item on" data-mbnav="identity"><span class="nav-icon">🏷️</span><span>Identidade</span></div>
-      <div class="mb-nav-item" data-mbnav="pdf"><span class="nav-icon">📄</span><span>PDF Base</span></div>
-      <div class="mb-nav-label">Formulário</div>
+      <div class="mb-nav-label">Módulo</div>
+      <div class="mb-nav-item on" data-mbnav="config"><span class="nav-icon">⚙️</span><span>Configuração</span></div>
+      <div class="mb-nav-label">Editor</div>
       <div class="mb-nav-item" data-mbnav="fields"><span class="nav-icon">📝</span><span>Campos</span><span class="nav-badge" id="mbNavFieldCount">0</span></div>
       <div class="mb-nav-item" data-mbnav="visual"><span class="nav-icon">🎯</span><span>Editor Visual</span></div>
-      <div class="mb-nav-label">Comportamento</div>
-      <div class="mb-nav-item" data-mbnav="rules"><span class="nav-icon">⚙️</span><span>Regras</span></div>
-      <div class="mb-nav-item" data-mbnav="validation"><span class="nav-icon">✅</span><span>Validação</span></div>
-      <div class="mb-nav-item" data-mbnav="watermark"><span class="nav-icon">💧</span><span>Marca d'água</span></div>
+      <div class="mb-nav-label">Ajustes</div>
+      <div class="mb-nav-item" data-mbnav="behavior"><span class="nav-icon">📋</span><span>Regras & Validação</span></div>
       <div class="mb-nav-sep"></div>
-      <div class="mb-nav-item" data-mbnav="livepreview"><span class="nav-icon">👁️</span><span>Live Preview</span></div>
+      <div class="mb-nav-item" data-mbnav="livepreview"><span class="nav-icon">👁️</span><span>Preview</span></div>
     </div>
     <div class="mb-content">
 
-      <div class="mb-tab-content on" id="mbTabIdentity">
+      <div class="mb-tab-content on" id="mbTabConfig">
         <div class="mb-section">
-          <div class="mb-section-title">Identidade do módulo</div>
-          <div class="mb-section-desc">Nome, aparência e configurações básicas do documento</div>
+          <!-- ── Identidade ── -->
+          <div class="mb-section-title">🏷️ Identidade do módulo</div>
+          <div class="mb-section-desc">Nome, aparência e configurações básicas</div>
           <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:10px;margin-bottom:14px">
             <div class="field"><label>Nome do módulo</label><input class="input" id="mbNome" placeholder="Ex: Atestado Médico"></div>
             <div class="field"><label>Ícone</label><input class="input" id="mbIcone" value="📦" maxlength="4" style="text-align:center;font-size:20px"></div>
@@ -1700,19 +1689,21 @@ tbody tr:hover{background:#f8fafb}
             <div class="field"><label>Preço (créditos)</label><input class="input" id="mbPreco" type="number" min="0" value="1"></div>
             <div class="field"><label>Status</label><select class="select" id="mbStatus"><option value="rascunho">Rascunho</option><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div>
           </div>
-          <div class="section-t" style="margin-top:18px">Documento</div>
-          <div class="mb-grid-2">
+
+          <!-- ── Documento ── -->
+          <div class="mb-cfg-divider"></div>
+          <div class="mb-section-title">📑 Documento</div>
+          <div class="mb-section-desc">Páginas e numeração do documento gerado</div>
+          <div class="mb-grid-2" style="margin-bottom:10px">
             <div class="field"><label>Nº de páginas</label><input class="input" id="mbPaginas" type="number" min="1" value="1"></div>
             <div class="field"><label>Numeração sequencial</label><select class="select" id="mbSeqNum"><option value="">Desativada</option><option value="simple">Simples (1, 2, 3...)</option><option value="padded">Com zeros (00001, 00002...)</option><option value="prefix">Prefixo + nº (DOC-00001)</option></select></div>
           </div>
-          <div class="field" style="margin-top:8px" id="mbSeqPrefixWrap" style="display:none"><label>Prefixo da numeração</label><input class="input" id="mbSeqPrefix" placeholder="DOC-"></div>
-        </div>
-      </div>
+          <div class="field" id="mbSeqPrefixWrap" style="display:none;margin-bottom:14px"><label>Prefixo da numeração</label><input class="input" id="mbSeqPrefix" placeholder="DOC-"></div>
 
-      <div class="mb-tab-content" id="mbTabPdf">
-        <div class="mb-section">
-          <div class="mb-section-title">PDF Base</div>
-          <div class="mb-section-desc">O PDF que serve como modelo/template para o documento. Os campos serão posicionados sobre ele.</div>
+          <!-- ── PDF Base ── -->
+          <div class="mb-cfg-divider"></div>
+          <div class="mb-section-title">📄 PDF Base (Template)</div>
+          <div class="mb-section-desc">O PDF modelo sobre o qual os campos serão posicionados</div>
           <div style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg2);border:2px dashed var(--bd);border-radius:12px;margin-bottom:16px;cursor:pointer" onclick="document.getElementById('mbPdfUpload').click()">
             <div style="font-size:28px">📄</div>
             <div style="flex:1">
@@ -1806,7 +1797,7 @@ tbody tr:hover{background:#f8fafb}
 
       <div class="mb-tab-content" id="mbTabVisual">
         <div class="ve-studio" id="veStudio">
-          <!-- ═══ Top Toolbar — HORIZONTAL ═══ -->
+          <!-- ═══ Top Toolbar ═══ -->
           <div class="ve-topbar">
             <div class="ve-tb-group">
               <button class="ve-tb-btn" id="vePrevPage" title="Página anterior">◀</button>
@@ -1847,66 +1838,69 @@ tbody tr:hover{background:#f8fafb}
               <button class="ve-tb-btn" id="veDeleteField" title="Remover" style="color:#f87171">🗑</button>
             </div>
           </div>
-          <!-- ═══ Canvas — FULL WIDTH ═══ -->
-          <div class="ve-canvas-area" id="veEditorWrap" tabindex="0">
-            <div class="ve-canvas-inner" id="veCanvasWrap">
-              <canvas id="veCanvas" style="display:block"></canvas>
-              <div id="veFieldMarkers" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none"></div>
-              <div id="veCrosshairH" class="ve-crosshair-h"></div>
-              <div id="veCrosshairV" class="ve-crosshair-v"></div>
-            </div>
-          </div>
-          <!-- ═══ BOTTOM HORIZONTAL Panel ═══ -->
-          <div class="ve-bottom" id="veBottomPanel">
-            <div class="ve-bottom-tabs">
-              <div class="ve-field-badge" id="veFieldBadge" style="display:none">
-                <span class="vfb-icon" id="vePropIcon"></span>
-                <span class="vfb-name" id="vePropLabel"></span>
-                <span class="vfb-type" id="vePropType"></span>
+          <!-- ═══ Main Area: Canvas + Right Inspector ═══ -->
+          <div class="ve-main-area">
+            <!-- Canvas -->
+            <div class="ve-canvas-area" id="veEditorWrap" tabindex="0">
+              <div class="ve-canvas-inner" id="veCanvasWrap">
+                <canvas id="veCanvas" style="display:block"></canvas>
+                <div id="veFieldMarkers" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none"></div>
+                <div id="veCrosshairH" class="ve-crosshair-h"></div>
+                <div id="veCrosshairV" class="ve-crosshair-v"></div>
               </div>
-              <button class="ve-btab on" data-vetab="props" id="veSideTabProps">📐 Propriedades</button>
-              <button class="ve-btab" data-vetab="fields" id="veSideTabFields">📋 Campos</button>
-              <button class="ve-btab-toggle" id="vePanelToggle" title="Expandir/recolher">▼</button>
             </div>
-            <div class="ve-bottom-body">
-              <div id="veSideProps" style="display:block">
-                <div id="vePropsEmpty" class="ve-empty-hint">🖱️ Selecione um campo no canvas</div>
-                <div id="vePropsContent" style="display:none">
-                  <div class="ve-hprops">
-                    <div class="ve-hprops-section">
-                      <div class="ve-hprops-title">Posição</div>
-                      <div class="ve-hprop-row"><div class="ve-hprop"><label>X</label><input id="vePropX" type="number" step="1"></div><div class="ve-hprop"><label>Y</label><input id="vePropY" type="number" step="1"></div></div>
-                      <div class="ve-hprop-row"><div class="ve-hprop"><label>W</label><input id="vePropMaxW" type="number" min="10" step="5"></div><div class="ve-hprop"><label>H</label><input id="vePropH" type="number" min="2" step="1"></div></div>
-                      <div class="ve-hprop-row"><div class="ve-hprop"><label>Pág</label><input id="vePropPage" type="number" min="1"></div><div class="ve-hprop"><label>Z</label><input id="vePropZIndex" type="number" min="0"></div></div>
-                    </div>
-                    <div class="ve-hprops-section">
-                      <div class="ve-hprops-title">Tipografia</div>
-                      <div class="ve-hprop"><label>Font</label><select id="vePropFont"><option>Helvetica</option><option>Helvetica-Bold</option><option>Helvetica-Oblique</option><option>Helvetica-BoldOblique</option><option>Courier</option><option>Courier-Bold</option><option>Courier-Oblique</option><option>Times-Roman</option><option>Times-Bold</option><option>Times-Italic</option></select></div>
-                      <div class="ve-hprop-row"><div class="ve-hprop"><label>Tam</label><input id="vePropFontSize" type="number" min="4" max="120" step="1"></div><div class="ve-hprop"><label>Cor</label><input id="vePropColor" type="color"></div></div>
-                      <div class="ve-hprop"><label>LH</label><input id="vePropLineH" type="number" min="0.5" max="5" step="0.1"></div>
-                      <div class="ve-halign" style="margin:3px 0">
-                        <button class="ve-align-btn" data-align="left" id="vePropAlignL" title="Esquerda">≡</button>
-                        <button class="ve-align-btn" data-align="center" id="vePropAlignC" title="Centro">☰</button>
-                        <button class="ve-align-btn" data-align="right" id="vePropAlignR" title="Direita">≡</button>
+            <!-- Right Inspector Panel -->
+            <div class="ve-inspector" id="veBottomPanel">
+              <div class="ve-inspector-tabs">
+                <div class="ve-field-badge" id="veFieldBadge" style="display:none">
+                  <span class="vfb-icon" id="vePropIcon"></span>
+                  <span class="vfb-name" id="vePropLabel"></span>
+                  <span class="vfb-type" id="vePropType"></span>
+                </div>
+                <button class="ve-btab on" data-vetab="props" id="veSideTabProps">📐 Props</button>
+                <button class="ve-btab" data-vetab="fields" id="veSideTabFields">📋 Campos</button>
+                <button class="ve-btab-toggle" id="vePanelToggle" title="Recolher painel">◀</button>
+              </div>
+              <div class="ve-inspector-body">
+                <div id="veSideProps" style="display:block">
+                  <div id="vePropsEmpty" class="ve-empty-hint">🖱️ Selecione um campo no canvas</div>
+                  <div id="vePropsContent" style="display:none">
+                    <div class="ve-vprops">
+                      <div class="ve-vprops-section">
+                        <div class="ve-vprops-title">Posição</div>
+                        <div class="ve-vprop-row"><div class="ve-vprop"><label>X</label><input id="vePropX" type="number" step="1"></div><div class="ve-vprop"><label>Y</label><input id="vePropY" type="number" step="1"></div></div>
+                        <div class="ve-vprop-row"><div class="ve-vprop"><label>W</label><input id="vePropMaxW" type="number" min="10" step="5"></div><div class="ve-vprop"><label>H</label><input id="vePropH" type="number" min="2" step="1"></div></div>
+                        <div class="ve-vprop-row"><div class="ve-vprop"><label>Pág</label><input id="vePropPage" type="number" min="1"></div><div class="ve-vprop"><label>Z</label><input id="vePropZIndex" type="number" min="0"></div></div>
                       </div>
-                      <div class="ve-hchecks"><label><input type="checkbox" id="vePropBold"> <b>B</b></label><label><input type="checkbox" id="vePropItalic"> <i>I</i></label><label><input type="checkbox" id="vePropUppercase"> AA</label></div>
-                    </div>
-                    <div class="ve-hprops-section">
-                      <div class="ve-hprops-title">Aparência</div>
-                      <div class="ve-hprop-row"><div class="ve-hprop"><label>Op%</label><input id="vePropOpacity" type="number" min="0" max="100" step="5"></div><div class="ve-hprop"><label>Rot°</label><input id="vePropRotation" type="number" min="-360" max="360" step="1"></div></div>
-                      <div class="ve-hprop-row"><div class="ve-hprop"><label>Bg</label><input id="vePropErase" type="color"></div><div class="ve-hprop"><label>Rad</label><input id="vePropBorderR" type="number" min="0" max="50"></div></div>
-                      <div class="ve-hprop-row"><div class="ve-hprop"><label>OX</label><input id="vePropOffX" type="number" step="0.5"></div><div class="ve-hprop"><label>OY</label><input id="vePropOffY" type="number" step="0.5"></div></div>
-                    </div>
-                    <div class="ve-hprops-section" style="border-right:none">
-                      <div class="ve-hprops-title">Opções</div>
-                      <div class="ve-hchecks"><label><input type="checkbox" id="vePropLocked"> 🔒 Trav</label><label><input type="checkbox" id="vePropFixedFS"> 📌 Fix</label></div>
-                      <div class="ve-hprop" style="margin-top:4px"><label>Prev</label><input id="vePropPreview" type="text" placeholder="João da Silva"></div>
+                      <div class="ve-vprops-section">
+                        <div class="ve-vprops-title">Tipografia</div>
+                        <div class="ve-vprop"><label>Font</label><select id="vePropFont"><option>Helvetica</option><option>Helvetica-Bold</option><option>Helvetica-Oblique</option><option>Helvetica-BoldOblique</option><option>Courier</option><option>Courier-Bold</option><option>Courier-Oblique</option><option>Times-Roman</option><option>Times-Bold</option><option>Times-Italic</option></select></div>
+                        <div class="ve-vprop-row"><div class="ve-vprop"><label>Tam</label><input id="vePropFontSize" type="number" min="4" max="120" step="1"></div><div class="ve-vprop"><label>Cor</label><input id="vePropColor" type="color"></div></div>
+                        <div class="ve-vprop"><label>LH</label><input id="vePropLineH" type="number" min="0.5" max="5" step="0.1"></div>
+                        <div class="ve-valign">
+                          <button class="ve-align-btn" data-align="left" id="vePropAlignL" title="Esquerda">≡</button>
+                          <button class="ve-align-btn" data-align="center" id="vePropAlignC" title="Centro">☰</button>
+                          <button class="ve-align-btn" data-align="right" id="vePropAlignR" title="Direita">≡</button>
+                        </div>
+                        <div class="ve-vchecks"><label><input type="checkbox" id="vePropBold"> <b>B</b></label><label><input type="checkbox" id="vePropItalic"> <i>I</i></label><label><input type="checkbox" id="vePropUppercase"> AA</label></div>
+                      </div>
+                      <div class="ve-vprops-section">
+                        <div class="ve-vprops-title">Aparência</div>
+                        <div class="ve-vprop-row"><div class="ve-vprop"><label>Op%</label><input id="vePropOpacity" type="number" min="0" max="100" step="5"></div><div class="ve-vprop"><label>Rot°</label><input id="vePropRotation" type="number" min="-360" max="360" step="1"></div></div>
+                        <div class="ve-vprop-row"><div class="ve-vprop"><label>Bg</label><input id="vePropErase" type="color"></div><div class="ve-vprop"><label>Rad</label><input id="vePropBorderR" type="number" min="0" max="50"></div></div>
+                        <div class="ve-vprop-row"><div class="ve-vprop"><label>OX</label><input id="vePropOffX" type="number" step="0.5"></div><div class="ve-vprop"><label>OY</label><input id="vePropOffY" type="number" step="0.5"></div></div>
+                      </div>
+                      <div class="ve-vprops-section">
+                        <div class="ve-vprops-title">Opções</div>
+                        <div class="ve-vchecks"><label><input type="checkbox" id="vePropLocked"> 🔒 Trav</label><label><input type="checkbox" id="vePropFixedFS"> 📌 Fix</label></div>
+                        <div class="ve-vprop" style="margin-top:4px"><label>Prev</label><input id="vePropPreview" type="text" placeholder="João da Silva"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div id="veSideFields" style="display:none">
-                <div class="ve-fields-panel" id="veFieldList"></div>
+                <div id="veSideFields" style="display:none">
+                  <div class="ve-fields-panel" id="veFieldList"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1920,28 +1914,26 @@ tbody tr:hover{background:#f8fafb}
         </div>
       </div>
 
-      <div class="mb-tab-content" id="mbTabRules">
+      <div class="mb-tab-content" id="mbTabBehavior">
         <div class="mb-section">
-          <div class="mb-section-title">Regras do módulo</div>
-          <div class="mb-section-desc">Comportamentos automáticos e restrições para este documento</div>
+          <!-- ── Regras ── -->
+          <div class="mb-section-title">⚙️ Regras do módulo</div>
+          <div class="mb-section-desc">Comportamentos automáticos e restrições</div>
           <div style="background:var(--bg2);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
             <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:4px 0"><input type="checkbox" id="mbRegraBloqueioCpf" style="width:16px;height:16px;accent-color:var(--g1)"> <span><b>Bloquear CPF duplicado</b><br><span style="font-size:11px;color:var(--mt)">Impede que o mesmo CPF gere mais de um documento</span></span></label>
             <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:4px 0;border-top:1px solid var(--bd)"><input type="checkbox" id="mbRegraAssinatura" style="width:16px;height:16px;accent-color:var(--g1)"> <span><b>Assinatura obrigatória</b><br><span style="font-size:11px;color:var(--mt)">Cliente precisa assinar antes de gerar</span></span></label>
             <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:4px 0;border-top:1px solid var(--bd)"><input type="checkbox" id="mbRegraDataAuto" style="width:16px;height:16px;accent-color:var(--g1)"> <span><b>Data de emissão automática</b><br><span style="font-size:11px;color:var(--mt)">Preenche a data automaticamente ao gerar</span></span></label>
             <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:4px 0;border-top:1px solid var(--bd)"><input type="checkbox" id="mbRegraNumSeq" style="width:16px;height:16px;accent-color:var(--g1)"> <span><b>Numeração sequencial</b><br><span style="font-size:11px;color:var(--mt)">Adiciona número automático em cada documento</span></span></label>
           </div>
-          <div class="section-t">Limites de uso</div>
-          <div class="mb-grid-2">
+          <div class="mb-grid-2" style="margin-bottom:20px">
             <div class="field"><label>Limite diário por cliente</label><input class="input" id="mbRegraLimiteDia" type="number" min="0" value="0" placeholder="0 = ilimitado"></div>
             <div class="field"><label>Expiração do doc (dias)</label><input class="input" id="mbRegraExpiracao" type="number" min="0" value="0" placeholder="0 = sem expiração"></div>
           </div>
-        </div>
-      </div>
 
-      <div class="mb-tab-content" id="mbTabValidation">
-        <div class="mb-section">
-          <div class="mb-section-title">Validação</div>
-          <div class="mb-section-desc">Configure etapas do formulário e regras de validação dos campos</div>
+          <!-- ── Validação ── -->
+          <div class="mb-cfg-divider"></div>
+          <div class="mb-section-title">✅ Validação</div>
+          <div class="mb-section-desc">Etapas do formulário e regras de validação dos campos</div>
           <div style="background:var(--bg2);border-radius:10px;padding:16px;margin-bottom:16px">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
               <span style="font-size:16px">🧙</span>
@@ -1953,7 +1945,7 @@ tbody tr:hover{background:#f8fafb}
             <div id="mbValidationSteps"></div>
             <button class="btn btn-ghost btn-sm" id="btnAddValidationStep" style="margin-top:8px">+ Adicionar etapa</button>
           </div>
-          <div style="background:var(--bg2);border-radius:10px;padding:16px">
+          <div style="background:var(--bg2);border-radius:10px;padding:16px;margin-bottom:20px">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
               <span style="font-size:16px">🛡️</span>
               <div>
@@ -1964,13 +1956,11 @@ tbody tr:hover{background:#f8fafb}
             <div id="mbFieldValidationList"></div>
             <button class="btn btn-ghost btn-sm" id="btnAddFieldValidation" style="margin-top:8px">+ Regra de validação</button>
           </div>
-        </div>
-      </div>
 
-      <div class="mb-tab-content" id="mbTabWatermark">
-        <div class="mb-section">
-          <div class="mb-section-title">Marca d'água e imagens</div>
-          <div class="mb-section-desc">Proteção visual e elementos fixos que aparecem em todos os documentos</div>
+          <!-- ── Marca d'água ── -->
+          <div class="mb-cfg-divider"></div>
+          <div class="mb-section-title">💧 Marca d'água & Imagens</div>
+          <div class="mb-section-desc">Proteção visual e elementos fixos em todos os documentos</div>
           <div style="background:var(--bg2);border-radius:10px;padding:16px;margin-bottom:16px">
             <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;margin-bottom:14px"><input type="checkbox" id="mbRegraMarca" checked style="width:16px;height:16px;accent-color:var(--g1)"> <b>Ativar marca d'água na prévia</b></label>
             <div class="mb-grid-2" style="margin-bottom:10px">
@@ -4656,7 +4646,7 @@ document.querySelectorAll('.mb-nav-item[data-mbnav]').forEach(nav => {
     document.querySelectorAll('.mb-tab-content').forEach(c => c.classList.remove('on'));
     nav.classList.add('on');
     const target = nav.dataset.mbnav;
-    const contentId = {identity:'mbTabIdentity',pdf:'mbTabPdf',fields:'mbTabFields',visual:'mbTabVisual',rules:'mbTabRules',validation:'mbTabValidation',watermark:'mbTabWatermark',livepreview:'mbTabLivepreview'}[target];
+    const contentId = {config:'mbTabConfig',fields:'mbTabFields',visual:'mbTabVisual',behavior:'mbTabBehavior',livepreview:'mbTabLivepreview'}[target];
     if(contentId) $(contentId).classList.add('on');
     if(target === 'visual') _renderVisualEditor();
     if(target === 'livepreview') _initLivePreview();
@@ -4704,8 +4694,8 @@ function openModuleBuilder(existing){
   // Reset to first nav item
   document.querySelectorAll('.mb-nav-item').forEach(n => n.classList.remove('on'));
   document.querySelectorAll('.mb-tab-content').forEach(c => c.classList.remove('on'));
-  document.querySelector('.mb-nav-item[data-mbnav="identity"]').classList.add('on');
-  $('mbTabIdentity').classList.add('on');
+  document.querySelector('.mb-nav-item[data-mbnav="config"]').classList.add('on');
+  $('mbTabConfig').classList.add('on');
   _renderModuleBuilder();
   // Open full-screen
   $('mModBuilder').classList.add('open');

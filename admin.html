@@ -60,29 +60,54 @@ h1,h2,h3{margin:0}
 .notice.warn{background:var(--ambg);color:var(--am)}
 
 /* ── Layout ── */
-#app{display:grid;grid-template-columns:240px 1fr;min-height:100%;transition:grid-template-columns .25s ease}
+#app{display:grid;grid-template-columns:250px 1fr;min-height:100%;transition:grid-template-columns .25s ease}
 #app.side-collapsed{grid-template-columns:0px 1fr}
-.side{background:var(--g1);color:#d9efe1;padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;transition:transform .25s ease,opacity .2s ease;min-width:240px}
+.side{background:var(--g1);color:#d9efe1;padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden;transition:transform .25s ease,opacity .2s ease;min-width:250px}
 #app.side-collapsed .side{transform:translateX(-100%);opacity:0;pointer-events:none}
-.side .brand{color:#fff;padding:0 8px 14px}
+.side-header{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.side .brand{color:#fff;padding:0;font-size:20px}
 .side .brand b{color:#9fe3b7}
+.side-version{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-top:4px}
+.side-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
+.side-nav::-webkit-scrollbar{width:4px}
+.side-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
 .side-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.35);padding:14px 12px 4px;margin:0;user-select:none}
 .side-label:first-of-type{padding-top:4px}
-.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:var(--rs);background:transparent;color:rgba(255,255,255,.72);text-align:left;cursor:pointer;font-weight:500;font-size:13px;transition:background .15s,color .15s}
-.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
-.nav-btn.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
-.nav-btn .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 8px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:var(--rs);background:transparent;color:rgba(255,255,255,.68);text-align:left;cursor:pointer;font-weight:500;font-size:13px;transition:background .15s,color .15s,transform .1s}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(2px)}
+.nav-btn.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--accent2)}
+.nav-btn .cnt{margin-left:auto;font-size:10px;background:rgba(255,255,255,.14);border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
+.nav-btn.on .cnt{background:rgba(45,212,168,.22);color:var(--accent2)}
 .side-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:39}
 .side.open ~ .side-backdrop{display:block}
-.side .foot{margin-top:auto;font-size:12px;color:#a7cbb6;padding:8px}
-.side .foot button{margin-top:8px;width:100%}
+.side .foot{flex-shrink:0;font-size:12px;color:#a7cbb6;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.side-status{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#8fb6a3;margin-bottom:4px}
+.side-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.5);flex-shrink:0}
 .main{min-width:0;display:flex;flex-direction:column}
 .top{background:var(--cd);border-bottom:1px solid var(--bd);padding:12px 20px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
 .top .burger{display:inline-flex;font-size:18px;flex-shrink:0}
 .top h1{font-size:17px;margin:0}
 .top .sub{color:var(--mt);font-size:11px}
 .top .spacer{flex:1}
-.content{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.top-title-wrap{min-width:0}
+.top-title-wrap h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-title-wrap .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-search-wrap{position:relative;width:220px;flex-shrink:1;min-width:140px}
+.top-search-wrap .input{width:100%;padding-left:32px;font-size:13px}
+.top-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.4;pointer-events:none}
+#globalSearchResults{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--cd);border:1px solid rgba(0,0,0,.1);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);max-height:360px;overflow:auto;z-index:50}
+.top-sync{font-size:11px;white-space:nowrap}
+.top-actions{display:flex;gap:4px;align-items:center;flex-wrap:nowrap}
+.top-badge{display:none;position:absolute;top:-2px;right:-4px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;text-align:center;line-height:16px;padding:0 4px}
+.content{padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+/* Page header — consistent across all pages */
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+.page-header-left{display:flex;flex-direction:column;gap:2px;min-width:0}
+.page-header-left .explain{margin:0;max-width:680px}
+.page-header-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+/* Section divider inside pages */
+.section-divider{font-size:11px;font-weight:800;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;padding:6px 0 4px;margin:4px 0 0;display:flex;align-items:center;gap:10px}
+.section-divider::after{content:"";flex:1;height:1px;background:var(--bd)}
 .card{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);box-shadow:var(--sh);transition:box-shadow .2s}
 .card:hover{box-shadow:var(--sh-lg)}
 .card-h{padding:16px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -159,44 +184,44 @@ td .muted{color:var(--mt);font-size:12px}
 @media (max-width:860px){
   #app{grid-template-columns:1fr}
   #app.side-collapsed{grid-template-columns:1fr}
-  .side{position:fixed;left:0;top:0;bottom:0;width:260px;transform:translateX(-100%);transition:transform .2s;z-index:40;overflow-y:auto;min-width:unset}
+  .side{position:fixed;left:0;top:0;bottom:0;width:270px;transform:translateX(-100%);transition:transform .2s;z-index:40;min-width:unset}
   .side.open{transform:none;opacity:1;pointer-events:auto}
   #app.side-collapsed .side{transform:translateX(-100%)}
   #app.side-collapsed .side.open{transform:none;opacity:1;pointer-events:auto}
   .top{padding:10px 14px;gap:8px}
-  .top h1{font-size:15px!important}
-  .top .sub{font-size:11px!important}
-  .content{padding:12px}
+  .top-title-wrap h1{font-size:15px!important}
+  .top-title-wrap .sub{font-size:11px!important}
+  .content{padding:14px}
   .stats{grid-template-columns:repeat(2,1fr)}
   #dashGrid{grid-template-columns:1fr!important}
   .kv{grid-template-columns:1fr}
-  .kv div:nth-child(odd){margin-top:6px}
   .top-actions .btn{padding:3px 6px!important;min-height:28px!important;font-size:14px!important}
-  #globalSearch{font-size:12px!important}
+  .top-search-wrap .input{font-size:12px!important}
   .card-h{padding:12px 14px}
   .card-b{padding:14px}
+  .page-header{flex-direction:column;align-items:flex-start}
+  .page-header-actions{width:100%}
+  .page-header-actions .btn{flex:1}
 }
 @media (max-width:480px){
   .stats{grid-template-columns:1fr}
   .top-actions{gap:2px!important}
   .top-actions .btn{padding:2px 4px!important;font-size:13px!important}
   #lastSync{display:none}
+  .content{padding:10px;gap:12px}
+  .page-header-actions{flex-direction:column}
+  .page-header-actions .btn{width:100%}
 }
 
 /* ── Acabamento visual ── */
 body{background:
     radial-gradient(1100px 500px at 100% -10%, rgba(18,145,107,.05), transparent 60%),
     var(--bg)}
-.side{background:linear-gradient(165deg,#0c3d2c 0%,#0a2f22 55%,#081f17 100%);box-shadow:inset -1px 0 0 rgba(255,255,255,.05)}
+.side{background:linear-gradient(170deg,#0c3d2c 0%,#0a2f22 50%,#081f17 100%);box-shadow:inset -1px 0 0 rgba(255,255,255,.05)}
 .side .brand{font-size:20px;letter-spacing:-.02em;font-weight:800}
 .side .brand b{color:var(--accent2)}
-.nav-btn{font-weight:600;font-size:13.5px;transition:background .15s,transform .15s,color .15s;color:#b9d6c8}
-.nav-btn:hover{transform:translateX(2px);color:#fff}
-.nav-btn.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 var(--accent2)}
-.nav-btn .cnt{background:rgba(255,255,255,.14)}
-.nav-btn.on .cnt{background:rgba(45,212,168,.22);color:var(--accent2)}
 .top{background:rgba(255,255,255,.85);backdrop-filter:saturate(1.5) blur(10px);box-shadow:0 1px 0 var(--bd)}
-.top h1{font-size:19px;letter-spacing:-.015em;font-weight:800}
+.top-title-wrap h1{font-size:19px;letter-spacing:-.015em;font-weight:800}
 .card{border-radius:var(--rad);box-shadow:var(--sh-lg);border-color:var(--bd)}
 .card-h{background:#fff;border-bottom-color:var(--bd)}
 .card-h h2{font-size:14.5px;letter-spacing:-.005em;font-weight:700}
@@ -231,17 +256,16 @@ tbody tr:hover{background:#f8fafb}
     var(--bg)}
 .empty .ic{opacity:.75}
 @media (max-width:860px){.top{padding:12px 14px}.content{gap:14px}.stat .v{font-size:21px}
-  .top-actions{display:flex;gap:6px;flex-wrap:wrap}
   .notif-bell{order:-1}
 }
 @media (max-width:480px){
   .stats{grid-template-columns:1fr}
   .stat .v{font-size:19px}
   .top{flex-wrap:wrap;gap:8px}
-  .top h1{font-size:16px}
+  .top-title-wrap h1{font-size:16px!important}
   .top .spacer{display:none}
-  #globalSearch{width:100%!important}
-  .top>div:has(#globalSearch){width:100%!important;order:10}
+  .top-search-wrap{width:100%!important;order:10}
+  .top-search-wrap .input{width:100%!important}
   .top-actions{width:100%;justify-content:flex-start}
   .top-actions .btn{font-size:11px;padding:4px 8px;min-height:28px}
   th,td{padding:7px 8px;font-size:11.5px}
@@ -261,18 +285,12 @@ tbody tr:hover{background:#f8fafb}
   .kv-item{padding:6px 8px}
   .kv-item .k{font-size:9.5px}
   .explain{font-size:12px}
-  .content{padding:10px}
   .pill{font-size:10.5px;padding:2px 7px}
-  /* Profissionais: stack action buttons */
   #profBody td:last-child{white-space:nowrap}
   #profBody td:last-child .btn{font-size:10px;padding:2px 5px;min-height:22px}
-  /* Notificações */
   #notifList .card-b{padding:10px 12px}
-  /* Templates */
   #tplBody td:last-child .btn{font-size:10px}
-  /* DocPrices */
   #docPriceBody input.input{width:60px!important;padding:4px 6px;min-height:28px;font-size:12px}
-  /* Modal grid 2-col → 1-col on tiny screens */
   .modal [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
 }
 
@@ -642,36 +660,42 @@ tbody tr:hover{background:#f8fafb}
 <!-- ══ APP ══ -->
 <div id="app" class="hidden">
   <aside class="side" id="side">
-    <div class="brand">Alpha<b>Docs</b></div>
-    <div class="nav-group">Visão geral</div>
-    <button class="nav-btn on" data-view="dashboard">📊 Painel</button>
-    <button class="nav-btn" data-view="charts">📈 Gráficos</button>
-    <div class="nav-group">Gestão de clientes</div>
-    <button class="nav-btn" data-view="users">👥 Usuários <span class="cnt" id="cUsers">0</span></button>
-    <button class="nav-btn" data-view="docs">📄 Documentos <span class="cnt" id="cDocs">0</span></button>
-    <button class="nav-btn" data-view="cnh">🪪 CNH do Brasil <span class="cnt" id="cCnh">0</span></button>
-    <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
-    <button class="nav-btn" data-view="ipshare">🔎 Contas por IP <span class="cnt" id="cIpShare">0</span></button>
-    <div class="nav-group">Financeiro</div>
-    <button class="nav-btn" data-view="credits">🪙 Créditos <span class="cnt" id="cWallets">0</span></button>
-    <button class="nav-btn" data-view="deposits">💳 Depósitos Pix <span class="cnt" id="cPix">0</span></button>
-    <button class="nav-btn" data-view="cupons">🎟️ Cupons <span class="cnt" id="cCupons">0</span></button>
-    <div class="nav-group">Módulos e conteúdo</div>
-    <button class="nav-btn" data-view="modules">📦 Módulos <span class="cnt" id="cModules">0</span></button>
-    <button class="nav-btn" data-view="doencas">🩺 Diagnósticos <span class="cnt" id="cDoencas">0</span></button>
-    <button class="nav-btn" data-view="templates">📐 Templates PDF</button>
-    <button class="nav-btn" data-view="profissionais">👨‍⚕️ Profissionais <span class="cnt" id="cProfs">0</span></button>
-    <div class="nav-group">Comunicação</div>
-    <button class="nav-btn" data-view="avisos">📣 Avisos <span class="cnt" id="cAvisos">0</span></button>
-    <button class="nav-btn" data-view="notificacoes">🔔 Notificações <span class="cnt" id="cNotifs">0</span></button>
-    <div class="nav-group">Configuração</div>
-    <button class="nav-btn" data-view="settings">⚙️ Configurações</button>
-    <button class="nav-btn" data-view="theme">🎨 Aparência</button>
-    <button class="nav-btn" data-view="admins">🛡️ Administradores</button>
-    <button class="nav-btn" data-view="log">🗒️ Atividade</button>
+    <div class="side-header">
+      <div class="brand">Alpha<b>Docs</b></div>
+      <div class="side-version">Painel Admin</div>
+    </div>
+    <div class="side-nav">
+      <div class="nav-group">Painel</div>
+      <button class="nav-btn on" data-view="dashboard">📊 Visão geral</button>
+      <button class="nav-btn" data-view="charts">📈 Gráficos</button>
+      <button class="nav-btn" data-view="log">🗒️ Atividade <span class="cnt" id="cLog">0</span></button>
+      <div class="nav-group">Clientes</div>
+      <button class="nav-btn" data-view="users">👥 Usuários <span class="cnt" id="cUsers">0</span></button>
+      <button class="nav-btn" data-view="docs">📄 Documentos <span class="cnt" id="cDocs">0</span></button>
+      <button class="nav-btn" data-view="cnh">🪪 CNH do Brasil <span class="cnt" id="cCnh">0</span></button>
+      <button class="nav-btn" data-view="banned">🚫 Bloqueados <span class="cnt" id="cBanned">0</span></button>
+      <button class="nav-btn" data-view="ipshare">🔎 Contas por IP <span class="cnt" id="cIpShare">0</span></button>
+      <div class="nav-group">Financeiro</div>
+      <button class="nav-btn" data-view="credits">🪙 Créditos <span class="cnt" id="cWallets">0</span></button>
+      <button class="nav-btn" data-view="deposits">💳 Depósitos Pix <span class="cnt" id="cPix">0</span></button>
+      <button class="nav-btn" data-view="cupons">🎟️ Cupons <span class="cnt" id="cCupons">0</span></button>
+      <div class="nav-group">Módulos</div>
+      <button class="nav-btn" data-view="modules">📦 Módulos <span class="cnt" id="cModules">0</span></button>
+      <button class="nav-btn" data-view="doencas">🩺 Diagnósticos <span class="cnt" id="cDoencas">0</span></button>
+      <button class="nav-btn" data-view="templates">📐 Templates PDF</button>
+      <button class="nav-btn" data-view="profissionais">👨‍⚕️ Profissionais <span class="cnt" id="cProfs">0</span></button>
+      <div class="nav-group">Comunicação</div>
+      <button class="nav-btn" data-view="avisos">📣 Avisos <span class="cnt" id="cAvisos">0</span></button>
+      <button class="nav-btn" data-view="notificacoes">🔔 Notificações <span class="cnt" id="cNotifs">0</span></button>
+      <div class="nav-group">Sistema</div>
+      <button class="nav-btn" data-view="settings">⚙️ Configurações</button>
+      <button class="nav-btn" data-view="theme">🎨 Aparência</button>
+      <button class="nav-btn" data-view="admins">🛡️ Administradores</button>
+    </div>
     <div class="foot">
+      <div class="side-status" id="sideStatus"><span class="side-dot"></span> Online</div>
       <div id="adminMail"></div>
-      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" style="width:100%;margin-top:6px">Sair</button>
     </div>
   </aside>
   <div class="side-backdrop" id="sideBackdrop"></div>
@@ -679,19 +703,19 @@ tbody tr:hover{background:#f8fafb}
   <div class="main">
     <header class="top">
       <button class="btn btn-ghost btn-sm burger" id="burger" aria-label="Abrir/fechar menu">☰</button>
-      <div style="min-width:0">
-        <h1 id="vTitle" style="font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Painel</h1>
-        <div class="sub" id="vSub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Visão geral do AlphaDocs</div>
+      <div class="top-title-wrap">
+        <h1 id="vTitle">Painel</h1>
+        <div class="sub" id="vSub">Visão geral do AlphaDocs</div>
       </div>
       <div class="spacer"></div>
-      <div style="position:relative;width:220px;flex-shrink:1;min-width:140px">
-        <input class="input" id="globalSearch" placeholder="Buscar..." autocomplete="off" style="width:100%;padding-left:32px;font-size:13px">
-        <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.4">🔎</span>
-        <div id="globalSearchResults" class="hidden" style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card,#fff);border:1px solid rgba(0,0,0,.1);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);max-height:360px;overflow:auto;z-index:50"></div>
+      <div class="top-search-wrap">
+        <input class="input" id="globalSearch" placeholder="Buscar..." autocomplete="off">
+        <span class="top-search-icon">🔎</span>
+        <div id="globalSearchResults" class="hidden"></div>
       </div>
-      <span class="sub" id="lastSync" style="font-size:11px;white-space:nowrap"></span>
-      <div class="top-actions" style="display:flex;gap:4px;align-items:center;flex-wrap:nowrap">
-        <button class="btn btn-ghost btn-sm notif-bell" id="notifBellBtn" style="position:relative;font-size:16px;padding:4px 8px" title="Notificações">🔔<span id="notifBadge" style="display:none;position:absolute;top:-2px;right:-4px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;text-align:center;line-height:16px;padding:0 4px">0</span></button>
+      <span class="sub top-sync" id="lastSync"></span>
+      <div class="top-actions">
+        <button class="btn btn-ghost btn-sm notif-bell" id="notifBellBtn" title="Notificações">🔔<span id="notifBadge" class="top-badge">0</span></button>
         <button class="btn btn-ghost btn-sm" id="backupBtn" title="Fazer backup" style="display:none">📦</button>
         <button class="btn btn-ghost btn-sm" id="backupsAutoBtn" title="Backups automáticos" style="display:none">🗓️</button>
         <button class="btn btn-ghost btn-sm" id="desbloquearCpfBtn" title="Desbloquear CPF" style="display:none">🔓</button>
@@ -704,11 +728,15 @@ tbody tr:hover{background:#f8fafb}
     <main class="content">
 
       <!-- Painel -->
-      <section id="v-dashboard" class="content" style="padding:0;gap:16px">
-        <p class="explain">Resumo do AlphaDocs. Os números se atualizam sozinhos a cada minuto; use <b>Atualizar</b> para ver na hora.</p>
-        <div style="font-size:11px;color:var(--mt);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:4px">Hoje</div>
+      <section id="v-dashboard" class="content">
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Resumo geral do AlphaDocs. Os dados atualizam automaticamente a cada minuto.</p>
+          </div>
+        </div>
+        <div class="section-divider">Hoje</div>
         <div class="stats" id="statsHoje"></div>
-        <div style="font-size:11px;color:var(--mt);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:4px">No total</div>
+        <div class="section-divider">Acumulado</div>
         <div class="stats" id="stats"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="dashGrid">
           <div class="card">
@@ -721,21 +749,20 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div class="card">
-          <div class="card-h"><h2>Visão rápida</h2><span class="sub">Últimas 5 falhas reais do sistema (avisos, PDFs, histórico)</span></div>
+          <div class="card-h"><h2>Alertas do sistema</h2><span class="sub">Últimas 5 falhas reais (avisos, PDFs, histórico)</span></div>
           <div class="card-b" id="visaoRapida"></div>
         </div>
       </section>
 
       <!-- Usuários -->
       <section id="v-users" style="display:none;flex-direction:column;gap:16px">
-        <!-- Stats cards -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Total</div><div style="font-size:22px;font-weight:800" id="usStatTotal">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Ativos</div><div style="font-size:22px;font-weight:800;color:#22c55e" id="usStatActive">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Pausados</div><div style="font-size:22px;font-weight:800;color:#f59e0b" id="usStatPaused">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Banidos</div><div style="font-size:22px;font-weight:800;color:#ef4444" id="usStatBanned">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Online agora</div><div style="font-size:22px;font-weight:800;color:#06b6d4" id="usStatOnline">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Novos hoje</div><div style="font-size:22px;font-weight:800;color:var(--accent)" id="usStatToday">0</div></div>
+        <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+          <div class="stat"><div class="k">Total</div><div class="v" id="usStatTotal">0</div></div>
+          <div class="stat"><div class="k">Ativos</div><div class="v" style="color:#22c55e" id="usStatActive">0</div></div>
+          <div class="stat"><div class="k">Pausados</div><div class="v" style="color:#f59e0b" id="usStatPaused">0</div></div>
+          <div class="stat"><div class="k">Banidos</div><div class="v" style="color:#ef4444" id="usStatBanned">0</div></div>
+          <div class="stat"><div class="k">Online agora</div><div class="v" style="color:#06b6d4" id="usStatOnline">0</div></div>
+          <div class="stat"><div class="k">Novos hoje</div><div class="v" style="color:var(--accent)" id="usStatToday">0</div></div>
         </div>
         <div class="chipbar" id="userChips"></div>
         <div class="card">
@@ -760,18 +787,17 @@ tbody tr:hover{background:#f8fafb}
             <tbody id="usersBody"></tbody>
           </table></div>
         </div>
-        <div class="muted-note" id="usersCount" style="color:var(--mt);font-size:12px;text-align:right"></div>
+        <div style="color:var(--mt);font-size:12px;text-align:right" id="usersCount"></div>
       </section>
 
       <!-- Documentos -->
       <section id="v-docs" style="display:none;flex-direction:column;gap:16px">
-        <!-- Stats cards -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Total</div><div style="font-size:22px;font-weight:800" id="dcStatTotal">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Finais</div><div style="font-size:22px;font-weight:800;color:#22c55e" id="dcStatFinal">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Prévias</div><div style="font-size:22px;font-weight:800;color:#f59e0b" id="dcStatPrevia">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Hoje</div><div style="font-size:22px;font-weight:800;color:var(--accent)" id="dcStatToday">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Categorias</div><div style="font-size:22px;font-weight:800;color:#06b6d4" id="dcStatCats">0</div></div>
+        <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+          <div class="stat"><div class="k">Total</div><div class="v" id="dcStatTotal">0</div></div>
+          <div class="stat"><div class="k">Finais</div><div class="v" style="color:#22c55e" id="dcStatFinal">0</div></div>
+          <div class="stat"><div class="k">Prévias</div><div class="v" style="color:#f59e0b" id="dcStatPrevia">0</div></div>
+          <div class="stat"><div class="k">Hoje</div><div class="v" style="color:var(--accent)" id="dcStatToday">0</div></div>
+          <div class="stat"><div class="k">Categorias</div><div class="v" style="color:#06b6d4" id="dcStatCats">0</div></div>
         </div>
         <div class="chipbar" id="docChips"></div>
         <div class="card">
@@ -805,11 +831,15 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Depósitos -->
       <section id="v-deposits" style="display:none;flex-direction:column;gap:16px">
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Cobranças Pix geradas pelos clientes. <b>Pago</b> = saldo creditado. <b>Pendente</b> = aguardando pagamento (expira em 15 min).</p>
+          </div>
+        </div>
         <div class="card">
           <div class="card-b">
-            <p class="explain">Todas as cobranças Pix geradas pelos clientes. <b>Pago</b> significa que o saldo já foi creditado. <b>Pendente</b> aguarda o pagamento; cobranças expiram em 15 minutos.</p>
             <div class="filters">
-              <input class="input" id="fDepSearch" placeholder="Buscar por e-mail ou código da cobrança">
+              <input class="input" id="fDepSearch" placeholder="Buscar por e-mail ou código da cobrança" style="flex:2">
               <select class="select" id="fDepStatus">
                 <option value="">Todos os status</option>
                 <option value="paid">Pagos</option>
@@ -828,10 +858,12 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Avisos -->
       <section id="v-avisos" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Cards que aparecem pros clientes dentro do AlphaDocs. Você controla quanto tempo cada um fica ativo e quantas vezes cada cliente vê o mesmo aviso.</p>
-            <button class="btn btn-info btn-sm" id="btnNovoAviso" style="white-space:nowrap">+ Novo aviso</button>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Cards de aviso que aparecem para os clientes no AlphaDocs. Controle o tempo de exibição e quantas vezes cada cliente vê.</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-info btn-sm" id="btnNovoAviso">+ Novo aviso</button>
           </div>
         </div>
         <div id="avisosList" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -839,15 +871,20 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Diagnósticos do módulo Laudo -->
       <section id="v-doencas" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Lista de doenças/CID/texto sugerido que aparece pro profissional no módulo Laudo Médico. Editar aqui atualiza na hora pra todo mundo, sem precisar mexer no código.</p>
-            <button class="btn btn-info btn-sm" id="btnNovaDoenca" style="white-space:nowrap">+ Novo diagnóstico</button>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Doenças/CID/texto sugerido no módulo Laudo Médico. Alterações são aplicadas em tempo real para todos os profissionais.</p>
           </div>
-          <div class="filters">
-            <input class="input" id="fDoencaSearch" placeholder="Buscar por nome ou CID">
+          <div class="page-header-actions">
+            <button class="btn btn-info btn-sm" id="btnNovaDoenca">+ Novo diagnóstico</button>
           </div>
         </div>
+        <div class="card">
+          <div class="card-b">
+            <div class="filters">
+              <input class="input" id="fDoencaSearch" placeholder="Buscar por nome ou CID" style="flex:2">
+            </div>
+          </div>
         <div class="card">
           <div class="tbl-wrap scroll"><table>
             <thead><tr><th>Nome</th><th>CID</th><th>Finalidade</th><th>Situação</th><th></th></tr></thead>
@@ -859,35 +896,34 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Atividade / log de auditoria -->
       <section id="v-log" style="display:none;flex-direction:column;gap:16px">
-        <!-- Stats cards -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Total de ações</div><div style="font-size:22px;font-weight:800" id="lgStatTotal">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Hoje</div><div style="font-size:22px;font-weight:800;color:var(--accent)" id="lgStatToday">0</div></div>
-          <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--mt);margin-bottom:4px">Admins ativos</div><div style="font-size:22px;font-weight:800;color:#06b6d4" id="lgStatAdmins">0</div></div>
+        <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+          <div class="stat"><div class="k">Total de ações</div><div class="v" id="lgStatTotal">0</div></div>
+          <div class="stat"><div class="k">Hoje</div><div class="v" style="color:var(--accent)" id="lgStatToday">0</div></div>
+          <div class="stat"><div class="k">Admins ativos</div><div class="v" style="color:#06b6d4" id="lgStatAdmins">0</div></div>
         </div>
         <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <input class="input" id="fLogSearch" placeholder="Buscar por admin, ação ou alvo" style="flex:2;min-width:200px">
-            <select class="select" id="fLogAction" style="min-width:140px">
-              <option value="">Todas as ações</option>
-              <option value="ban">Banir</option>
-              <option value="unban">Desbanir</option>
-              <option value="pause">Pausar</option>
-              <option value="unpause">Despausar</option>
-              <option value="credit">Créditos</option>
-              <option value="config">Configuração</option>
-              <option value="aviso">Aviso</option>
-            </select>
-            <select class="select" id="fLogPeriod" style="min-width:140px">
-              <option value="">Todo o período</option>
-              <option value="today">Hoje</option>
-              <option value="week">Últimos 7 dias</option>
-              <option value="month">Últimos 30 dias</option>
-            </select>
-            <button class="btn btn-ghost btn-sm" id="btnExportLog" title="Exportar CSV">📥 CSV</button>
+          <div class="card-b">
+            <div class="filters">
+              <input class="input" id="fLogSearch" placeholder="Buscar por admin, ação ou alvo" style="flex:2;min-width:200px">
+              <select class="select" id="fLogAction" style="min-width:140px">
+                <option value="">Todas as ações</option>
+                <option value="ban">Banir</option>
+                <option value="unban">Desbanir</option>
+                <option value="pause">Pausar</option>
+                <option value="unpause">Despausar</option>
+                <option value="credit">Créditos</option>
+                <option value="config">Configuração</option>
+                <option value="aviso">Aviso</option>
+              </select>
+              <select class="select" id="fLogPeriod" style="min-width:140px">
+                <option value="">Todo o período</option>
+                <option value="today">Hoje</option>
+                <option value="week">Últimos 7 dias</option>
+                <option value="month">Últimos 30 dias</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="btnExportLog" title="Exportar CSV">📥 CSV</button>
+            </div>
           </div>
-        </div>
-        <div class="card">
           <div class="tbl-wrap scroll"><table>
             <thead><tr><th>Quando</th><th>Admin</th><th>Ação</th><th>Alvo</th><th>Detalhe</th></tr></thead>
             <tbody id="logBody"></tbody>
@@ -898,11 +934,15 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- CNH do Brasil -->
       <section id="v-cnh" style="display:none;flex-direction:column;gap:16px">
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Contas CNH do Brasil (tabela <b>cnh_accounts</b>). <b>Detalhes</b> = ficha completa + foto/assinatura. <b>Documentos</b> = histórico do CPF.</p>
+          </div>
+        </div>
         <div class="card">
           <div class="card-b">
-            <p class="explain">Contas da conta "CNH do Brasil", vindas direto da tabela <b>cnh_accounts</b> (não só dos documentos gerados). <b>Detalhes</b> mostra a ficha completa e a foto/assinatura salvas. <b>Documentos</b> mostra o histórico desse CPF. <b>Apagar conta</b> remove a conta CNH (a pessoa não consegue mais entrar no app CNH do Brasil com esse CPF/senha).</p>
             <div class="filters">
-              <input class="input" id="fCnhSearch" placeholder="Buscar por nome ou CPF">
+              <input class="input" id="fCnhSearch" placeholder="Buscar por nome ou CPF" style="flex:2">
               <select class="select" id="fCnhStatus">
                 <option value="">Todas as contas</option>
                 <option value="withacc">Com acesso vinculado</option>
@@ -920,10 +960,14 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Créditos -->
       <section id="v-credits" style="display:none;flex-direction:column;gap:16px">
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Gerencie saldos, preços por documento e histórico de movimentações de créditos.</p>
+          </div>
+        </div>
         <div class="card">
-          <div class="card-h"><h2>Preço por tipo de documento</h2><span class="sub">Quanto custa (em créditos) gerar cada tipo de documento</span></div>
+          <div class="card-h"><h2>Preço por tipo de documento</h2><span class="sub">Custo em créditos para gerar cada tipo</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
-            <p class="explain">Configure quantos créditos são cobrados por documento gerado. O padrão é 1 crédito por documento. Você pode aplicar descontos ou cobrar mais por tipos específicos.</p>
             <div class="tbl-wrap"><table>
               <thead><tr><th>Tipo de documento</th><th>Custo (créditos)</th><th>Desconto (%)</th><th></th></tr></thead>
               <tbody id="docPriceBody"></tbody>
@@ -961,10 +1005,12 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Bloqueados -->
       <section id="v-banned" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b">
-            <p class="explain">Contas banidas ou pausadas. Ao desbanir ou reativar, o cliente volta a entrar no app normalmente. Os bloqueios valem na hora: o cliente é desconectado em até 30 segundos.</p>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Contas banidas ou pausadas. Bloqueios são instantâneos — o cliente é desconectado em até 30 segundos.</p>
           </div>
+        </div>
+        <div class="card">
           <div class="tbl-wrap"><table>
             <thead><tr><th>Usuário</th><th>Situação</th><th>Desde</th><th></th></tr></thead>
             <tbody id="bannedBody"></tbody>
@@ -974,10 +1020,14 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Contas por IP -->
       <section id="v-ipshare" style="display:none;flex-direction:column;gap:16px">
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Agrupa contas por IP de login. Útil para identificar múltiplas contas. IPs dinâmicos/Wi-Fi público também aparecem — use como pista, não como prova.</p>
+          </div>
+        </div>
         <div class="card">
           <div class="card-b">
-            <p class="explain">Agrupa contas que já fizeram login a partir do mesmo IP. Útil pra identificar quem cria várias contas pra ganhar prévia grátis de novo, ou possível fraude. IPs dinâmicos/redes compartilhadas (Wi-Fi público, 4G de operadora, família na mesma casa) também caem aqui — nem todo grupo é fraude, use como pista, não como prova.</p>
-            <div class="filters"><input class="input" id="fIpSearch" placeholder="Buscar por IP ou e-mail"></div>
+            <div class="filters"><input class="input" id="fIpSearch" placeholder="Buscar por IP ou e-mail" style="flex:2"></div>
           </div>
           <div class="tbl-wrap" style="margin-top:12px"><table>
             <thead><tr><th>IP</th><th>Contas</th><th>Usuários</th></tr></thead>
@@ -988,15 +1038,17 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Templates PDF -->
       <section id="v-templates" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Configure coordenadas, fontes e tamanhos dos campos em cada tipo de documento PDF. Alterações são salvas em tempo real e aplicadas para todos os clientes, sem mexer no código.</p>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Coordenadas, fontes e campos de cada tipo de documento PDF. Alterações aplicadas em tempo real para todos.</p>
+          </div>
+          <div class="page-header-actions">
             <button class="btn btn-info btn-sm" id="btnNovoTemplate">+ Novo template</button>
           </div>
         </div>
         <div class="card">
           <div class="card-b">
-            <div class="filters"><input class="input" id="fTplSearch" placeholder="Buscar por tipo de documento"></div>
+            <div class="filters"><input class="input" id="fTplSearch" placeholder="Buscar por tipo de documento" style="flex:2"></div>
           </div>
           <div class="tbl-wrap scroll"><table>
             <thead><tr><th>Tipo de documento</th><th>Campos configurados</th><th>Última edição</th><th></th></tr></thead>
@@ -1007,22 +1059,26 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Profissionais -->
       <section id="v-profissionais" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Cadastre, edite, pause ou bloqueie profissionais que geram documentos. O histórico de documentos de cada profissional fica acessível no botão Detalhes.</p>
-            <button class="btn btn-info btn-sm" id="btnNovoProf">+ Novo profissional</button>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Cadastre, edite, pause ou bloqueie profissionais que geram documentos. Histórico acessível em Detalhes.</p>
           </div>
-          <div class="filters">
-            <input class="input" id="fProfSearch" placeholder="Buscar por nome, e-mail ou registro">
-            <select class="select" id="fProfStatus">
-              <option value="">Todos os status</option>
-              <option value="active">Ativos</option>
-              <option value="paused">Pausados</option>
-              <option value="banned">Bloqueados</option>
-            </select>
+          <div class="page-header-actions">
+            <button class="btn btn-info btn-sm" id="btnNovoProf">+ Novo profissional</button>
           </div>
         </div>
         <div class="card">
+          <div class="card-b">
+            <div class="filters">
+              <input class="input" id="fProfSearch" placeholder="Buscar por nome, e-mail ou registro" style="flex:2">
+              <select class="select" id="fProfStatus">
+                <option value="">Todos os status</option>
+                <option value="active">Ativos</option>
+                <option value="paused">Pausados</option>
+                <option value="banned">Bloqueados</option>
+              </select>
+            </div>
+          </div>
           <div class="tbl-wrap scroll"><table>
             <thead><tr><th>Profissional</th><th>Registro</th><th>Especialidade</th><th>Docs gerados</th><th>Status</th><th></th></tr></thead>
             <tbody id="profBody"></tbody>
@@ -1033,22 +1089,26 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Notificações -->
       <section id="v-notificacoes" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Alertas do sistema: pagamentos recebidos, novos cadastros, erros de geração, e avisos importantes. Clique em uma notificação para ir ao detalhe.</p>
-            <div style="display:flex;gap:8px">
-              <button class="btn btn-ghost btn-sm" id="btnMarcarLidas">Marcar tudo como lido</button>
-              <button class="btn btn-ghost btn-sm" id="btnLimparNotifs">Limpar lidas</button>
-            </div>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Alertas do sistema: pagamentos, cadastros, erros e avisos. Clique em uma notificação para ir ao detalhe.</p>
           </div>
-          <div class="filters">
-            <select class="select" id="fNotifTipo">
-              <option value="">Todas</option>
-              <option value="payment">Pagamentos</option>
-              <option value="signup">Cadastros</option>
-              <option value="error">Erros</option>
-              <option value="system">Sistema</option>
-            </select>
+          <div class="page-header-actions">
+            <button class="btn btn-ghost btn-sm" id="btnMarcarLidas">Marcar tudo como lido</button>
+            <button class="btn btn-ghost btn-sm" id="btnLimparNotifs">Limpar lidas</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-b">
+            <div class="filters">
+              <select class="select" id="fNotifTipo">
+                <option value="">Todas</option>
+                <option value="payment">Pagamentos</option>
+                <option value="signup">Cadastros</option>
+                <option value="error">Erros</option>
+                <option value="system">Sistema</option>
+              </select>
+            </div>
           </div>
         </div>
         <div id="notifList" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -1059,9 +1119,14 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Configurações do sistema -->
       <section id="v-settings" style="display:none;flex-direction:column;gap:16px">
-        <p class="explain">Configure o comportamento geral do app. As mudanças são salvas no banco de dados e aplicadas em tempo real para todos os clientes.</p>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Comportamento geral do app. Mudanças aplicadas em tempo real para todos os clientes.</p>
+          </div>
+        </div>
+        <div class="section-divider">Geral</div>
         <div class="card">
-          <div class="card-h"><h2>Configurações gerais</h2><span class="sub">Ajustes globais do AlphaDocs</span></div>
+          <div class="card-h"><h2>Configurações gerais</h2><span class="sub">Nome, suporte e controle de acesso</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:16px">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
               <div class="field"><label>Nome do app</label><input class="input" id="stAppName" placeholder="AlphaDocs"></div>
@@ -1078,8 +1143,9 @@ tbody tr:hover{background:#f8fafb}
             <button class="btn btn-info" id="stSave" style="align-self:flex-start">Salvar configurações</button>
           </div>
         </div>
+        <div class="section-divider">Financeiro</div>
         <div class="card">
-          <div class="card-h"><h2>💰 Créditos e preços</h2><span class="sub">Regras do sistema de créditos</span></div>
+          <div class="card-h"><h2>Créditos e preços</h2><span class="sub">Regras do sistema de créditos</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
               <div class="field"><label>Créditos iniciais (novo cliente)</label><input class="input" id="stCreditosIniciais" type="number" min="0" value="5" placeholder="5"></div>
@@ -1093,8 +1159,9 @@ tbody tr:hover{background:#f8fafb}
             <button class="btn btn-info btn-sm" id="stSaveCreditos" style="align-self:flex-start">Salvar créditos</button>
           </div>
         </div>
+        <div class="section-divider">Manutenção</div>
         <div class="card">
-          <div class="card-h"><h2>🕐 Agendamento de manutenção</h2><span class="sub">Programar manutenção automática</span></div>
+          <div class="card-h"><h2>Agendamento de manutenção</h2><span class="sub">Programar manutenção automática</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
               <div class="field"><label>Início da manutenção</label><input class="input" id="stMaintStart" type="datetime-local"></div>
@@ -1105,8 +1172,9 @@ tbody tr:hover{background:#f8fafb}
             <button class="btn btn-info btn-sm" id="stSaveMaint" style="align-self:flex-start">Salvar agendamento</button>
           </div>
         </div>
+        <div class="section-divider">Integrações</div>
         <div class="card">
-          <div class="card-h"><h2>🔗 Webhooks</h2><span class="sub">Notificar sistemas externos sobre eventos</span></div>
+          <div class="card-h"><h2>Webhooks</h2><span class="sub">Notificar sistemas externos sobre eventos</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
             <div class="field"><label>URL do webhook</label><input class="input" id="stWebhookUrl" placeholder="https://seuservidor.com/webhook"></div>
             <div style="display:flex;gap:12px;flex-wrap:wrap">
@@ -1125,9 +1193,11 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Administradores -->
       <section id="v-admins" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Contas com acesso ao painel de administração. Adicione ou remova admins — eles precisam ter uma conta no Supabase Auth (mesma base dos clientes).</p>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Contas com acesso ao painel. Admins precisam ter conta no Supabase Auth.</p>
+          </div>
+          <div class="page-header-actions">
             <button class="btn btn-info btn-sm" id="btnNovoAdmin">+ Novo admin</button>
           </div>
         </div>
@@ -1141,14 +1211,16 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Cupons -->
       <section id="v-cupons" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Cupons de desconto ou bônus de créditos. O cliente digita o código e recebe os créditos automaticamente. Cada cupom pode ter limite de usos e data de expiração.</p>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Cupons de desconto ou bônus de créditos. Limite de usos e data de expiração configuráveis.</p>
+          </div>
+          <div class="page-header-actions">
             <button class="btn btn-info btn-sm" id="btnNovoCupom">+ Novo cupom</button>
           </div>
         </div>
         <div class="card">
-          <div class="card-b"><div class="filters"><input class="input" id="fCupomSearch" placeholder="Buscar por código"></div></div>
+          <div class="card-b"><div class="filters"><input class="input" id="fCupomSearch" placeholder="Buscar por código" style="flex:2"></div></div>
           <div class="tbl-wrap"><table>
             <thead><tr><th>Código</th><th>Créditos</th><th>Usado</th><th>Limite</th><th>Expira em</th><th>Status</th><th></th></tr></thead>
             <tbody id="cuponsBody"></tbody>
@@ -1158,14 +1230,14 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Painel de Módulos -->
       <section id="v-modules" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Ative/desative módulos, ajuste o preço em créditos e acompanhe as estatísticas. Módulos desativados ficam invisíveis pro cliente.</p>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn btn-info btn-sm" id="btnCriarModulo">+ Criar módulo</button>
-              <button class="btn btn-ghost btn-sm" id="btnImportMod">📥 Importar JSON</button>
-              <input type="file" accept=".json" id="modImportFile" style="display:none">
-            </div>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Ative/desative módulos, ajuste preços e acompanhe estatísticas. Módulos desativados ficam invisíveis.</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-info btn-sm" id="btnCriarModulo">+ Criar módulo</button>
+            <button class="btn btn-ghost btn-sm" id="btnImportMod">Importar JSON</button>
+            <input type="file" accept=".json" id="modImportFile" style="display:none">
           </div>
         </div>
         <div id="modulePanelList"></div>
@@ -1173,9 +1245,17 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Aparência (Tema, Logo, Login, Footer, Termos) -->
       <section id="v-theme" style="display:none;flex-direction:column;gap:16px">
-        <p class="explain">Personalize a aparência do <b>app do cliente</b> (index.html). As cores, logo, fontes e textos aqui alteram o que o cliente vê. Clique <b>Salvar aparência</b> ao final para aplicar.</p>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Personalize a aparência do <b>app do cliente</b>. Cores, logo, fontes e textos. Clique <b>Salvar aparência</b> ao final.</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-info" id="thSaveTop">Salvar aparência</button>
+          </div>
+        </div>
+        <div class="section-divider">Cores e tema</div>
         <div class="card">
-          <div class="card-h"><h2>🎨 Temas predefinidos</h2><span class="sub">Um clique para aplicar uma combinação completa</span></div>
+          <div class="card-h"><h2>Temas predefinidos</h2><span class="sub">Um clique para aplicar uma combinação completa</span></div>
           <div class="card-b">
             <div class="theme-presets-grid" id="themePresetsGrid"></div>
           </div>
@@ -1205,7 +1285,7 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div class="card">
-          <div class="card-h"><h2>👁️ Preview ao vivo</h2><span class="sub">Veja como o cliente vai enxergar o app</span></div>
+          <div class="card-h"><h2>Preview ao vivo</h2><span class="sub">Veja como o cliente vai enxergar o app</span></div>
           <div class="card-b">
             <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
               <div>
@@ -1220,6 +1300,7 @@ tbody tr:hover{background:#f8fafb}
             <button class="btn btn-ghost btn-sm" id="thRefreshPreview" style="margin-top:10px">↻ Atualizar preview</button>
           </div>
         </div>
+        <div class="section-divider">Identidade visual</div>
         <div class="card">
           <div class="card-h"><h2>Logo</h2><span class="sub">Substitui o logo padrão do AlphaDocs no app do cliente</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
@@ -1230,14 +1311,16 @@ tbody tr:hover{background:#f8fafb}
             <div class="muted" id="thLogoStatus" style="font-size:12px">Usando logo padrão</div>
           </div>
         </div>
+        <div class="section-divider">Tela de login</div>
         <div class="card">
-          <div class="card-h"><h2>Tela de login</h2><span class="sub">Título, subtítulo e mensagem de boas-vindas</span></div>
+          <div class="card-h"><h2>Textos de login</h2><span class="sub">Título, subtítulo e mensagem de boas-vindas</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
             <div class="field"><label>Título</label><input class="input" id="thLoginTitle" placeholder="AlphaDocs"></div>
             <div class="field"><label>Subtítulo</label><input class="input" id="thLoginSub" placeholder="Seus documentos em um só lugar"></div>
             <div class="field"><label>Mensagem de boas-vindas</label><textarea class="input" id="thLoginMsg" rows="2" placeholder="Bem-vindo ao nosso sistema!"></textarea></div>
           </div>
         </div>
+        <div class="section-divider">Conteúdo</div>
         <div class="card">
           <div class="card-h"><h2>Footer</h2><span class="sub">Rodapé do app do cliente</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
@@ -1253,7 +1336,7 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div class="card">
-          <div class="card-h"><h2>✏️ Fonte customizada</h2><span class="sub">Google Fonts para o app do cliente</span></div>
+          <div class="card-h"><h2>Fonte customizada</h2><span class="sub">Google Fonts para o app do cliente</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
               <div class="field"><label>Fonte principal</label><select class="select" id="thFontBody">
@@ -1266,8 +1349,9 @@ tbody tr:hover{background:#f8fafb}
             <div class="muted" style="font-size:12px" id="thFontPreview">Preview: Texto de exemplo com a fonte selecionada</div>
           </div>
         </div>
+        <div class="section-divider">Animações e layout</div>
         <div class="card">
-          <div class="card-h"><h2>🎬 Splash Screen</h2><span class="sub">Tela de loading com logo animada</span></div>
+          <div class="card-h"><h2>Splash Screen</h2><span class="sub">Tela de loading com logo animada</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
             <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="thSplashEnabled" style="width:16px;height:16px"> Ativar splash screen</label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
@@ -1281,7 +1365,7 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div class="card">
-          <div class="card-h"><h2>🖼️ Layout do login</h2><span class="sub">Estilo da tela de login do cliente</span></div>
+          <div class="card-h"><h2>Layout do login</h2><span class="sub">Estilo da tela de login do cliente</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
             <div style="display:flex;gap:12px;flex-wrap:wrap">
               <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:8px 12px;border:2px solid var(--bd);border-radius:10px"><input type="radio" name="thLoginLayout" value="center" checked> Centralizado</label>
@@ -1293,7 +1377,7 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div class="card">
-          <div class="card-h"><h2>⚡ Animações</h2><span class="sub">Transições visuais do app</span></div>
+          <div class="card-h"><h2>Animações</h2><span class="sub">Transições visuais do app</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
             <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="thAnimEnabled" checked style="width:16px;height:16px"> Ativar animações de transição</label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
@@ -1307,7 +1391,7 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div class="card">
-          <div class="card-h"><h2>📐 Layout do dashboard</h2><span class="sub">Personalizar a disposição dos cards do cliente</span></div>
+          <div class="card-h"><h2>Layout do dashboard</h2><span class="sub">Personalizar a disposição dos cards do cliente</span></div>
           <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
               <div class="field"><label>Colunas do grid</label><select class="select" id="thDashCols">
@@ -1321,7 +1405,7 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div class="card">
-          <div class="card-h"><h2>🎯 Favicon</h2><span class="sub">Ícone da aba do navegador</span></div>
+          <div class="card-h"><h2>Favicon</h2><span class="sub">Ícone da aba do navegador</span></div>
           <div class="card-b" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
             <input type="file" accept="image/png,image/x-icon,image/svg+xml" id="thFaviconUpload" style="font-size:12px">
             <button class="btn btn-ghost btn-sm" id="thFaviconRemove">Remover</button>
@@ -1333,9 +1417,11 @@ tbody tr:hover{background:#f8fafb}
 
       <!-- Dashboard Charts -->
       <section id="v-charts" style="display:none;flex-direction:column;gap:16px">
-        <div class="card">
-          <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <p class="explain" style="margin:0">Gráficos de desempenho do sistema. Selecione o período para visualizar.</p>
+        <div class="page-header">
+          <div class="page-header-left">
+            <p class="explain">Gráficos de desempenho do sistema. Selecione o período para visualizar.</p>
+          </div>
+          <div class="page-header-actions">
             <div class="chart-period" id="chartPeriodBtns">
               <button class="on" data-days="7">7d</button>
               <button data-days="14">14d</button>
@@ -1345,13 +1431,13 @@ tbody tr:hover{background:#f8fafb}
           </div>
         </div>
         <div class="chart-grid-3">
-          <div class="card"><div class="card-h"><h2>📄 Docs / dia</h2><span class="sub" id="chartDocsSub">Últimos 7 dias</span></div><div class="card-b mini-chart" id="chartDocsDay"></div></div>
-          <div class="card"><div class="card-h"><h2>💰 Receita / dia</h2><span class="sub" id="chartRevSub">Últimos 7 dias (R$)</span></div><div class="card-b mini-chart" id="chartRevDay"></div></div>
-          <div class="card"><div class="card-h"><h2>👥 Cadastros / dia</h2><span class="sub" id="chartSigSub">Últimos 7 dias</span></div><div class="card-b mini-chart" id="chartSignups"></div></div>
+          <div class="card"><div class="card-h"><h2>Docs / dia</h2><span class="sub" id="chartDocsSub">Últimos 7 dias</span></div><div class="card-b mini-chart" id="chartDocsDay"></div></div>
+          <div class="card"><div class="card-h"><h2>Receita / dia</h2><span class="sub" id="chartRevSub">Últimos 7 dias (R$)</span></div><div class="card-b mini-chart" id="chartRevDay"></div></div>
+          <div class="card"><div class="card-h"><h2>Cadastros / dia</h2><span class="sub" id="chartSigSub">Últimos 7 dias</span></div><div class="card-b mini-chart" id="chartSignups"></div></div>
         </div>
         <div class="chart-grid-2">
-          <div class="card"><div class="card-h"><h2>📦 Módulos mais usados</h2><span class="sub">Ranking por docs gerados</span></div><div class="card-b mini-chart" id="chartModRanking"></div></div>
-          <div class="card"><div class="card-h"><h2>🏆 Top clientes</h2><span class="sub">Mais documentos gerados</span></div><div class="card-b" id="chartTopClients" style="font-size:13px"></div></div>
+          <div class="card"><div class="card-h"><h2>Módulos mais usados</h2><span class="sub">Ranking por docs gerados</span></div><div class="card-b mini-chart" id="chartModRanking"></div></div>
+          <div class="card"><div class="card-h"><h2>Top clientes</h2><span class="sub">Mais documentos gerados</span></div><div class="card-b" id="chartTopClients" style="font-size:13px"></div></div>
         </div>
       </section>
 
@@ -7113,6 +7199,7 @@ $('thSave').addEventListener('click', async () => {
   } catch(e){ toast('Erro: ' + e.message, 'error'); }
   finally { $('thSave').disabled = false; }
 });
+if($('thSaveTop')) $('thSaveTop').addEventListener('click', () => $('thSave').click());
 $('thLogoUpload').addEventListener('change', async e => {
   const file = e.target.files[0];
   if(!file) return;

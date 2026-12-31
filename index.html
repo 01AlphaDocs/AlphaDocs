@@ -2764,26 +2764,64 @@ async function renderPdfToCanvas(pdfBytesArr){
 </div>
 
 <div class="wrap" id="custom-mod-wrap" style="display:none;padding:16px 18px 100px">
+  <!-- Rascunho pendente -->
+  <div id="cmRascunhoHost"></div>
   <!-- Progress bar -->
   <div class="pb"><div class="pf" id="cmProgress" style="width:0%"></div></div>
   <!-- Steps / Groups tabs -->
   <div id="cmStepsBar" style="display:flex;gap:6px;overflow-x:auto;padding:12px 0;margin-bottom:8px"></div>
   <!-- Dynamic form -->
   <div id="cmFormBody" style="display:flex;flex-direction:column;gap:14px"></div>
-  <!-- Preview + Download -->
-  <div id="cmResultArea" style="display:none;margin-top:20px">
-    <div style="text-align:center;margin-bottom:12px">
-      <canvas id="cmPdfCanvas" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--bd);box-shadow:var(--sh)"></canvas>
+
+  <!-- Generate buttons (always visible at bottom of form) -->
+  <div id="cmActionBtns" style="margin-top:20px;display:flex;flex-direction:column;gap:10px">
+    <button class="bprev" onclick="_cmGerarPrevia()" style="width:100%">👁 Ver prévia grátis</button>
+  </div>
+
+  <!-- Loading animation (like CNH) -->
+  <div class="card lc" id="cmLoadCard" style="display:none">
+    <div style="font-size:10px;color:var(--g2);font-weight:600;margin-bottom:3px">Prévia grátis</div>
+    <div style="font-size:15px;font-weight:700;margin-bottom:12px" id="cmLoadTitle">MÓDULO CUSTOMIZADO</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">
+      <span style="font-size:12px;color:var(--mt)">Preparando sua prévia</span>
+      <span id="cmLoadTimer" style="font-size:11px;color:var(--mt);font-weight:600"></span>
     </div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-      <button class="btn" id="cmBtnPreview" onclick="_cmGerarPdf(false)" style="background:var(--g1);border:1.5px solid var(--g1);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;font-size:14px">👁️ Gerar prévia</button>
-      <button class="btn" id="cmBtnFinal" onclick="_cmGerarPdf(true)" style="background:var(--g2);border:1.5px solid var(--g2);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;font-size:14px">📄 Gerar final</button>
+    <div class="lbar"><div class="lfill" id="cmLoadFill" style="width:0%"></div></div>
+    <div>
+      <div class="ls" id="cmLs1"><div class="ldot">1</div> Coletando dados do formulário</div>
+      <div class="ls" id="cmLs2"><div class="ldot">2</div> Carregando template PDF base</div>
+      <div class="ls" id="cmLs3"><div class="ldot">3</div> Inserindo campos e imagens</div>
+      <div class="ls" id="cmLs4"><div class="ldot">4</div> Aplicando marca d'água</div>
+      <div class="ls" id="cmLs5"><div class="ldot">5</div> Renderizando páginas</div>
+      <div class="ls" id="cmLs6"><div class="ldot">6</div> Finalizando prévia</div>
     </div>
   </div>
-  <!-- Action buttons (when no preview yet) -->
-  <div id="cmActionBtns" style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-    <button class="btn" onclick="_cmGerarPdf(false)" style="background:var(--g1);border:1.5px solid var(--g1);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;font-size:14px;width:100%">👁️ Gerar prévia (com marca d'água)</button>
-    <button class="btn" onclick="_cmGerarPdf(true)" style="background:var(--g2);border:1.5px solid var(--g2);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;font-size:14px;width:100%">📄 Gerar documento final</button>
+
+  <!-- Preview output (like CNH) -->
+  <div class="ps" id="cmPreviewSec" style="display:none">
+    <div class="ph">
+      <div class="pi">👁</div><h2>Prévia do documento</h2>
+      <div style="display:flex;align-items:center;gap:6px;margin-left:auto">
+        <button onclick="_cmPvZoom(-0.2)" style="width:30px;height:30px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx)">−</button>
+        <span id="cmPvZoomLbl" style="font-size:11px;font-weight:600;color:var(--sf);min-width:34px;text-align:center">100%</span>
+        <button onclick="_cmPvZoom(0.2)" style="width:30px;height:30px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx)">+</button>
+        <button onclick="_cmPvZoomReset()" style="height:30px;padding:0 10px;border-radius:7px;border:1.5px solid var(--bd);background:var(--cd);font-size:11px;font-weight:600;cursor:pointer;color:var(--sf)">↺</button>
+      </div>
+    </div>
+    <div id="cmPvWrap" style="overflow:hidden;position:relative;cursor:grab;touch-action:none;background:var(--bg);border-bottom:1px solid var(--bd)">
+      <canvas id="cmPdfCanvas" style="display:block;transform-origin:0 0;transition:transform .15s"></canvas>
+    </div>
+    <div class="prev-info">⚠️ Esta é a prévia com marca d'água. Use o botão abaixo para gerar o documento final sem marcas.</div>
+    <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:9px">
+      <!-- PDF filename -->
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 0 2px">
+        <label style="font-size:11px;font-weight:600;color:var(--sf);white-space:nowrap;flex-shrink:0">📄 Nome do PDF:</label>
+        <input type="text" id="cmPdfNameInput" placeholder="MODULO_NOME" style="flex:1;padding:9px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;color:var(--tx);background:var(--bg);outline:none" autocomplete="off">
+        <span style="font-size:11px;color:var(--mt);white-space:nowrap">.pdf</span>
+      </div>
+      <button class="bs" onclick="_cmDlPrevia()" style="width:100%">⬇️ Baixar prévia (com marca d'água)</button>
+      <button class="bdl" onclick="_cmGerarFinal()">📄 Gerar documento final (sem marca d'água)</button>
+    </div>
   </div>
 </div>
 
@@ -2869,17 +2907,31 @@ async function _cmOpenModule(modId){
     _cmCurrentModule = data;
     _cmCurrentStep = 0;
     _cmPdfBytes = null;
+    _cmFieldValues = {};
 
     // Set topbar
     document.getElementById('cmModTitle').textContent = data.nome || 'Módulo';
     document.getElementById('cmModSub').textContent = data.descricao || 'Preencha os campos abaixo';
 
+    // Reset preview state
+    document.getElementById('cmPreviewSec').style.display = 'none';
+    document.getElementById('cmLoadCard').style.display = 'none';
+    document.getElementById('cmActionBtns').style.display = 'flex';
+    document.getElementById('cmRascunhoHost').innerHTML = '';
+    _cmPvZoomLevel = 1; _cmPvPanX = 0; _cmPvPanY = 0;
+
     // Show screen
     document.getElementById('custom-mod-topbar').style.display = 'block';
     document.getElementById('custom-mod-wrap').style.display = 'block';
 
+    // Load draft if exists
+    _cmLoadDraft();
+
     // Render form
     _cmRenderForm();
+
+    // Auto-save draft on input
+    document.getElementById('cmFormBody').addEventListener('input', () => _cmSaveDraft());
   } catch(e){
     alert('Erro: ' + e.message);
     goHome();
@@ -2894,7 +2946,7 @@ function _cmRenderForm(){
   const body = document.getElementById('cmFormBody');
   const stepsBar = document.getElementById('cmStepsBar');
   const resultArea = document.getElementById('cmResultArea');
-  resultArea.style.display = 'none';
+  if(resultArea) resultArea.style.display = 'none';
 
   // ── Group fields by grupo or validation_steps ──
   let sections = [];
@@ -3047,6 +3099,87 @@ function _cmRenderForm(){
       case 'calculado':
         html += `<input class="input" id="${fieldId}" type="text" readonly placeholder="Calculado automaticamente" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--mt);opacity:.7">`;
         break;
+      case 'button_group':
+      case 'radio_group': {
+        const bgOpts = f.options || [];
+        html += `<div class="gr" style="display:flex;gap:8px;flex-wrap:wrap">`;
+        bgOpts.forEach(o => {
+          const sel = savedVal === o;
+          html += `<div class="gbt${sel?' sel':''}" onclick="_cmSelectGroup('${_esc(f.nome)}','${_esc(o)}',this)" style="flex:1;min-width:80px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:all .2s;background:${sel?'var(--g1)':'var(--cd)'};color:${sel?'#fff':'var(--tx)'};border:1.5px solid ${sel?'var(--g1)':'var(--bd)'}">${_esc(o)}</div>`;
+        });
+        html += `</div>`;
+        break;
+      }
+      case 'toggle_cards': {
+        const tcOpts = f.options || [];
+        tcOpts.forEach((o, oi) => {
+          const sel = savedVal === (o.value||o);
+          const val = o.value || o;
+          const title = o.title || o;
+          const desc = o.description || '';
+          html += `<div class="to${sel?' sel':''}" onclick="_cmSelectToggle('${_esc(f.nome)}','${_esc(val)}',this)" style="padding:14px 16px;border-radius:12px;cursor:pointer;transition:all .2s;margin-bottom:8px;background:${sel?'var(--gl)':'var(--cd)'};border:1.5px solid ${sel?'var(--g1)':'var(--bd)'}"><h3 style="font-size:14px;font-weight:700;color:var(--tx);margin:0 0 4px">${_esc(title)}</h3>${desc?'<p style="font-size:12px;color:var(--mt);margin:0;line-height:1.5">'+_esc(desc)+'</p>':''}</div>`;
+        });
+        break;
+      }
+      case 'chips': {
+        const chipOpts = f.options || [];
+        html += `<div class="cg" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">`;
+        chipOpts.forEach(o => {
+          html += `<div class="oc" onclick="_cmToggleChip('${_esc(f.nome)}','${_esc(o)}',this)" style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx)">${_esc(o)}</div>`;
+        });
+        html += `</div>`;
+        html += `<input class="input" id="${fieldId}" type="text" value="${_esc(savedVal)}" placeholder="${_esc(f.placeholder||'Selecione ou digite...')}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
+        break;
+      }
+      case 'generate':
+      case 'auto_generate': {
+        const genLabel = f.genBtnLabel || '✦ Gerar';
+        html += `<div class="ir" style="display:flex;gap:8px"><input class="input" id="${fieldId}" type="text" placeholder="${_esc(f.placeholder || 'Clique em Gerar')}" value="${_esc(savedVal)}" ${rdOnly} style="flex:1;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value)"><button class="bgg" onclick="_cmAutoGen('${_esc(f.nome)}',${JSON.stringify(f).replace(/"/g,'&quot;')})" style="padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">${_esc(genLabel)}</button></div>`;
+        if(f.hint) html += `<div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">${_esc(f.hint)}</div>`;
+        break;
+      }
+      case 'password': {
+        const pwId = fieldId;
+        html += `<div style="max-width:100%;text-align:left">
+          <input type="password" id="${pwId}" placeholder="${_esc(f.placeholder||'Mínimo 6 caracteres')}" autocomplete="new-password" style="padding:12px 14px;border:1.5px solid var(--bd);border-radius:10px;font-size:14px;letter-spacing:.1em;color:var(--tx);background:var(--cd);width:100%;box-sizing:border-box;outline:none" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">
+          ${f.hint?'<div class="hint" style="font-size:11px;color:var(--mt);margin-top:4px">'+_esc(f.hint)+'</div>':''}
+        </div>`;
+        if(f.confirm){
+          html += `<label style="font-size:13px;font-weight:600;color:var(--tx);margin-top:8px;display:block">Confirmar ${_esc(f.label||'senha')}</label>
+          <input type="password" id="${pwId}_conf" placeholder="Repita" autocomplete="new-password" style="padding:12px 14px;border:1.5px solid var(--bd);border-radius:10px;font-size:14px;letter-spacing:.1em;color:var(--tx);background:var(--cd);width:100%;box-sizing:border-box;outline:none;margin-top:4px">`;
+        }
+        html += `<div style="display:flex;align-items:center;gap:7px;margin-top:6px"><input type="checkbox" onchange="document.querySelectorAll('#${pwId}${f.confirm?',#'+pwId+'_conf':''}')" id="${pwId}_show" style="width:16px;height:16px;accent-color:var(--g1)"><label for="${pwId}_show" style="font-size:12px;color:var(--sf);cursor:pointer" onclick="var p=document.getElementById('${pwId}');p.type=p.type==='password'?'text':'password';${f.confirm?"var c=document.getElementById('"+pwId+"_conf');c.type=c.type==='password'?'text':'password';":""}">Mostrar</label></div>`;
+        break;
+      }
+      case 'estado': {
+        const estados = ['','ACRE','ALAGOAS','AMAPÁ','AMAZONAS','BAHIA','CEARÁ','DISTRITO FEDERAL','ESPÍRITO SANTO','GOIÁS','MARANHÃO','MATO GROSSO','MATO GROSSO DO SUL','MINAS GERAIS','PARÁ','PARAÍBA','PARANÁ','PERNAMBUCO','PIAUÍ','RIO DE JANEIRO','RIO GRANDE DO NORTE','RIO GRANDE DO SUL','RONDÔNIA','RORAIMA','SANTA CATARINA','SÃO PAULO','SERGIPE','TOCANTINS'];
+        const estOpts = estados.map(e => `<option value="${_esc(e)}" ${savedVal===e?'selected':''}>${e||'Selecione o estado'}</option>`).join('');
+        html += `<select class="select" id="${fieldId}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" onchange="_cmSaveField('${_esc(f.nome)}',this.value);_cmSyncEstado(this.value,'${_esc(f.syncTarget||'')}')">${estOpts}</select>`;
+        break;
+      }
+      case 'color': {
+        html += `<div style="display:flex;align-items:center;gap:10px"><input type="color" id="${fieldId}" value="${savedVal||'#7c3aed'}" style="width:50px;height:40px;border:1.5px solid var(--bd);border-radius:8px;cursor:pointer;background:var(--cd)" oninput="_cmSaveField('${_esc(f.nome)}',this.value)"><input type="text" value="${_esc(savedVal||'#7c3aed')}" style="flex:1;padding:10px 14px;border-radius:10px;font-size:13px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);font-family:monospace" oninput="document.getElementById('${fieldId}').value=this.value;_cmSaveField('${_esc(f.nome)}',this.value)"></div>`;
+        break;
+      }
+      case 'separator': {
+        html += `<div style="border-top:1.5px solid var(--bd);margin:8px 0"></div>`;
+        break;
+      }
+      case 'info': {
+        html += `<div style="background:var(--gl);border-left:3px solid var(--g2);border-radius:6px;padding:10px 12px;font-size:11px;color:var(--g1);line-height:1.6">${f.placeholder||f.label||''}</div>`;
+        break;
+      }
+      case 'email':
+        html += `<input class="input" id="${fieldId}" type="email" placeholder="${_esc(f.placeholder || 'email@exemplo.com')}" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
+        break;
+      case 'url':
+        html += `<input class="input" id="${fieldId}" type="url" placeholder="${_esc(f.placeholder || 'https://...')}" value="${_esc(savedVal)}" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
+        break;
+      case 'range': {
+        const rMin = f.min || 0, rMax = f.max || 100, rStep = f.step || 1;
+        html += `<div style="display:flex;align-items:center;gap:10px"><input type="range" id="${fieldId}" min="${rMin}" max="${rMax}" step="${rStep}" value="${savedVal||rMin}" style="flex:1;accent-color:var(--g1)" oninput="_cmSaveField('${_esc(f.nome)}',this.value);this.nextElementSibling.textContent=this.value"><span style="font-size:13px;font-weight:600;color:var(--tx);min-width:36px;text-align:center">${savedVal||rMin}</span></div>`;
+        break;
+      }
       default:
         html += `<input class="input" id="${fieldId}" type="text" placeholder="${_esc(f.placeholder || '')}" value="${_esc(savedVal)}" ${rdOnly} ${maxLenAttr} style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);${rdStyle}" oninput="_cmSaveField('${_esc(f.nome)}',this.value)">`;
     }
@@ -3153,8 +3286,245 @@ function _cmClearForm(){
   _cmFieldValues = {};
   _cmCurrentStep = 0;
   _cmPdfBytes = null;
-  document.getElementById('cmResultArea').style.display = 'none';
+  document.getElementById('cmPreviewSec').style.display = 'none';
+  document.getElementById('cmLoadCard').style.display = 'none';
   _cmRenderForm();
+}
+
+// ── Button group selector ──
+function _cmSelectGroup(name, val, el){
+  _cmFieldValues[name] = val;
+  const parent = el.parentElement;
+  parent.querySelectorAll('.gbt').forEach(b => {
+    b.classList.remove('sel');
+    b.style.background = 'var(--cd)';
+    b.style.color = 'var(--tx)';
+    b.style.borderColor = 'var(--bd)';
+  });
+  el.classList.add('sel');
+  el.style.background = 'var(--g1)';
+  el.style.color = '#fff';
+  el.style.borderColor = 'var(--g1)';
+}
+
+// ── Toggle cards selector ──
+function _cmSelectToggle(name, val, el){
+  _cmFieldValues[name] = val;
+  const parent = el.parentElement;
+  parent.querySelectorAll('.to').forEach(t => {
+    t.classList.remove('sel');
+    t.style.background = 'var(--cd)';
+    t.style.borderColor = 'var(--bd)';
+  });
+  el.classList.add('sel');
+  el.style.background = 'var(--gl)';
+  el.style.borderColor = 'var(--g1)';
+}
+
+// ── Chips toggle ──
+function _cmToggleChip(name, val, el){
+  let current = _cmFieldValues[name] || '';
+  const arr = current ? current.split(', ').filter(Boolean) : [];
+  const idx = arr.indexOf(val);
+  if(idx >= 0){ arr.splice(idx, 1); el.style.background = 'var(--cd)'; el.style.borderColor = 'var(--bd)'; el.style.color = 'var(--tx)'; }
+  else { arr.push(val); el.style.background = 'linear-gradient(135deg,var(--g1),var(--g2))'; el.style.borderColor = 'var(--g1)'; el.style.color = '#fff'; }
+  _cmFieldValues[name] = arr.join(', ');
+  const inp = document.getElementById('cm_field_' + name);
+  if(inp) inp.value = _cmFieldValues[name];
+}
+
+// ── Auto generator ──
+function _cmAutoGen(name, fieldDef){
+  const f = typeof fieldDef === 'string' ? JSON.parse(fieldDef) : fieldDef;
+  const prefix = f.genPrefix || '';
+  const maxLen = parseInt(f.genMaxLen) || 10;
+  const charset = f.genCharset === 'digits' ? '0123456789' : f.genCharset === 'letters' ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let val = '';
+  if(f.genMode === 'seq'){
+    const start = parseInt(f.genSeqStart) || 1;
+    val = prefix + String(start + Math.floor(Math.random()*999)).padStart(maxLen, '0');
+  } else {
+    for(let i = 0; i < maxLen; i++) val += charset[Math.floor(Math.random() * charset.length)];
+    val = prefix + val;
+  }
+  _cmFieldValues[name] = val;
+  const el = document.getElementById('cm_field_' + name);
+  if(el) el.value = val;
+}
+
+// ── Estado sync ──
+function _cmSyncEstado(val, syncTarget){
+  if(!syncTarget) return;
+  const siglas = {ACRE:'AC',ALAGOAS:'AL',AMAPÁ:'AP',AMAZONAS:'AM',BAHIA:'BA',CEARÁ:'CE','DISTRITO FEDERAL':'DF','ESPÍRITO SANTO':'ES',GOIÁS:'GO',MARANHÃO:'MA','MATO GROSSO':'MT','MATO GROSSO DO SUL':'MS','MINAS GERAIS':'MG',PARÁ:'PA',PARAÍBA:'PB',PARANÁ:'PR',PERNAMBUCO:'PE',PIAUÍ:'PI','RIO DE JANEIRO':'RJ','RIO GRANDE DO NORTE':'RN','RIO GRANDE DO SUL':'RS',RONDÔNIA:'RO',RORAIMA:'RR','SANTA CATARINA':'SC','SÃO PAULO':'SP',SERGIPE:'SE',TOCANTINS:'TO'};
+  const sigla = siglas[val] || '';
+  _cmFieldValues[syncTarget] = sigla;
+  const el = document.getElementById('cm_field_' + syncTarget);
+  if(el) el.value = sigla;
+}
+
+// ── Preview / Loading system (like CNH) ──
+let _cmPvZoomLevel = 1;
+let _cmPvPanX = 0, _cmPvPanY = 0, _cmPvDragging = false;
+
+function _cmPvZoom(delta){
+  _cmPvZoomLevel = Math.max(0.4, Math.min(4, _cmPvZoomLevel + delta));
+  const c = document.getElementById('cmPdfCanvas');
+  if(c) c.style.transform = `scale(${_cmPvZoomLevel}) translate(${_cmPvPanX}px,${_cmPvPanY}px)`;
+  document.getElementById('cmPvZoomLbl').textContent = Math.round(_cmPvZoomLevel * 100) + '%';
+}
+function _cmPvZoomReset(){
+  _cmPvZoomLevel = 1; _cmPvPanX = 0; _cmPvPanY = 0;
+  const c = document.getElementById('cmPdfCanvas');
+  if(c) c.style.transform = '';
+  document.getElementById('cmPvZoomLbl').textContent = '100%';
+}
+
+// Pan support
+(function(){
+  let startX, startY, lastPanX, lastPanY;
+  document.addEventListener('pointerdown', e => {
+    const wrap = document.getElementById('cmPvWrap');
+    if(!wrap || !wrap.contains(e.target)) return;
+    _cmPvDragging = true; startX = e.clientX; startY = e.clientY;
+    lastPanX = _cmPvPanX; lastPanY = _cmPvPanY;
+    wrap.style.cursor = 'grabbing';
+  });
+  document.addEventListener('pointermove', e => {
+    if(!_cmPvDragging) return;
+    _cmPvPanX = lastPanX + (e.clientX - startX) / _cmPvZoomLevel;
+    _cmPvPanY = lastPanY + (e.clientY - startY) / _cmPvZoomLevel;
+    const c = document.getElementById('cmPdfCanvas');
+    if(c) c.style.transform = `scale(${_cmPvZoomLevel}) translate(${_cmPvPanX}px,${_cmPvPanY}px)`;
+  });
+  document.addEventListener('pointerup', () => {
+    if(_cmPvDragging){ _cmPvDragging = false; const w = document.getElementById('cmPvWrap'); if(w) w.style.cursor = 'grab'; }
+  });
+})();
+
+// ── Loading animation ──
+async function _cmShowLoading(title){
+  const card = document.getElementById('cmLoadCard');
+  document.getElementById('cmLoadTitle').textContent = title || 'MÓDULO CUSTOMIZADO';
+  card.style.display = 'block';
+  document.getElementById('cmActionBtns').style.display = 'none';
+  const fill = document.getElementById('cmLoadFill');
+  const steps = ['cmLs1','cmLs2','cmLs3','cmLs4','cmLs5','cmLs6'];
+  for(let i = 0; i < steps.length; i++){
+    fill.style.width = Math.round(((i+1)/steps.length)*100) + '%';
+    const el = document.getElementById(steps[i]);
+    if(el){ el.style.color = 'var(--g1)'; el.style.fontWeight = '700'; }
+    await new Promise(r => setTimeout(r, 350));
+  }
+}
+function _cmHideLoading(){
+  document.getElementById('cmLoadCard').style.display = 'none';
+  document.getElementById('cmActionBtns').style.display = 'flex';
+}
+
+// ── Preview generator ──
+async function _cmGerarPrevia(){
+  const m = _cmCurrentModule;
+  if(!m){ alert('Nenhum módulo carregado.'); return; }
+  // Validate required fields
+  const campos = m.campos || [];
+  const missing = campos.filter(f => f.obrigatorio && !_cmFieldValues[f.nome]);
+  if(missing.length){
+    alert('Preencha os campos obrigatórios: ' + missing.map(f => f.label || f.nome).join(', '));
+    return;
+  }
+  await _cmShowLoading(m.nome || 'MÓDULO CUSTOMIZADO');
+  try {
+    await _cmGerarPdf(false);
+  } catch(e){
+    alert('Erro ao gerar prévia: ' + e.message);
+  }
+  _cmHideLoading();
+}
+
+// ── Final document generator ──
+async function _cmGerarFinal(){
+  const m = _cmCurrentModule;
+  if(!m) return;
+  const campos = m.campos || [];
+  const missing = campos.filter(f => f.obrigatorio && !_cmFieldValues[f.nome]);
+  if(missing.length){
+    alert('Preencha os campos obrigatórios: ' + missing.map(f => f.label || f.nome).join(', '));
+    return;
+  }
+  if(!confirm('Gerar documento final sem marca d\'água?\nIsso consumirá ' + (m.preco_creditos || 0) + ' crédito(s).')) return;
+  await _cmShowLoading(m.nome || 'MÓDULO CUSTOMIZADO');
+  try {
+    await _cmGerarPdf(true);
+  } catch(e){
+    alert('Erro ao gerar documento: ' + e.message);
+  }
+  _cmHideLoading();
+}
+
+// ── Download preview PDF ──
+function _cmDlPrevia(){
+  if(!_cmPdfBytes){ alert('Gere a prévia primeiro.'); return; }
+  const nameInput = document.getElementById('cmPdfNameInput');
+  const filename = (nameInput && nameInput.value ? nameInput.value : 'PREVIEW_MODULO') + '.pdf';
+  const blob = new Blob([_cmPdfBytes], {type: 'application/pdf'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ── Rascunho (draft) auto-save ──
+function _cmSaveDraft(){
+  const m = _cmCurrentModule;
+  if(!m) return;
+  try {
+    const draft = { modId: m.id, modName: m.nome, step: _cmCurrentStep, values: _cmFieldValues, savedAt: Date.now() };
+    localStorage.setItem('cm_draft_' + m.id, JSON.stringify(draft));
+  } catch(e){}
+}
+function _cmLoadDraft(){
+  const m = _cmCurrentModule;
+  if(!m) return false;
+  try {
+    const raw = localStorage.getItem('cm_draft_' + m.id);
+    if(!raw) return false;
+    const draft = JSON.parse(raw);
+    if(draft && draft.values && Object.keys(draft.values).length > 0){
+      // Show recovery card
+      const host = document.getElementById('cmRascunhoHost');
+      if(!host) return false;
+      const ago = Math.round((Date.now() - draft.savedAt) / 60000);
+      const timeStr = ago < 60 ? ago + ' min atrás' : Math.round(ago/60) + 'h atrás';
+      host.innerHTML = `<div style="background:linear-gradient(135deg,rgba(251,191,36,.1),rgba(245,158,11,.06));border:1.5px solid rgba(251,191,36,.4);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:24px">📝</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;color:var(--tx)">Rascunho encontrado</div>
+          <div style="font-size:11px;color:var(--mt);margin-top:2px">${_esc(draft.modName)} · ${Object.keys(draft.values).length} campo(s) · ${timeStr}</div>
+        </div>
+        <button onclick="_cmRestoreDraft()" style="background:#f59e0b;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">Continuar</button>
+        <button onclick="this.parentElement.remove();localStorage.removeItem('cm_draft_${m.id}')" style="background:transparent;border:1px solid var(--bd);color:var(--mt);padding:8px 10px;border-radius:8px;font-size:12px;cursor:pointer">✕</button>
+      </div>`;
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+function _cmRestoreDraft(){
+  const m = _cmCurrentModule;
+  if(!m) return;
+  try {
+    const raw = localStorage.getItem('cm_draft_' + m.id);
+    if(!raw) return;
+    const draft = JSON.parse(raw);
+    if(draft && draft.values){
+      _cmFieldValues = draft.values;
+      _cmCurrentStep = draft.step || 0;
+      _cmRenderForm();
+      const host = document.getElementById('cmRascunhoHost');
+      if(host) host.innerHTML = '';
+    }
+  } catch(e){}
 }
 
 function _cmGoStep(idx){
@@ -3459,9 +3829,12 @@ async function _cmGerarPdf(isFinal){
     // Render preview on canvas
     await _cmRenderPdfPreview(finalBytes);
 
-    // Show result area
-    document.getElementById('cmResultArea').style.display = 'block';
+    // Show preview section
+    document.getElementById('cmPreviewSec').style.display = 'block';
     document.getElementById('cmActionBtns').style.display = 'none';
+    // Also show old result area if it exists
+    const oldResult = document.getElementById('cmResultArea');
+    if(oldResult) oldResult.style.display = 'block';
 
     // Auto-download final
     if(isFinal){
@@ -3655,6 +4028,21 @@ window.openModule = openModule;
 window.goHome = goHome;
 window._cmOpenModule = _cmOpenModule;
 window._cmRenderForm = _cmRenderForm;
+window._cmSelectGroup = _cmSelectGroup;
+window._cmSelectToggle = _cmSelectToggle;
+window._cmToggleChip = _cmToggleChip;
+window._cmAutoGen = _cmAutoGen;
+window._cmSyncEstado = _cmSyncEstado;
+window._cmPvZoom = _cmPvZoom;
+window._cmPvZoomReset = _cmPvZoomReset;
+window._cmGerarPrevia = _cmGerarPrevia;
+window._cmGerarFinal = _cmGerarFinal;
+window._cmDlPrevia = _cmDlPrevia;
+window._cmSaveDraft = _cmSaveDraft;
+window._cmLoadDraft = _cmLoadDraft;
+window._cmRestoreDraft = _cmRestoreDraft;
+window._cmShowLoading = _cmShowLoading;
+window._cmHideLoading = _cmHideLoading;
 </script>
 
 

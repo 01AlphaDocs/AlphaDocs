@@ -1982,11 +1982,11 @@ window.addEventListener('pagehide', () => _adStore.flush());
           <div style="width:50px;height:50px;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">🪪</div>
           <div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+              <span style="background:rgba(59,130,246,.12);color:#60a5fa;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid rgba(59,130,246,.2);letter-spacing:.03em">PADRÃO</span>
               <span style="background:rgba(239,68,68,.15);color:#f87171;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(239,68,68,.2)">🔥 Mais gerado</span>
-              <span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">QR Code</span>
             </div>
-            <div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">CNH DIGITAL</div>
-            <div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">Carteira Nacional de Habilitação digital com foto 3×4, assinatura e QR Code.</div>
+            <div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">01·CNH DIGITAL</div>
+            <div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">Módulo padrão · CNH com foto 3×4, assinatura e QR Code.</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between">
@@ -2003,6 +2003,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
           <div style="width:50px;height:50px;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">🩺</div>
           <div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+              <span style="background:rgba(59,130,246,.12);color:#60a5fa;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid rgba(59,130,246,.2);letter-spacing:.03em">PADRÃO</span>
               <span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">✨ Novo</span>
             </div>
             <div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">LAUDO MÉDICO UNIMED</div>
@@ -2741,26 +2742,25 @@ function _hideAllScreens(){
 }
 
 function openModule(id){
+  console.log('%c[NAV] openModule("' + id + '") chamado','color:#3b82f6;font-weight:bold;font-size:13px');
   _hideAllScreens();
   if(id === 'cnh'){
-    console.log('[NAV] Abrindo módulo HARDCODED: cnh');
+    console.log('%c[NAV] → Módulo PADRÃO CNH (hardcoded, NÃO customizado)','color:#f59e0b;font-weight:bold');
     document.getElementById('cnh-topbar').style.display = 'block';
     document.getElementById('cnh-wrap').style.display = 'block';
   } else if(id === 'atestado'){
-    console.log('[NAV] Abrindo módulo HARDCODED: atestado');
+    console.log('%c[NAV] → Módulo PADRÃO Atestado (hardcoded)','color:#f59e0b;font-weight:bold');
     document.getElementById('atestado-topbar').style.display = 'block';
     document.getElementById('atestado-wrap').style.display = 'block';
   } else if(id === 'pix'){
-    // PIX/deposit — reuse CNH screen for now or specific handler
     document.getElementById('homeScreen').style.display = 'flex';
     if(typeof openPix === 'function') openPix();
   } else if(id.startsWith('custom_')){
-    // Custom module — load from DB and render dynamic form
-    console.log('[NAV] Abrindo módulo CUSTOMIZADO id=' + id);
+    console.log('%c[NAV] → Módulo CUSTOMIZADO id=' + id + ' (do banco de dados)','color:#a855f7;font-weight:bold;font-size:14px');
     const modId = id.replace('custom_', '');
     _cmOpenModule(modId);
   } else {
-    // Fallback
+    console.warn('[NAV] ID de módulo desconhecido:', id);
     document.getElementById('homeScreen').style.display = 'flex';
   }
 }
@@ -2789,11 +2789,17 @@ let _cmPdfBytes = null;
 async function _cmOpenModule(modId){
   try {
     console.log('%c[CM] ★ ABRINDO MÓDULO CUSTOMIZADO id=' + modId + ' ★','color:#a855f7;font-weight:bold;font-size:16px;background:#faf5ff;padding:4px 8px;border-radius:4px');
+    // Load WITHOUT pdf_base_b64 (can be 800KB+) — load it lazily only when generating PDF
     const { data, error } = await _supa.from('custom_modules')
-      .select('*')
+      .select('id,nome,icone,cor,descricao,categoria,preco_creditos,status,paginas,campos,coordenadas,regras,watermark,static_images,validation_steps,field_validations,seq_num,seq_prefix')
       .eq('id', modId)
       .single();
-    if(error || !data){ alert('Erro ao carregar módulo customizado: ' + (error?.message || 'não encontrado')); goHome(); return; }
+    if(error || !data){
+      console.error('[CM] FALHA ao carregar módulo id=' + modId + ':', error?.message);
+      alert('Erro ao carregar módulo customizado: ' + (error?.message || 'não encontrado'));
+      goHome();
+      return;
+    }
     console.log('[CM] Dados recebidos:', data.nome, '| campos tipo:', typeof data.campos, '| campos:', data.campos);
 
     // Parse JSON fields
@@ -3201,7 +3207,28 @@ function _cmClearSig(canvasId){
 async function _cmGerarPdf(isFinal){
   const m = _cmCurrentModule;
   if(!m){ alert('Módulo não carregado.'); return; }
-  if(!m.pdf_base_b64){ alert('Este módulo não possui template PDF. Faça upload de um PDF no painel admin.'); return; }
+
+  // Lazy-load pdf_base_b64 if not yet fetched (we skip it in _cmOpenModule for speed)
+  if(!m.pdf_base_b64){
+    console.log('[CM] Carregando PDF base do banco para módulo id=' + m.id + '...');
+    try {
+      const { data: pdfRow, error: pdfErr } = await _supa.from('custom_modules')
+        .select('pdf_base_b64')
+        .eq('id', m.id)
+        .single();
+      if(pdfErr || !pdfRow || !pdfRow.pdf_base_b64){
+        console.error('[CM] Falha ao carregar PDF base:', pdfErr?.message);
+        alert('Este módulo não possui template PDF. Faça upload de um PDF no painel admin.');
+        return;
+      }
+      m.pdf_base_b64 = pdfRow.pdf_base_b64;
+      console.log('[CM] PDF base carregado: ' + m.pdf_base_b64.length + ' chars');
+    } catch(loadErr){
+      console.error('[CM] Exceção ao carregar PDF base:', loadErr);
+      alert('Erro ao carregar template PDF: ' + loadErr.message);
+      return;
+    }
+  }
 
   try {
     // Check pdf-lib
@@ -3480,60 +3507,86 @@ async function _cmRenderPdfPreview(pdfBytesArr){
 // ══════════════════════════════════════
 async function _loadCustomModules(){
   try {
+    console.log('%c[CM] Carregando módulos customizados...','color:#a855f7;font-weight:bold');
     const { data, error } = await _supa.from('custom_modules')
       .select('id,nome,icone,cor,descricao,categoria,preco_creditos,status')
       .eq('status','ativo')
       .order('created_at',{ascending:false});
     if(error){
-      console.warn('Erro ao carregar módulos customizados:', error.message);
-      // Show inline error so user knows custom modules failed
+      console.error('%c[CM] ERRO ao carregar módulos customizados: ' + error.message,'color:red;font-weight:bold;font-size:14px');
       const list = document.getElementById('moduleList');
       if(list){
         const errDiv = document.createElement('div');
-        errDiv.style.cssText = 'background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:14px;margin-bottom:14px;font-size:12px;color:#f87171';
-        errDiv.innerHTML = '⚠️ Não foi possível carregar módulos customizados. <span style="opacity:.7">(' + _esc(error.message) + ')</span>';
-        list.appendChild(errDiv);
+        errDiv.style.cssText = 'background:rgba(239,68,68,.1);border:2px solid rgba(239,68,68,.3);border-radius:14px;padding:16px;margin-bottom:14px;font-size:13px;color:#f87171';
+        errDiv.innerHTML = '<b>Erro ao carregar módulos customizados</b><br><span style="opacity:.7;font-size:11px">' + _esc(error.message) + '</span>';
+        list.insertBefore(errDiv, list.firstChild);
       }
       return;
     }
-    if(!data || !data.length){ console.log('[CM] Nenhum módulo customizado ativo encontrado.'); return; }
-    console.log('[CM] Carregados ' + data.length + ' módulos customizados:', data.map(m=>m.nome).join(', '));
+    if(!data || !data.length){
+      console.log('[CM] Nenhum módulo customizado ativo encontrado.');
+      return;
+    }
+    console.log('%c[CM] ✓ ' + data.length + ' módulo(s) customizado(s): ' + data.map(m=>m.nome+' (ID:'+m.id+')').join(', '),'color:#22c55e;font-weight:bold;font-size:13px');
+
     const list = document.getElementById('moduleList');
     if(!list) return;
-    // Insert BEFORE hardcoded cards so custom modules appear first
-    const firstCard = list.querySelector('.module-card');
-    data.forEach(m => {
+
+    // ── Section header for custom modules ──
+    const header = document.createElement('div');
+    header.id = 'cm-section-header';
+    header.style.cssText = 'background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(99,102,241,.08));border:2px solid rgba(139,92,246,.25);border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px';
+    header.innerHTML = '<span style="font-size:20px">🛠️</span><div><div style="font-size:14px;font-weight:800;color:var(--tx)">Seus Módulos Customizados</div><div style="font-size:11px;color:var(--mt);margin-top:2px">Criados no painel admin · Clique para abrir</div></div>';
+    list.insertBefore(header, list.firstChild);
+
+    // ── Custom module cards ──
+    const firstHardcoded = list.querySelector('.module-card:not(.custom-module-card)');
+    data.forEach((m, idx) => {
       const price = (m.preco_creditos && m.preco_creditos > 0)
         ? '<span style="background:rgba(251,191,36,.12);color:#fbbf24;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.2)">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
-        : '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">🆓 Grátis</span>';
+        : '<span style="background:rgba(34,197,94,.1);color:#22c55e;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,197,94,.2)">Grátis</span>';
       const catBadge = m.categoria
-        ? '<span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">' + _esc(m.categoria) + '</span>'
+        ? '<span style="background:rgba(99,102,241,.12);color:#818cf8;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(99,102,241,.2)">' + _esc(m.categoria) + '</span>'
         : '';
-      const customBadge = '<span style="background:rgba(139,92,246,.15);color:#a78bfa;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(139,92,246,.2)">🛠️ Customizado</span>';
       const card = document.createElement('div');
       card.className = 'module-card custom-module-card';
       card.setAttribute('data-custom-id', m.id);
-      card.style.cssText = 'background:var(--cd);border:2px solid rgba(139,92,246,.4);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;box-shadow:0 0 12px rgba(139,92,246,.15)';
+      card.style.cssText = 'background:linear-gradient(135deg,rgba(139,92,246,.06),rgba(99,102,241,.03));border:2px solid rgba(139,92,246,.35);border-radius:var(--rad);padding:18px;margin-bottom:12px;cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(139,92,246,.12),inset 0 1px 0 rgba(255,255,255,.05)';
       card.innerHTML =
         '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">' +
-          '<div style="width:50px;height:50px;background:linear-gradient(135deg,' + (m.cor || 'var(--g1)') + ',' + (m.cor || 'var(--g2)') + ');border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">' + (m.icone || '📄') + '</div>' +
-          '<div>' +
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' + customBadge + (catBadge ? ' ' + catBadge : '') + '</div>' +
-            '<div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">' + _esc(m.nome || 'Módulo') + '</div>' +
-            '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _esc(m.descricao || '') + '</div>' +
+          '<div style="width:50px;height:50px;background:linear-gradient(135deg,' + (m.cor || '#7c3aed') + ',' + (m.cor ? m.cor+'cc' : '#a855f7') + ');border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:0 4px 12px rgba(139,92,246,.3)">' + (m.icone || '📄') + '</div>' +
+          '<div style="flex:1;min-width:0">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px">' +
+              '<span style="background:rgba(139,92,246,.2);color:#c4b5fd;font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid rgba(139,92,246,.3);letter-spacing:.03em">CUSTOMIZADO</span>' +
+              '<span style="background:rgba(139,92,246,.1);color:#a78bfa;font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid rgba(139,92,246,.15)">ID:' + m.id + '</span>' +
+              (catBadge ? ' ' + catBadge : '') +
+            '</div>' +
+            '<div style="font-size:16px;font-weight:800;color:var(--tx);line-height:1.3">' + _esc(m.nome || 'Módulo') + '</div>' +
+            '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _esc(m.descricao || 'Módulo criado no painel admin') + '</div>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;justify-content:space-between">' +
           price +
-          '<span class="ac-link" style="font-size:13px;font-weight:600">Abrir →</span>' +
+          '<span style="color:#a855f7;font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px">Abrir <span style="font-size:16px">→</span></span>' +
         '</div>';
-      card.addEventListener('click', () => openModule('custom_' + m.id));
-      // Insert before hardcoded cards so custom modules appear at top
-      if(firstCard) list.insertBefore(card, firstCard);
+      card.addEventListener('click', () => {
+        console.log('%c[CM] ✦ CLICK no card customizado: ' + m.nome + ' (ID:' + m.id + ') → openModule("custom_' + m.id + '")','color:#a855f7;font-weight:bold;font-size:14px;background:#faf5ff;padding:4px');
+        openModule('custom_' + m.id);
+      });
+      if(firstHardcoded) list.insertBefore(card, firstHardcoded);
       else list.appendChild(card);
     });
+
+    // ── Separator between custom and hardcoded ──
+    if(firstHardcoded){
+      const sep = document.createElement('div');
+      sep.style.cssText = 'display:flex;align-items:center;gap:10px;margin:16px 0 12px;padding:0 4px';
+      sep.innerHTML = '<div style="flex:1;height:1px;background:var(--bd)"></div><span style="font-size:11px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap">Módulos Padrão</span><div style="flex:1;height:1px;background:var(--bd)"></div>';
+      list.insertBefore(sep, firstHardcoded);
+    }
   } catch(e){
-    console.warn('Exceção ao carregar módulos customizados:', e);
+    console.error('%c[CM] EXCEÇÃO ao carregar módulos: ' + e.message,'color:red;font-weight:bold;font-size:14px');
+    console.error(e);
   }
 }
 window._loadCustomModules = _loadCustomModules;

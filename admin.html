@@ -2184,6 +2184,22 @@ tbody tr:hover{background:#f8fafb}
             <option value="numero_seq">🔢 Nº sequencial</option>
             <option value="lookup">🔍 Lookup (busca)</option>
           </optgroup>
+          <optgroup label="Interativos (CNH)">
+            <option value="button_group">🔘 Grupo de botões</option>
+            <option value="toggle_cards">🃏 Toggle cards</option>
+            <option value="chips">🏷️ Chips (multi-select)</option>
+            <option value="generate">✦ Auto-gerar valor</option>
+            <option value="password">🔒 Senha com confirmar</option>
+            <option value="estado">🗺️ Estado (UF)</option>
+            <option value="color">🎨 Seletor de cor</option>
+            <option value="email">📧 Email</option>
+            <option value="url">🔗 URL</option>
+            <option value="range">📊 Range / Slider</option>
+          </optgroup>
+          <optgroup label="Layout">
+            <option value="separator">── Separador</option>
+            <option value="info">ℹ️ Banner info</option>
+          </optgroup>
           <optgroup label="PDF Estáticos">
             <option value="pdf_line">— Linha no PDF</option>
             <option value="pdf_rect">▢ Retângulo no PDF</option>
@@ -4740,7 +4756,7 @@ function renderModulePanel(){
 // ══════════════════════════════════════════════════════════════
 let _modBuilderState = null;
 let _veZoom = 1, _vePage = 0, _veSelected = -1, _veCopiedFmt = null;
-const FIELD_TYPE_ICONS = {texto:'📝',numero:'🔢',select:'📋',data:'📅',foto:'📷',assinatura:'✍️',cpf:'🪪',telefone:'📱',email:'📧',textarea:'📄',checkbox:'☑️',moeda:'💰',hora:'🕐',data_auto:'📅',endereco:'📍',cid:'🩺',crm:'🏥',checkbox_visual:'☑',radio_visual:'◉',imagem_estatica:'🖼️',barcode:'📊',qrcode:'📱',calculado:'🔢',tabela:'📋',numero_seq:'🔢',lookup:'🔍',data_formula:'📅',pdf_line:'—',pdf_rect:'▢',pdf_checkbox:'☑',pdf_barcode:'▐▌'};
+const FIELD_TYPE_ICONS = {texto:'📝',numero:'🔢',select:'📋',data:'📅',foto:'📷',assinatura:'✍️',cpf:'🪪',telefone:'📱',email:'📧',textarea:'📄',checkbox:'☑️',moeda:'💰',hora:'🕐',data_auto:'📅',endereco:'📍',cid:'🩺',crm:'🏥',checkbox_visual:'☑',radio_visual:'◉',imagem_estatica:'🖼️',barcode:'📊',qrcode:'📱',calculado:'🔢',tabela:'📋',numero_seq:'🔢',lookup:'🔍',data_formula:'📅',pdf_line:'—',pdf_rect:'▢',pdf_checkbox:'☑',pdf_barcode:'▐▌',button_group:'🔘',toggle_cards:'🃏',chips:'🏷️',generate:'✦',password:'🔒',estado:'🗺️',color:'🎨',url:'🔗',range:'📊',separator:'──',info:'ℹ️'};
 
 // Module builder sidebar navigation
 document.querySelectorAll('.mb-nav-item[data-mbnav]').forEach(nav => {
@@ -5126,6 +5142,16 @@ function _showTypeOpts(tipo){
     pdf_rect: '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px"><div class="field"><label>Largura</label><input class="input" id="feRectW" type="number" value="200"></div><div class="field"><label>Altura</label><input class="input" id="feRectH" type="number" value="30"></div><div class="field"><label>Cor preenchimento</label><input class="input" id="feRectFill" type="color" value="#ffffff" style="height:36px;cursor:pointer"></div><div class="field"><label>Cor borda</label><input class="input" id="feRectBorder" type="color" value="#000000" style="height:36px;cursor:pointer"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Espessura borda</label><input class="input" id="feRectBorderW" type="number" value="1" min="0" step="0.5"></div><div class="field"><label>Raio borda (px)</label><input class="input" id="feRectRadius" type="number" value="0" min="0"></div></div>',
     pdf_checkbox: '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div class="field"><label>Tamanho (px)</label><input class="input" id="fePdfCbSize" type="number" value="12" min="6"></div><div class="field"><label>Símbolo</label><select class="select" id="fePdfCbSymbol"><option value="✓">✓ Check</option><option value="✗">✗ Xis</option><option value="●">● Círculo</option><option value="■">■ Quadrado</option></select></div><div class="field"><label>Cor</label><input class="input" id="fePdfCbColor" type="color" value="#000000" style="height:36px;cursor:pointer"></div></div><div class="field"><label>Campo condicional (checked se)</label><input class="input" id="fePdfCbField" placeholder="Ex: sexo == Masculino"></div>',
     pdf_barcode: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Largura (px)</label><input class="input" id="fePdfBarcodeW" type="number" value="200"></div><div class="field"><label>Altura (px)</label><input class="input" id="fePdfBarcodeH" type="number" value="40"></div></div><div class="field"><label>Seed/Fonte</label><select class="select" id="fePdfBarcodeSeed"><option value="cpf">CPF do documento</option><option value="seq">Nº sequencial</option><option value="random">Aleatório</option><option value="custom">Campo customizado</option></select></div><div class="muted" style="font-size:11px">Barcode decorativo no PDF (inspirado no drawBarcode do prontuario.js).</div>',
+    button_group: '<div class="field"><label>Opções (uma por linha)</label><textarea class="input" id="feBtnGroupOpts" rows="3" placeholder="Masculino&#10;Feminino&#10;Outro"></textarea></div><div class="muted" style="font-size:11px">Botões toggle — como seletor de sexo na CNH. Cliente clica para selecionar.</div>',
+    toggle_cards: '<div class="field"><label>Opções (uma por linha, formato: valor|emoji|desc)</label><textarea class="input" id="feToggleOpts" rows="3" placeholder="Definitiva|🪪|CNH sem validade&#10;Provisória|⏳|Primeira habilitação"></textarea></div><div class="muted" style="font-size:11px">Cards grandes estilo toggle — como seletor Definitiva/Provisória da CNH.</div>',
+    chips: '<div class="field"><label>Opções de chips (uma por linha)</label><textarea class="input" id="feChipOpts" rows="4" placeholder="EAR&#10;MOPP&#10;Estrangeiro&#10;PPD"></textarea></div><div class="muted" style="font-size:11px">Chips multi-select — como observações da CNH. Cliente pode marcar vários.</div>',
+    generate: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>Prefixo</label><input class="input" id="feGenPrefixNew" placeholder="Ex: BR"></div><div class="field"><label>Comprimento</label><input class="input" id="feGenMaxLenNew" type="number" value="10" min="1"></div></div><div class="field"><label>Charset</label><select class="select" id="feGenCharsetNew"><option value="alphanumeric">Alfanumérico</option><option value="digits">Apenas dígitos</option><option value="letters">Apenas letras</option></select></div><div class="field"><label>Modo</label><select class="select" id="feGenModeNew"><option value="random">Aleatório</option><option value="seq">Sequencial</option></select></div><div class="muted" style="font-size:11px">Campo com botão ✦ Gerar — como registro/espelho/RENACH da CNH.</div>',
+    password: '<div class="muted" style="font-size:11px">Campo senha com confirmar + mostrar/ocultar — como senha do app CNH. Renderiza dois inputs + toggle de visibilidade.</div>',
+    estado: '<div class="field"><label>Campo de sincronização (UF)</label><input class="input" id="feEstadoSync" placeholder="Ex: uf (preenche sigla automaticamente)"></div><div class="muted" style="font-size:11px">Dropdown com 27 estados brasileiros — ao selecionar preenche automaticamente o campo UF vinculado.</div>',
+    color: '<div class="muted" style="font-size:11px">Seletor de cor com preview e input hexadecimal. Útil para campos de personalização.</div>',
+    range: '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div class="field"><label>Mínimo</label><input class="input" id="feRangeMin" type="number" value="0"></div><div class="field"><label>Máximo</label><input class="input" id="feRangeMax" type="number" value="100"></div><div class="field"><label>Step</label><input class="input" id="feRangeStep" type="number" value="1" min="0.1" step="0.1"></div></div><div class="field"><label>Unidade</label><input class="input" id="feRangeUnit" placeholder="Ex: %, kg, cm"></div>',
+    separator: '<div class="field"><label>Texto do separador (opcional)</label><input class="input" id="feSepText" placeholder="Ex: ── Dados adicionais ──"></div>',
+    info: '<div class="field"><label>Texto do banner</label><textarea class="input" id="feInfoText" rows="2" placeholder="Texto informativo que aparece como um banner no formulário"></textarea></div><div class="field"><label>Ícone</label><input class="input" id="feInfoIcon" value="💡" placeholder="Emoji ou ícone"></div>',
   };
   if(opts[tipo]){
     content.innerHTML = opts[tipo];
@@ -5246,6 +5272,15 @@ function _openFieldEditor(idx){
   if(f.tipo === 'pdf_checkbox'){ if($('fePdfCbSize')) $('fePdfCbSize').value=f.pdf_cb_size||12; if($('fePdfCbSymbol')) $('fePdfCbSymbol').value=f.pdf_cb_symbol||'✓'; if($('fePdfCbColor')) $('fePdfCbColor').value=f.pdf_cb_color||'#000000'; if($('fePdfCbField')) $('fePdfCbField').value=f.pdf_cb_field||''; }
   if(f.tipo === 'pdf_barcode'){ if($('fePdfBarcodeW')) $('fePdfBarcodeW').value=f.pdf_barcode_w||200; if($('fePdfBarcodeH')) $('fePdfBarcodeH').value=f.pdf_barcode_h||40; if($('fePdfBarcodeSeed')) $('fePdfBarcodeSeed').value=f.pdf_barcode_seed||'cpf'; }
   if(f.tipo === 'numero_seq' && $('feSeqFmt')) $('feSeqFmt').value = f.seq_fmt||'simple';
+  // ── New CNH-style types ──
+  if(f.tipo === 'button_group' && $('feBtnGroupOpts')) $('feBtnGroupOpts').value = (f.options||[]).join('\n');
+  if(f.tipo === 'toggle_cards' && $('feToggleOpts')) $('feToggleOpts').value = (f.options||[]).join('\n');
+  if(f.tipo === 'chips' && $('feChipOpts')) $('feChipOpts').value = (f.options||[]).join('\n');
+  if(f.tipo === 'generate'){ if($('feGenPrefixNew')) $('feGenPrefixNew').value=f.genPrefix||''; if($('feGenMaxLenNew')) $('feGenMaxLenNew').value=f.genMaxLen||10; if($('feGenCharsetNew')) $('feGenCharsetNew').value=f.genCharset||'alphanumeric'; if($('feGenModeNew')) $('feGenModeNew').value=f.genMode||'random'; }
+  if(f.tipo === 'estado' && $('feEstadoSync')) $('feEstadoSync').value = f.syncTarget||'';
+  if(f.tipo === 'range'){ if($('feRangeMin')) $('feRangeMin').value=f.rangeMin||0; if($('feRangeMax')) $('feRangeMax').value=f.rangeMax||100; if($('feRangeStep')) $('feRangeStep').value=f.rangeStep||1; if($('feRangeUnit')) $('feRangeUnit').value=f.rangeUnit||''; }
+  if(f.tipo === 'separator' && $('feSepText')) $('feSepText').value = f.sepText||'';
+  if(f.tipo === 'info'){ if($('feInfoText')) $('feInfoText').value=f.infoText||''; if($('feInfoIcon')) $('feInfoIcon').value=f.infoIcon||'💡'; }
   if(f.tipo === 'checkbox_visual'){ if($('feCbSymbol')) $('feCbSymbol').value=f.cb_symbol||'✓'; if($('feCbSize')) $('feCbSize').value=f.cb_size||14; }
   if(f.tipo === 'radio_visual' && $('feRadioOpts')) $('feRadioOpts').value = (f.radio_opts||[]).join('\n');
   openM('mFieldEditor');
@@ -5255,7 +5290,7 @@ $('btnAddField').addEventListener('click', () => _openFieldEditor(-1));
 // Quick-add field (from toolbar)
 function _mbQuickAdd(tipo){
   const m = _modBuilderState; if(!m) return;
-  const labels = {texto:'Texto',cpf:'CPF',data:'Data',telefone:'Telefone',email:'Email',numero:'Número',foto:'Foto',assinatura:'Assinatura',select:'Lista',textarea:'Área de texto'};
+  const labels = {texto:'Texto',cpf:'CPF',data:'Data',telefone:'Telefone',email:'Email',numero:'Número',foto:'Foto',assinatura:'Assinatura',select:'Lista',textarea:'Área de texto',button_group:'Grupo botões',toggle_cards:'Toggle cards',chips:'Chips',generate:'Auto-gerar',password:'Senha',estado:'Estado',color:'Cor',url:'URL',range:'Range',separator:'Separador',info:'Info banner'};
   const idx = m.campos.length;
   m.campos.push({label:(labels[tipo]||tipo)+' '+(idx+1),tipo:tipo,obrigatorio:false,placeholder:'',valor_padrao:'',validacao:'',grupo:'',mascara:'',hidden:false,tooltip:''});
   m.coordenadas.push({x:50,y:50+idx*30,fontSize:12,fontFamily:'Helvetica',color:'#000000',rotation:0,maxWidth:200,h:20,pagina:1,opacity:100,lineHeight:1.2,zIndex:0,bold:false,italic:false,textAlign:'left'});
@@ -5465,6 +5500,15 @@ $('feSalvar').addEventListener('click', () => {
   if(tipo === 'qrcode') { f.qr_size = parseInt($('feQrSize')?.value)||100; f.qr_source = $('feQrSource')?.value||'cpf'; }
   if(tipo === 'numero_seq') { f.seq_fmt = $('feSeqFmt')?.value||'simple'; }
   if(tipo === 'imagem_estatica') { f.static_w = parseInt($('feStaticW')?.value)||100; f.static_h = parseInt($('feStaticH')?.value)||100; }
+  // ── New CNH-style types ──
+  if(tipo === 'button_group' && $('feBtnGroupOpts')) f.options = $('feBtnGroupOpts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(tipo === 'toggle_cards' && $('feToggleOpts')) f.options = $('feToggleOpts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(tipo === 'chips' && $('feChipOpts')) f.options = $('feChipOpts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(tipo === 'generate') { f.genPrefix = $('feGenPrefixNew')?.value?.trim()||''; f.genMaxLen = parseInt($('feGenMaxLenNew')?.value)||10; f.genCharset = $('feGenCharsetNew')?.value||'alphanumeric'; f.genMode = $('feGenModeNew')?.value||'random'; }
+  if(tipo === 'estado') { f.syncTarget = $('feEstadoSync')?.value?.trim()||''; }
+  if(tipo === 'range') { f.rangeMin = parseFloat($('feRangeMin')?.value)||0; f.rangeMax = parseFloat($('feRangeMax')?.value)||100; f.rangeStep = parseFloat($('feRangeStep')?.value)||1; f.rangeUnit = $('feRangeUnit')?.value?.trim()||''; }
+  if(tipo === 'separator') { f.sepText = $('feSepText')?.value?.trim()||''; }
+  if(tipo === 'info') { f.infoText = $('feInfoText')?.value?.trim()||''; f.infoIcon = $('feInfoIcon')?.value?.trim()||'💡'; }
 
   const _bold = $('feCBold') ? $('feCBold').checked : false;
   const _italic = $('feCItalic') ? $('feCItalic').checked : false;

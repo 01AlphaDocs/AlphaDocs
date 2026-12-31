@@ -340,7 +340,7 @@ tbody tr:hover{background:#f8fafb}
 .pdf-field-marker .fm-coords{position:absolute;top:-16px;left:0;font-size:8px;color:#ef4444;white-space:nowrap;pointer-events:none;display:none}
 .pdf-field-marker.dragging .fm-coords{display:block}
 /* ── HORIZONTAL Visual Editor — Figma-style ── */
-.ve-studio{display:flex;flex-direction:column;height:calc(92vh - 140px);min-height:520px;border:1px solid #2a2a4a;border-radius:12px;overflow:hidden;background:#1a1a2e;position:relative}
+.ve-studio{display:flex;flex-direction:column;height:calc(100vh - 160px);min-height:520px;border:1px solid #2a2a4a;border-radius:12px;overflow:hidden;background:#1a1a2e;position:relative}
 /* Top toolbar — horizontal, scrollable */
 .ve-topbar{display:flex;align-items:center;gap:0;padding:0;background:#0d0d1f;border-bottom:1px solid #2a2a4a;flex-shrink:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .ve-topbar::-webkit-scrollbar{display:none}
@@ -509,12 +509,64 @@ tbody tr:hover{background:#f8fafb}
 @media(max-width:860px){.chart-grid-3{grid-template-columns:1fr}.chart-grid-2{grid-template-columns:1fr}}
 
 /* ── Module builder tabs ── */
+/* ── Module builder: full-screen pro layout ── */
+.mb-fullscreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;flex-direction:column}
+.mb-fullscreen.open{display:flex}
+.mb-topbar{display:flex;align-items:center;gap:10px;padding:0 16px;height:48px;background:var(--cd);border-bottom:1px solid var(--bd);flex-shrink:0}
+.mb-topbar .mb-title-row{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.mb-topbar .mb-mod-icon{font-size:22px}
+.mb-topbar .mb-mod-name{font-size:15px;font-weight:800;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.mb-topbar .mb-mod-status{font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.mb-topbar .mb-actions{display:flex;gap:6px;align-items:center;margin-left:auto}
+.mb-body{display:flex;flex:1;overflow:hidden}
+.mb-sidebar{width:200px;background:var(--bg2);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.mb-nav-item{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:12px;font-weight:600;color:var(--sf);cursor:pointer;border-left:3px solid transparent;transition:all .12s}
+.mb-nav-item:hover{background:rgba(37,99,235,.06);color:var(--tx)}
+.mb-nav-item.on{background:rgba(37,99,235,.1);color:var(--g1);border-left-color:var(--g1);font-weight:700}
+.mb-nav-item .nav-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.mb-nav-item .nav-badge{margin-left:auto;font-size:9px;font-weight:800;background:rgba(37,99,235,.15);color:var(--g1);padding:1px 6px;border-radius:99px}
+.mb-nav-sep{height:1px;background:var(--bd);margin:4px 14px}
+.mb-nav-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mt);padding:12px 14px 4px;user-select:none}
+.mb-content{flex:1;overflow-y:auto;padding:20px 24px;min-width:0}
+.mb-content .mb-section{max-width:800px}
+.mb-content .mb-section-title{font-size:16px;font-weight:800;color:var(--tx);margin-bottom:4px}
+.mb-content .mb-section-desc{font-size:12px;color:var(--mt);margin-bottom:16px}
+.mb-content .mb-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mb-content .mb-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.mb-content .mb-grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+@media(max-width:768px){
+.mb-content .mb-grid-2,.mb-content .mb-grid-3,.mb-content .mb-grid-4{grid-template-columns:1fr}
+.mb-sidebar{width:52px}.mb-nav-item span:not(.nav-icon){display:none}.mb-nav-item .nav-badge{display:none}
+}
 .mb-tabs{display:flex;border-bottom:2px solid var(--bd);gap:0}
 .mb-tab{padding:8px 16px;border:0;background:none;font-size:13px;font-weight:700;color:var(--mt);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s}
 .mb-tab:hover{color:var(--tx)}
 .mb-tab.on{color:var(--g1);border-bottom-color:var(--g1)}
 .mb-tab-content{display:none}
 .mb-tab-content.on{display:block}
+/* Field cards in Campos tab */
+.mb-field-card{background:var(--cd);border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;transition:all .12s;position:relative;overflow:hidden}
+.mb-field-card:hover{border-color:var(--g2);box-shadow:0 2px 8px rgba(37,99,235,.08)}
+.mb-field-card.field-card-multi{border-color:var(--g1);background:rgba(37,99,235,.04)}
+.mb-field-card-header{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.mb-field-card-icon{font-size:16px;width:24px;text-align:center;flex-shrink:0}
+.mb-field-card-info{flex:1;min-width:0}
+.mb-field-card-name{font-size:13px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-field-card-meta{font-size:10px;color:var(--mt);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-field-card-actions{display:flex;gap:2px;flex-shrink:0;opacity:.3;transition:opacity .12s}
+.mb-field-card:hover .mb-field-card-actions{opacity:1}
+.mb-field-group-header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(37,99,235,.06);border:1px solid rgba(37,99,235,.12);border-radius:8px;margin:12px 0 6px;font-size:11px;font-weight:800;color:var(--g1);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.mb-field-group-header .fgh-toggle{transition:transform .2s;font-size:10px}
+.mb-field-group-header .fgh-toggle.open{transform:rotate(90deg)}
+.mb-field-group-header .fgh-count{margin-left:auto;font-size:9px;font-weight:700;opacity:.6}
+/* Quick-add toolbar for fields */
+.mb-quick-add{display:flex;gap:4px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--bd);margin-bottom:12px}
+.mb-qa-btn{padding:5px 10px;border:1px dashed var(--bd);border-radius:8px;background:transparent;color:var(--sf);font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .12s}
+.mb-qa-btn:hover{border-color:var(--g1);color:var(--g1);border-style:solid;background:rgba(37,99,235,.04)}
+/* PDF preview improved */
+.mb-pdf-area{background:#f1f5f9;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.mb-pdf-toolbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--cd);border-bottom:1px solid var(--bd)}
+.mb-pdf-canvas-wrap{display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;max-height:500px;background:repeating-conic-gradient(#f0f0f0 0% 25%, #fff 0% 50%) 50% / 16px 16px}
 
 /* ── Live Preview Panel ── */
 .mb-live-wrap{display:flex;gap:16px;min-height:480px}
@@ -1599,110 +1651,157 @@ tbody tr:hover{background:#f8fafb}
   </div>
 </div>
 
-<!-- Modal Module Builder -->
-<div class="overlay hidden" id="mModBuilder">
-  <div class="modal" style="max-width:1060px;max-height:92vh;overflow:auto">
-    <div class="modal-h"><h2 id="mbTitle">Criar / Editar Módulo</h2><button class="btn btn-ghost btn-sm" id="mbDuplicar" title="Duplicar módulo" style="margin-left:auto">📋 Duplicar</button><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
-    <div class="mb-tabs" id="mbTabs">
-      <button class="mb-tab on" data-mbtab="identity">Identidade</button>
-      <button class="mb-tab" data-mbtab="pdf">PDF Base</button>
-      <button class="mb-tab" data-mbtab="fields">Campos</button>
-      <button class="mb-tab" data-mbtab="visual">Editor Visual</button>
-      <button class="mb-tab" data-mbtab="rules">Regras</button>
-      <button class="mb-tab" data-mbtab="validation">Validação</button>
-      <button class="mb-tab" data-mbtab="watermark">Marca d'água</button>
-      <button class="mb-tab" data-mbtab="livepreview" style="color:var(--ok)">👁️ Live</button>
+<!-- Module Builder — Full Screen Pro Layout -->
+<div class="mb-fullscreen" id="mModBuilder">
+  <!-- Top Bar -->
+  <div class="mb-topbar">
+    <div class="mb-title-row">
+      <span class="mb-mod-icon" id="mbIconPreview">📦</span>
+      <span class="mb-mod-name" id="mbNamePreview">Novo módulo</span>
+      <span class="mb-mod-status" id="mbStatusBadge" style="background:rgba(234,179,8,.15);color:#eab308">Rascunho</span>
     </div>
-    <div class="modal-b" style="display:flex;flex-direction:column;gap:16px;min-height:400px">
+    <div class="mb-actions">
+      <button class="btn btn-ghost btn-sm" id="mbDuplicar" title="Duplicar módulo">📋 Duplicar</button>
+      <button class="btn btn-warn btn-sm" id="mbTestFill">🧪 Testar</button>
+      <button class="btn btn-info btn-sm" id="mbSalvar">💾 Salvar módulo</button>
+      <button class="btn btn-ghost btn-sm" id="mbClose" title="Fechar">✕</button>
+    </div>
+  </div>
+  <!-- Body: Sidebar + Content -->
+  <div class="mb-body">
+    <div class="mb-sidebar">
+      <div class="mb-nav-label">Configuração</div>
+      <div class="mb-nav-item on" data-mbnav="identity"><span class="nav-icon">🏷️</span><span>Identidade</span></div>
+      <div class="mb-nav-item" data-mbnav="pdf"><span class="nav-icon">📄</span><span>PDF Base</span></div>
+      <div class="mb-nav-label">Formulário</div>
+      <div class="mb-nav-item" data-mbnav="fields"><span class="nav-icon">📝</span><span>Campos</span><span class="nav-badge" id="mbNavFieldCount">0</span></div>
+      <div class="mb-nav-item" data-mbnav="visual"><span class="nav-icon">🎯</span><span>Editor Visual</span></div>
+      <div class="mb-nav-label">Comportamento</div>
+      <div class="mb-nav-item" data-mbnav="rules"><span class="nav-icon">⚙️</span><span>Regras</span></div>
+      <div class="mb-nav-item" data-mbnav="validation"><span class="nav-icon">✅</span><span>Validação</span></div>
+      <div class="mb-nav-item" data-mbnav="watermark"><span class="nav-icon">💧</span><span>Marca d'água</span></div>
+      <div class="mb-nav-sep"></div>
+      <div class="mb-nav-item" data-mbnav="livepreview"><span class="nav-icon">👁️</span><span>Live Preview</span></div>
+    </div>
+    <div class="mb-content">
 
       <div class="mb-tab-content on" id="mbTabIdentity">
-        <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:10px;margin-bottom:12px">
-          <div class="field"><label>Nome do módulo</label><input class="input" id="mbNome" placeholder="Ex: Atestado Médico"></div>
-          <div class="field"><label>Ícone</label><input class="input" id="mbIcone" value="📦" maxlength="4" style="text-align:center;font-size:20px"></div>
-          <div class="field"><label>Cor</label><input class="input" id="mbCor" type="color" value="#2563eb" style="height:40px;cursor:pointer"></div>
+        <div class="mb-section">
+          <div class="mb-section-title">Identidade do módulo</div>
+          <div class="mb-section-desc">Nome, aparência e configurações básicas do documento</div>
+          <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:10px;margin-bottom:14px">
+            <div class="field"><label>Nome do módulo</label><input class="input" id="mbNome" placeholder="Ex: Atestado Médico"></div>
+            <div class="field"><label>Ícone</label><input class="input" id="mbIcone" value="📦" maxlength="4" style="text-align:center;font-size:20px"></div>
+            <div class="field"><label>Cor</label><input class="input" id="mbCor" type="color" value="#2563eb" style="height:40px;cursor:pointer"></div>
+          </div>
+          <div class="field" style="margin-bottom:14px"><label>Descrição</label><input class="input" id="mbDesc" placeholder="Breve descrição do que este módulo faz"></div>
+          <div class="mb-grid-3" style="margin-bottom:14px">
+            <div class="field"><label>Categoria</label><select class="select" id="mbCategoria"><option value="saude">Saúde</option><option value="transporte">Transporte</option><option value="juridico">Jurídico</option><option value="educacao">Educação</option><option value="financeiro">Financeiro</option><option value="governo">Governo</option><option value="outro">Outro</option></select></div>
+            <div class="field"><label>Preço (créditos)</label><input class="input" id="mbPreco" type="number" min="0" value="1"></div>
+            <div class="field"><label>Status</label><select class="select" id="mbStatus"><option value="rascunho">Rascunho</option><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div>
+          </div>
+          <div class="section-t" style="margin-top:18px">Documento</div>
+          <div class="mb-grid-2">
+            <div class="field"><label>Nº de páginas</label><input class="input" id="mbPaginas" type="number" min="1" value="1"></div>
+            <div class="field"><label>Numeração sequencial</label><select class="select" id="mbSeqNum"><option value="">Desativada</option><option value="simple">Simples (1, 2, 3...)</option><option value="padded">Com zeros (00001, 00002...)</option><option value="prefix">Prefixo + nº (DOC-00001)</option></select></div>
+          </div>
+          <div class="field" style="margin-top:8px" id="mbSeqPrefixWrap" style="display:none"><label>Prefixo da numeração</label><input class="input" id="mbSeqPrefix" placeholder="DOC-"></div>
         </div>
-        <div class="field" style="margin-bottom:12px"><label>Descrição</label><input class="input" id="mbDesc" placeholder="Breve descrição do que este módulo faz"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
-          <div class="field"><label>Categoria</label><select class="select" id="mbCategoria"><option value="saude">Saúde</option><option value="transporte">Transporte</option><option value="juridico">Jurídico</option><option value="educacao">Educação</option><option value="outro">Outro</option></select></div>
-          <div class="field"><label>Preço (créditos)</label><input class="input" id="mbPreco" type="number" min="0" value="1"></div>
-          <div class="field"><label>Status</label><select class="select" id="mbStatus"><option value="rascunho">Rascunho</option><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
-          <div class="field"><label>Nº de páginas</label><input class="input" id="mbPaginas" type="number" min="1" value="1"></div>
-          <div class="field"><label>Numeração sequencial</label><select class="select" id="mbSeqNum"><option value="">Desativada</option><option value="simple">Simples (1, 2, 3...)</option><option value="padded">Com zeros (00001, 00002...)</option><option value="prefix">Prefixo + nº (DOC-00001)</option></select></div>
-        </div>
-        <div class="field" style="margin-top:8px" id="mbSeqPrefixWrap" style="display:none"><label>Prefixo da numeração</label><input class="input" id="mbSeqPrefix" placeholder="DOC-"></div>
       </div>
 
       <div class="mb-tab-content" id="mbTabPdf">
-        <div class="field" style="margin-bottom:14px">
-          <label>Upload do PDF que serve como base do documento</label>
-          <input type="file" accept=".pdf" id="mbPdfUpload" style="font-size:12px">
-          <div id="mbPdfStatus" class="muted" style="font-size:12px;margin-top:4px">Nenhum PDF carregado.</div>
-        </div>
-        <div id="mbPdfPreviewWrap" style="display:none">
-          <div class="section-t">Preview do PDF</div>
-          <div class="pdf-editor-toolbar">
-            <span class="muted" style="font-size:11px">Página:</span>
-            <button class="btn btn-ghost btn-sm" id="mbPdfPrevPage">◀</button>
-            <span id="mbPdfPageNum" style="font-size:12px;font-weight:700">1/1</span>
-            <button class="btn btn-ghost btn-sm" id="mbPdfNextPage">▶</button>
-            <div style="flex:1"></div>
-            <div class="zoom-controls">
-              <button class="btn btn-ghost" id="mbPdfZoomOut">−</button>
-              <span id="mbPdfZoomLevel">100%</span>
-              <button class="btn btn-ghost" id="mbPdfZoomIn">+</button>
+        <div class="mb-section">
+          <div class="mb-section-title">PDF Base</div>
+          <div class="mb-section-desc">O PDF que serve como modelo/template para o documento. Os campos serão posicionados sobre ele.</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg2);border:2px dashed var(--bd);border-radius:12px;margin-bottom:16px;cursor:pointer" onclick="document.getElementById('mbPdfUpload').click()">
+            <div style="font-size:28px">📄</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700;color:var(--tx)">Clique para selecionar PDF</div>
+              <div id="mbPdfStatus" style="font-size:11px;color:var(--mt);margin-top:2px">Nenhum PDF carregado. Arraste ou clique aqui.</div>
             </div>
+            <input type="file" accept=".pdf" id="mbPdfUpload" style="display:none">
           </div>
-          <div class="pdf-editor-wrap" style="max-height:400px;overflow:auto">
-            <canvas id="mbPdfCanvas" style="display:block"></canvas>
+          <div id="mbPdfPreviewWrap" style="display:none">
+            <div class="mb-pdf-area">
+              <div class="mb-pdf-toolbar">
+                <span style="font-size:11px;font-weight:700;color:var(--mt)">📄 Página:</span>
+                <button class="btn btn-ghost btn-sm" id="mbPdfPrevPage">◀</button>
+                <span id="mbPdfPageNum" style="font-size:12px;font-weight:700">1/1</span>
+                <button class="btn btn-ghost btn-sm" id="mbPdfNextPage">▶</button>
+                <div style="flex:1"></div>
+                <button class="btn btn-ghost btn-sm" id="mbPdfZoomOut">−</button>
+                <span id="mbPdfZoomLevel" style="font-size:11px;font-weight:700;min-width:40px;text-align:center">100%</span>
+                <button class="btn btn-ghost btn-sm" id="mbPdfZoomIn">+</button>
+              </div>
+              <div class="mb-pdf-canvas-wrap">
+                <canvas id="mbPdfCanvas" style="display:block;box-shadow:0 4px 20px rgba(0,0,0,.12)"></canvas>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="mb-tab-content" id="mbTabFields">
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap">
-          <button class="btn btn-info btn-sm" id="btnAddField">+ Campo</button>
-          <button class="btn btn-ghost btn-sm" id="btnAddFieldGroup">+ Seção</button>
-          <div style="position:relative;display:inline-block">
-            <button class="btn btn-ghost btn-sm" id="btnFieldPacks" title="Pacotes de campos prontos">📦 Pacotes</button>
-            <div class="mb-field-pack-menu" id="mbFieldPackMenu">
-              <div class="pack-item" data-pack="generic"><span>📄</span><div><b>Genérico</b><div class="pack-desc">Nome, Data, Assinatura</div></div></div>
-              <div class="pack-item" data-pack="doc"><span>🪪</span><div><b>Documento ID</b><div class="pack-desc">Nome, Foto, Assinatura, Data, Estado, Cidade</div></div></div>
-              <div class="pack-item" data-pack="medico"><span>🩺</span><div><b>Médico</b><div class="pack-desc">Nome, CRM, CID, Data, Assinatura</div></div></div>
-              <div class="pack-item" data-pack="endereco"><span>📍</span><div><b>Endereço</b><div class="pack-desc">CEP, Rua, Número, Bairro, Cidade, UF</div></div></div>
-            </div>
+        <div class="mb-section">
+          <div class="mb-section-title">Campos do formulário</div>
+          <div class="mb-section-desc">Adicione e organize os campos que o cliente vai preencher</div>
+          <!-- Quick add toolbar -->
+          <div class="mb-quick-add">
+            <button class="mb-qa-btn" id="btnAddField">➕ Campo</button>
+            <button class="mb-qa-btn" id="btnAddFieldGroup">📂 Seção</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('texto')">📝 Texto</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('cpf')">🪪 CPF</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('data')">📅 Data</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('telefone')">📞 Tel</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('email')">📧 Email</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('numero')">🔢 Nº</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('foto')">📷 Foto</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('assinatura')">✍️ Assin</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('select')">📋 Lista</button>
+            <button class="mb-qa-btn" onclick="_mbQuickAdd('textarea')">📄 Área</button>
           </div>
-          <div style="flex:1"></div>
-          <button class="btn btn-ghost btn-sm" id="btnUndo" title="Desfazer (Ctrl+Z)" style="font-size:14px;padding:2px 6px">↩️</button>
-          <button class="btn btn-ghost btn-sm" id="btnRedo" title="Refazer (Ctrl+Shift+Z)" style="font-size:14px;padding:2px 6px">↪️</button>
-          <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer" title="Modo multi-seleção"><input type="checkbox" id="mbMultiSelectMode" style="width:13px;height:13px"> Multi</label>
-          <span class="muted" style="font-size:11px" id="mbFieldCount">0 campos</span>
+          <!-- Action bar -->
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+            <div style="position:relative;display:inline-block">
+              <button class="btn btn-ghost btn-sm" id="btnFieldPacks" title="Pacotes de campos prontos">📦 Pacotes</button>
+              <div class="mb-field-pack-menu" id="mbFieldPackMenu">
+                <div class="pack-item" data-pack="generic"><span>📄</span><div><b>Genérico</b><div class="pack-desc">Nome, Data, Assinatura</div></div></div>
+                <div class="pack-item" data-pack="doc"><span>🪪</span><div><b>Documento ID</b><div class="pack-desc">Nome, Foto, Assinatura, Data, Estado, Cidade</div></div></div>
+                <div class="pack-item" data-pack="medico"><span>🩺</span><div><b>Médico</b><div class="pack-desc">Nome, CRM, CID, Data, Assinatura</div></div></div>
+                <div class="pack-item" data-pack="endereco"><span>📍</span><div><b>Endereço</b><div class="pack-desc">CEP, Rua, Número, Bairro, Cidade, UF</div></div></div>
+              </div>
+            </div>
+            <div style="flex:1"></div>
+            <button class="btn btn-ghost btn-sm" id="btnUndo" title="Desfazer (Ctrl+Z)" style="font-size:14px;padding:2px 6px">↩️</button>
+            <button class="btn btn-ghost btn-sm" id="btnRedo" title="Refazer (Ctrl+Shift+Z)" style="font-size:14px;padding:2px 6px">↪️</button>
+            <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer" title="Modo multi-seleção"><input type="checkbox" id="mbMultiSelectMode" style="width:13px;height:13px"> Multi</label>
+            <span class="muted" style="font-size:11px" id="mbFieldCount">0 campos</span>
+          </div>
+          <!-- Search/filter bar -->
+          <div class="mb-search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="mbFieldSearch" placeholder="Buscar campos por nome, tipo ou seção..." autocomplete="off">
+          </div>
+          <!-- Batch edit bar -->
+          <div class="mb-batch-bar" id="mbBatchBar">
+            <span class="batch-count" id="mbBatchCount">0 selecionados</span>
+            <span class="batch-sep"></span>
+            <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('bold')" title="Toggle Negrito"><b>B</b></button>
+            <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('italic')" title="Toggle Itálico"><i>I</i></button>
+            <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('uppercase')" title="Toggle Maiúsculas" style="font-size:10px">AA</button>
+            <input type="color" id="mbBatchColor" title="Cor de todos" style="width:28px;height:24px;cursor:pointer;border:none;background:none">
+            <input type="number" id="mbBatchFontSize" placeholder="Tam" title="Tamanho de todos" style="width:50px;font-size:11px;padding:3px 6px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)" min="4" max="120">
+            <button class="btn btn-ghost btn-sm" onclick="_mbBatchNudgeFS(-1)" title="Diminuir fonte">A−</button>
+            <button class="btn btn-ghost btn-sm" onclick="_mbBatchNudgeFS(1)" title="Aumentar fonte">A+</button>
+            <select id="mbBatchAlign" title="Alinhamento" style="font-size:11px;padding:3px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)"><option value="">Align</option><option value="left">Esq</option><option value="center">Centro</option><option value="right">Dir</option></select>
+            <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('locked')" title="Toggle Travar">🔒</button>
+            <span class="batch-sep"></span>
+            <button class="btn btn-ghost btn-sm" onclick="_mbBatchDuplicate()" title="Duplicar selecionados">📋</button>
+            <button class="btn btn-danger btn-sm" onclick="_mbBatchDelete()" title="Remover selecionados">🗑</button>
+            <button class="btn btn-ghost btn-sm" onclick="_mbClearMultiSel()" title="Limpar seleção">✕</button>
+          </div>
+          <div id="mbFieldsList"></div>
         </div>
-        <!-- Search/filter bar -->
-        <div class="mb-search-bar">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="mbFieldSearch" placeholder="Buscar campos..." autocomplete="off">
-        </div>
-        <!-- Batch edit bar (shown when multi-selecting) -->
-        <div class="mb-batch-bar" id="mbBatchBar">
-          <span class="batch-count" id="mbBatchCount">0 selecionados</span>
-          <span class="batch-sep"></span>
-          <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('bold')" title="Toggle Negrito"><b>B</b></button>
-          <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('italic')" title="Toggle Itálico"><i>I</i></button>
-          <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('uppercase')" title="Toggle Maiúsculas" style="font-size:10px">AA</button>
-          <input type="color" id="mbBatchColor" title="Cor de todos" style="width:28px;height:24px;cursor:pointer;border:none;background:none">
-          <input type="number" id="mbBatchFontSize" placeholder="Tam" title="Tamanho de todos" style="width:50px;font-size:11px;padding:3px 6px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)" min="4" max="120">
-          <button class="btn btn-ghost btn-sm" onclick="_mbBatchNudgeFS(-1)" title="Diminuir fonte">A−</button>
-          <button class="btn btn-ghost btn-sm" onclick="_mbBatchNudgeFS(1)" title="Aumentar fonte">A+</button>
-          <select id="mbBatchAlign" title="Alinhamento" style="font-size:11px;padding:3px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx)"><option value="">Align</option><option value="left">Esq</option><option value="center">Centro</option><option value="right">Dir</option></select>
-          <button class="btn btn-ghost btn-sm" onclick="_mbBatchToggle('locked')" title="Toggle Travar">🔒</button>
-          <span class="batch-sep"></span>
-          <button class="btn btn-ghost btn-sm" onclick="_mbBatchDuplicate()" title="Duplicar selecionados">📋</button>
-          <button class="btn btn-danger btn-sm" onclick="_mbBatchDelete()" title="Remover selecionados">🗑</button>
-          <button class="btn btn-ghost btn-sm" onclick="_mbClearMultiSel()" title="Limpar seleção">✕</button>
-        </div>
-        <div id="mbFieldsList"></div>
       </div>
 
       <div class="mb-tab-content" id="mbTabVisual">
@@ -1822,13 +1921,17 @@ tbody tr:hover{background:#f8fafb}
       </div>
 
       <div class="mb-tab-content" id="mbTabRules">
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraBloqueioCpf" style="width:16px;height:16px"> Bloquear CPF duplicado</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraAssinatura" style="width:16px;height:16px"> Assinatura obrigatória</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraDataAuto" style="width:16px;height:16px"> Preencher data de emissão automaticamente</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="mbRegraNumSeq" style="width:16px;height:16px"> Numeração sequencial automática</label>
-          <div class="section-t" style="margin-top:12px">Limites</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="mb-section">
+          <div class="mb-section-title">Regras do módulo</div>
+          <div class="mb-section-desc">Comportamentos automáticos e restrições para este documento</div>
+          <div style="background:var(--bg2);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+            <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:4px 0"><input type="checkbox" id="mbRegraBloqueioCpf" style="width:16px;height:16px;accent-color:var(--g1)"> <span><b>Bloquear CPF duplicado</b><br><span style="font-size:11px;color:var(--mt)">Impede que o mesmo CPF gere mais de um documento</span></span></label>
+            <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:4px 0;border-top:1px solid var(--bd)"><input type="checkbox" id="mbRegraAssinatura" style="width:16px;height:16px;accent-color:var(--g1)"> <span><b>Assinatura obrigatória</b><br><span style="font-size:11px;color:var(--mt)">Cliente precisa assinar antes de gerar</span></span></label>
+            <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:4px 0;border-top:1px solid var(--bd)"><input type="checkbox" id="mbRegraDataAuto" style="width:16px;height:16px;accent-color:var(--g1)"> <span><b>Data de emissão automática</b><br><span style="font-size:11px;color:var(--mt)">Preenche a data automaticamente ao gerar</span></span></label>
+            <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:4px 0;border-top:1px solid var(--bd)"><input type="checkbox" id="mbRegraNumSeq" style="width:16px;height:16px;accent-color:var(--g1)"> <span><b>Numeração sequencial</b><br><span style="font-size:11px;color:var(--mt)">Adiciona número automático em cada documento</span></span></label>
+          </div>
+          <div class="section-t">Limites de uso</div>
+          <div class="mb-grid-2">
             <div class="field"><label>Limite diário por cliente</label><input class="input" id="mbRegraLimiteDia" type="number" min="0" value="0" placeholder="0 = ilimitado"></div>
             <div class="field"><label>Expiração do doc (dias)</label><input class="input" id="mbRegraExpiracao" type="number" min="0" value="0" placeholder="0 = sem expiração"></div>
           </div>
@@ -1836,33 +1939,62 @@ tbody tr:hover{background:#f8fafb}
       </div>
 
       <div class="mb-tab-content" id="mbTabValidation">
-        <div class="section-t" style="margin-bottom:12px">Validação por Etapa (Wizard)</div>
-        <p class="muted" style="font-size:12px;margin:0 0 14px">Agrupe campos em etapas. Cada etapa é validada antes de prosseguir. Deixe vazio para formulário único.</p>
-        <div id="mbValidationSteps"></div>
-        <button class="btn btn-ghost btn-sm" id="btnAddValidationStep" style="margin-top:8px">+ Adicionar etapa</button>
-        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
-          <div class="section-t" style="margin-bottom:10px">Regras de validação por campo</div>
-          <p class="muted" style="font-size:12px;margin:0 0 10px">Adicione regras extras de validação além do "obrigatório".</p>
-          <div id="mbFieldValidationList"></div>
-          <button class="btn btn-ghost btn-sm" id="btnAddFieldValidation" style="margin-top:8px">+ Regra de validação</button>
+        <div class="mb-section">
+          <div class="mb-section-title">Validação</div>
+          <div class="mb-section-desc">Configure etapas do formulário e regras de validação dos campos</div>
+          <div style="background:var(--bg2);border-radius:10px;padding:16px;margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <span style="font-size:16px">🧙</span>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--tx)">Wizard (etapas)</div>
+                <div style="font-size:11px;color:var(--mt)">Divida o formulário em passos. Cada etapa é validada antes de prosseguir.</div>
+              </div>
+            </div>
+            <div id="mbValidationSteps"></div>
+            <button class="btn btn-ghost btn-sm" id="btnAddValidationStep" style="margin-top:8px">+ Adicionar etapa</button>
+          </div>
+          <div style="background:var(--bg2);border-radius:10px;padding:16px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <span style="font-size:16px">🛡️</span>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--tx)">Regras por campo</div>
+                <div style="font-size:11px;color:var(--mt)">Validações extras além do "obrigatório" (regex, min/max, etc).</div>
+              </div>
+            </div>
+            <div id="mbFieldValidationList"></div>
+            <button class="btn btn-ghost btn-sm" id="btnAddFieldValidation" style="margin-top:8px">+ Regra de validação</button>
+          </div>
         </div>
       </div>
 
       <div class="mb-tab-content" id="mbTabWatermark">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px"><input type="checkbox" id="mbRegraMarca" checked style="width:16px;height:16px"> Ativar marca d'água na prévia</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="field"><label>Texto da marca d'água</label><input class="input" id="mbWmText" placeholder="PRÉVIA" value="PRÉVIA"></div>
-          <div class="field"><label>Cor</label><input class="input" id="mbWmColor" type="color" value="#ff0000" style="height:36px;cursor:pointer"></div>
+        <div class="mb-section">
+          <div class="mb-section-title">Marca d'água e imagens</div>
+          <div class="mb-section-desc">Proteção visual e elementos fixos que aparecem em todos os documentos</div>
+          <div style="background:var(--bg2);border-radius:10px;padding:16px;margin-bottom:16px">
+            <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;margin-bottom:14px"><input type="checkbox" id="mbRegraMarca" checked style="width:16px;height:16px;accent-color:var(--g1)"> <b>Ativar marca d'água na prévia</b></label>
+            <div class="mb-grid-2" style="margin-bottom:10px">
+              <div class="field"><label>Texto</label><input class="input" id="mbWmText" placeholder="PRÉVIA" value="PRÉVIA"></div>
+              <div class="field"><label>Cor</label><input class="input" id="mbWmColor" type="color" value="#ff0000" style="height:36px;cursor:pointer"></div>
+            </div>
+            <div class="mb-grid-3">
+              <div class="field"><label>Opacidade (%)</label><input class="input" id="mbWmOpacity" type="number" min="5" max="100" value="30"></div>
+              <div class="field"><label>Tamanho (px)</label><input class="input" id="mbWmSize" type="number" min="10" max="200" value="60"></div>
+              <div class="field"><label>Rotação (°)</label><input class="input" id="mbWmRotation" type="number" min="-90" max="90" value="-45"></div>
+            </div>
+          </div>
+          <div style="background:var(--bg2);border-radius:10px;padding:16px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <span style="font-size:16px">🖼️</span>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--tx)">Imagens estáticas no PDF</div>
+                <div style="font-size:11px;color:var(--mt)">Selos, carimbos, logos fixos em todos os documentos</div>
+              </div>
+            </div>
+            <div id="mbStaticImagesList"></div>
+            <button class="btn btn-ghost btn-sm" id="btnAddStaticImg" style="margin-top:8px">+ Adicionar imagem estática</button>
+          </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px">
-          <div class="field"><label>Opacidade (%)</label><input class="input" id="mbWmOpacity" type="number" min="5" max="100" value="30"></div>
-          <div class="field"><label>Tamanho (px)</label><input class="input" id="mbWmSize" type="number" min="10" max="200" value="60"></div>
-          <div class="field"><label>Rotação (°)</label><input class="input" id="mbWmRotation" type="number" min="-90" max="90" value="-45"></div>
-        </div>
-        <div class="section-t" style="margin-top:16px">Imagens estáticas no PDF</div>
-        <p class="muted" style="font-size:12px;margin:0 0 10px">Selos, carimbos, logos fixos que aparecem em todos os documentos deste módulo.</p>
-        <div id="mbStaticImagesList"></div>
-        <button class="btn btn-ghost btn-sm" id="btnAddStaticImg" style="margin-top:8px">+ Adicionar imagem estática</button>
       </div>
 
       <div class="mb-tab-content" id="mbTabLivepreview">
@@ -1895,14 +2027,9 @@ tbody tr:hover{background:#f8fafb}
         </div>
       </div>
 
-    </div>
-    <div class="modal-f">
-      <button class="btn btn-ghost" data-close>Cancelar</button>
-      <button class="btn btn-warn" id="mbTestFill">🧪 Testar</button>
-      <button class="btn btn-info" id="mbSalvar">Salvar módulo</button>
-    </div>
-  </div>
-</div>
+    </div><!-- /mb-content -->
+  </div><!-- /mb-body -->
+</div><!-- /mb-fullscreen -->
 
 <!-- Context Menu (visual editor) -->
 <div class="ve-ctx-menu" id="veCtxMenu">
@@ -4520,21 +4647,28 @@ function renderModulePanel(){
 // ══════════════════════════════════════════════════════════════
 let _modBuilderState = null;
 let _veZoom = 1, _vePage = 0, _veSelected = -1, _veCopiedFmt = null;
-const FIELD_TYPE_ICONS = {texto:'📝',numero:'🔢',select:'📋',data:'📅',foto:'📷',assinatura:'✍️',cpf:'🪪',telefone:'📱',textarea:'📄',checkbox:'☑️',moeda:'💰',hora:'🕐',data_auto:'📅',endereco:'📍',cid:'🩺',crm:'🏥',checkbox_visual:'☑',radio_visual:'◉',imagem_estatica:'🖼️',barcode:'📊',qrcode:'📱',calculado:'🔢',tabela:'📋',numero_seq:'🔢',lookup:'🔍',data_formula:'📅',pdf_line:'—',pdf_rect:'▢',pdf_checkbox:'☑',pdf_barcode:'▐▌'};
+const FIELD_TYPE_ICONS = {texto:'📝',numero:'🔢',select:'📋',data:'📅',foto:'📷',assinatura:'✍️',cpf:'🪪',telefone:'📱',email:'📧',textarea:'📄',checkbox:'☑️',moeda:'💰',hora:'🕐',data_auto:'📅',endereco:'📍',cid:'🩺',crm:'🏥',checkbox_visual:'☑',radio_visual:'◉',imagem_estatica:'🖼️',barcode:'📊',qrcode:'📱',calculado:'🔢',tabela:'📋',numero_seq:'🔢',lookup:'🔍',data_formula:'📅',pdf_line:'—',pdf_rect:'▢',pdf_checkbox:'☑',pdf_barcode:'▐▌'};
 
-// Module builder tabs
-document.querySelectorAll('#mbTabs .mb-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('#mbTabs .mb-tab').forEach(t => t.classList.remove('on'));
+// Module builder sidebar navigation
+document.querySelectorAll('.mb-nav-item[data-mbnav]').forEach(nav => {
+  nav.addEventListener('click', () => {
+    document.querySelectorAll('.mb-nav-item').forEach(n => n.classList.remove('on'));
     document.querySelectorAll('.mb-tab-content').forEach(c => c.classList.remove('on'));
-    tab.classList.add('on');
-    const target = tab.dataset.mbtab;
+    nav.classList.add('on');
+    const target = nav.dataset.mbnav;
     const contentId = {identity:'mbTabIdentity',pdf:'mbTabPdf',fields:'mbTabFields',visual:'mbTabVisual',rules:'mbTabRules',validation:'mbTabValidation',watermark:'mbTabWatermark',livepreview:'mbTabLivepreview'}[target];
     if(contentId) $(contentId).classList.add('on');
     if(target === 'visual') _renderVisualEditor();
     if(target === 'livepreview') _initLivePreview();
     else _closeLivePreview();
+    // Update field count badge
+    if(_modBuilderState) $('mbNavFieldCount').textContent = _modBuilderState.campos.length;
   });
+});
+// Close button
+if($('mbClose')) $('mbClose').addEventListener('click', () => {
+  $('mModBuilder').classList.remove('open');
+  document.body.style.overflow = '';
 });
 
 function openModuleBuilder(existing){
@@ -4556,17 +4690,26 @@ function openModuleBuilder(existing){
   if(typeof _modBuilderState.static_images === 'string') try { _modBuilderState.static_images = JSON.parse(_modBuilderState.static_images); } catch(e){ _modBuilderState.static_images = []; }
   if(typeof _modBuilderState.validation_steps === 'string') try { _modBuilderState.validation_steps = JSON.parse(_modBuilderState.validation_steps); } catch(e){ _modBuilderState.validation_steps = []; }
   if(typeof _modBuilderState.field_validations === 'string') try { _modBuilderState.field_validations = JSON.parse(_modBuilderState.field_validations); } catch(e){ _modBuilderState.field_validations = []; }
-  $('mbTitle').textContent = _modBuilderState.id ? 'Editar: ' + esc(_modBuilderState.nome) : 'Criar novo módulo';
+  // Update top bar
+  $('mbNamePreview').textContent = _modBuilderState.nome || 'Novo módulo';
+  $('mbIconPreview').textContent = _modBuilderState.icone || '📦';
+  const statusColors = {rascunho:'rgba(234,179,8,.15);color:#eab308',ativo:'rgba(34,197,94,.15);color:#22c55e',inativo:'rgba(239,68,68,.15);color:#ef4444'};
+  const sc = statusColors[_modBuilderState.status] || statusColors.rascunho;
+  $('mbStatusBadge').style.cssText = 'font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;background:' + sc;
+  $('mbStatusBadge').textContent = _modBuilderState.status || 'rascunho';
   $('mbDuplicar').style.display = _modBuilderState.id ? '' : 'none';
+  $('mbNavFieldCount').textContent = _modBuilderState.campos.length;
   _veZoom = 1; _vePage = 0; _veSelected = -1;
   _closeLivePreview();
-  // Reset to first tab
-  document.querySelectorAll('#mbTabs .mb-tab').forEach(t => t.classList.remove('on'));
+  // Reset to first nav item
+  document.querySelectorAll('.mb-nav-item').forEach(n => n.classList.remove('on'));
   document.querySelectorAll('.mb-tab-content').forEach(c => c.classList.remove('on'));
-  document.querySelector('#mbTabs .mb-tab').classList.add('on');
+  document.querySelector('.mb-nav-item[data-mbnav="identity"]').classList.add('on');
   $('mbTabIdentity').classList.add('on');
   _renderModuleBuilder();
-  openM('mModBuilder');
+  // Open full-screen
+  $('mModBuilder').classList.add('open');
+  document.body.style.overflow = 'hidden';
 }
 
 // Duplicate module
@@ -4617,7 +4760,24 @@ function _renderModuleBuilder(){
   _renderValidationSteps();
   _renderFieldValidations();
   _renderBuilderFields();
+  // Update top bar badge
+  $('mbNavFieldCount').textContent = m.campos.length;
 }
+
+// Live update top bar from identity fields
+['mbNome','mbIcone','mbStatus'].forEach(id => {
+  const el = $(id);
+  if(!el) return;
+  el.addEventListener('input', () => {
+    if(id === 'mbNome') $('mbNamePreview').textContent = el.value || 'Novo módulo';
+    if(id === 'mbIcone') $('mbIconPreview').textContent = el.value || '📦';
+    if(id === 'mbStatus'){
+      const sc = {rascunho:'rgba(234,179,8,.15);color:#eab308',ativo:'rgba(34,197,94,.15);color:#22c55e',inativo:'rgba(239,68,68,.15);color:#ef4444'}[el.value]||'rgba(234,179,8,.15);color:#eab308';
+      $('mbStatusBadge').style.cssText = 'font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;background:' + sc;
+      $('mbStatusBadge').textContent = el.value;
+    }
+  });
+});
 
 function _renderValidationSteps(){
   const m = _modBuilderState; if(!m) return;
@@ -4729,43 +4889,43 @@ function _renderBuilderFields(){
     html += items.map(({f, i}) => {
       const icon = FIELD_TYPE_ICONS[f.tipo] || '📝';
       const badges = [];
-      if(f.obrigatorio) badges.push('<span class="pill ok" style="font-size:9px;padding:1px 5px">req</span>');
-      if(f.condicional_campo) badges.push('<span class="pill info" style="font-size:9px;padding:1px 5px">cond</span>');
-      if(f.mascara || f.fmt) badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#6366f1;color:#fff">'+(f.fmt ? 'fmt:'+esc(f.fmt.slice(0,10)) : 'mask')+'</span>');
-      if(f.genMode && f.genMode !== 'off') badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#059669;color:#fff">gen:'+esc(f.genMode)+'</span>');
-      if(f.helpMsg) badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#d97706;color:#fff">msg</span>');
-      if(f.uppercase) badges.push('<span class="pill" style="font-size:9px;padding:1px 5px;background:#374151;color:#fff">ABC</span>');
+      if(f.obrigatorio) badges.push('<span style="display:inline-block;font-size:9px;padding:1px 6px;border-radius:8px;background:#059669;color:#fff;font-weight:600">obrigatório</span>');
+      if(f.condicional_campo) badges.push('<span style="display:inline-block;font-size:9px;padding:1px 6px;border-radius:8px;background:#6366f1;color:#fff">condicional</span>');
+      if(f.mascara || f.fmt) badges.push('<span style="display:inline-block;font-size:9px;padding:1px 6px;border-radius:8px;background:#8b5cf6;color:#fff">'+(f.fmt ? esc(f.fmt.slice(0,12)) : 'máscara')+'</span>');
+      if(f.genMode && f.genMode !== 'off') badges.push('<span style="display:inline-block;font-size:9px;padding:1px 6px;border-radius:8px;background:#0ea5e9;color:#fff">auto:'+esc(f.genMode)+'</span>');
+      if(f.uppercase) badges.push('<span style="display:inline-block;font-size:9px;padding:1px 6px;border-radius:8px;background:#374151;color:#fff">MAIÚSC</span>');
       const isSelected = _mbMultiSel.has(i);
-      const typeBadge = ['foto','assinatura','tabela','calculado','barcode','repetidor','data_auto','numero_seq'].includes(f.tipo) ?
-        `<span class="field-type-badge ${f.tipo}">${esc(f.tipo)}</span>` : '';
-      const lockBadge = m.coordenadas[i]?._locked ? '<span class="mb-lock-indicator">🔒</span>' : '';
+      const lockBadge = m.coordenadas[i]?._locked ? ' 🔒' : '';
       const c = m.coordenadas[i] || {};
-      const coordInfo = `<span class="muted" style="font-size:9px;margin-left:4px">x:${Math.round(c.x||0)} y:${Math.round(c.y||0)} ${c.fontSize||12}pt w:${c.maxWidth||200}</span>`;
-      return `<div class="card${isSelected?' field-card-multi':''}" style="margin-bottom:6px" data-field-idx="${i}">
-        <div class="card-b" style="display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap">
-          ${isMulti ? `<input type="checkbox" class="mb-multi-cb" data-multi-idx="${i}" ${isSelected?'checked':''} style="width:14px;height:14px;cursor:pointer">` : ''}
-          <span style="font-size:14px;cursor:grab" class="drag-handle" draggable="true" data-drag-idx="${i}">⠿</span>
-          <span style="font-size:14px">${icon}</span>
-          <div style="flex:1;min-width:100px">
-            <div style="font-weight:700;font-size:12.5px">${esc(f.label || 'Campo ' + (i+1))} ${typeBadge} ${lockBadge}</div>
-            <div class="muted" style="font-size:10px">${esc(f.tipo)} ${coordInfo} ${badges.join(' ')}</div>
+      const pg = c.pagina || 1;
+      return `<div class="mb-field-card${isSelected?' field-card-multi':''}" data-field-idx="${i}">
+        <div class="mb-field-card-header">
+          ${isMulti ? `<input type="checkbox" class="mb-multi-cb" data-multi-idx="${i}" ${isSelected?'checked':''} style="width:14px;height:14px;cursor:pointer;flex-shrink:0">` : ''}
+          <span style="cursor:grab;opacity:.5;font-size:12px;flex-shrink:0" class="drag-handle" draggable="true" data-drag-idx="${i}">⠿</span>
+          <span class="mb-field-card-icon">${icon}</span>
+          <div class="mb-field-card-info">
+            <div class="mb-field-card-name">${esc(f.label || 'Campo ' + (i+1))}${lockBadge}</div>
+            <div class="mb-field-card-meta">${esc(f.tipo)} · pág ${pg} · x:${Math.round(c.x||0)} y:${Math.round(c.y||0)} · ${c.fontSize||12}pt · w:${c.maxWidth||200}</div>
           </div>
-          <div style="display:flex;gap:3px;flex-wrap:wrap">
-            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="y" data-dir="-1" title="Y −1" style="padding:2px 5px;font-size:10px">↑</button>
-            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="y" data-dir="1" title="Y +1" style="padding:2px 5px;font-size:10px">↓</button>
-            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="x" data-dir="-1" title="X −1" style="padding:2px 5px;font-size:10px">←</button>
-            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="x" data-dir="1" title="X +1" style="padding:2px 5px;font-size:10px">→</button>
-            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="fs" data-dir="1" title="Font +0.5" style="padding:2px 5px;font-size:10px">A+</button>
-            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="fs" data-dir="-1" title="Font −0.5" style="padding:2px 5px;font-size:10px">A−</button>
-            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="w" data-dir="1" title="Width +5" style="padding:2px 5px;font-size:10px">W+</button>
-            <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="w" data-dir="-1" title="Width −5" style="padding:2px 5px;font-size:10px">W−</button>
-            <span style="width:1px;background:var(--bd);margin:0 2px"></span>
-            <button class="btn btn-ghost btn-sm" data-dup-field="${i}" title="Duplicar">📋</button>
-            <button class="btn btn-ghost btn-sm" data-move-up="${i}" title="Mover para cima" ${i===0?'disabled':''}>↑</button>
-            <button class="btn btn-ghost btn-sm" data-move-down="${i}" title="Mover para baixo" ${i===m.campos.length-1?'disabled':''}>↓</button>
-            <button class="btn btn-ghost btn-sm" data-edit-field="${i}">Editar</button>
-            <button class="btn btn-danger btn-sm" data-del-field="${i}" style="padding:3px 7px">✕</button>
+          <div class="mb-field-card-actions">
+            <button class="btn btn-ghost btn-sm" data-edit-field="${i}" title="Editar" style="padding:3px 8px;font-size:11px">✏️</button>
+            <button class="btn btn-ghost btn-sm" data-dup-field="${i}" title="Duplicar" style="padding:3px 6px;font-size:11px">📋</button>
+            <button class="btn btn-ghost btn-sm" data-move-up="${i}" title="↑" ${i===0?'disabled':''} style="padding:3px 5px;font-size:10px">▲</button>
+            <button class="btn btn-ghost btn-sm" data-move-down="${i}" title="↓" ${i===m.campos.length-1?'disabled':''} style="padding:3px 5px;font-size:10px">▼</button>
+            <button class="btn btn-danger btn-sm" data-del-field="${i}" style="padding:3px 6px;font-size:10px">✕</button>
           </div>
+        </div>
+        ${badges.length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;padding:0 12px 8px 42px">'+badges.join('')+'</div>' : ''}
+        <div style="display:flex;gap:2px;padding:0 12px 8px 42px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="x" data-dir="-1" title="X−1" style="padding:1px 4px;font-size:9px;min-width:0">←</button>
+          <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="x" data-dir="1" title="X+1" style="padding:1px 4px;font-size:9px;min-width:0">→</button>
+          <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="y" data-dir="-1" title="Y−1" style="padding:1px 4px;font-size:9px;min-width:0">↑</button>
+          <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="y" data-dir="1" title="Y+1" style="padding:1px 4px;font-size:9px;min-width:0">↓</button>
+          <span style="width:1px;background:var(--bd);margin:0 2px"></span>
+          <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="fs" data-dir="1" title="Font+" style="padding:1px 4px;font-size:9px;min-width:0">A+</button>
+          <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="fs" data-dir="-1" title="Font−" style="padding:1px 4px;font-size:9px;min-width:0">A−</button>
+          <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="w" data-dir="1" title="W+5" style="padding:1px 4px;font-size:9px;min-width:0">W+</button>
+          <button class="btn btn-ghost btn-sm" data-inline-nudge="${i}" data-axis="w" data-dir="-1" title="W−5" style="padding:1px 4px;font-size:9px;min-width:0">W−</button>
         </div>
       </div>`;
     }).join('');
@@ -4998,6 +5158,19 @@ function _openFieldEditor(idx){
   openM('mFieldEditor');
 }
 $('btnAddField').addEventListener('click', () => _openFieldEditor(-1));
+
+// Quick-add field (from toolbar)
+function _mbQuickAdd(tipo){
+  const m = _modBuilderState; if(!m) return;
+  const labels = {texto:'Texto',cpf:'CPF',data:'Data',telefone:'Telefone',email:'Email',numero:'Número',foto:'Foto',assinatura:'Assinatura',select:'Lista',textarea:'Área de texto'};
+  const idx = m.campos.length;
+  m.campos.push({label:(labels[tipo]||tipo)+' '+(idx+1),tipo:tipo,obrigatorio:false,placeholder:'',valor_padrao:'',validacao:'',grupo:'',mascara:'',hidden:false,tooltip:''});
+  m.coordenadas.push({x:50,y:50+idx*30,fontSize:12,fontFamily:'Helvetica',color:'#000000',rotation:0,maxWidth:200,h:20,pagina:1,opacity:100,lineHeight:1.2,zIndex:0,bold:false,italic:false,textAlign:'left'});
+  _pushHistory();
+  _renderBuilderFields();
+  $('mbNavFieldCount').textContent = m.campos.length;
+  toast(FIELD_TYPE_ICONS[tipo]+' '+(labels[tipo]||tipo)+' adicionado','ok');
+}
 
 // ═══ NUDGE CONTROLS ═══
 function _feNudge(prop, delta){
@@ -5880,7 +6053,8 @@ $('mbSalvar').addEventListener('click', async () => {
       if(error) throw error;
       logAction('cmod_criar', 'modulo', m.nome, m.campos.length + ' campos');
     }
-    closeM('mModBuilder');
+    $('mModBuilder').classList.remove('open');
+    document.body.style.overflow = '';
     toast(m.id ? 'Módulo atualizado!' : 'Módulo criado!', 'ok');
     await loadAll();
   } catch(e){ toast('Erro: ' + e.message, 'error'); }

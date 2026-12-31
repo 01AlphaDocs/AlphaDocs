@@ -609,10 +609,30 @@ window.showToast = function(msg, type){
     </div>
 
     <!-- O que dá pra gerar aqui, em concreto — não ícones genéricos -->
-    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:22px">
+    <div id="loginModuleChips" style="display:flex;flex-direction:column;gap:7px;margin-bottom:22px">
       <div class="doc-chip"><span class="ser">01·CNH</span><span class="lbl"><b>CNH Digital</b> com foto, assinatura e QR Code, modelo SENATRAN</span></div>
       <div class="doc-chip"><span class="ser">02·LAUDO</span><span class="lbl"><b>Laudo médico</b> Unimed, com CID e texto já pronto</span></div>
     </div>
+    <script>
+    // Load custom module chips on login screen (anon role, before login)
+    (async()=>{
+      try {
+        const { data } = await _supa.from('custom_modules')
+          .select('id,nome,icone,descricao').eq('status','ativo').order('created_at',{ascending:false}).limit(10);
+        if(data && data.length){
+          const host = document.getElementById('loginModuleChips');
+          if(!host) return;
+          data.forEach((m,i)=>{
+            const chip = document.createElement('div');
+            chip.className = 'doc-chip';
+            chip.style.borderColor = 'rgba(139,92,246,.3)';
+            chip.innerHTML = '<span class="ser" style="background:rgba(139,92,246,.2);color:#c4b5fd">'+(i+3).toString().padStart(2,'0')+'·'+(m.icone||'📄')+'</span><span class="lbl"><b>'+_esc(m.nome||'Módulo')+'</b> '+ _esc(m.descricao||'Módulo customizado')+'</span>';
+            host.appendChild(chip);
+          });
+        }
+      } catch(e){ /* silent on login screen */ }
+    })();
+    </script>
 
     <!-- Tabs -->
     <div style="display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:22px;border:1px solid rgba(255,255,255,.08)">
@@ -1675,8 +1695,39 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v3.0.0] Build com módulos customizados + tema completo','color:#22c55e;font-weight:bold;font-size:14px');
-      if(typeof window._loadCustomModules === 'function'){ window._loadCustomModules(); } else { console.error('[AlphaDocs] ERRO CRÍTICO: _loadCustomModules NÃO EXISTE — versão antiga sem suporte a módulos customizados!'); }
+      console.log('%c[AlphaDocs v3.1.0] Build com módulos customizados + tema completo','color:#22c55e;font-weight:bold;font-size:14px');
+      // Load custom modules with retry and visible feedback
+      (async function _loadCMWithRetry(){
+        const maxRetries = 3;
+        for(let attempt = 1; attempt <= maxRetries; attempt++){
+          try {
+            if(typeof window._loadCustomModules !== 'function'){
+              console.error('[CM] Tentativa '+attempt+': _loadCustomModules não definida, aguardando...');
+              await new Promise(r => setTimeout(r, 500));
+              continue;
+            }
+            await window._loadCustomModules();
+            // Verify cards actually appeared
+            const cmCards = document.querySelectorAll('.custom-module-card');
+            console.log('%c[CM] ✓ Carregamento OK — '+cmCards.length+' card(s) customizado(s) no DOM','color:#22c55e;font-weight:bold;font-size:14px');
+            if(cmCards.length > 0) return; // success
+            // If no cards but no error, modules might not exist in DB - that's OK
+            console.log('[CM] Nenhum card customizado encontrado (pode não haver módulos ativos).');
+            return;
+          } catch(e){
+            console.error('[CM] Tentativa '+attempt+' falhou:', e.message);
+            if(attempt < maxRetries) await new Promise(r => setTimeout(r, 1000 * attempt));
+          }
+        }
+        // All retries failed — show visible error on the module list
+        const list = document.getElementById('moduleList');
+        if(list){
+          const errBanner = document.createElement('div');
+          errBanner.style.cssText = 'background:linear-gradient(135deg,rgba(239,68,68,.15),rgba(239,68,68,.08));border:2px solid rgba(239,68,68,.4);border-radius:14px;padding:14px 16px;margin-bottom:14px;animation:fadeIn .3s';
+          errBanner.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">⚠️</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos customizados</div><div style="font-size:11px;color:#fb923c;margin-top:3px">Recarregue a página ou verifique sua conexão.</div></div></div>';
+          list.insertBefore(errBanner, list.firstChild);
+        }
+      })();
       _updatePreviaStatus();
     },400);
   }
@@ -2019,7 +2070,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
-    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.0.0 · Custom Modules + Full Theme ✓</div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.1.0 · Custom Modules + Full Theme ✓</div>
   </div>
 </div>
 
@@ -3507,24 +3558,28 @@ async function _cmRenderPdfPreview(pdfBytesArr){
 // ══════════════════════════════════════
 async function _loadCustomModules(){
   try {
-    console.log('%c[CM] Carregando módulos customizados...','color:#a855f7;font-weight:bold');
+    console.log('%c[CM] ► Carregando módulos customizados...','color:#a855f7;font-weight:bold;font-size:14px');
+    // Remove any previous custom module elements (avoid duplicates on retry)
+    document.querySelectorAll('.custom-module-card, #cm-section-header, #cm-separator').forEach(el => el.remove());
+
     const { data, error } = await _supa.from('custom_modules')
       .select('id,nome,icone,cor,descricao,categoria,preco_creditos,status')
       .eq('status','ativo')
       .order('created_at',{ascending:false});
     if(error){
-      console.error('%c[CM] ERRO ao carregar módulos customizados: ' + error.message,'color:red;font-weight:bold;font-size:14px');
+      console.error('%c[CM] ✗ ERRO ao carregar módulos: ' + error.message,'color:red;font-weight:bold;font-size:16px');
       const list = document.getElementById('moduleList');
       if(list){
         const errDiv = document.createElement('div');
-        errDiv.style.cssText = 'background:rgba(239,68,68,.1);border:2px solid rgba(239,68,68,.3);border-radius:14px;padding:16px;margin-bottom:14px;font-size:13px;color:#f87171';
-        errDiv.innerHTML = '<b>Erro ao carregar módulos customizados</b><br><span style="opacity:.7;font-size:11px">' + _esc(error.message) + '</span>';
+        errDiv.className = 'custom-module-card';
+        errDiv.style.cssText = 'background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(239,68,68,.06));border:2px solid rgba(239,68,68,.4);border-radius:14px;padding:16px;margin-bottom:14px';
+        errDiv.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">❌</span><div><div style="font-size:13px;font-weight:700;color:#f87171">Erro ao carregar módulos customizados</div><div style="font-size:11px;color:var(--mt);margin-top:3px">' + _esc(error.message) + '</div><button onclick="window._loadCustomModules()" style="margin-top:8px;background:#7c3aed;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">🔄 Tentar novamente</button></div></div>';
         list.insertBefore(errDiv, list.firstChild);
       }
-      return;
+      throw new Error('DB error: ' + error.message);
     }
     if(!data || !data.length){
-      console.log('[CM] Nenhum módulo customizado ativo encontrado.');
+      console.log('%c[CM] ℹ Nenhum módulo customizado ativo no banco.','color:#f59e0b;font-weight:bold;font-size:13px');
       return;
     }
     console.log('%c[CM] ✓ ' + data.length + ' módulo(s) customizado(s): ' + data.map(m=>m.nome+' (ID:'+m.id+')').join(', '),'color:#22c55e;font-weight:bold;font-size:13px');
@@ -3580,6 +3635,7 @@ async function _loadCustomModules(){
     // ── Separator between custom and hardcoded ──
     if(firstHardcoded){
       const sep = document.createElement('div');
+      sep.id = 'cm-separator';
       sep.style.cssText = 'display:flex;align-items:center;gap:10px;margin:16px 0 12px;padding:0 4px';
       sep.innerHTML = '<div style="flex:1;height:1px;background:var(--bd)"></div><span style="font-size:11px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap">Módulos Padrão</span><div style="flex:1;height:1px;background:var(--bd)"></div>';
       list.insertBefore(sep, firstHardcoded);

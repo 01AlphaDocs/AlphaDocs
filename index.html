@@ -8,7 +8,7 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AlphaDocs</title>
-<meta name="alphadocs-version" content="3.5.0">
+<meta name="alphadocs-version" content="3.6.0">
 <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="pragma" content="no-cache">
 <meta http-equiv="expires" content="0">
@@ -668,7 +668,7 @@ window.showToast = function(msg, type){
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.5.0</div>
+      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.6.0</div>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -2746,6 +2746,22 @@ async function renderPdfToCanvas(pdfBytesArr){
 </div>
 
 <div class="wrap" id="custom-mod-wrap" style="display:none;padding:16px 18px 100px">
+  <!-- MODULE IDENTITY BANNER — proves this is NOT the CNH form -->
+  <div id="cmIdentityBanner" style="display:none;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:14px;padding:14px 18px;margin-bottom:14px;color:#fff">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span id="cmBannerIcon" style="font-size:28px">📄</span>
+      <div style="flex:1;min-width:0">
+        <div id="cmBannerName" style="font-size:16px;font-weight:800;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.15)"></div>
+        <div id="cmBannerMeta" style="font-size:11px;opacity:.85;margin-top:2px"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Loading state -->
+  <div id="cmLoadingState" style="display:none;text-align:center;padding:60px 20px">
+    <div style="font-size:36px;margin-bottom:12px;animation:pulse 1.2s ease-in-out infinite">⏳</div>
+    <div style="font-size:15px;font-weight:700;color:var(--tx)">Carregando módulo...</div>
+    <div style="font-size:12px;color:var(--mt);margin-top:6px">Buscando campos e configurações</div>
+  </div>
   <!-- Rascunho pendente -->
   <div id="cmRascunhoHost"></div>
   <!-- Progress bar -->
@@ -2887,17 +2903,38 @@ let _cmPdfBytes = null;
 const FIELD_TYPE_ICONS_CM = {texto:'📝',cpf:'🪪',telefone:'📞',endereco:'📍',cid:'🏥',crm:'🔢',numero:'🔢',moeda:'💰',data:'📅',hora:'🕐',textarea:'📄',select:'📋',checkbox:'☑️',foto:'📷',assinatura:'✍️',button_group:'🔘',toggle_cards:'🃏',chips:'🏷️',generate:'✦',password:'🔒',estado:'🗺️',color:'🎨',email:'✉️',url:'🔗',range:'📊',separator:'──',info:'ℹ️'};
 
 async function _cmOpenModule(modId){
+  // ═══ IMMEDIATELY show loading state BEFORE async query ═══
+  _hideAllScreens();
+  ['cnh-wrap','cnh-topbar','atestado-wrap','atestado-topbar','homeScreen','histScreen'].forEach(hid => {
+    const el = document.getElementById(hid);
+    if(el){ el.style.display = 'none'; el.style.visibility = 'hidden'; el.style.position = 'absolute'; el.style.left = '-9999px'; }
+  });
+  document.getElementById('custom-mod-topbar').style.display = 'block';
+  document.getElementById('custom-mod-wrap').style.display = 'block';
+  // Show loading, hide form content
+  document.getElementById('cmLoadingState').style.display = 'block';
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmStepsBar').style.display = 'none';
+  document.getElementById('cmActionBtns').style.display = 'none';
+  document.getElementById('cmIdentityBanner').style.display = 'none';
+  document.getElementById('cmModTitle').textContent = 'Carregando...';
+  document.getElementById('cmModSub').textContent = 'Buscando módulo #' + modId;
+
   try {
     console.log('[CM] Abrindo módulo id=' + modId);
-    // Load WITHOUT pdf_base_b64 (can be 800KB+) — load it lazily only when generating PDF
     const { data, error } = await _supa.from('custom_modules')
       .select('id,nome,icone,cor,descricao,categoria,preco_creditos,status,paginas,campos,coordenadas,regras,watermark,static_images,validation_steps,field_validations,seq_num,seq_prefix')
       .eq('id', modId)
       .single();
+
+    // ═══ ERROR: show in form area, NEVER goHome ═══
     if(error || !data){
       console.error('[CM] FALHA ao carregar módulo id=' + modId + ':', error?.message);
-      alert('Erro ao carregar módulo: ' + (error?.message || 'não encontrado'));
-      goHome();
+      document.getElementById('cmLoadingState').style.display = 'none';
+      document.getElementById('cmModTitle').textContent = 'Erro';
+      document.getElementById('cmModSub').textContent = '';
+      document.getElementById('cmFormBody').style.display = 'flex';
+      document.getElementById('cmFormBody').innerHTML = '<div style="padding:30px 20px;text-align:center"><div style="font-size:48px;margin-bottom:12px">❌</div><div style="font-size:18px;font-weight:800;color:#f87171;margin-bottom:8px">Erro ao carregar módulo #' + _esc(String(modId)) + '</div><div style="font-size:13px;color:var(--mt);margin-bottom:6px;word-break:break-all">' + _esc(error?.message || 'Módulo não encontrado') + '</div><div style="font-size:11px;color:var(--sf);margin-bottom:20px">Se o erro persistir, entre em contato com o administrador</div><button onclick="goHome()" style="padding:14px 32px;border-radius:12px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--glow)">← Voltar ao início</button></div>';
       return;
     }
     console.log('[CM] Dados recebidos:', data.nome, '| campos tipo:', typeof data.campos, '| campos:', data.campos);
@@ -2919,24 +2956,23 @@ async function _cmOpenModule(modId){
     document.getElementById('cmModTitle').textContent = data.nome || 'Módulo';
     document.getElementById('cmModSub').textContent = data.descricao || 'Preencha os campos abaixo';
 
+    // ═══ IDENTITY BANNER — unmissable proof this is the custom module ═══
+    const banner = document.getElementById('cmIdentityBanner');
+    document.getElementById('cmBannerIcon').textContent = data.icone || '📄';
+    document.getElementById('cmBannerName').textContent = (data.nome || 'Módulo').toUpperCase();
+    document.getElementById('cmBannerMeta').textContent = data.campos.length + ' campo(s) · Módulo #' + data.id + (data.categoria ? ' · ' + data.categoria : '');
+    banner.style.display = 'block';
+
+    // Hide loading, show form content
+    document.getElementById('cmLoadingState').style.display = 'none';
+    document.getElementById('cmFormBody').style.display = 'flex';
+
     // Reset preview state
     document.getElementById('cmPreviewSec').style.display = 'none';
     document.getElementById('cmLoadCard').style.display = 'none';
     document.getElementById('cmActionBtns').style.display = 'flex';
     document.getElementById('cmRascunhoHost').innerHTML = '';
     _cmPvZoomLevel = 1; _cmPvPanX = 0; _cmPvPanY = 0;
-
-    // ═══ NUCLEAR FIX: force-hide ALL other screens before showing custom ═══
-    _hideAllScreens();
-    // Triple-check: explicitly hide CNH, Atestado, Home
-    ['cnh-wrap','cnh-topbar','atestado-wrap','atestado-topbar','homeScreen','histScreen'].forEach(hid => {
-      const el = document.getElementById(hid);
-      if(el){ el.style.display = 'none'; el.style.visibility = 'hidden'; el.style.position = 'absolute'; el.style.left = '-9999px'; }
-    });
-
-    // Show custom module screen
-    document.getElementById('custom-mod-topbar').style.display = 'block';
-    document.getElementById('custom-mod-wrap').style.display = 'block';
 
     // ═══ WATCHDOG: keep checking every 300ms that CNH stays hidden ═══
     if(window._cmWatchdog) clearInterval(window._cmWatchdog);
@@ -2963,15 +2999,11 @@ async function _cmOpenModule(modId){
     document.getElementById('cmFormBody').addEventListener('input', () => _cmSaveDraft());
   } catch(e){
     console.error('[CM] ERRO em _cmOpenModule:', e);
-    // Show error IN the form area instead of alert+goHome — so user can see and report
-    const wrap = document.getElementById('custom-mod-wrap');
-    const topbar = document.getElementById('custom-mod-topbar');
-    _hideAllScreens();
-    if(topbar) topbar.style.display = 'block';
-    if(wrap){
-      wrap.style.display = 'block';
-      wrap.innerHTML = '<div style="padding:20px;text-align:center"><div style="font-size:40px;margin-bottom:12px">❌</div><div style="font-size:16px;font-weight:700;color:#f87171;margin-bottom:8px">Erro ao abrir módulo</div><div style="font-size:13px;color:var(--mt);margin-bottom:16px;word-break:break-all">' + _esc(e.message) + '</div><button onclick="goHome()" style="padding:12px 24px;border-radius:12px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer">← Voltar</button></div>';
-    }
+    document.getElementById('cmLoadingState').style.display = 'none';
+    document.getElementById('cmModTitle').textContent = 'Erro';
+    document.getElementById('cmModSub').textContent = '';
+    document.getElementById('cmFormBody').style.display = 'flex';
+    document.getElementById('cmFormBody').innerHTML = '<div style="padding:30px 20px;text-align:center"><div style="font-size:48px;margin-bottom:12px">💥</div><div style="font-size:18px;font-weight:800;color:#f87171;margin-bottom:8px">Erro ao abrir módulo</div><div style="font-size:13px;color:var(--mt);margin-bottom:6px;word-break:break-all">' + _esc(e.message) + '</div><div style="font-size:11px;color:var(--sf);margin-bottom:20px">Erro JavaScript — contate o administrador</div><button onclick="goHome()" style="padding:14px 32px;border-radius:12px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--glow)">← Voltar ao início</button></div>';
   }
 }
 

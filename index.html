@@ -8,7 +8,7 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AlphaDocs</title>
-<meta name="alphadocs-version" content="3.7.0">
+<meta name="alphadocs-version" content="3.8.0">
 <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="pragma" content="no-cache">
 <meta http-equiv="expires" content="0">
@@ -668,7 +668,7 @@ window.showToast = function(msg, type){
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.7.0</div>
+      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.8.0</div>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -1700,7 +1700,9 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v3.4.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
+      console.log('%c[AlphaDocs v3.8.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
+      // Version toast
+      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.8.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
       // Load custom modules with retry
       (async function _loadCMWithRetry(){
         for(let attempt = 1; attempt <= 3; attempt++){
@@ -2011,8 +2013,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
   <!-- Modules section -->
   <div style="padding:0 18px 80px">
     <div style="font-size:11px;color:var(--sf);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Módulos disponíveis</div>
-    <div id="cmLoadStatus" style="display:none;padding:10px 14px;border-radius:12px;margin-bottom:10px;font-size:12px;font-weight:700"></div>
-    <div id="cmDebugVersion" style="padding:6px 12px;border-radius:8px;margin-bottom:8px;font-size:10px;font-weight:600;color:#94a3b8;background:rgba(148,163,184,.08);border:1px dashed rgba(148,163,184,.2);text-align:center">Carregando módulos...</div>
+    <div id="cmLoadStatus" style="padding:12px 16px;border-radius:14px;margin-bottom:12px;font-size:13px;font-weight:700;background:rgba(234,179,8,.12);color:#eab308;border:2px solid rgba(234,179,8,.3);text-align:center">⏳ Carregando módulos do servidor...</div>
     <div id="moduleList" data-role="modules-grid">
       <!-- CNH MODULE CARD -->
       <div class="module-card" onclick="openModule('cnh')" style="background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;active-transform:scale(.98);box-shadow:var(--sh)">
@@ -2057,7 +2058,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
-    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.4.0</div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.8.0</div>
   </div>
 </div>
 
@@ -4013,6 +4014,7 @@ async function _cmRenderPdfPreview(pdfBytesArr){
 // Carrega módulos customizados do admin
 // ══════════════════════════════════════
 async function _loadCustomModules(){
+  const statusEl = document.getElementById('cmLoadStatus');
   try {
     document.querySelectorAll('.custom-module-card, #cm-section-header, #cm-separator').forEach(el => el.remove());
 
@@ -4021,56 +4023,57 @@ async function _loadCustomModules(){
       .eq('status','ativo')
       .order('created_at',{ascending:false});
 
-    const dbgV = document.getElementById('cmDebugVersion');
-
     if(error){
-      if(dbgV){ dbgV.style.color='#f87171'; dbgV.style.background='rgba(239,68,68,.15)'; dbgV.textContent='❌ ERRO: ' + error.message; }
+      if(statusEl){ statusEl.style.background='rgba(239,68,68,.12)'; statusEl.style.color='#f87171'; statusEl.style.borderColor='rgba(239,68,68,.3)'; statusEl.textContent='❌ ERRO ao carregar módulos: ' + error.message; }
       throw new Error(error.message);
     }
     if(!data || !data.length){
-      if(dbgV) dbgV.textContent = '⚠️ Nenhum módulo extra ativo';
+      if(statusEl){ statusEl.style.background='rgba(234,179,8,.08)'; statusEl.style.color='#eab308'; statusEl.style.borderColor='rgba(234,179,8,.2)'; statusEl.textContent='⚠️ Nenhum módulo extra ativo no servidor'; }
       return;
     }
 
-    if(dbgV) dbgV.textContent = '✅ ' + data.length + ' módulo(s) carregado(s)';
+    if(statusEl){ statusEl.style.background='rgba(34,197,94,.1)'; statusEl.style.color='#22c55e'; statusEl.style.borderColor='rgba(34,197,94,.25)'; statusEl.textContent='✅ ' + data.length + ' módulo(s) criado(s) carregado(s) — clique para abrir'; }
 
     const list = document.getElementById('moduleList');
     if(!list) return;
 
-    // Insert custom cards BEFORE hardcoded cards — same visual style as standard cards
+    // ── Insert custom cards BEFORE hardcoded cards ──
+    // Custom cards have LEFT PURPLE BORDER to distinguish from hardcoded
     const firstHardcoded = list.querySelector('.module-card:not(.custom-module-card)');
     data.forEach((m, idx) => {
       const price = (m.preco_creditos && m.preco_creditos > 0)
         ? '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
         : '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">🆓 Grátis</span>';
-      const catBadge = m.categoria
-        ? '<span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">' + _esc(m.categoria) + '</span>'
-        : '';
+      const numCampos = m._campos_count || '?';
       const card = document.createElement('div');
       card.className = 'module-card custom-module-card';
       card.setAttribute('data-custom-id', m.id);
-      card.style.cssText = 'background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)';
-      const seqNum = String(idx + 3).padStart(2, '0');
+      // PURPLE LEFT BORDER to distinguish custom cards from hardcoded
+      card.style.cssText = 'background:var(--cd);border:1px solid var(--bd);border-left:4px solid #a855f7;border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)';
       card.innerHTML =
         '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">' +
-          '<div style="width:50px;height:50px;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">' + (m.icone || '📄') + '</div>' +
+          '<div style="width:50px;height:50px;background:linear-gradient(135deg,#a855f7,#7c3aed);border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:0 4px 15px rgba(168,85,247,.3)">' + (m.icone || '📄') + '</div>' +
           '<div style="flex:1;min-width:0">' +
-            (catBadge ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' + catBadge + '</div>' : '') +
-            '<div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">' + seqNum + '·' + _esc(m.nome || 'Módulo').toUpperCase() + '</div>' +
+            '<div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">' + _esc(m.nome || 'Módulo').toUpperCase() + '</div>' +
             '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _esc(m.descricao || 'Preencha os dados e gere o documento em PDF') + '</div>' +
+            '<div style="font-size:10px;color:#a855f7;font-weight:600;margin-top:4px">ID: ' + m.id + '</div>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;justify-content:space-between">' +
           price +
-          '<div style="display:flex;align-items:center;gap:10px"><span class="ac-link" style="font-size:13px;font-weight:600">Abrir →</span></div>' +
+          '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:13px;font-weight:600;color:#a855f7">Abrir →</span></div>' +
         '</div>';
-      card.addEventListener('click', () => openModule('custom_' + m.id));
+      card.addEventListener('click', () => {
+        console.log('%c[CLICK] Card customizado clicado: custom_' + m.id + ' (' + m.nome + ')','color:#a855f7;font-weight:bold;font-size:14px');
+        openModule('custom_' + m.id);
+      });
       if(firstHardcoded) list.insertBefore(card, firstHardcoded);
       else list.appendChild(card);
     });
 
   } catch(e){
     console.error('[CM] EXCEÇÃO:', e.message);
+    if(statusEl){ statusEl.style.background='rgba(239,68,68,.12)'; statusEl.style.color='#f87171'; statusEl.style.borderColor='rgba(239,68,68,.3)'; statusEl.textContent='💥 EXCEÇÃO: ' + e.message; }
   }
 }
 window._loadCustomModules = _loadCustomModules;

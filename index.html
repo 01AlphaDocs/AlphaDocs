@@ -8,7 +8,7 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AlphaDocs</title>
-<meta name="alphadocs-version" content="3.3.0-alert-debug">
+<meta name="alphadocs-version" content="3.4.0">
 <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="pragma" content="no-cache">
 <meta http-equiv="expires" content="0">
@@ -668,7 +668,7 @@ window.showToast = function(msg, type){
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.3.0-alert-debug</div>
+      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.4.0</div>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -1700,29 +1700,16 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v3.3.0] alert-debug build','color:#22c55e;font-weight:bold;font-size:14px');
-      // Load custom modules with retry and ALERT debugging
+      console.log('%c[AlphaDocs v3.4.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
+      // Load custom modules with retry
       (async function _loadCMWithRetry(){
-        try { document.title = 'AD v3.3-debug'; } catch(e){}
-        const maxRetries = 3;
-        for(let attempt = 1; attempt <= maxRetries; attempt++){
+        for(let attempt = 1; attempt <= 3; attempt++){
           try {
-            if(typeof window._loadCustomModules !== 'function'){
-              if(attempt === maxRetries) alert('[DEBUG] _loadCustomModules NÃO EXISTE após ' + maxRetries + ' tentativas');
-              await new Promise(r => setTimeout(r, 500));
-              continue;
-            }
+            if(typeof window._loadCustomModules !== 'function'){ await new Promise(r => setTimeout(r, 500)); continue; }
             await window._loadCustomModules();
-            const cmCards = document.querySelectorAll('.custom-module-card');
-            if(cmCards.length > 0){
-              alert('[DEBUG v3.3] ✅ ' + cmCards.length + ' módulo(s) carregado(s) com sucesso!');
-              return;
-            }
-            alert('[DEBUG v3.3] ⚠️ Nenhum card customizado no DOM (mas sem erro)');
             return;
           } catch(e){
-            if(attempt === maxRetries) alert('[DEBUG v3.3] ❌ TODAS tentativas falharam: ' + e.message);
-            if(attempt < maxRetries) await new Promise(r => setTimeout(r, 1000 * attempt));
+            if(attempt < 3) await new Promise(r => setTimeout(r, 1000 * attempt));
           }
         }
       })();
@@ -2025,7 +2012,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
   <div style="padding:0 18px 80px">
     <div style="font-size:11px;color:var(--sf);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Módulos disponíveis</div>
     <div id="cmLoadStatus" style="display:none;padding:10px 14px;border-radius:12px;margin-bottom:10px;font-size:12px;font-weight:700"></div>
-    <div id="cmDebugVersion" style="padding:6px 12px;border-radius:8px;margin-bottom:8px;font-size:10px;font-weight:600;color:#94a3b8;background:rgba(148,163,184,.08);border:1px dashed rgba(148,163,184,.2);text-align:center">v3.3.0-alert-debug · Carregando módulos...</div>
+    <div id="cmDebugVersion" style="padding:6px 12px;border-radius:8px;margin-bottom:8px;font-size:10px;font-weight:600;color:#94a3b8;background:rgba(148,163,184,.08);border:1px dashed rgba(148,163,184,.2);text-align:center">Carregando módulos...</div>
     <div id="moduleList" data-role="modules-grid">
       <!-- CNH MODULE CARD -->
       <div class="module-card" onclick="openModule('cnh')" style="background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;active-transform:scale(.98);box-shadow:var(--sh)">
@@ -2070,7 +2057,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
-    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.1.0 · Custom Modules + Full Theme ✓</div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.4.0</div>
   </div>
 </div>
 
@@ -2849,7 +2836,7 @@ function openModule(id){
     document.getElementById('homeScreen').style.display = 'flex';
     if(typeof openPix === 'function') openPix();
   } else if(id.startsWith('custom_')){
-    alert('[NAV] Abrindo módulo customizado: ' + id);
+    console.log('[NAV] Abrindo módulo customizado: ' + id);
     const modId = id.replace('custom_', '');
     _cmOpenModule(modId);
   } else {
@@ -4000,89 +3987,64 @@ async function _cmRenderPdfPreview(pdfBytesArr){
 // ══════════════════════════════════════
 async function _loadCustomModules(){
   try {
-    // Remove any previous custom module elements (avoid duplicates on retry)
-    document.querySelectorAll('.custom-module-card, #cm-section-header, #cm-separator').forEach(el => el.remove());
+    document.querySelectorAll('.custom-module-card, #cm-section-header, #cm-separator, #cmCustomSection').forEach(el => el.remove());
 
     const { data, error } = await _supa.from('custom_modules')
       .select('id,nome,icone,cor,descricao,categoria,preco_creditos,status')
       .eq('status','ativo')
       .order('created_at',{ascending:false});
 
+    const dbgV = document.getElementById('cmDebugVersion');
+
     if(error){
-      alert('[DEBUG v3.3] ❌ ERRO DB: ' + error.message);
-      const dbgVE = document.getElementById('cmDebugVersion');
-      if(dbgVE){ dbgVE.style.color='#f87171'; dbgVE.style.background='rgba(239,68,68,.1)'; dbgVE.style.border='1px solid rgba(239,68,68,.3)'; dbgVE.textContent='v3.3 ❌ ERRO: ' + error.message; }
-      throw new Error('DB error: ' + error.message);
+      if(dbgV){ dbgV.style.color='#f87171'; dbgV.style.background='rgba(239,68,68,.15)'; dbgV.textContent='❌ ERRO: ' + error.message; }
+      throw new Error(error.message);
     }
     if(!data || !data.length){
-      alert('[DEBUG v3.3] ⚠️ Query OK mas 0 módulos ativos retornados');
-      const dbgV0 = document.getElementById('cmDebugVersion');
-      if(dbgV0) dbgV0.textContent = 'v3.3 ⚠️ Nenhum módulo extra ativo';
+      if(dbgV) dbgV.textContent = '⚠️ Nenhum módulo extra ativo';
       return;
     }
 
-    alert('[DEBUG v3.3] ✅ ' + data.length + ' módulo(s): ' + data.map(m=>m.nome).join(', '));
-
-    const dbgV = document.getElementById('cmDebugVersion');
-    if(dbgV) dbgV.textContent = 'v3.3 ✅ ' + data.length + ' módulo(s): ' + data.map(m=>m.nome).join(', ');
-    // Status banner
-    const statusEl = document.getElementById('cmLoadStatus');
-    if(statusEl){
-      statusEl.style.display = 'block';
-      statusEl.style.background = 'linear-gradient(135deg,rgba(34,197,94,.1),rgba(34,197,94,.05))';
-      statusEl.style.border = '1px solid rgba(34,197,94,.3)';
-      statusEl.style.color = '#22c55e';
-      statusEl.textContent = '✅ ' + data.length + ' módulo(s) extra(s) carregado(s)';
-    }
+    if(dbgV) dbgV.textContent = '✅ ' + data.length + ' módulo(s) carregado(s)';
 
     const list = document.getElementById('moduleList');
     if(!list) return;
 
-    // ── Custom module cards (same style as standard modules) ──
-    const firstHardcoded = list.querySelector('.module-card:not(.custom-module-card)');
-    data.forEach((m, idx) => {
-      const price = (m.preco_creditos && m.preco_creditos > 0)
-        ? '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">' + m.preco_creditos + ' crédito' + (m.preco_creditos > 1 ? 's' : '') + '</span>'
-        : '<span class="ac-pill" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid">🆓 Grátis</span>';
-      const catBadge = m.categoria
-        ? '<span class="ac-pill" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid">' + _esc(m.categoria) + '</span>'
-        : '';
+    // ═══ CREATE A BRIGHT GREEN SECTION FOR CUSTOM MODULES ═══
+    const section = document.createElement('div');
+    section.id = 'cmCustomSection';
+    section.style.cssText = 'background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(59,130,246,.05));border:2px solid rgba(34,197,94,.35);border-radius:16px;padding:14px;margin-bottom:18px';
+
+    // Section header
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(34,197,94,.2)';
+    hdr.innerHTML = '<span style="font-size:20px">📂</span><div><div style="font-size:13px;font-weight:800;color:#22c55e;text-transform:uppercase;letter-spacing:.05em">Seus Módulos (' + data.length + ')</div><div style="font-size:10px;color:var(--mt);margin-top:2px">Criados pelo administrador</div></div>';
+    section.appendChild(hdr);
+
+    // Cards inside the section
+    data.forEach((m) => {
       const card = document.createElement('div');
       card.className = 'module-card custom-module-card';
       card.setAttribute('data-custom-id', m.id);
-      card.style.cssText = 'background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)';
-      const seqNum = String(idx + 3).padStart(2, '0');
+      card.style.cssText = 'background:var(--cd);border-left:4px solid #22c55e;border-top:1px solid var(--bd);border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);border-radius:var(--rad);padding:16px;margin-bottom:10px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)';
       card.innerHTML =
-        '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">' +
-          '<div style="width:50px;height:50px;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;box-shadow:var(--glow)">' + (m.icone || '📄') + '</div>' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          '<div style="width:44px;height:44px;background:linear-gradient(135deg,#22c55e,#059669);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">' + (m.icone || '📄') + '</div>' +
           '<div style="flex:1;min-width:0">' +
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
-              (catBadge ? catBadge : '') +
-            '</div>' +
-            '<div style="font-size:15px;font-weight:700;color:var(--tx);line-height:1.3">' + seqNum + '·' + _esc(m.nome || 'Módulo').toUpperCase() + '</div>' +
-            '<div style="font-size:11px;color:var(--mt);line-height:1.5;margin-top:3px">' + _esc(m.descricao || 'Preencha os dados e gere o documento em PDF') + '</div>' +
+            '<div style="font-size:14px;font-weight:700;color:var(--tx);line-height:1.3">' + _esc(m.nome || 'Módulo').toUpperCase() + '</div>' +
+            '<div style="font-size:11px;color:var(--mt);margin-top:2px">' + _esc(m.descricao || 'Preencha e gere o documento') + '</div>' +
           '</div>' +
-        '</div>' +
-        '<div style="display:flex;align-items:center;justify-content:space-between">' +
-          price +
-          '<div style="display:flex;align-items:center;gap:10px"><span class="ac-link" style="font-size:13px;font-weight:600">Abrir →</span></div>' +
+          '<span style="font-size:13px;font-weight:700;color:#22c55e;white-space:nowrap">Abrir →</span>' +
         '</div>';
       card.addEventListener('click', () => openModule('custom_' + m.id));
-      if(firstHardcoded) list.insertBefore(card, firstHardcoded);
-      else list.appendChild(card);
+      section.appendChild(card);
     });
 
-    // ── Separator between custom and hardcoded ──
-    if(firstHardcoded){
-      const sep = document.createElement('div');
-      sep.id = 'cm-separator';
-      sep.style.cssText = 'display:flex;align-items:center;gap:10px;margin:16px 0 12px;padding:0 4px';
-      sep.innerHTML = '<div style="flex:1;height:1px;background:var(--bd)"></div><span style="font-size:11px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap">Módulos Padrão</span><div style="flex:1;height:1px;background:var(--bd)"></div>';
-      list.insertBefore(sep, firstHardcoded);
-    }
+    // Insert the green section at TOP of moduleList, before everything
+    list.insertBefore(section, list.firstChild);
+
   } catch(e){
-    console.error('%c[CM] EXCEÇÃO ao carregar módulos: ' + e.message,'color:red;font-weight:bold;font-size:14px');
-    console.error(e);
+    console.error('[CM] EXCEÇÃO:', e.message);
   }
 }
 window._loadCustomModules = _loadCustomModules;

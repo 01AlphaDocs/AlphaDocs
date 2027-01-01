@@ -668,7 +668,7 @@ window.showToast = function(msg, type){
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.11.0</div>
+      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.12.0</div>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -1700,9 +1700,9 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v3.11.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
+      console.log('%c[AlphaDocs v3.12.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
       // Version toast
-      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.11.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
+      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.12.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
       // Load custom modules with retry
       (async function _loadCMWithRetry(){
         for(let attempt = 1; attempt <= 3; attempt++){
@@ -2058,7 +2058,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
-    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.11.0</div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.12.0</div>
   </div>
 </div>
 
@@ -2891,9 +2891,18 @@ function _reattachCnhToDOM(){
   }
 }
 
+function _showDiagOverlay(msg){
+  let ov = document.getElementById('_diagOverlay');
+  if(!ov){ ov = document.createElement('div'); ov.id='_diagOverlay'; document.body.appendChild(ov); }
+  ov.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(220,38,38,.97);color:#fff;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;font-family:monospace;font-size:16px;line-height:1.8;text-align:center;white-space:pre-wrap;overflow:auto;-webkit-overflow-scrolling:touch';
+  ov.textContent = msg;
+  ov.onclick = () => ov.remove();
+  setTimeout(() => { if(ov.parentNode) ov.remove(); }, 15000);
+}
+
 function openModule(id){
-  // ═══ IMMEDIATE DIAGNOSTIC — fires BEFORE anything else ═══
-  alert('🚨 openModule CHAMADO\n\nID recebido: "' + id + '"\nTipo: ' + typeof id + '\nStartsWith custom_: ' + String(id).startsWith('custom_') + '\n\nSe aparecer "cnh" aqui, o card está chamando errado!');
+  // ═══ GIANT RED OVERLAY — impossible to miss ═══
+  _showDiagOverlay('🚨 openModule v3.12.0\n\nID: "' + id + '"\ncustom_: ' + String(id).startsWith('custom_') + '\n\n(toque pra fechar)');
   console.log('%c[NAV] openModule("' + id + '") chamado','color:#3b82f6;font-weight:bold;font-size:13px');
   if(window._cmWatchdog) clearInterval(window._cmWatchdog);
   _showModuleToast(id);
@@ -3057,33 +3066,20 @@ async function _cmOpenModule(modId){
     // Set document title for diagnostic
     document.title = 'CM: ' + (data.nome || 'Módulo') + ' (#' + data.id + ')';
 
-    // ═══ DIAGNOSTIC ALERT — fires 500ms after render to show exactly what's on screen ═══
+    // ═══ DIAGNOSTIC OVERLAY — fires 600ms after render ═══
     setTimeout(() => {
       const cw = document.getElementById('cnh-wrap');
       const cmw = document.getElementById('custom-mod-wrap');
       const fb = document.getElementById('cmFormBody');
       const nucS = document.getElementById('cmNuclearHideCnh');
-      const cwInDOM = !!cw;
-      const cwComputed = cw ? window.getComputedStyle(cw).display : 'REMOVIDO DO DOM';
-      const cmwComputed = cmw ? window.getComputedStyle(cmw).display : 'N/A';
-      const firstFieldInBody = fb && fb.querySelector('label') ? fb.querySelector('label').textContent.trim().slice(0,40) : 'NENHUM';
-      const topbarTitle = document.getElementById('cmModTitle') ? document.getElementById('cmModTitle').textContent : '?';
-      const cnhTopbar = document.getElementById('cnh-topbar');
-      const cnhTopInDOM = !!cnhTopbar;
-      alert(
-        '🔍 DIAGNÓSTICO v3.10.0\n\n' +
-        '📦 Módulo: ' + (data.nome||'?') + ' (ID:' + data.id + ')\n' +
-        '📝 Campos no DB: ' + (data.campos||[]).length + '\n' +
-        '🏷️ 1° campo: ' + firstFieldInBody + '\n' +
-        '📊 cmFormBody filhos: ' + (fb ? fb.children.length : 0) + '\n\n' +
-        '--- VISIBILIDADE ---\n' +
-        'cnh-wrap no DOM: ' + (cwInDOM ? 'SIM ⚠️' : 'NÃO ✅ (removido)') + '\n' +
-        'cnh-wrap display: ' + cwComputed + '\n' +
-        'cnh-topbar no DOM: ' + (cnhTopInDOM ? 'SIM ⚠️' : 'NÃO ✅ (removido)') + '\n' +
-        'custom-mod-wrap: ' + cmwComputed + '\n' +
-        'Nuclear CSS: ' + (nucS ? 'SIM' : 'NÃO') + '\n' +
-        'Topbar: ' + topbarTitle + '\n' +
-        'Versão: v3.10.0'
+      _showDiagOverlay(
+        '🔍 FORM DIAG v3.12.0\n\n' +
+        'Módulo: ' + (data.nome||'?') + ' #' + data.id + '\n' +
+        'Campos DB: ' + (data.campos||[]).length + '\n' +
+        'cmFormBody filhos: ' + (fb ? fb.children.length : 0) + '\n' +
+        'cnh-wrap no DOM: ' + (cw ? 'SIM ⚠️' : 'NÃO ✅') + '\n' +
+        'custom-mod-wrap: ' + (cmw ? getComputedStyle(cmw).display : '?') + '\n\n' +
+        '(toque pra fechar)'
       );
     }, 600);
 

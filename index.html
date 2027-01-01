@@ -667,7 +667,7 @@ window.showToast = function(msg, type){
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.13.0</div>
+      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.14.0</div>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -1699,9 +1699,9 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v3.13.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
+      console.log('%c[AlphaDocs v3.14.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
       // Version toast
-      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.13.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
+      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.14.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
       // Load custom modules with retry
       (async function _loadCMWithRetry(){
         for(let attempt = 1; attempt <= 3; attempt++){
@@ -2057,7 +2057,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
-    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.13.0</div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.14.0</div>
   </div>
 </div>
 
@@ -2891,7 +2891,7 @@ function _reattachCnhToDOM(){
 }
 
 function openModule(id){
-  console.log('[NAV] openModule("' + id + '") v3.13.0');
+  console.log('[NAV] openModule("' + id + '") v3.14.0');
   if(window._cmWatchdog) clearInterval(window._cmWatchdog);
   // Restore normal positioning
   _ALL_SCREENS.concat(['histScreen']).forEach(sid => {
@@ -3060,7 +3060,7 @@ async function _cmOpenModule(modId){
       const fb = document.getElementById('cmFormBody');
       const nucS = document.getElementById('cmNuclearHideCnh');
       _showDiagOverlay(
-        '🔍 FORM DIAG v3.13.0\n\n' +
+        '🔍 FORM DIAG v3.14.0\n\n' +
         'Módulo: ' + (data.nome||'?') + ' #' + data.id + '\n' +
         'Campos DB: ' + (data.campos||[]).length + '\n' +
         'cmFormBody filhos: ' + (fb ? fb.children.length : 0) + '\n' +
@@ -4477,6 +4477,48 @@ window._cmHideLoading = _cmHideLoading;
 
 <!-- ══ TOOLS & PROFILE JS ══ -->
 <script src="cnh.js"></script>
+<script>
+// FIX: cnh.js overrides openModule/goHome without custom-module routing.
+(function(){
+  var _cnhOM = window.openModule;
+  var _cnhGoHome = window.goHome;
+  window.openModule = function(id){
+    if(typeof id === 'string' && id.startsWith('custom_')){
+      console.log('[NAV] openModule custom route: ' + id);
+      if(window._cmWatchdog) clearInterval(window._cmWatchdog);
+      _hideAllScreens();
+      _detachCnhFromDOM();
+      if(!document.getElementById('cmNuclearHideCnh')){
+        var s = document.createElement('style');
+        s.id = 'cmNuclearHideCnh';
+        s.textContent = '#cnh-wrap,#cnh-topbar{display:none!important;visibility:hidden!important;position:absolute!important;left:-99999px!important;pointer-events:none!important;width:0!important;height:0!important;overflow:hidden!important}';
+        document.head.appendChild(s);
+      }
+      _cmOpenModule(id.replace('custom_',''));
+      return;
+    }
+    // Remove nuclear CSS when opening a non-custom module
+    var nuc = document.getElementById('cmNuclearHideCnh');
+    if(nuc) nuc.remove();
+    _reattachCnhToDOM();
+    return _cnhOM(id);
+  };
+  window.goHome = function(){
+    // Hide custom module screens
+    var cmt = document.getElementById('custom-mod-topbar');
+    var cmw = document.getElementById('custom-mod-wrap');
+    if(cmt) cmt.style.display = 'none';
+    if(cmw) cmw.style.display = 'none';
+    // Remove nuclear CSS
+    var nuc = document.getElementById('cmNuclearHideCnh');
+    if(nuc) nuc.remove();
+    _reattachCnhToDOM();
+    window._cmCurrentModule = null;
+    if(window._cmWatchdog) clearInterval(window._cmWatchdog);
+    return _cnhGoHome();
+  };
+})();
+</script>
 <script src="prontuario.js"></script>
 
 

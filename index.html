@@ -8,7 +8,7 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AlphaDocs</title>
-<meta name="alphadocs-version" content="3.8.0">
+<meta name="alphadocs-version" content="3.9.0">
 <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="pragma" content="no-cache">
 <meta http-equiv="expires" content="0">
@@ -668,7 +668,7 @@ window.showToast = function(msg, type){
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.8.0</div>
+      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.9.0</div>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -1700,9 +1700,9 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v3.8.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
+      console.log('%c[AlphaDocs v3.9.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
       // Version toast
-      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.8.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
+      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.9.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
       // Load custom modules with retry
       (async function _loadCMWithRetry(){
         for(let attempt = 1; attempt <= 3; attempt++){
@@ -2058,7 +2058,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
-    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.8.0</div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.9.0</div>
   </div>
 </div>
 
@@ -3014,6 +3014,33 @@ async function _cmOpenModule(modId){
 
     // Set document title for diagnostic
     document.title = 'CM: ' + (data.nome || 'Módulo') + ' (#' + data.id + ')';
+
+    // ═══ DIAGNOSTIC ALERT — fires 500ms after render to show exactly what's on screen ═══
+    setTimeout(() => {
+      const cw = document.getElementById('cnh-wrap');
+      const cmw = document.getElementById('custom-mod-wrap');
+      const fb = document.getElementById('cmFormBody');
+      const nucS = document.getElementById('cmNuclearHideCnh');
+      const cwComputed = cw ? window.getComputedStyle(cw).display : 'N/A';
+      const cmwComputed = cmw ? window.getComputedStyle(cmw).display : 'N/A';
+      const firstFieldInBody = fb && fb.querySelector('label') ? fb.querySelector('label').textContent.trim().slice(0,40) : 'NENHUM';
+      const topbarTitle = document.getElementById('cmModTitle') ? document.getElementById('cmModTitle').textContent : '?';
+      const cnhTopbar = document.getElementById('cnh-topbar');
+      const cnhTopComputed = cnhTopbar ? window.getComputedStyle(cnhTopbar).display : 'N/A';
+      alert(
+        '🔍 DIAGNÓSTICO v3.9.0\n\n' +
+        '📦 Módulo: ' + (data.nome||'?') + ' (ID:' + data.id + ')\n' +
+        '📝 Campos no DB: ' + (data.campos||[]).length + '\n' +
+        '🏷️ 1° campo: ' + firstFieldInBody + '\n' +
+        '📊 cmFormBody filhos: ' + (fb ? fb.children.length : 0) + '\n\n' +
+        '--- VISIBILIDADE ---\n' +
+        'cnh-wrap computed: ' + cwComputed + '\n' +
+        'cnh-topbar computed: ' + cnhTopComputed + '\n' +
+        'custom-mod-wrap: ' + cmwComputed + '\n' +
+        'Nuclear CSS ativo: ' + (nucS ? 'SIM' : 'NÃO') + '\n' +
+        'Topbar título: ' + topbarTitle
+      );
+    }, 600);
 
     // Auto-save draft on input
     document.getElementById('cmFormBody').addEventListener('input', () => _cmSaveDraft());

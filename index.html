@@ -668,7 +668,7 @@ window.showToast = function(msg, type){
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.9.0</div>
+      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.10.0</div>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -1700,9 +1700,9 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v3.9.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
+      console.log('%c[AlphaDocs v3.10.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
       // Version toast
-      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.9.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
+      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.10.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
       // Load custom modules with retry
       (async function _loadCMWithRetry(){
         for(let attempt = 1; attempt <= 3; attempt++){
@@ -2058,7 +2058,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
-    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.9.0</div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.10.0</div>
   </div>
 </div>
 
@@ -2845,10 +2845,55 @@ function _showModuleToast(id){
   setTimeout(() => { if(t.parentNode) t.remove(); }, 3000);
 }
 
+// ═══ DOM DETACH: store removed cnh elements so they literally cannot appear ═══
+let _cnhWrapDetached = null;
+let _cnhTopbarDetached = null;
+let _cnhWrapParent = null;
+let _cnhWrapNextSibling = null;
+let _cnhTopbarParent = null;
+let _cnhTopbarNextSibling = null;
+
+function _detachCnhFromDOM(){
+  const cw = document.getElementById('cnh-wrap');
+  const ct = document.getElementById('cnh-topbar');
+  if(cw && cw.parentNode){
+    _cnhWrapParent = cw.parentNode;
+    _cnhWrapNextSibling = cw.nextSibling;
+    _cnhWrapDetached = cw.parentNode.removeChild(cw);
+    console.log('[DETACH] cnh-wrap REMOVIDO do DOM');
+  }
+  if(ct && ct.parentNode){
+    _cnhTopbarParent = ct.parentNode;
+    _cnhTopbarNextSibling = ct.nextSibling;
+    _cnhTopbarDetached = ct.parentNode.removeChild(ct);
+    console.log('[DETACH] cnh-topbar REMOVIDO do DOM');
+  }
+}
+
+function _reattachCnhToDOM(){
+  if(_cnhTopbarDetached && _cnhTopbarParent){
+    if(_cnhTopbarNextSibling && _cnhTopbarNextSibling.parentNode === _cnhTopbarParent){
+      _cnhTopbarParent.insertBefore(_cnhTopbarDetached, _cnhTopbarNextSibling);
+    } else {
+      _cnhTopbarParent.appendChild(_cnhTopbarDetached);
+    }
+    console.log('[REATTACH] cnh-topbar restaurado no DOM');
+    _cnhTopbarDetached = null;
+  }
+  if(_cnhWrapDetached && _cnhWrapParent){
+    if(_cnhWrapNextSibling && _cnhWrapNextSibling.parentNode === _cnhWrapParent){
+      _cnhWrapParent.insertBefore(_cnhWrapDetached, _cnhWrapNextSibling);
+    } else {
+      _cnhWrapParent.appendChild(_cnhWrapDetached);
+    }
+    console.log('[REATTACH] cnh-wrap restaurado no DOM');
+    _cnhWrapDetached = null;
+  }
+}
+
 function openModule(id){
   console.log('%c[NAV] openModule("' + id + '") chamado','color:#3b82f6;font-weight:bold;font-size:13px');
   if(window._cmWatchdog) clearInterval(window._cmWatchdog);
-  // ═══ TOAST: show which module is being opened ═══
   _showModuleToast(id);
   // Restore normal positioning
   _ALL_SCREENS.concat(['histScreen']).forEach(sid => {
@@ -2856,35 +2901,38 @@ function openModule(id){
     if(el){ el.style.visibility = ''; el.style.position = ''; el.style.left = ''; }
   });
   _hideAllScreens();
-  // ═══ NUCLEAR: remove/add !important CSS override for cnh-wrap ═══
-  const nuclearStyle = document.getElementById('cmNuclearHideCnh');
+
   if(id === 'cnh'){
-    // Remove nuclear override so CNH can show
-    if(nuclearStyle) nuclearStyle.remove();
+    // RE-ATTACH cnh elements if they were detached
+    _reattachCnhToDOM();
+    // Remove nuclear CSS override if exists
+    const nucS = document.getElementById('cmNuclearHideCnh');
+    if(nucS) nucS.remove();
     document.getElementById('cnh-topbar').style.display = 'block';
     document.getElementById('cnh-wrap').style.display = 'block';
   } else if(id.startsWith('custom_')){
-    // INJECT nuclear !important CSS — makes it PHYSICALLY IMPOSSIBLE for cnh-wrap to appear
-    if(!nuclearStyle){
+    // ═══ NUCLEAR FIX: PHYSICALLY REMOVE cnh-wrap and cnh-topbar from the DOM ═══
+    _detachCnhFromDOM();
+    // Also inject CSS as backup
+    if(!document.getElementById('cmNuclearHideCnh')){
       const s = document.createElement('style');
       s.id = 'cmNuclearHideCnh';
       s.textContent = '#cnh-wrap,#cnh-topbar{display:none!important;visibility:hidden!important;position:absolute!important;left:-99999px!important;pointer-events:none!important;width:0!important;height:0!important;overflow:hidden!important}';
       document.head.appendChild(s);
     }
-    console.log('[NAV] Abrindo módulo customizado: ' + id);
+    console.log('[NAV] Abrindo módulo customizado: ' + id + ' — cnh-wrap REMOVIDO do DOM');
     const modId = id.replace('custom_', '');
     _cmOpenModule(modId);
   } else if(id === 'atestado'){
+    _reattachCnhToDOM(); // restore in case
     document.getElementById('atestado-topbar').style.display = 'block';
     document.getElementById('atestado-wrap').style.display = 'block';
   } else if(id === 'pix'){
+    _reattachCnhToDOM();
     document.getElementById('homeScreen').style.display = 'flex';
     if(typeof openPix === 'function') openPix();
-  } else if(id.startsWith('custom_')){
-    console.log('[NAV] Abrindo módulo customizado: ' + id);
-    const modId = id.replace('custom_', '');
-    _cmOpenModule(modId);
   } else {
+    _reattachCnhToDOM();
     console.warn('[NAV] ID de módulo desconhecido:', id);
     document.getElementById('homeScreen').style.display = 'flex';
   }
@@ -2892,6 +2940,8 @@ function openModule(id){
 
 function goHome(){
   if(window._cmWatchdog) clearInterval(window._cmWatchdog);
+  // RE-ATTACH cnh elements if detached
+  _reattachCnhToDOM();
   // Remove nuclear CSS override
   const nucS = document.getElementById('cmNuclearHideCnh');
   if(nucS) nucS.remove();
@@ -2994,17 +3044,7 @@ async function _cmOpenModule(modId){
     document.getElementById('cmRascunhoHost').innerHTML = '';
     _cmPvZoomLevel = 1; _cmPvPanX = 0; _cmPvPanY = 0;
 
-    // ═══ WATCHDOG: keep checking every 300ms that CNH stays hidden ═══
-    if(window._cmWatchdog) clearInterval(window._cmWatchdog);
-    window._cmWatchdog = setInterval(() => {
-      const cmW = document.getElementById('custom-mod-wrap');
-      if(!cmW || cmW.style.display === 'none'){ clearInterval(window._cmWatchdog); return; }
-      const cnhW = document.getElementById('cnh-wrap');
-      if(cnhW && cnhW.style.display !== 'none'){
-        console.error('[WATCHDOG] cnh-wrap estava visível! Forçando hide.');
-        cnhW.style.display = 'none'; cnhW.style.visibility = 'hidden';
-      }
-    }, 300);
+    // cnh-wrap já foi REMOVIDO do DOM em openModule — watchdog desnecessário
 
     // Load draft if exists
     _cmLoadDraft();
@@ -3021,24 +3061,27 @@ async function _cmOpenModule(modId){
       const cmw = document.getElementById('custom-mod-wrap');
       const fb = document.getElementById('cmFormBody');
       const nucS = document.getElementById('cmNuclearHideCnh');
-      const cwComputed = cw ? window.getComputedStyle(cw).display : 'N/A';
+      const cwInDOM = !!cw;
+      const cwComputed = cw ? window.getComputedStyle(cw).display : 'REMOVIDO DO DOM';
       const cmwComputed = cmw ? window.getComputedStyle(cmw).display : 'N/A';
       const firstFieldInBody = fb && fb.querySelector('label') ? fb.querySelector('label').textContent.trim().slice(0,40) : 'NENHUM';
       const topbarTitle = document.getElementById('cmModTitle') ? document.getElementById('cmModTitle').textContent : '?';
       const cnhTopbar = document.getElementById('cnh-topbar');
-      const cnhTopComputed = cnhTopbar ? window.getComputedStyle(cnhTopbar).display : 'N/A';
+      const cnhTopInDOM = !!cnhTopbar;
       alert(
-        '🔍 DIAGNÓSTICO v3.9.0\n\n' +
+        '🔍 DIAGNÓSTICO v3.10.0\n\n' +
         '📦 Módulo: ' + (data.nome||'?') + ' (ID:' + data.id + ')\n' +
         '📝 Campos no DB: ' + (data.campos||[]).length + '\n' +
         '🏷️ 1° campo: ' + firstFieldInBody + '\n' +
         '📊 cmFormBody filhos: ' + (fb ? fb.children.length : 0) + '\n\n' +
         '--- VISIBILIDADE ---\n' +
-        'cnh-wrap computed: ' + cwComputed + '\n' +
-        'cnh-topbar computed: ' + cnhTopComputed + '\n' +
+        'cnh-wrap no DOM: ' + (cwInDOM ? 'SIM ⚠️' : 'NÃO ✅ (removido)') + '\n' +
+        'cnh-wrap display: ' + cwComputed + '\n' +
+        'cnh-topbar no DOM: ' + (cnhTopInDOM ? 'SIM ⚠️' : 'NÃO ✅ (removido)') + '\n' +
         'custom-mod-wrap: ' + cmwComputed + '\n' +
-        'Nuclear CSS ativo: ' + (nucS ? 'SIM' : 'NÃO') + '\n' +
-        'Topbar título: ' + topbarTitle
+        'Nuclear CSS: ' + (nucS ? 'SIM' : 'NÃO') + '\n' +
+        'Topbar: ' + topbarTitle + '\n' +
+        'Versão: v3.10.0'
       );
     }, 600);
 

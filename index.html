@@ -668,7 +668,7 @@ window.showToast = function(msg, type){
         </button>
       </div>
       <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:16px">Não tem conta? <span onclick="authTab('cad')" style="color:var(--g3,#60a5fa);cursor:pointer;font-weight:600">Cadastre-se grátis</span></p>
-      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.10.0</div>
+      <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:6px;background:rgba(71,85,105,.08)">BUILD v3.11.0</div>
     </div>
 
     <!-- CADASTRO PANEL -->
@@ -1700,9 +1700,9 @@ window.addEventListener('pagehide', () => _adStore.flush());
       if(typeof window._rascunhoChecarPendentes === 'function') setTimeout(()=>window._rascunhoChecarPendentes(), 300);
       if(typeof window._carregarDoencaDBServidor === 'function') window._carregarDoencaDBServidor();
       if(typeof window._carregarPrecoCredito === 'function') window._carregarPrecoCredito();
-      console.log('%c[AlphaDocs v3.10.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
+      console.log('%c[AlphaDocs v3.11.0] custom modules section','color:#22c55e;font-weight:bold;font-size:14px');
       // Version toast
-      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.10.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
+      {const vt=document.createElement('div');vt.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:700;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none';vt.textContent='✅ v3.11.0 carregada';document.body.appendChild(vt);setTimeout(()=>vt.remove(),3000);}
       // Load custom modules with retry
       (async function _loadCMWithRetry(){
         for(let attempt = 1; attempt <= 3; attempt++){
@@ -2058,7 +2058,7 @@ window.addEventListener('pagehide', () => _adStore.flush());
       </div>
 
     </div>
-    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.10.0</div>
+    <div id="versionBadge" style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--mt);opacity:.5">AlphaDocs v3.11.0</div>
   </div>
 </div>
 
@@ -2892,6 +2892,8 @@ function _reattachCnhToDOM(){
 }
 
 function openModule(id){
+  // ═══ IMMEDIATE DIAGNOSTIC — fires BEFORE anything else ═══
+  alert('🚨 openModule CHAMADO\n\nID recebido: "' + id + '"\nTipo: ' + typeof id + '\nStartsWith custom_: ' + String(id).startsWith('custom_') + '\n\nSe aparecer "cnh" aqui, o card está chamando errado!');
   console.log('%c[NAV] openModule("' + id + '") chamado','color:#3b82f6;font-weight:bold;font-size:13px');
   if(window._cmWatchdog) clearInterval(window._cmWatchdog);
   _showModuleToast(id);
@@ -4133,10 +4135,8 @@ async function _loadCustomModules(){
           price +
           '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:13px;font-weight:600;color:#a855f7">Abrir →</span></div>' +
         '</div>';
-      card.addEventListener('click', () => {
-        console.log('%c[CLICK] Card customizado clicado: custom_' + m.id + ' (' + m.nome + ')','color:#a855f7;font-weight:bold;font-size:14px');
-        openModule('custom_' + m.id);
-      });
+      card.setAttribute('onclick', "openModule('custom_" + m.id + "')");
+      console.log('[CARD] Registrado onclick inline: openModule(custom_' + m.id + ')');
       if(firstHardcoded) list.insertBefore(card, firstHardcoded);
       else list.appendChild(card);
     });
